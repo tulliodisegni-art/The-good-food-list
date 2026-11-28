@@ -190,6 +190,9 @@
   document.addEventListener("click", async (e) => {
     const t = e.target.closest("[data-map-who],[data-who],[data-share-toggle],[data-social-rename],[data-social-follow],[data-social-ok],[data-social-no],[data-social-unfollow],[data-social-remove],[data-social-followback],[data-social-link]");
     if (!t) return;
+    /* Réponse immédiate : la ligne disparaît dès le toucher, et revient si le serveur refuse. */
+    const quick = (t.dataset.socialOk || t.dataset.socialNo || t.dataset.socialUnfollow || t.dataset.socialRemove) ? t.closest("li") : null;
+    if (quick) quick.hidden = true;
     try {
       if (t.dataset.mapWho !== undefined) {
         SO.mapWho = t.dataset.mapWho; renderMapBar(); refreshMarkers();
@@ -208,7 +211,7 @@
       if (t.dataset.socialFollowback) { const pr = SO.profiles.get(t.dataset.socialFollowback); if (!pr) return; await follow(pr.handle); toast(`Demande envoyée à ${pr.name || "@" + pr.handle} : sa carte apparaîtra dès son accord`); return; }
       if (t.dataset.socialRemove) { await removeFollower(t.dataset.socialRemove); return; }
       if (t.dataset.socialLink) { const url = t.dataset.socialLink, text = "Suis-moi sur Cozy Spots pour voir mes adresses :"; try { if (navigator.share) { await navigator.share({ title: "Mon profil", text, url }); return; } } catch (x) { if (x && x.name === "AbortError") return; } try { await navigator.clipboard.writeText(text + " " + url); toast("Lien copié"); } catch (x) { prompt("Lien de ton profil", url); } return; }
-    } catch (x) { toast(x.message || "Pas de connexion"); }
+    } catch (x) { if (quick) quick.hidden = false; toast(x.message || "Pas de connexion"); }
   });
 
   /* ---------- démarrage ---------- */
