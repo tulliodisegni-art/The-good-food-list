@@ -65,6 +65,8 @@
 .ac-card input{font:inherit;font-size:1rem;padding:12px 14px;min-height:48px;border-radius:10px;border:1px solid rgba(10,19,48,.16);background:#F4F5F8;color:#0A1330;width:100%;box-sizing:border-box}
 .ac-card button{font:inherit;font-weight:600;min-height:48px;padding:12px 20px;border-radius:12px;border:0;background:var(--ac-acc,#E9B949);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);color:var(--ac-on,#0A1330);cursor:pointer}
 .ac-card button.ghost{background:none;box-shadow:none;border:1px solid rgba(10,19,48,.16);font-weight:500}
+.ac-pw{position:relative;display:block} .ac-pw input{padding-right:92px}
+.ac-card button.ac-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:40px;padding:6px 12px;background:none;box-shadow:none;font-weight:500;font-size:.8125rem;color:#4A5270}
 .ac-card button.link{background:none;box-shadow:none;border:0;min-height:0;padding:8px;font-weight:500;font-size:.875rem;color:#4A5270;text-decoration:underline;text-underline-offset:3px}
 .ac-card p.legal{font-size:.76rem;margin-top:4px} .ac-card p.legal a{color:inherit}
 .ac-card .err{min-height:1.2em;font-size:.88rem;text-align:center;color:#C8352B} .ac-card .err.ok{color:#1E9C80}`;
@@ -76,7 +78,7 @@
       d.innerHTML = `<div class="ac-card">${C.logo ? `<img src="${esc(C.logo)}" alt="">` : ""}<h1>${esc(C.name)}</h1>
         <p>Connecte-toi pour retrouver tes données sur tous tes appareils. Le même compte marche pour toutes les applis.</p>
         <label>E-mail<input id="ac-mail" type="email" autocomplete="username" inputmode="email" autocapitalize="off"></label>
-        <label>Mot de passe<input id="ac-pass" type="password" autocomplete="current-password"></label>
+        <label>Mot de passe<span class="ac-pw"><input id="ac-pass" type="password" autocomplete="current-password"><button type="button" class="ac-eye" id="ac-eye" aria-pressed="false" aria-controls="ac-pass">Afficher</button></span></label>
         <div class="err" id="ac-err" role="alert"></div>
         <button id="ac-in">Se connecter</button><button class="ghost" id="ac-up">Créer mon compte</button><button class="link" id="ac-fg">Mot de passe oublié</button>
         <p class="legal">En créant un compte, tu acceptes les <a href="${esc(C.link)}cgu.html" target="_blank" rel="noopener">conditions d'utilisation</a> (aucun contenu choquant ou haineux n'est toléré) et la <a href="${esc(C.link)}confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</p></div>`;
@@ -99,6 +101,7 @@
       };
       $("#ac-in").onclick = () => go(false); $("#ac-up").onclick = () => go(true);
       $("#ac-pass").onkeydown = (e) => { if (e.key === "Enter") go(false); };
+      $("#ac-eye").onclick = () => { const p = $("#ac-pass"), show = p.type === "password"; p.type = show ? "text" : "password"; $("#ac-eye").textContent = show ? "Masquer" : "Afficher"; $("#ac-eye").setAttribute("aria-pressed", String(show)); p.focus(); };
       $("#ac-fg").onclick = async () => {
         const { email } = creds(); if (!/.+@.+\..+/.test(email)) return say("Entre d'abord ton adresse e-mail.");
         const r = await sb.auth.resetPasswordForEmail(email, { redirectTo: C.link });
