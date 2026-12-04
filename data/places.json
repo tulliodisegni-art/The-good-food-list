@@ -38130,7 +38130,8 @@
   "ohSrc": "web",
   "ohAt": "2026-11-14",
   "menu": "https://menu.bigmammagroup.com/gloriaparis?service=all&categorie=antipasti",
-  "menuSrc": "site"
+  "menuSrc": "site",
+  "valide": true
  },
  {
   "id": "bigmamma-pizzeria-popolare",
@@ -38170,6 +38171,7 @@
   "ohSrc": "web",
   "ohAt": "2026-11-14",
   "menuSrc": "google",
+  "valide": true,
   "photo": "https://cdn.sanity.io/images/aa3sekul/production/4f937f9045e40444fe43bdc9de8cc526de5d1b24-9504x6336.jpg?w=1024&h=546&fit=min&auto=format",
   "photoSrc": "galerie"
  },
@@ -38212,6 +38214,7 @@
   "ohSrc": "web",
   "ohAt": "2026-11-14",
   "menuSrc": "google",
+  "valide": true,
   "photo": "https://cdn.sanity.io/images/pxj1ei6x/production/c2b7421fcf9f725e181a415aae862dd45a45f770-2560x1440.jpg?rect=0,48,2560,1344&w=1200&h=630&fit=crop",
   "photoSrc": "galerie"
  },
@@ -38253,6 +38256,7 @@
   "ohAt": "2026-11-14",
   "menu": "https://menu.bigmammagroup.com/libertino?service=all&categorie=antipasti",
   "menuSrc": "site",
+  "valide": true,
   "photo": "https://cdn.sanity.io/images/pxj1ei6x/production/d5dadcebb5dd12a0049b323e540a70d2c147fd0d-1280x853.jpg?rect=0,91,1280,672&w=1200&h=630&fit=crop",
   "photoSrc": "galerie"
  },
@@ -38293,6 +38297,7 @@
   "ohSrc": "web",
   "ohAt": "2026-11-14",
   "menuSrc": "google",
+  "valide": true,
   "photo": "https://cdn.sanity.io/images/pxj1ei6x/production/ba6674cb5456a61be538e827e9fccce6604121e4-8100x5400.jpg?rect=0,574,8100,4253&w=1200&h=630&fit=crop",
   "photoSrc": "galerie"
  },
@@ -38334,6 +38339,7 @@
   "ohAt": "2026-11-14",
   "menu": "https://menu.bigmammagroup.com/east?service=all&categorie=menu-dolce-vita",
   "menuSrc": "site",
+  "valide": true,
   "photo": "https://cdn.sanity.io/images/pxj1ei6x/production/6e6a6d3f5669af2c4afa6c03ffdc8e90ec39ad28-8192x5462.jpg?rect=0,581,8192,4301&w=1200&h=630&fit=crop",
   "photoSrc": "galerie"
  },
@@ -38373,6 +38379,7 @@
   "ohSrc": "web",
   "ohAt": "2026-11-14",
   "menuSrc": "google",
+  "valide": true,
   "photo": "https://cdn.sanity.io/images/pxj1ei6x/production/09324c40e26ebc97b4f6f9bf1294f397435d951e-1731x1154.jpg?rect=0,123,1731,909&w=1200&h=630&fit=crop",
   "photoSrc": "galerie"
  },
@@ -38413,7 +38420,8 @@
   "ohSrc": "web",
   "ohAt": "2026-11-14",
   "menu": "https://www.shoei-paris.fr/carte/",
-  "menuSrc": "site"
+  "menuSrc": "site",
+  "valide": true
  },
  {
   "id": "u-mw762sjzd6yf",
@@ -38439,7 +38447,8 @@
   "photo": "https://lademocratierestaurant.com/wp-content/uploads/lademocratie-carte-noel-2026.jpg",
   "ohTry": "2026-11-14",
   "menu": "https://menuonline.fr/lademocratie/cartes",
-  "menuSrc": "site"
+  "menuSrc": "site",
+  "valide": true
  },
  {
   "id": "u-mw8wrip8atrx",
@@ -38477,7 +38486,8 @@
   "ohSrc": "web",
   "ohAt": "2026-11-14",
   "menu": "https://www.muku-paris.fr/menu",
-  "menuSrc": "site"
+  "menuSrc": "site",
+  "valide": true
  },
  {
   "id": "u-mw93a0ymmt97",
@@ -38506,6 +38516,7 @@
   "commonsTry": 1,
   "ohTry": "2026-11-14",
   "menuSrc": "google",
+  "valide": true,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QJxghVQxdXMCA3orGs7z_xAQGf4QkOQZyz7vw2b79-x5kjTKNqrI5vbKHE7raVvLbiof3k1b3L9Au3uscQ96IjvHL_EF7MVBiQJ-z2JMoxuQohSySUAB1VT2GUvKAcC2LG=w1200-h900-k-no",
   "photoSrc": "galerie"
  },
@@ -38536,6 +38547,7 @@
   "commonsTry": 1,
   "ohTry": "2026-11-14",
   "menuSrc": "google",
+  "valide": true,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QJxghVQxdXMCA3orGs7z_xAQGf4QkOQZyz7vw2b79-x5kjTKNqrI5vbKHE7raVvLbiof3k1b3L9Au3uscQ96IjvHL_EF7MVBiQJ-z2JMoxuQohSySUAB1VT2GUvKAcC2LG=w1200-h900-k-no",
   "photoSrc": "galerie"
  },
@@ -38561,7 +38573,8 @@
   "bookingScan": 1,
   "noPhone": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-18"
+  "ohTry": "2026-11-18",
+  "valide": true
  },
  {
   "id": "u-mw9ekjd4z01m",
@@ -38598,6 +38611,7 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-18",
+  "valide": true,
   "photo": "https://www.chocolateworld.com/content/dam/hershey-chocolate-world/images/home/nav-food-service-holiday-2.jpg",
   "photoSrc": "galerie"
  },
@@ -38624,6 +38638,7 @@
   "commonsTry": 1,
   "menuSrc": "google",
   "ohTry": "2026-11-18",
+  "valide": true,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TVcchr989PoCaAHafW2jb0GXxqmgvjjneC1iQlel8z838awUTJmKuLQevsB7BTE1kA_xH5ExXoAED-n5i7Wo3Tuzl-YS1FPakD1novy-NFDh1ZBdseNqicjL7bn5jJo0hGSW78=w1200-h900-k-no",
   "photoSrc": "galerie"
  },
@@ -38651,6 +38666,7 @@
   "searched": 1,
   "ohTry": "2026-11-14",
   "menuSrc": "google",
+  "valide": true,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TSLSFuQoGjWGlKfsUZqJdzXcrf-fQgPh1fhlc0nwqcvTRfSNgmTP8sPAVoRwUPEMGFLqYDhRd2pFwIybHwsHm_md_OXFMjhgMYHdrOkDDn5z-Igz0fvUemBTci0BT5P3OZeTYo=w1200-h900-k-no",
   "photoSrc": "galerie"
  },
@@ -38683,7 +38699,8 @@
   "bookingOk": 2,
   "ohTry": "2026-11-14",
   "menu": "https://kasumi-restaurant.com/menu",
-  "menuSrc": "site"
+  "menuSrc": "site",
+  "valide": true
  },
  {
   "id": "u-mwato9gx9nau",
@@ -38715,7 +38732,8 @@
   "bookingOk": 2,
   "ohTry": "2026-11-14",
   "menu": "https://sushiclub-haussmann.fr/",
-  "menuSrc": "site"
+  "menuSrc": "site",
+  "valide": true
  },
  {
   "id": "u-mwc0e0bfshk0",
@@ -38741,6 +38759,7 @@
   "searched": 1,
   "menuSrc": "google",
   "ohTry": "2026-11-18",
+  "valide": true,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TxZKuSvBoNe8PXWoFsAOPvSgt-LctCcpVQ0ujZmTraRI2dXZleLWrDUz_5g2-u6EQNOqaZ6ERiujEaUApkCSBPCadiuFjSrdRy2ceuDkZCq5re1Owz1PIBiaovj_aTTYKE70fNr2VlTZ30=w1200-h900-k-no",
   "photoSrc": "galerie"
  },
@@ -38781,7 +38800,8 @@
   "enriched": 5,
   "bookingScan": 1,
   "aiFill": 1,
-  "noPhone": 1
+  "noPhone": 1,
+  "valide": true
  },
  {
   "id": "u-mws3399rahus",
@@ -38808,6 +38828,7 @@
   "ohTry": "2026-11-23",
   "searched": 1,
   "enriched": 5,
+  "valide": true,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9Q8mSJk8UsSIhoPV5T4aM_-vqboT-lCCPp1BTdsG4YZ1uR0UUgcMrAv33QwAbiuZCkTTjR69y7UvPK1FXZwAgzCkc95wuLPdULyjj-Jwo9ShN5-psCW25MLwm77sFlBWEdpVIXQQzm8v_pd=w1200-h900-k-no",
   "photoSrc": "galerie"
  },
@@ -38839,6 +38860,7 @@
   "ohTry": "2026-11-23",
   "searched": 1,
   "photo": "https://proost.fr/cdn/shop/t/3/assets/box-of-6.jpg?v=35724332981910305541787509588",
-  "bookingScan": 1
+  "bookingScan": 1,
+  "valide": true
  }
 ]
