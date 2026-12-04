@@ -4,9 +4,12 @@
    chaque modification part en ligne, et au lancement on récupère ce qui a changé ailleurs.
    Réglages : window.ACCT_CFG = { app, name, url, key, logo, link } défini avant ce fichier, après vendor/supabase.js. */
 (function () {
-  const C = window.ACCT_CFG || {};
+  const C = Object.assign({}, window.ACCT_CFG || {});
+  // Appli des stores : comptes à part, dans le projet Supabase de Cozy Spots (pas ceux de Repz, Mijonote et Jobello).
+  if (window.GF_NATIVE && window.GF_STORE_ACCT) Object.assign(C, window.GF_STORE_ACCT, { shared: false });
+  const AUTH_KEY = C.storageKey || "td.auth";
   if (!C.url || !C.key || !window.supabase) { window.Account = null; return; }
-  const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, storageKey: "td.auth", detectSessionInUrl: true } });
+  const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, storageKey: AUTH_KEY, detectSessionInUrl: true } });
   const A = C.app + "/";
   let user = null, readyRes;
   const ready = new Promise((r) => (readyRes = r));
@@ -74,7 +77,7 @@
     return new Promise((res) => {
       const d = document.createElement("div"); d.className = "ac-ov";
       d.innerHTML = `<div class="ac-card">${C.logo ? `<img src="${esc(C.logo)}" alt="">` : ""}<h1>${esc(C.name)}</h1>
-        <p>Connecte-toi pour retrouver tes données sur tous tes appareils. Le même compte marche pour toutes les applis.</p>
+        <p>Connecte-toi pour retrouver tes données sur tous tes appareils.${C.shared === false ? "" : " Le même compte marche pour toutes les applis."}</p>
         <label>E-mail<input id="ac-mail" type="email" autocomplete="username" inputmode="email" autocapitalize="off"></label>
         <label>Mot de passe<input id="ac-pass" type="password" autocomplete="current-password"></label>
         <div class="err" id="ac-err" role="alert"></div>
@@ -148,12 +151,13 @@
     const { error } = await sb.rpc("delete_my_account");
     if (error) throw new Error(/function|schema cache/i.test(error.message) ? "La suppression n'est pas encore installée sur le serveur." : error.message);
     try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
-    try { localStorage.removeItem("td.auth"); } catch (e) {}
+    try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
     if (clearLocal) await clearLocal();
     location.reload();
   }
 
   window.Account = {
+    shared: C.shared !== false,
     ready, push, flush, pullAll, pending, putBlob, getBlob, delBlob, listBlobs, signOut, deleteAccount, sb,
     get user() { return user; },
     isFirstSync: () => !LS.get(syncedKey(), false), markSynced: () => LS.set(syncedKey(), true),

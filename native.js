@@ -9,6 +9,9 @@
   const native = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
   window.GF_NATIVE = native;
   if (!native) return;
+  // Comptes de l'appli des stores : projet Supabase « Good Food », réservé à Cozy Spots (supabase/comptes-appli.sql).
+  // Le site web garde les comptes communs avec Repz, Mijonote et Jobello.
+  window.GF_STORE_ACCT = { url: "https://lgccirvrgrghlczdabch.supabase.co", key: "sb_publishable_3Kki5YC0p_5aShv3ISVG3Q_EYlGiD-0", storageKey: "cs.auth" };
 
   const platform = Cap.getPlatform(); // "ios" ou "android"
   const SITE = "https://tulliodisegni-art.github.io/The-good-food-list/";
