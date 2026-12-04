@@ -463,7 +463,7 @@ function loadGallery() {
 }
 function photosOf(p) {
   const seen = new Set(), out = [];
-  for (const u of [p.photo, ...(GAL[p.id] || [])]) if (u && !seen.has(u)) { seen.add(u); out.push(u); }
+  for (const u of [p.photo, ...(GAL[p.id] || [])]) if (u && !seen.has(u) && storePhotoOk(u)) { seen.add(u); out.push(u); }
   return out;
 }
 function heroHtml(p, plaque) {
@@ -634,6 +634,7 @@ function openSheet(id, keepScroll) {
       ${custom && p.list !== "pending" && canPublish() ? (p.published
         ? `<p class="note">Publiée pour tous, elle apparaît chez chacun dans quelques minutes.</p>`
         : `<button class="btn primary wide" data-publish>Publier pour tous</button>`) : ""}
+      ${p.shared && !p.valide && store.get("ghToken", "") ? `<button class="btn wide" data-valide>Valider pour l'appli des stores</button><p class="note">Adresse publiée par un membre : elle n'apparaît dans l'appli App Store / Google Play qu'une fois validée.</p>` : ""}
       <div class="row-actions remove-row">${custom ? `<button class="btn" data-edit>Modifier</button>` : ""}
         <button class="btn danger" data-remove>${store.get("ghToken", "") ? "Supprimer de la liste" : custom ? "Supprimer" : "Masquer sur ce téléphone"}</button></div>
       ${window.Moderation && !custom ? `<p class="sheet-report muted small">Une erreur ou un contenu choquant ? ${window.Moderation.reportBtn("adresse", p.id, p.name, p.fromFriend || "", !!p.fromFriend)}</p>` : ""}
@@ -795,6 +796,7 @@ $("#sheet").addEventListener("click", async (e) => {
     return;
   }
   if (t.hasAttribute("data-publish")) { publishPlace(current.id); return; }
+  if (t.hasAttribute("data-valide")) { const id = current.id; current.valide = true; publishFix(id, { valide: true }); openSheet(id, true); return; }
   if (t.hasAttribute("data-edit")) { const id = current.id; closeSheet(); editPlace(id); return; }
   if (t.hasAttribute("data-remove")) {
     if (t.dataset.confirm) {
@@ -1268,7 +1270,15 @@ function aiError(e) {
 }
 
 // Sans clé sur le téléphone, la lecture passe par la fonction « ia » de Supabase, qui garde la clé côté serveur.
-const aiServer = () => !store.get("aiKey", "") && typeof AVIS !== "undefined" && AVIS.url;
+// Appli des stores (App Store, Google Play) : règles du lancement public, le site web garde tout.
+// - l'IA n'y sert qu'au propriétaire (la formule gratuite de Gemini est interdite pour des membres en Europe) ;
+// - « Publier pour tous » y est réservé au propriétaire, et seules les adresses validées par lui y apparaissent ;
+// - les photos reprises de Google Maps, TripAdvisor, Time Out ou Wolt n'y sont pas montrées.
+const storeMember = () => !!window.GF_NATIVE && !(typeof isOwner === "function" && isOwner());
+window.gfStoreMember = storeMember;
+const STORE_PHOTO_BLOCK = /(^|\.)(googleusercontent\.com|ggpht\.com|tripadvisor\.[a-z.]+|tacdn\.com|timeout\.com|wolt\.com)$/i;
+const storePhotoOk = (u) => { if (!window.GF_NATIVE) return true; try { return !STORE_PHOTO_BLOCK.test(new URL(u).hostname); } catch (e) { return false; } };
+const aiServer = () => !storeMember() && !store.get("aiKey", "") && typeof AVIS !== "undefined" && AVIS.url;
 // Accord avant le premier envoi à l'IA (App Store 5.1.2, RGPD) : rien ne part sans lui. Révocable dans Réglages › Aide et confidentialité.
 function aiConsent() {
   if (store.get("aiOk", false)) return true;
@@ -1284,6 +1294,7 @@ Tu acceptes ? Tu pourras retirer ton accord dans les Réglages.`);
   return ok;
 }
 async function aiAsk(prompt, images = [], web = true, extra = {}) {
+  if (storeMember()) throw new Error("La lecture par l'IA n'est pas disponible dans cette version");
   const r = await fetch(`${AVIS.url}/functions/v1/ia`, { method: "POST", headers: { ...sbHead(), "content-type": "application/json" }, body: JSON.stringify({ prompt, images, web, ...extra }) });
   const out = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(out.error || `erreur ${r.status}`); e.status = out.status || r.status; throw e; }

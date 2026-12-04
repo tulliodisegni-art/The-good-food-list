@@ -142,6 +142,10 @@ def supabase_ajouts():
         for r in rows:
             p = r.get("place") or {}
             if p.get("id") and p.get("name"):
+                # N'importe qui peut écrire dans cette table : les marques réservées au propriétaire
+                # (validation pour l'appli des stores, « institution ») ne viennent que de modifs.json.
+                for k in ("valide", "institution", "removed"):
+                    p.pop(k, None)
                 out[p["id"]] = p  # la dernière version publiée l'emporte
         print(f"{len(out)} ajouts depuis Supabase", file=sys.stderr)
         return list(out.values())

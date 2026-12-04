@@ -445,6 +445,8 @@ const OWNER_H = "63fda2eab9893320e9e13b672e032351a66650386c54f3f430a19d37165aaff
 function isOwner() { return !!store.get("ghToken", "") || store.get("owner", false) === true || !!(window.Gate && window.Gate.isOwner()); }
 // La clé d'IA personnelle ne sert qu'au propriétaire : les membres passent par le serveur, sans rien coller.
 { const kb = document.getElementById("aiKeyBox"); if (kb && !isOwner() && !store.get("aiKey", "")) kb.hidden = true; }
+// Appli des stores : pas de lecture par l'IA pour les membres (carte « Depuis un réseau social » cachée).
+{ const f = document.getElementById("aiForm"); if (f && window.gfStoreMember && window.gfStoreMember()) f.closest(".card").hidden = true; }
 async function ownerCode(code) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("owner:" + String(code || "").trim()));
   const h = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -469,7 +471,7 @@ function shareFix(id, patch) {
   const fix = Object.fromEntries(Object.entries(patch).filter(([k]) => !PERSONAL.includes(k)));
   if (Object.keys(fix).length) publishFix(id, fix);
 }
-async function publishFix(id, fix, attempt = 0) {
+async function publishFix(id, fix, attempt = 0, quiet = false) {
   const k = store.get("ghToken", "");
   try {
     const r = await fetch(`${MODIFS}?ref=main&t=${Date.now()}`, { headers: ghHead(k), cache: "no-store" });
@@ -482,16 +484,16 @@ async function publishFix(id, fix, attempt = 0) {
       method: "PUT", headers: { ...ghHead(k), "content-type": "application/json" },
       body: JSON.stringify({ message: `Correction partagée : ${S.places.find((p) => p.id === id)?.name || id}`, content: b64(JSON.stringify(all, null, 1) + "\n"), branch: "main", ...(cur ? { sha: cur.sha } : {}) }),
     });
-    if ((put.status === 409 || put.status === 422) && attempt < 2) return publishFix(id, fix, attempt + 1);
+    if ((put.status === 409 || put.status === 422) && attempt < 2) return publishFix(id, fix, attempt + 1, quiet);
     if (!put.ok) throw new Error(`Publication refusée (${put.status})`);
-    toast("Modification publiée pour tous");
+    if (!quiet) toast("Modification publiée pour tous");
   } catch (e) { toast(e.message || "Modification gardée sur ce téléphone seulement"); }
 }
 
 const PERSONAL = ["tested", "rating", "comment", "want", "published", "createdAt", "mark"];
 // Publier ne demande plus de clé : l'adresse part dans la base Supabase (table « ajouts »),
 // tout le monde la voit au prochain chargement, et la mise en ligne l'enrichit (carte, photo…).
-const canPublish = () => !!(SB().url || store.get("ghToken", ""));
+const canPublish = () => !(window.gfStoreMember && window.gfStoreMember()) && !!(SB().url || store.get("ghToken", ""));
 async function publishPlace(id, attempt = 0, quiet = false) {
   const k = store.get("ghToken", "");
   const local = store.get("custom", []).find((p) => p.id === id);
@@ -503,6 +505,8 @@ async function publishPlace(id, attempt = 0, quiet = false) {
       const r = await fetch(`${SB().url}/rest/v1/ajouts`, { method: "POST", headers: { ...sbHead(), "content-type": "application/json" }, body: JSON.stringify({ place, author: store.get("name", "") || null }) });
       if (!r.ok) throw new Error(r.status);
       setEdit(id, { published: true });
+      // Le propriétaire valide d'office ses propres adresses pour l'appli des stores.
+      if (store.get("ghToken", "")) publishFix(id, { valide: true }, 0, true);
       if (!quiet) toast(`${place.name} publié pour tous`);
       if (current?.id === id) openSheet(id, true);
     } catch { toast("Publication impossible, vérifie ta connexion et réessaie depuis la fiche"); }
@@ -813,6 +817,8 @@ addEventListener("hashchange", () => { if (location.hash !== "#carte" && RT.id) 
 // ---------- Adresses publiées depuis l'appli (base Supabase) ----------
 // Elles s'ajoutent tout de suite à la liste commune, avant même la prochaine mise en ligne.
 async function loadShared() {
+  // Appli des stores : seules les adresses partagées que le propriétaire a validées (voir mergeShared).
+  if (window.gfStoreMember && window.gfStoreMember()) { mergeShared([]); return; }
   try {
     const conf = await (await fetch("data/config.json", { cache: "no-cache" })).json().catch(() => ({}));
     if (!AVIS.url) Object.assign(AVIS, conf.avis || {});
@@ -828,6 +834,10 @@ async function loadShared() {
   } catch { mergeShared(store.get("sharedCache", [])); }
 }
 function mergeShared(rows) {
+  // Appli des stores : pas de photos reprises de Google Maps, TripAdvisor, Time Out ou Wolt (voir storePhotoOk),
+  // et pour les membres, seules les adresses partagées validées par le propriétaire (« valide » dans modifs.json).
+  if (window.GF_NATIVE) for (const p of S.base) if (p.photo && !storePhotoOk(p.photo)) delete p.photo;
+  if (window.gfStoreMember && window.gfStoreMember()) { S.base = S.base.filter((p) => !p.shared || p.valide); rows = []; }
   const hide = new Set(store.get("masques", []));
   S.base = S.base.filter((p) => !hide.has(p.id));
   const have = new Map(S.base.map((p) => [p.id, p]));
