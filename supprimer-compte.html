@@ -20,7 +20,7 @@
 <li>Vos adresses ajoutées, notes, commentaires, envies, collections et photos.</li>
 <li>Vos abonnés, abonnements, signalements, blocages et appareils enregistrés pour les notifications.</li>
 </ul>
-<p>La suppression est immédiate et définitive. Le compte étant commun aux applis Repz, Mijonote et Jobello, leurs données sont supprimées aussi. Les avis publiés sous un prénom ne sont pas reliés au compte : demandez leur retrait par e-mail.</p>
+<p>La suppression est immédiate et définitive. Un compte créé dans l'appli iPhone ou Android ne sert qu'à Cozy Spots. Un compte créé sur le site web est commun aux applis Repz, Mijonote et Jobello : leurs données sont supprimées aussi. Les avis publiés sous un prénom ne sont pas reliés au compte : demandez leur retrait par e-mail.</p>
 
 <h2>Le faire dans l'application</h2>
 <p>Réglages › Mon compte › <b>Supprimer mon compte</b>.</p>
@@ -28,6 +28,9 @@
 <h2>Le faire ici</h2>
 <div class="card">
 <form id="del">
+  <fieldset class="check"><legend>Où avez-vous créé ce compte ?</legend>
+    <label class="check"><input type="radio" name="ou" value="appli" checked> Dans l'appli iPhone ou Android</label>
+    <label class="check"><input type="radio" name="ou" value="site"> Sur le site web</label></fieldset>
   <label>E-mail du compte<input type="email" id="mail" autocomplete="username" required></label>
   <label>Mot de passe<input type="password" id="pass" autocomplete="current-password" required></label>
   <label class="check"><input type="checkbox" id="sure" required> Je comprends que la suppression est définitive.</label>
@@ -44,15 +47,21 @@
 <script src="vendor/supabase.js"></script>
 <script>
 (function () {
-  // Même projet de comptes que l'application (clé publique, les droits sont contrôlés par Supabase).
-  const sb = window.supabase.createClient("https://vvxkkqcmjrwytagbxdfg.supabase.co", "sb_publishable_A-kJQIoJXxdXmjHF8iM40g_RP6myhMo",
-    { auth: { persistSession: false } });
+  // Deux projets de comptes (clés publiques, les droits sont contrôlés par Supabase) :
+  // l'appli des stores (projet Cozy Spots) et le site web (projet commun avec Repz, Mijonote et Jobello).
+  const PROJETS = {
+    appli: ["https://lgccirvrgrghlczdabch.supabase.co", "sb_publishable_3Kki5YC0p_5aShv3ISVG3Q_EYlGiD-0"],
+    site: ["https://vvxkkqcmjrwytagbxdfg.supabase.co", "sb_publishable_A-kJQIoJXxdXmjHF8iM40g_RP6myhMo"],
+  };
+  let sb = null;
   const $ = (id) => document.getElementById(id), msg = $("msg");
   const say = (t, ok) => { msg.textContent = t; msg.className = "msg " + (ok ? "ok" : "err"); };
   $("del").addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!$("sure").checked) return;
     $("go").disabled = true; say("Vérification…", true);
+    const ou = (document.querySelector('input[name="ou"]:checked') || {}).value || "appli";
+    sb = window.supabase.createClient(PROJETS[ou][0], PROJETS[ou][1], { auth: { persistSession: false, storageKey: "suppr." + ou } });
     try {
       const { data, error } = await sb.auth.signInWithPassword({ email: $("mail").value.trim(), password: $("pass").value });
       if (error || !data.user) throw new Error(/invalid/i.test((error && error.message) || "") ? "E-mail ou mot de passe incorrect." : "Connexion impossible, réessayez.");

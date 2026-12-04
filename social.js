@@ -25,6 +25,8 @@
     SO.me = mine || null; SO.follows = fol || [];
     SO.meChecked = true;
     if (SO.me) rememberHandle(SO.me.handle);
+    // Propriétaire reconnu par la base (utile dans l'appli des stores, où le compte est à part)
+    if (SO.me && SO.me.is_owner && store.get("owner", false) !== true) store.set("owner", true);
     const ids = new Set(SO.follows.flatMap((f) => [f.follower, f.followee]));
     const { data: profs } = await sb.from("gf_profiles").select("user_id,handle,name,is_owner").or(`is_owner.eq.true${ids.size ? `,user_id.in.(${[...ids].join(",")})` : ""}`);
     SO.profiles = new Map((profs || []).map((p) => [p.user_id, p])); if (SO.me) SO.profiles.set(me, SO.me);

@@ -341,7 +341,7 @@ async function restore(file) {
 async function deleteAccount() {
   const A = window.Account;
   if (!A || !A.user) return;
-  if (!confirm(`Supprimer définitivement ton compte ${A.user.email} ?\n\nTes notes, envies, adresses ajoutées, abonnés et abonnements seront effacés. Ce compte sert aussi pour Repz, Mijonote et Jobello : leurs données seront effacées aussi.\n\nC'est irréversible.`)) return;
+  if (!confirm(`Supprimer définitivement ton compte ${A.user.email} ?\n\nTes notes, envies, adresses ajoutées, abonnés et abonnements seront effacés. ${A.shared === false ? "" : "Ce compte sert aussi pour Repz, Mijonote et Jobello : leurs données seront effacées aussi.\n\n"}C'est irréversible.`)) return;
   if (prompt("Pour confirmer, écris SUPPRIMER") !== "SUPPRIMER") { toast("Suppression annulée"); return; }
   toast("Suppression en cours…");
   try {

@@ -58,3 +58,20 @@ Recommandé, mais pas tout de suite :
 - Même privé, `data/places.json` reste téléchargeable par qui a l'appli ou le lien du site. Pour vraiment protéger la liste, il faudrait la servir depuis Supabase aux seuls membres invités.
 
 Ordre conseillé : publier sur les stores, puis passer le dépôt en privé avec GitHub Pro, puis protéger la liste dans Supabase.
+
+## Appli des stores : règles du lancement public (04/12/2026)
+
+Le site web reste tel quel pour Tullio et ses amis. Seule l'appli App Store / Google Play (`window.GF_NATIVE`) change :
+
+| Point | Dans l'appli des stores |
+|---|---|
+| Comptes | À part, dans le projet Supabase « Good Food » (`supabase/comptes-appli.sql`), pas ceux de Repz, Mijonote et Jobello. Réglage : `GF_STORE_ACCT` dans `native.js`. Les amis du site recréeront un compte dans l'appli. |
+| IA | Réservée au propriétaire (la formule gratuite de Gemini est interdite pour des membres en Europe). |
+| Publier pour tous | Réservé au propriétaire. Une adresse publiée par un membre du site n'apparaît dans l'appli qu'une fois validée (bouton « Valider pour l'appli des stores » sur la fiche, `valide` dans `data/modifs.json`). |
+| Photos | Celles de Google Maps, TripAdvisor, Time Out et Wolt ne sont pas montrées. |
+
+À faire au moment de publier :
+1. Créer ton compte dans l'appli : il est reconnu comme propriétaire grâce à `gf_settings` (e-mail rangé dans la base, pas dans le dépôt).
+2. Supabase › projet Good Food › Authentication › URL Configuration : mettre l'adresse du site comme « Site URL » (liens de confirmation et de mot de passe oublié).
+3. Déployer `supabase/functions/notifications` dans le projet Good Food (avec sa clé publique et ses secrets APNs / Firebase) et créer la tâche cron « notifications » comme dans le projet Jobello.
+4. La page `supprimer-compte.html` demande où le compte a été créé (appli ou site) : c'est elle qu'on donne à Google Play.
