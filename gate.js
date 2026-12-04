@@ -19,15 +19,17 @@
   const missing = (x) => x && (x.status === 404 || /PGRST202|Could not find the function/i.test(x.message || ""));
   async function localKeyOk(v) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(v)); return Array.from(new Uint8Array(b)).map((c) => c.toString(16).padStart(2, "0")).join("") === KEY_H; }
   // le propriétaire est aussi reconnu par son compte
-  const ownerMail = () => { try { const a = JSON.parse(localStorage.getItem("td.auth") || "null"); return !!(a && a.user && String(a.user.email).toLowerCase() === "tulliodisegni@icloud.com"); } catch (e) { return false; } };
+  // (par l'identifiant du compte, pour ne pas laisser son adresse e-mail dans le code public)
+  const OWNER_ID = "36cd7f8d-6cb5-4dcc-8a44-b915f98212f2";
+  const ownerMail = () => { try { const a = JSON.parse(localStorage.getItem("td.auth") || "null"); return !!(a && a.user && a.user.id === OWNER_ID); } catch (e) { return false; } };
   const isOwner = () => !!adminKey() || ownerMail() || (typeof C.isOwner === "function" && (() => { try { return !!C.isOwner(); } catch (e) { return false; } })());
   const allowed = () => isOwner() || ls.get("ok") === "1";
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   /* ---------- styles ---------- */
-  const css = `.gt-ov{position:fixed;inset:0;z-index:2147483000;background:var(--gt-bg,#0E1838);color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:auto}
+  const css = `.gt-ov{position:fixed;inset:0;z-index:2147483000;background:var(--gt-bg,#0E1838);color:#fff;display:flex;padding:24px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:auto}
 .gt-ov.light{background:rgba(10,19,48,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.gt-card{width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.gt-card{margin:auto;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px;text-align:center}
 .gt-ov.light .gt-card{background:#fff;color:#0A1330;border-radius:20px;padding:20px;text-align:left;max-height:86vh;overflow:auto;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .gt-card img{width:88px;height:88px;border-radius:20px;margin:0 auto;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .gt-card h1{margin:0;font-size:1.875rem;font-weight:600;line-height:1.1;color:#fff} .gt-ov.light .gt-card h1{color:inherit} .gt-card h2{margin:0;font-size:1.25rem;font-weight:600}

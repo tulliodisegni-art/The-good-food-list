@@ -443,6 +443,8 @@ async function checkToken(k) {
 /* Partage de l'appli réservé au propriétaire : reconnu par sa clé GitHub de publication, ou par le code propriétaire. */
 const OWNER_H = "63fda2eab9893320e9e13b672e032351a66650386c54f3f430a19d37165aaffd";
 function isOwner() { return !!store.get("ghToken", "") || store.get("owner", false) === true || !!(window.Gate && window.Gate.isOwner()); }
+// La clé d'IA personnelle ne sert qu'au propriétaire : les membres passent par le serveur, sans rien coller.
+{ const kb = document.getElementById("aiKeyBox"); if (kb && !isOwner() && !store.get("aiKey", "")) kb.hidden = true; }
 async function ownerCode(code) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("owner:" + String(code || "").trim()));
   const h = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -820,7 +822,7 @@ async function loadShared() {
     const ctl = new AbortController(); setTimeout(() => ctl.abort(), 4000);
     const r = await fetch(`${AVIS.url}/rest/v1/ajouts?select=place,created_at&order=created_at.asc&limit=5000`, { headers: sbHead(), signal: ctl.signal });
     if (!r.ok) throw new Error(r.status);
-    const rows = (await r.json()).map((x) => x.place).filter((p) => p && p.id && p.name);
+    const rows = (await r.json()).map((x) => cleanPlace(x.place)).filter(Boolean);
     store.set("sharedCache", rows);
     mergeShared(rows);
   } catch { mergeShared(store.get("sharedCache", [])); }
@@ -829,8 +831,9 @@ function mergeShared(rows) {
   const hide = new Set(store.get("masques", []));
   S.base = S.base.filter((p) => !hide.has(p.id));
   const have = new Map(S.base.map((p) => [p.id, p]));
-  for (const p of rows) {
-    if (hide.has(p.id)) continue;
+  for (const raw of rows) {
+    const p = cleanPlace(raw); // le cache peut dater d'avant ce contrôle
+    if (!p || hide.has(p.id)) continue;
     // La version enrichie par la mise en ligne garde la priorité.
     if (!have.has(p.id)) { const q = { ...p, shared: true }; S.base.push(q); have.set(p.id, q); }
   }
