@@ -123,18 +123,28 @@
   /* ---------- suppression du compte (exigée par Apple et Google) ----------
      Le compte est commun à toutes les applis : on efface d'abord les photos de toutes les applis,
      puis la fonction delete_my_account (supabase/app-stores.sql) supprime le compte et, en cascade, toutes ses données. */
+  async function wipeDir(bucket, prefix) {
+    const st = sb.storage.from(bucket);
+    for (let guard = 0; guard < 50; guard++) {
+      const { data, error } = await st.list(prefix, { limit: 1000 });
+      if (error || !data || !data.length) return;
+      const files = data.filter((f) => f.id).map((f) => prefix + "/" + f.name);
+      for (const d of data.filter((f) => !f.id)) await wipeDir(bucket, prefix + "/" + d.name);
+      if (!files.length) return;
+      const { error: rmErr } = await st.remove(files);
+      if (rmErr) return;
+    }
+  }
   async function deleteAccount(clearLocal) {
     if (!user) throw new Error("Pas connecté");
-    const st = sb.storage.from("fichiers");
-    const { data: dirs } = await st.list(user.id, { limit: 1000 });
-    for (const d of dirs || []) {
-      for (;;) {
-        const { data: files, error } = await st.list(user.id + "/" + d.name, { limit: 1000 });
-        if (error || !files || !files.length) break;
-        const { error: rmErr } = await st.remove(files.map((f) => user.id + "/" + d.name + "/" + f.name));
-        if (rmErr) break;
-      }
-    }
+    // tous les fichiers, y compris ceux rangés directement à la racine (documents Jobello) et les partages Mijonote
+    await wipeDir("fichiers", user.id);
+    await wipeDir("mj-public", user.id);
+    await wipeDir("mj-envois", user.id);
+    try {
+      const { data: fams } = await sb.from("mj_membres").select("famille").eq("membre", user.id);
+      for (const f of fams || []) await wipeDir("mj-famille", f.famille + "/" + user.id);
+    } catch (e) {}
     const { error } = await sb.rpc("delete_my_account");
     if (error) throw new Error(/function|schema cache/i.test(error.message) ? "La suppression n'est pas encore installée sur le serveur." : error.message);
     try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}

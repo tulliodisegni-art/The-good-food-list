@@ -56,17 +56,22 @@
     try {
       const { data, error } = await sb.auth.signInWithPassword({ email: $("mail").value.trim(), password: $("pass").value });
       if (error || !data.user) throw new Error(/invalid/i.test((error && error.message) || "") ? "E-mail ou mot de passe incorrect." : "Connexion impossible, réessayez.");
-      const uid = data.user.id, st = sb.storage.from("fichiers");
-      say("Suppression des photos…", true);
-      const { data: dirs } = await st.list(uid, { limit: 1000 });
-      for (const d of dirs || []) {
-        for (;;) {
-          const { data: files, error: le } = await st.list(uid + "/" + d.name, { limit: 1000 });
-          if (le || !files || !files.length) break;
-          const { error: re } = await st.remove(files.map((f) => uid + "/" + d.name + "/" + f.name));
-          if (re) break;
+      const uid = data.user.id;
+      say("Suppression des photos et documents…", true);
+      const wipeDir = async (bucket, prefix) => {
+        const st = sb.storage.from(bucket);
+        for (let g = 0; g < 50; g++) {
+          const { data: l, error: le } = await st.list(prefix, { limit: 1000 });
+          if (le || !l || !l.length) return;
+          const files = l.filter((f) => f.id).map((f) => prefix + "/" + f.name);
+          for (const d of l.filter((f) => !f.id)) await wipeDir(bucket, prefix + "/" + d.name);
+          if (!files.length) return;
+          const { error: re } = await st.remove(files);
+          if (re) return;
         }
-      }
+      };
+      await wipeDir("fichiers", uid); await wipeDir("mj-public", uid); await wipeDir("mj-envois", uid);
+      try { const { data: fams } = await sb.from("mj_membres").select("famille").eq("membre", uid); for (const f of fams || []) await wipeDir("mj-famille", f.famille + "/" + uid); } catch (x) {}
       say("Suppression du compte…", true);
       const { error: de } = await sb.rpc("delete_my_account");
       if (de) throw new Error("La suppression a échoué. Écrivez-nous à contact@officinadisegni.fr.");
