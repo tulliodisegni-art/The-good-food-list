@@ -41,6 +41,35 @@ const arrLabel = (n) => (n === 1 ? "1er" : `${n}e`);
 const arrHtml = (n) => (n === 1 ? "1<sup>er</sup>" : `${n}<sup>e</sup>`);
 const street = (a) => String(a || "").replace(/,?\s*750\d\d\s*Paris\s*$/i, "");
 const enc = encodeURIComponent;
+// Adresses venues d'ailleurs (publiées pour tous, adresses des amis) : n'importe qui peut en écrire.
+// On ne garde que des liens web, des nombres là où il faut des nombres et du texte simple, pour qu'une
+// fiche piégée ne puisse ni lancer de code au toucher d'un lien, ni glisser du HTML dans la liste.
+const URL_KEYS = ["menu", "booking", "website", "source", "photo", "closedSrc", "gmaps"];
+const NUM_KEYS = { arr: [1, 20, true], price: [1, 4, true], gRating: [0, 5, false], lat: [-90, 90, false], lng: [-180, 180, false], rating: [0, 5, true] };
+function cleanPlace(p) {
+  if (!p || typeof p !== "object") return null;
+  const out = {};
+  for (const [k, v] of Object.entries(p)) {
+    if (URL_KEYS.includes(k)) { if (typeof v === "string" && /^https?:\/\/[^\s"'<>]+$/i.test(v.trim())) out[k] = v.trim(); continue; }
+    if (k in NUM_KEYS) {
+      const [lo, hi, int] = NUM_KEYS[k], n = Number(v);
+      if (v !== null && v !== "" && Number.isFinite(n) && n >= lo && n <= hi) out[k] = int ? Math.round(n) : n;
+      continue;
+    }
+    if (k === "phone") { if (typeof v === "string") { const t = v.replace(/[^\d+ ().-]/g, "").slice(0, 30); if (t) out[k] = t; } continue; }
+    if (k === "oh") { if (Array.isArray(v) && v.length === 7) out[k] = v.map((x) => String(x ?? "").replace(/[^\d:,-]/g, "").slice(0, 60)); continue; }
+    if (typeof v === "boolean") out[k] = v;
+    else if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
+    else if (typeof v === "string") out[k] = v.slice(0, 2000);
+  }
+  return out.id && out.name ? out : null;
+}
+window.gfCleanPlace = cleanPlace;
+// Dernier filet : un lien qui n'est ni web, ni téléphone, ni e-mail ne s'ouvre jamais (ex. « javascript: »).
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest("a[href]");
+  if (a && !/^(https?|tel|mailto|sms|maps|comgooglemaps|waze|citymapper|uber|instagram):$/i.test(a.protocol)) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
 const uid = () => "u-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 const CAT_GROUPS = [

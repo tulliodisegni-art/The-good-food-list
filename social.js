@@ -52,8 +52,10 @@
     for (const r of SO.rows) {
       if (r.owner === meId() || !r.data || (window.Moderation && window.Moderation.isHidden("adresse", r.id))) continue;
       let p = by.get(r.id);
-      if (!p && r.data.place && r.data.place.name) { p = { ...r.data.place, id: r.id, fromFriend: r.owner, tested: false, rating: 0, want: false, mine: false, friends: [] }; places.push(p); by.set(r.id, p); }
-      if (p) p.friends.push({ uid: r.owner, tested: !!r.data.tested, rating: r.data.rating || 0, added: !!r.data.place });
+      const fp = r.data.place && window.gfCleanPlace ? window.gfCleanPlace({ ...r.data.place, id: String(r.id) }) : null;
+      if (!p && fp) { p = { ...fp, id: r.id, fromFriend: r.owner, tested: false, rating: 0, want: false, mine: false, friends: [] }; places.push(p); by.set(r.id, p); }
+      const fr = Math.round(Number(r.data.rating) || 0);
+      if (p) p.friends.push({ uid: r.owner, tested: !!r.data.tested, rating: fr >= 0 && fr <= 5 ? fr : 0, added: !!r.data.place });
     }
   }
   function match(p) {
