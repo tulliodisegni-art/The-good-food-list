@@ -285,6 +285,7 @@ main { max-width: 760px; margin: 0 auto; padding-bottom: calc(var(--tabs-h) + en
 .gal-dots i.on { background: #fff; transform: scale(1.25); }
 .gal-count { position: absolute; right: 12px; bottom: 12px; z-index: 2; font: 600 12px/1 system-ui, sans-serif; color: #fff; background: rgba(0,0,0,.45); padding: 5px 8px; border-radius: 999px; pointer-events: none; }
 .gal-count b { font-weight: 600; }
+.gal-credit { position: absolute; left: 12px; top: 14px; z-index: 2; max-width: 44%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 11px/1 system-ui, sans-serif; color: #fff; background: rgba(0,0,0,.45); padding: 5px 8px; border-radius: 999px; text-decoration: none; }
 /* Barre du haut collée : poignée et croix restent visibles quand on fait défiler la fiche. */
 .sheet-top { position: sticky; top: 0; height: 0; z-index: 3; }
 .grab { position: absolute; top: 8px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: rgba(255,255,255,.8); box-shadow: 0 0 4px rgba(0,0,0,.25); }
