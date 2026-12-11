@@ -165,10 +165,10 @@ const CHECK_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" c
 function checkBtn(p) {
   return `<button class="check ${p.tested ? "on" : ""}" data-check="${esc(p.id)}" aria-pressed="${!!p.tested}" aria-label="${p.tested ? "Déjà testé" : "Marquer comme testé"}">${CHECK_SVG}</button>`;
 }
-// Vignette : photo du lieu, sinon son initiale sur la couleur de son type.
+// Vignette : l'initiale du lieu sur la couleur de son type (photo seulement si SITE_PHOTOS).
 function thumbHtml(p, cls = "rthumb") {
   const ini = esc(p.name.replace(/^(le|la|les|l'|the)\s*/i, "").charAt(0).toUpperCase());
-  return `<span class="${cls}" style="--hc:${catVar(p.cat)}"><span>${ini}</span>${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span>`;
+  return `<span class="${cls}" style="--hc:${catVar(p.cat)}"><span>${ini}</span>${SITE_PHOTOS && p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span>`;
 }
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.4 0 5.6 3.3 4.5 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg>';
 function rowHtml(p, meta) {
@@ -451,17 +451,22 @@ function linkFor(p) {
   };
 }
 
-// ---------- Photos de la fiche (galerie à faire défiler) ----------
-// data/photos.json : { id: [adresses des photos prises sur le site du lieu, vérifiées à l'œil] }, chargé à part
-// pour ne pas alourdir la liste.
+// ---------- Photos de la fiche ----------
+// Droits d'auteur : les photos reprises des sites des lieux, de Google Maps, TripAdvisor… ne sont plus affichées
+// (data/photos.json et le champ « photo » restent dans les données mais ne sont plus montrés).
+// Les fiches gardent leur en-tête coloré avec l'initiale du lieu. Pour remettre des photos : seulement celles
+// prises par nous ou fournies par le lieu avec son accord écrit, puis passer SITE_PHOTOS à true.
+const SITE_PHOTOS = false;
 let GAL = {};
 function loadGallery() {
+  if (!SITE_PHOTOS) return Promise.resolve();
   return fetch("data/photos.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).then((g) => {
     GAL = g || {};
     if (current && !$("#sheet").hidden && (GAL[current.id] || []).length) openSheet(current.id, true);
   }).catch(() => {});
 }
 function photosOf(p) {
+  if (!SITE_PHOTOS) return [];
   const seen = new Set(), out = [];
   for (const u of [p.photo, ...(GAL[p.id] || [])]) if (u && !seen.has(u) && storePhotoOk(u)) { seen.add(u); out.push(u); }
   return out;
@@ -621,7 +626,7 @@ function openSheet(id, keepScroll) {
           ${editField("menu", "Lien du menu", "url", p.menu, "https://…")}
           ${editField("website", "Site web", "url", p.website, "https://…")}
           ${editField("hours", "Horaires", "text", p.hours, "Mar–Sam 12h–14h30, 19h–23h")}
-          ${editField("photo", "Lien d'une photo", "url", p.photo, "https://…/photo.jpg")}
+          ${SITE_PHOTOS ? editField("photo", "Lien d'une photo", "url", p.photo, "https://…/photo.jpg") : ""}
           ${editField("instagram", "Compte Instagram", "text", p.instagram, "@nomdurestaurant")}
           ${editField("source", "Lien d'une publication", "url", p.source, "https://www.instagram.com/reel/…")}
           <div class="row-actions"><button class="btn primary" type="submit">Enregistrer</button><button class="btn ghost" type="button" data-canceledit>Annuler</button></div>
@@ -1555,7 +1560,7 @@ Réponds uniquement avec un objet JSON : {"address": "", "phone": "", "website":
   if (!p.booking && url(r.booking)) add.booking = r.booking.trim();
   if (!p.booking && !add.booking && ["telephone", "sans"].includes(r.resa)) add.resa = r.resa;
   if (want.includes("summary") && String(r.summary || "").length > 20 && r.summary.length < 400) add.summary = r.summary.trim();
-  if (want.includes("photo") && await imgOk(r.photo)) add.photo = r.photo.trim();
+  if (SITE_PHOTOS && want.includes("photo") && await imgOk(r.photo)) add.photo = r.photo.trim();
   // Rien trouvé : on l'écrit sur la fiche (« pas de numéro », « pas d'Instagram »…).
   const got = Object.keys(add).filter((k) => k !== "resa");
   const custom = all();
