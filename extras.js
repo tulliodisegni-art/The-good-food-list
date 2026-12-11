@@ -837,6 +837,8 @@ function mergeShared(rows) {
   // Appli des stores : pas de photos reprises de Google Maps, TripAdvisor, Time Out ou Wolt (voir storePhotoOk),
   // et pour les membres, seules les adresses partagées validées par le propriétaire (« valide » dans modifs.json).
   if (window.GF_NATIVE) for (const p of S.base) if (p.photo && !storePhotoOk(p.photo)) delete p.photo;
+  // Photos des sites des lieux plus affichées (droits d'auteur, voir SITE_PHOTOS dans app.js).
+  if (!SITE_PHOTOS) for (const p of S.base) delete p.photo;
   if (window.gfStoreMember && window.gfStoreMember()) { S.base = S.base.filter((p) => !p.shared || p.valide); rows = []; }
   const hide = new Set(store.get("masques", []));
   S.base = S.base.filter((p) => !hide.has(p.id));
