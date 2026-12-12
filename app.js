@@ -463,7 +463,7 @@ function loadGallery() {
 }
 function photosOf(p) {
   const seen = new Set(), out = [];
-  for (const u of [p.photo, ...(window.Social && window.Social.extraPhotos ? window.Social.extraPhotos(p) : []), ...(GAL[p.id] || [])]) if (u && !seen.has(u) && storePhotoOk(u)) { seen.add(u); out.push(u); }
+  for (const u of [p.photo, ...(window.Social && window.Social.extraPhotos ? window.Social.extraPhotos(p) : []), ...(GAL[p.id] || [])]) if (u && !seen.has(u) && (storePhotoOk(u) || (window.Social && window.Social.photoConsent && window.Social.photoConsent(p.id)))) { seen.add(u); out.push(u); }
   return out;
 }
 function heroHtml(p, plaque) {

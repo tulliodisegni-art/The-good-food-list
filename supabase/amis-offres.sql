@@ -70,3 +70,23 @@ drop policy if exists "retirer une offre" on public.gf_offers;
 create policy "retirer une offre" on public.gf_offers for delete to authenticated using (author = auth.uid() or public.gf_is_owner());
 revoke all on public.gf_offers from anon;
 grant select, insert, delete on public.gf_offers to authenticated;
+
+-- 4. Accord du resto pour afficher les photos de sa fiche (photos trouvées sur internet : Google Maps, TripAdvisor, son site…).
+--    Sans cet accord, l'appli des stores les masque. Seul un resto validé pour cette fiche (ou le propriétaire) peut le donner.
+create table if not exists public.gf_photo_consent (
+  place_id text primary key,
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  created_at timestamptz not null default now()
+);
+alter table public.gf_photo_consent enable row level security;
+drop policy if exists "accords lisibles" on public.gf_photo_consent;
+create policy "accords lisibles" on public.gf_photo_consent for select to authenticated using (true);
+drop policy if exists "donner son accord" on public.gf_photo_consent;
+create policy "donner son accord" on public.gf_photo_consent for insert to authenticated with check (
+  user_id = auth.uid() and (public.gf_is_owner() or exists (
+    select 1 from public.gf_venue_claims c where c.place_id = gf_photo_consent.place_id and c.user_id = auth.uid() and c.status = 'approved')));
+drop policy if exists "retirer son accord" on public.gf_photo_consent;
+create policy "retirer son accord" on public.gf_photo_consent for delete to authenticated using (user_id = auth.uid() or public.gf_is_owner() or exists (
+    select 1 from public.gf_venue_claims c where c.place_id = gf_photo_consent.place_id and c.user_id = auth.uid() and c.status = 'approved'));
+revoke all on public.gf_photo_consent from anon;
+grant select, insert, delete on public.gf_photo_consent to authenticated;

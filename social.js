@@ -173,7 +173,7 @@
   /* =====================================================================
      Fiches : photos des amis, bons plans des amis, offres des restos (Espace resto)
      ===================================================================== */
-  SO.offers = []; SO.claims = []; SO.allClaims = [];
+  SO.offers = []; SO.claims = []; SO.allClaims = []; SO.consent = new Set();
   const BUCKET = "gf-photos";
   const photoUrl = (path) => { try { return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl; } catch (e) { return ""; } };
   const okPath = (x) => typeof x === "string" && /^[0-9a-f-]{36}\/[\w.-]{6,80}\.(jpe?g|webp|png)$/i.test(x);
@@ -184,15 +184,17 @@
   const isOwner = () => !!(SO.me && SO.me.is_owner);
   async function loadExtras() {
     const me = meId(); if (!me) return;
-    const [o, c] = await Promise.all([
+    const [o, c, k] = await Promise.all([
       sb.from("gf_offers").select("id,place_id,place_name,author,text,until,photo,created_at").order("created_at", { ascending: false }).limit(500),
       sb.from("gf_venue_claims").select("*").order("created_at", { ascending: false }).limit(200),
+      sb.from("gf_photo_consent").select("place_id").limit(5000),
     ]);
+    if (!k.error) { SO.consent = new Set((k.data || []).map((x) => x.place_id)); try { localStorage.setItem("gfl.photoConsent", JSON.stringify([...SO.consent])); } catch (e) {} }
     if (!o.error) SO.offers = (o.data || []).filter((x) => live(x.until) && !(window.Moderation && window.Moderation.isHidden("offre", x.id)));
     if (!c.error) { SO.allClaims = c.data || []; SO.claims = SO.allClaims.filter((x) => x.user_id === me); }
     try { localStorage.setItem("gfl.offersCache", JSON.stringify(SO.offers)); } catch (e) {}
   }
-  try { SO.offers = JSON.parse(localStorage.getItem("gfl.offersCache") || "[]"); } catch (e) {}
+  try { SO.offers = JSON.parse(localStorage.getItem("gfl.offersCache") || "[]"); SO.consent = new Set(JSON.parse(localStorage.getItem("gfl.photoConsent") || "[]")); } catch (e) {}
   const ownerClaims = () => (isOwner() ? SO.allClaims.filter((c) => c.status === "pending") : []);
   const myClaim = (pid) => SO.claims.find((c) => c.place_id === pid);
   const offersFor = (pid) => SO.offers.filter((o) => o.place_id === pid);
@@ -214,7 +216,9 @@
     if (error) throw new Error(/bucket|not found/i.test(error.message) ? "Les photos s'activeront dès que la base sera mise à jour." : "Photo non envoyée, réessaie avec du réseau.");
     return path;
   }
-  function pickPhoto(cb) {
+  function pickPhoto(cb, who) {
+    const ok = confirm(who === "resto" ? "Tu confirmes que cette photo appartient à ton restaurant et autorises Cozy Spots à l'afficher sur ta fiche ?" : "Tu confirmes avoir pris cette photo toi-même ? Elle sera visible par tes amis sur la fiche, et tu pourras la retirer quand tu veux.");
+    if (!ok) return;
     const i = document.createElement("input"); i.type = "file"; i.accept = "image/*";
     i.onchange = async () => { const f = i.files && i.files[0]; if (!f) return; toast("Envoi de la photo…"); try { await cb(await upload(f)); } catch (x) { toast(x.message || "Photo non envoyée"); } };
     i.click();
@@ -250,7 +254,9 @@
       ${mine.length || theirs.length ? `<div class="fr-photos">${mine.map((path) => `<figure><img src="${h(photoUrl(path))}" alt="" loading="lazy"><figcaption>Moi <button class="linkish" data-photo-del="${h(path)}">retirer</button></figcaption></figure>`).join("")}${theirs.map((x) => `<figure><img src="${h(photoUrl(x.path))}" alt="" loading="lazy"><figcaption>${h(nameOf(x.uid))} ${rep("photo", x.path, `Photo de ${nameOf(x.uid)}`, x.uid)}</figcaption></figure>`).join("")}</div>` : `<p class="muted small">Ajoute une photo prise sur place : tes amis la verront sur la fiche.</p>`}
       <button class="btn small" data-photo-add>+ Ajouter une photo</button>
       <label class="share-comment"><input type="checkbox" data-share-comment ${e.shareComment ? "checked" : ""}> Mes amis voient mon commentaire</label>
-      <div class="resto-zone">${claim && claim.status === "approved" ? `<h4>Espace resto</h4><form class="edit-info" data-offer-form><label>Ton offre ou ton bon plan</label><textarea name="t" rows="2" maxlength="300" required placeholder="Ex. -20 % sur l'addition du lundi au jeudi midi"></textarea><label>Jusqu'au (facultatif)</label><input type="date" name="until" min="${today()}"><div class="row-actions"><button class="btn primary small" type="submit">Publier l'offre</button><button class="btn ghost small" type="button" data-offer-photo>Avec une photo</button></div></form>`
+      <div class="resto-zone">${claim && claim.status === "approved" ? `<h4>Espace resto</h4><form class="edit-info" data-offer-form><label>Ton offre ou ton bon plan</label><textarea name="t" rows="2" maxlength="300" required placeholder="Ex. -20 % sur l'addition du lundi au jeudi midi"></textarea><label>Jusqu'au (facultatif)</label><input type="date" name="until" min="${today()}"><div class="row-actions"><button class="btn primary small" type="submit">Publier l'offre</button><button class="btn ghost small" type="button" data-offer-photo>Avec une photo</button></div></form>
+          <label class="share-comment"><input type="checkbox" data-photo-consent ${SO.consent.has(p.id) ? "checked" : ""}> J'autorise Cozy Spots à afficher les photos de ma fiche (celles trouvées sur internet : Google Maps, notre site…)</label>`
+        : isOwner() ? `<label class="share-comment"><input type="checkbox" data-photo-consent ${SO.consent.has(p.id) ? "checked" : ""}> Le resto a donné son accord pour ses photos (par écrit)</label><button class="linkish small" data-claim>C'est ton restaurant ? Publie tes offres ici</button>`
         : claim ? `<p class="muted small">Espace resto : ta demande pour gérer cette fiche est en cours de vérification.</p>`
         : `<button class="linkish small" data-claim>C'est ton restaurant ? Publie tes offres ici</button>`}</div>
     </section>`;
@@ -286,7 +292,16 @@
     if (error) throw new Error("Offre non publiée, réessaie.");
     await loadExtras(); toast("Offre publiée : tous les membres la voient sur la fiche"); openSheet(p.id, true);
   }
-  document.addEventListener("change", (e) => {
+  document.addEventListener("change", async (e) => {
+    if (e.target.matches("[data-photo-consent]") && current) {
+      const pid = current.id, on = e.target.checked;
+      const r = on ? await sb.from("gf_photo_consent").insert({ place_id: pid }) : await sb.from("gf_photo_consent").delete().eq("place_id", pid);
+      if (r.error && !/duplicate/i.test(r.error.message)) { e.target.checked = !on; toast(/does not exist|relation/i.test(r.error.message) ? "S'activera dès que la base sera mise à jour" : "Pas de connexion"); return; }
+      if (on) SO.consent.add(pid); else SO.consent.delete(pid);
+      try { localStorage.setItem("gfl.photoConsent", JSON.stringify([...SO.consent])); } catch (x) {}
+      toast(on ? "Merci ! Les photos de la fiche sont autorisées" : "Accord retiré : les photos trouvées sur internet seront masquées dans l'appli");
+      return;
+    }
     if (!e.target.matches("[data-share-comment]") || !current) return;
     setEdit(current.id, { shareComment: e.target.checked }); publish();
     toast(e.target.checked ? "Tes amis voient ton commentaire" : "Ton commentaire redevient privé");
@@ -318,7 +333,7 @@
       if (t.hasAttribute("data-deal-del")) { setEdit(p.id, { deal: null }); publish(); openSheet(p.id, true); return; }
       if (t.hasAttribute("data-claim")) { await claimFlow(p); return; }
       if (t.dataset.offerDel) { if (!confirm("Retirer cette offre ?")) return; await sb.from("gf_offers").delete().eq("id", t.dataset.offerDel); await loadExtras(); openSheet(p.id, true); return; }
-      if (t.hasAttribute("data-offer-photo")) { const form = t.closest("form"); if (!form.querySelector("[name=t]").value.trim()) { toast("Écris d'abord ton offre"); return; } pickPhoto((path) => postOffer(p, form, path)); return; }
+      if (t.hasAttribute("data-offer-photo")) { const form = t.closest("form"); if (!form.querySelector("[name=t]").value.trim()) { toast("Écris d'abord ton offre"); return; } pickPhoto((path) => postOffer(p, form, path), "resto"); return; }
     } catch (x) { toast(x.message || "Pas de connexion"); }
   });
 
@@ -473,7 +488,7 @@
   /* ---------- démarrage ---------- */
   fromCache();
   ensureButton(); updateBadge();
-  window.Social = { sheetMore, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, renderBars, sheetHtml, settingsHtml, state: SO };
+  window.Social = { photoConsent: (id) => SO.consent.has(id), sheetMore, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, renderBars, sheetHtml, settingsHtml, state: SO };
   (async () => {
     await Acc.ready;
     if (SO.me && SO.me.user_id && SO.me.user_id !== meId()) SO.me = null; // cache d'un autre compte
