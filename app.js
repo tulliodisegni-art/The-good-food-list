@@ -579,7 +579,8 @@ function openSheet(id, keepScroll) {
         </div>
         <label class="to-order"><span>À commander</span><input id="toOrder" value="${esc(p.toOrder || "")}" placeholder="la burrata, le tiramisu…" autocomplete="off" enterkeyhint="done"></label>
         <label class="sr" for="comment">Mon commentaire</label>
-        <textarea id="comment" rows="3" placeholder="Mon commentaire : plats à reprendre, ambiance, avec qui y aller…">${esc(p.comment || "")}</textarea>
+        <textarea id="comment" rows="3" placeholder="Mon commentaire : plats à reprendre, ambiance, avec qui y aller… ou touche « Dicter mon avis »"${window.AvisVocal && window.AvisVocal.hideField(p) ? " hidden" : ""}>${esc(p.comment || "")}</textarea>
+        ${window.AvisVocal ? window.AvisVocal.sheetHtml(p) : ""}
         <span class="saved" id="savedHint" hidden>Enregistré</span>
       </section>
 

@@ -261,7 +261,7 @@
         : `<button class="linkish small" data-claim>C'est ton restaurant ? Publie tes offres ici</button>`}</div>
     </section>`;
   }
-  function friendsLineComment(f) { return f.comment ? `<q>${h(f.comment.slice(0, 280))}</q>` : ""; }
+  function friendsLineComment(f) { return f.comment ? (window.AvisVocal ? window.AvisVocal.friendHtml(f.comment) : `<q>${h(f.comment.slice(0, 280))}</q>`) : ""; }
 
   /* ---------- accueil : ce que font les amis, et les offres des restos ---------- */
   function homeHtml() {
@@ -274,7 +274,7 @@
     const reqN = requests().length;
     if (!acts.length && !offs.length) return `<section class="sec"><button class="fr-cta" data-open-friends>${reqN ? `<b>${reqN} demande${reqN > 1 ? "s" : ""} d'amis</b><span>Touche pour répondre</span>` : `<b>Ajoute tes amis</b><span>Vois leurs adresses, leurs avis, leurs photos et leurs bons plans</span>`}<i>›</i></button></section>`;
     return `${offs.length ? `<section class="sec"><div class="sec-h"><h2>Offres des restos</h2></div><div class="rail">${offs.map((o) => { const p = byId.get(o.place_id); return `<button class="offer-tile" data-gf-id="${h(p.id)}"><span class="offer-badge">Offre</span><b>${h(p.name)}</b><span>${h(o.text.slice(0, 90))}</span>${o.until ? `<small>jusqu'au ${h(frDate(o.until))}</small>` : ""}</button>`; }).join("")}</div></section>` : ""}
-    ${acts.length ? `<section class="sec"><div class="sec-h"><h2>Chez tes amis</h2><button class="all" data-open-friends>${reqN ? `${reqN} demande${reqN > 1 ? "s" : ""} ›` : "Mes amis ›"}</button></div><div class="fr-feed">${acts.map((r) => { const p = byId.get(r.id), [v, st] = verb(r.data); return `<button class="fr-act-row" data-gf-id="${h(p.id)}">${avatar(r.owner)}<span><b>${h(nameOf(r.owner))}</b> ${v} <b>${h(p.name)}</b>${st}${r.data.comment ? `<q>${h(String(r.data.comment).slice(0, 90))}</q>` : ""}${r.data.deal && live(r.data.deal.until) ? `<em>Bon plan : ${h(String(r.data.deal.t).slice(0, 80))}</em>` : ""}</span></button>`; }).join("")}</div></section>` : ""}`;
+    ${acts.length ? `<section class="sec"><div class="sec-h"><h2>Chez tes amis</h2><button class="all" data-open-friends>${reqN ? `${reqN} demande${reqN > 1 ? "s" : ""} ›` : "Mes amis ›"}</button></div><div class="fr-feed">${acts.map((r) => { const p = byId.get(r.id), [v, st] = verb(r.data); return `<button class="fr-act-row" data-gf-id="${h(p.id)}">${avatar(r.owner)}<span><b>${h(nameOf(r.owner))}</b> ${v} <b>${h(p.name)}</b>${st}${r.data.comment ? `<q>${h((window.AvisVocal ? window.AvisVocal.oneLine(r.data.comment) : String(r.data.comment)).slice(0, 90))}</q>` : ""}${r.data.deal && live(r.data.deal.until) ? `<em>Bon plan : ${h(String(r.data.deal.t).slice(0, 80))}</em>` : ""}</span></button>`; }).join("")}</div></section>` : ""}`;
   }
 
   /* ---------- clics de la fiche ---------- */
