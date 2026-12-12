@@ -350,7 +350,6 @@
     const me = SO.me, req = requests(), ids = accepted();
     const pend = SO.follows.filter((f) => f.follower === meId() && f.status === "pending");
     const followers = SO.follows.filter((f) => f.followee === meId() && f.status === "accepted");
-    const iFollow = (u) => SO.follows.some((g) => g.follower === meId() && g.followee === u);
     const block = (u) => (window.Moderation && u !== SO.ownerId ? window.Moderation.blockBtn(u, nameOf(u)) : "");
     if (!Acc.user) return `<section class="block" data-social><p class="muted small">Connecte-toi pour retrouver tes amis.</p></section>`;
     return `<div data-social>
@@ -368,11 +367,21 @@
         <input id="socialFollow" type="search" placeholder="Pseudo ou prénom" autocapitalize="off" autocomplete="off" enterkeyhint="search">
         <ul class="social-list" id="socialFound"></ul>
       </section>
-      <section class="block"><h3>Je suis <small class="muted">${ids.length}</small></h3>
-        <ul class="social-list">${ids.map((u) => `<li>${avatar(u)}<span class="fr-name">${h(nameOf(u))}<small class="muted">${u === SO.ownerId ? "liste de base" : countOf(u) + " adresse" + (countOf(u) > 1 ? "s" : "")}</small></span><span class="fr-act"><button class="btn small" data-social-see="${u}">Ses adresses</button>${u === SO.ownerId ? "" : `<button class="btn ghost small" data-social-unfollow="${u}">Ne plus suivre</button>${block(u)}`}</span></li>`).join("")}
-        ${pend.map((f) => `<li>${avatar(f.followee)}<span class="fr-name">${h(nameOf(f.followee))}<small class="muted">en attente de son accord</small></span><span class="fr-act"><button class="linkish" data-social-unfollow="${f.followee}">annuler</button></span></li>`).join("")}</ul>
-      </section>
-      ${followers.length ? `<section class="block"><h3>Me suivent <small class="muted">${followers.length}</small></h3><ul class="social-list">${followers.map((f) => `<li>${avatar(f.follower)}<span class="fr-name">${h(nameOf(f.follower))}</span><span class="fr-act">${iFollow(f.follower) ? "" : `<button class="btn small" data-social-followback="${f.follower}">Suivre aussi</button>`}<button class="btn ghost small" data-social-remove="${f.follower}">Retirer</button>${block(f.follower)}</span></li>`).join("")}</ul></section>` : ""}
+      ${(() => {
+        /* Chaque personne n'apparaît qu'une fois : amis (on se suit tous les deux), je suis, me suivent. */
+        const fol = new Set(followers.map((f) => f.follower)), sent = new Set(pend.map((f) => f.followee));
+        const mutual = ids.filter((u) => fol.has(u)), onlyMe = ids.filter((u) => !fol.has(u)), onlyThem = [...fol].filter((u) => !ids.includes(u));
+        const sub = (u) => (u === SO.ownerId ? "liste de base" : countOf(u) + " adresse" + (countOf(u) > 1 ? "s" : ""));
+        const row = (u, extra, acts) => `<li>${avatar(u)}<span class="fr-name">${h(nameOf(u))}<small class="muted">${extra}</small></span><span class="fr-act">${acts}</span></li>`;
+        const see = (u) => `<button class="btn small" data-social-see="${u}">Ses adresses</button>`;
+        const sec = (title, n, body, hint) => (n ? `<section class="block"><h3>${title} <small class="muted">${n}</small></h3>${hint ? `<p class="muted small">${hint}</p>` : ""}<ul class="social-list">${body}</ul></section>` : "");
+        return sec("Amis", mutual.length, mutual.map((u) => row(u, sub(u), see(u) + (u === SO.ownerId ? "" : `<button class="btn ghost small" data-social-unfollow="${u}">Ne plus suivre</button>${block(u)}`))).join(""), "Vous vous suivez : chacun voit les adresses de l'autre.")
+          + sec("Je suis", onlyMe.length + [...sent].filter((u) => !fol.has(u)).length,
+            onlyMe.map((u) => row(u, sub(u), see(u) + (u === SO.ownerId ? "" : `<button class="btn ghost small" data-social-unfollow="${u}">Ne plus suivre</button>${block(u)}`))).join("")
+            + pend.filter((f) => !fol.has(f.followee)).map((f) => row(f.followee, "demande envoyée, en attente de son accord", `<button class="linkish" data-social-unfollow="${f.followee}">annuler</button>`)).join(""), "Tu vois leurs adresses, eux ne te suivent pas.")
+          + sec("Me suivent", onlyThem.length, onlyThem.map((u) => row(u, sent.has(u) ? "ta demande pour le suivre est envoyée" : "voit tes adresses",
+            (sent.has(u) ? "" : `<button class="btn primary small" data-social-followback="${u}">Suivre aussi</button>`) + `<button class="btn ghost small" data-social-remove="${u}">Retirer</button>${block(u)}`)).join(""), "Ils voient tes adresses. Suis-les aussi pour voir les leurs.");
+      })()}
       <p class="muted small fr-note">Tes amis voient les adresses que tu as ajoutées et celles que tu as testées, avec ta note. Tes commentaires et tes envies restent privés, et tu peux masquer une adresse depuis sa fiche.</p>
     </div>`;
   }
@@ -476,10 +485,10 @@
       if (t.hasAttribute("data-social-follow")) { const i = document.getElementById("socialFollow"); const p = await follow(i.value); toast(`Demande envoyée à ${p.name || "@" + p.handle}`); return; }
       if (t.dataset.socialSee) { closeSheet(); if (typeof gfOpen === "function") { if (location.hash && location.hash !== "#accueil") location.hash = "accueil"; gfOpen({ who: t.dataset.socialSee }); } return; }
       if (t.dataset.socialFollowid) { t.disabled = true; const p = await follow(t.dataset.socialFollowid); toast(`Demande envoyée à ${p.name || "@" + p.handle}`); return; }
-      if (t.dataset.socialOk) { const uid = t.dataset.socialOk; await answer(uid, true); let back = false; if (t.dataset.also && !SO.follows.some((g) => g.follower === meId() && g.followee === uid)) { const pr = SO.profiles.get(uid); if (pr) try { await follow(pr.handle); back = true; } catch (x) {} } toast(back ? `${nameOf(uid)} te suit, et ta demande pour le suivre lui est envoyée` : "Demande acceptée"); return; }
+      if (t.dataset.socialOk) { const uid = t.dataset.socialOk; await answer(uid, true); let back = false; if (t.dataset.also && !SO.follows.some((g) => g.follower === meId() && g.followee === uid)) { const pr = SO.profiles.get(uid); if (pr) try { await follow(pr.handle); back = true; } catch (x) {} } toast(back ? `Vous êtes amis avec ${nameOf(uid)}` : "Demande acceptée"); return; }
       if (t.dataset.socialNo) { await answer(t.dataset.socialNo, false); return; }
       if (t.dataset.socialUnfollow) { await unfollow(t.dataset.socialUnfollow); return; }
-      if (t.dataset.socialFollowback) { const pr = SO.profiles.get(t.dataset.socialFollowback); if (!pr) return; await follow(pr.handle); toast(`Demande envoyée à ${pr.name || "@" + pr.handle} : sa carte apparaîtra dès son accord`); return; }
+      if (t.dataset.socialFollowback) { const pr = SO.profiles.get(t.dataset.socialFollowback); if (!pr) return; await follow(pr.handle); toast(SO.follows.some((g) => g.follower === meId() && g.followee === pr.user_id && g.status === "accepted") ? `Vous êtes amis avec ${pr.name || "@" + pr.handle}` : `Demande envoyée à ${pr.name || "@" + pr.handle}`); return; }
       if (t.dataset.socialRemove) { await removeFollower(t.dataset.socialRemove); return; }
       if (t.dataset.socialLink) { const url = t.dataset.socialLink, text = "Suis-moi sur Cozy Spots pour voir mes adresses :"; try { if (navigator.share) { await navigator.share({ title: "Mon profil", text, url }); return; } } catch (x) { if (x && x.name === "AbortError") return; } try { await navigator.clipboard.writeText(text + " " + url); toast("Lien copié"); } catch (x) { prompt("Lien de ton profil", url); } return; }
     } catch (x) { if (quick) quick.hidden = false; toast(x.message || "Pas de connexion"); }
