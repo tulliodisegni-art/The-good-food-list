@@ -15998,8 +15998,6 @@
   "summary": "Un concept original imaginé par le chef Julien Duboué, célèbre pour son énorme buffet de brunch à volonté généreux et gourmand dans une ambiance animée.",
   "ohTry": "2026-12-12",
   "menuSrc": "google",
-  "photo": "https://static.wixstatic.com/media/b40850_c67e39920d974a67b6bfa72b27b9c331~mv2_d_3360_2240_s_2.jpg/v1/fill/w_1200,h_900,al_c,q_80,enc_auto/photo.jpg",
-  "photoSrc": "galerie",
   "oh": [
    "12:00-14:30,19:30-22:30",
    "12:00-14:30,19:30-22:30",
@@ -16010,7 +16008,9 @@
    "12:00-15:00,19:30-22:30"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-12"
+  "ohAt": "2026-12-12",
+  "photo": "https://static.wixstatic.com/media/b40850_c67e39920d974a67b6bfa72b27b9c331~mv2_d_3360_2240_s_2.jpg/v1/fill/w_1200,h_900,al_c,q_80,enc_auto/photo.jpg",
+  "photoSrc": "galerie"
  },
  {
   "id": "paris-18-cafe-ola-s",
@@ -16731,8 +16731,6 @@
   "commonsTry": 1,
   "ohTry": "2026-12-12",
   "menuSrc": "google",
-  "photo": "https://media.disneylandparis.com/d4th/en-usd/images/HD20542_2027jul06_disney-enchanted-christmas-key-visual_3-4_tcm1861-296465.jpg?w=2400&f=webp",
-  "photoSrc": "galerie",
   "oh": [
    "09:30-23:00",
    "09:30-23:00",
@@ -16743,7 +16741,9 @@
    "09:30-23:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-12"
+  "ohAt": "2026-12-12",
+  "photo": "https://media.disneylandparis.com/d4th/en-usd/images/HD20542_2027jul06_disney-enchanted-christmas-key-visual_3-4_tcm1861-296465.jpg?w=2400&f=webp",
+  "photoSrc": "galerie"
  },
  {
   "id": "precieuses-0-activite-parc-asterix",
@@ -17118,7 +17118,7 @@
   "aiFill": 1,
   "resa": "inconnu",
   "noPhone": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "ogTry": "2|https://eclipso-entertainment.com|",
   "photo": "https://db24e3fc.delivery.rocketcdn.me/wp-content/uploads/2026/05/White-1.png",
   "menuSrc": "google"
@@ -17147,7 +17147,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google",
   "photo": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/30/23/26/14/caption.jpg?w=1200&h=1200&s=1",
   "photoSrc": "galerie"
@@ -17172,7 +17172,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google",
   "photo": "https://www.petitfute.com/medias/mag/45923/835/AdobeStock_1270827070-1024x683.jpeg",
   "photoSrc": "galerie"
@@ -17197,7 +17197,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google",
   "photo": "https://atelier-mains-dor.fr/cdn/shop/files/slide-atelier-halloween.jpg?v=1789653596&width=1100",
   "photoSrc": "galerie"
@@ -17222,7 +17222,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -17245,7 +17245,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "photo": "https://cdn.sortiraparis.com/images/80/62403/1250354-hilarious-labs-une-experience-immersive-inspiree-du-jeu-tv-lol-qui-rit-sort-a-paris.jpg",
   "photoSrc": "https://www.sortiraparis.com/loisirs/gaming/articles/329693-hilarious-labs-une-experience-immersive-inspiree-du-jeu-tv-lol-qui-rit-sort-a-paris",
   "photoManual": 1,
@@ -17271,7 +17271,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "summary": "Participez à des ateliers de peinture fluorescents et immersifs tout en profitant d'un verre dans une ambiance artistique, ludique et décontractée.",
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -17294,7 +17294,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -17318,10 +17318,21 @@
   "summary": "Plongez dans des scénarios immersifs aux décors léchés et résolvez des énigmes palpitantes en équipe dans l'un des escape games incontournables de Paris.",
   "lat": 48.87502,
   "lng": 2.352906,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google",
   "photo": "https://www.one-hour.fr/static/media/hero-mobile.e0991681.webp",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "14:00-00:00",
+   "14:00-00:00",
+   "14:00-00:00",
+   "14:00-00:00",
+   "14:00-00:00",
+   "10:00-00:00",
+   "10:00-00:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-12"
  },
  {
   "id": "precieuses-0-activite-the-jury-experience-diamants-mensonges-et-un-mort",
@@ -17343,7 +17354,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -17368,7 +17379,7 @@
   "lat": 48.844607,
   "lng": 2.396056,
   "noPhone": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -17392,7 +17403,7 @@
   "lat": 48.858819,
   "lng": 2.374178,
   "noPhone": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "ogTry": "2|https://myflowerclass.com|https://myflowerclass.com/products/atelier-my-flower-class-paris",
   "pressTry": 1,
   "menuSrc": "google"
@@ -17419,7 +17430,7 @@
   "lat": 48.854287,
   "lng": 2.356161,
   "resa": "sans",
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -17444,7 +17455,7 @@
   "lng": 2.342575,
   "resa": "inconnu",
   "noPhone": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -17469,7 +17480,7 @@
   "lng": 2.334433,
   "resa": "inconnu",
   "noPhone": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -17494,8 +17505,19 @@
   "lat": 48.859381,
   "lng": 2.347964,
   "resa": "inconnu",
-  "ohTry": "2026-11-11",
-  "menuSrc": "google"
+  "ohTry": "2026-12-12",
+  "menuSrc": "google",
+  "oh": [
+   "10:00-19:00",
+   "10:00-19:00",
+   "10:00-19:00",
+   "10:00-19:00",
+   "10:00-20:00",
+   "10:00-20:00",
+   "10:00-20:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-12"
  },
  {
   "id": "precieuses-0-stand-up-jamel-comedy-club",
@@ -17522,10 +17544,21 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RD5f2zJxXG2Mm9abJ22lcWvn3-2qWkX37vs5wtB-sgJ1KMBhhkmUhg2dGUPiTc0orlIBvTQ0h5BaY6QMLQYP4ClZK3Y195hTtrhFiAz2_nOomMgquh8Y0cishUEFgBbSZgNRFc=w1200-h900-k-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "17:00-23:00",
+   "17:00-23:00",
+   "17:00-23:00",
+   "17:00-23:00",
+   "17:00-00:00",
+   "17:00-00:00",
+   "17:00-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-12"
  },
  {
   "id": "precieuses-0-stand-up-marrakech-du-rire",
@@ -17546,7 +17579,7 @@
   "summary": "Le Marrakech du Rire est le festival international d'humour incontournable fondé par Jamel Debbouze. Il propose une ambiance festive et chaleureuse réunissant les plus grands artistes de la scène humoristique.",
   "resa": "inconnu",
   "noPhone": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google",
   "photo": "https://marrakechdurire.com/wp-content/uploads/2021/11/mdr_clip10ans-scaled.jpg",
   "photoSrc": "galerie"
@@ -17574,9 +17607,20 @@
   "photo": "https://www.panameartcafe.com/storage/files/events/emy-1920-1050-2_1783352850.jpg",
   "bookingScan": 1,
   "resa": "inconnu",
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menu": "https://menu.panameartcafe.com/menu",
-  "menuSrc": "site"
+  "menuSrc": "site",
+  "oh": [
+   "18:00-00:00",
+   "18:00-00:00",
+   "18:00-00:00",
+   "18:00-00:00",
+   "18:00-01:00",
+   "18:00-01:00",
+   "18:00-00:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-12"
  },
  {
   "id": "precieuses-0-stand-up-le-fridge",
@@ -17599,10 +17643,21 @@
   "summary": "Fondé par Kev Adams, Le Fridge Comedy Club propose une ambiance new-yorkaise branchée et intimiste. C'est l'endroit idéal pour découvrir une programmation pointue de stand-up tout en buvant un verre ou en grignotant.",
   "lat": 48.865932,
   "lng": 2.350849,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google",
   "photo": "https://lefridgecomedy.com/wp-content/uploads/2021/12/Salle-Fridge-Comedy-Club-1110x644.png",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "17:30-00:00",
+   "17:30-00:00",
+   "17:30-00:00",
+   "17:30-00:00",
+   "17:30-01:00",
+   "17:30-01:00",
+   "17:30-00:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-12"
  },
  {
   "id": "precieuses-0-soiree-l-arc",
@@ -17626,7 +17681,7 @@
   "lat": 48.873954,
   "lng": 2.29288,
   "resa": "inconnu",
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -17652,7 +17707,7 @@
   "lat": 48.876599,
   "lng": 2.297374,
   "bookingOk": 2,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -17677,7 +17732,7 @@
   "summary": "Un lieu festif spectaculaire aux accents sud-américains, réparti sur plusieurs niveaux à la décoration inspirée de l'art nouveau. L'ambiance y est vibrante et idéale pour dîner, siroter des cocktails et danser.",
   "lat": 48.852124,
   "lng": 2.372527,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -17700,7 +17755,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "photo": "https://www.matt-concierge.com/wp-content/uploads/2026/09/deflower-paris-neon-sign.webp",
   "photoSrc": "https://www.matt-concierge.com/listings/deflower-paris/",
   "photoManual": 1,
@@ -17729,7 +17784,7 @@
   "lat": 48.872071,
   "lng": 2.309136,
   "resa": "inconnu",
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -17754,7 +17809,7 @@
   "aiFill": 1,
   "summary": "Un lieu branché et décontracté du 20e arrondissement où déguster des pizzas généreuses et des cocktails créatifs dans une ambiance festive et colorée.",
   "resa": "inconnu",
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menu": "https://mamashelter.com/paris-east/#menu",
   "menuSrc": "site"
  },
@@ -17781,7 +17836,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google",
   "photo": "https://img9.digsty.com/qlfS-ax84bxVLmYyKyWLDnXWjQNqEmU-_S1qPsckWoE/rs:fill:1500:1500:1/g:fp:0.5:0.5/czM6Ly9hcm91bmR1cy82Mi8xODAyNzA3ODItZjQwNzExZWMuanBn.jpg",
   "photoSrc": "galerie"
@@ -17809,7 +17864,7 @@
   "summary": "Un cabaret-club mythique au décor baroque signé Erté, parfait pour danser jusqu'au bout de la nuit dans une atmosphère sulfureuse et secrète.",
   "resa": "inconnu",
   "institution": true,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google",
   "photo": "https://raspoutine.com/wp-content/uploads/2022/08/JCR_8796.jpg",
   "photoSrc": "galerie"
@@ -17834,7 +17889,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -17859,7 +17914,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "summary": "Un lieu chic et branché du 8e arrondissement où l'on dégute des cocktails sophistiqués dans une ambiance feutrée et festive.",
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menu": "https://www.matignon-paris.com/restaurant/menu",
   "menuSrc": "site"
  },
@@ -17885,7 +17940,7 @@
   "summary": "Un bar-club festif aux accents latino-américains proposant des cocktails originaux dans une ambiance survoltée et immersive.",
   "lat": 48.860756,
   "lng": 2.302296,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -17908,7 +17963,7 @@
   "aiFill": 1,
   "summary": "Une ambiance rétro et festive aux notes colorées pour danser et savourer des boissons thématiques dans une atmosphère joyeuse et décomplexée.",
   "resa": "inconnu",
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -17933,7 +17988,7 @@
   "lat": 48.853545,
   "lng": 2.325928,
   "resa": "inconnu",
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -17956,7 +18011,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QKQcRnjsVj0Zockl8nyGSFiXldqixWWfZsMGe4rUzwYIkfJp1fWW9BC9bfewXjtVDMU3kWPaIkyJRzoeEX_xR-9FSc8bmWtYVMYnCw6CvhbSZoE7CrR_T_1G0Fq6paFjv2DnU=w1200-h900-k-no",
   "photoSrc": "galerie"
@@ -17982,7 +18037,7 @@
   "booking": "https://www.thefork.fr/restaurant/mamacita-taqueria-r697631",
   "bookingOk": 2,
   "aiFill": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "site",
   "photo": "https://resizer.otstatic.com/v4/photos/49667208-3?width=640&height=640",
   "photoSrc": "galerie"
@@ -18006,7 +18061,7 @@
   "aiFill": 1,
   "resa": "inconnu",
   "noPhone": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -18032,7 +18087,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "photo": "https://larevuedeshotels.com/wp-content/uploads/2026/05/le-bristol-paris-facade-scaled.jpg",
   "photoSrc": "https://larevuedeshotels.com/en/le-bristol-paris-luxury-palace",
   "photoManual": 1,
@@ -18065,7 +18120,7 @@
   "summary": "Un lieu incontournable des nuits parisiennes mêlant esprit club et restaurant festif. On y vient pour savourer des plats raffinés dans une ambiance chic, électrique et branchée.",
   "lat": 48.872972,
   "lng": 2.292813,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menu": "https://www.laventurehotel.com/fr/restaurant/menu",
   "menuSrc": "site"
  },
@@ -18091,7 +18146,7 @@
   "lat": 48.879473,
   "lng": 2.284958,
   "resa": "inconnu",
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -18116,7 +18171,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -18141,7 +18196,7 @@
   "summary": "Un café-restaurant élégant et chaleureux situé à deux pas de la tour Eiffel. On y apprécie une cuisine française classique et soignée dans une ambiance conviviale et feutrée.",
   "lat": 48.854997,
   "lng": 2.305055,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menu": "https://www.cafe-de-l-alma.com/wp-content/uploads/2026/11/CARTE-FOOD-ALMA-FRANCAIS-2.11.2026.pdf",
   "menuSrc": "site"
  },
@@ -18166,7 +18221,7 @@
   "phone": "01 47 27 50 20",
   "summary": "Une ambiance de deli new-yorkais branché au cœur du 16e arrondissement. On y déguste de généreux pastrami sandwiches et des cheesecakes faits maison.",
   "resa": "sans",
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -18236,7 +18291,7 @@
   "aiFill": 1,
   "phone": "01 43 22 38 10",
   "summary": "Une adresse péruvienne festive et élégante qui propose des ceviches raffinés et des pisco sours, le tout dans un décor jungle chic.",
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -18264,7 +18319,7 @@
   "summary": "Un spectacle culinaire immersif autour d'une plaque teppanyaki où les viandes et poissons sont grillés sous vos yeux dans une ambiance intimiste.",
   "lat": 48.869026,
   "lng": 2.346769,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menu": "https://www.taigasu-teppanyaki.fr/menus-carte/",
   "menuSrc": "site"
  },
@@ -18290,7 +18345,7 @@
   "cuisine": "Italien",
   "aiFill": 1,
   "summary": "Installé dans un ancien atelier de jean-paul gaultier au décor spectaculaire, daroco propose des pizzas parfaitement croustillantes et des assiettes italiennes raffinées. L'ambiance y est branchée et vibrante, idéale pour un dîner stylé.",
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "ogTry": "2|https://daroco.com/|https://bookings.zenchef.com/results?rid=347479&lang=fr",
   "photo": "https://daroco.com/wp-content/uploads/2026/08/1W2A0930-scaled.jpg",
   "menuSrc": "google"
@@ -18356,9 +18411,18 @@
   "cuisine": "Français",
   "aiFill": 1,
   "summary": "Brasserie contemporaine au décor végétalisé spectaculaire, l'alcazar revisite les grands classiques de la cuisine française avec une touche de modernité. On y profite d'une ambiance chic, animée et festive.",
-  "ohTry": "2026-11-11",
-  "closed": 1,
-  "closedSrc": "https://www.sortiraparis.com/hotel-restaurant/restaurant/articles/288478-l-alcazar-le-celebre-brasserie-restaurant-et-bar-festif-de-saint-germain-des-pres-ferme"
+  "ohTry": "2026-12-12",
+  "oh": [
+   "12:00-14:30,19:00-00:00",
+   "12:00-14:30,19:00-00:00",
+   "12:00-14:30,19:00-00:00",
+   "12:00-14:30,19:00-00:00",
+   "12:00-14:30,19:00-01:00",
+   "12:00-14:30,19:00-01:00",
+   "12:00-14:30,19:00-00:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-12"
  },
  {
   "id": "precieuses-0-resto-shana-shabour",
@@ -18423,7 +18487,7 @@
   "aiFill": 1,
   "summary": "Un rooftop incontournable offrant une vue imprenable sur les toits de Paris dans une ambiance festive et branchée. On y vient pour siroter des cocktails signatures et partager des assiettes inspirées.",
   "resa": "inconnu",
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -18496,7 +18560,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QOgEVba_4P0SJy0aWKn1RuIZWA2j2lybmWITQYZb8rVQXQaZg0MxQmuzXmXbzUF-1zEkGoFu28x0vCK8IrbJ82E3bucHIDpScEjE2JlF0V2P_xFsuTLiZAfUpzNuRlBEHGGgUoaguVIlH4=w1200-h900-k-no",
   "photoSrc": "galerie"
@@ -18525,9 +18589,20 @@
   "summary": "Savourez l'unique et tendre faux-filet accompagné de sa fameuse sauce secrète et de frites à volonté, le tout dans une ambiance de brasserie parisienne animée et rétro.",
   "resa": "sans",
   "institution": true,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menu": "https://relaisdevenise.com/media/paris-menu.pdf",
-  "menuSrc": "site"
+  "menuSrc": "site",
+  "oh": [
+   "12:00-14:30,19:00-23:00",
+   "12:00-14:30,19:00-23:00",
+   "12:00-14:30,19:00-23:00",
+   "12:00-14:30,19:00-23:00",
+   "12:00-14:30,19:00-23:30",
+   "12:00-14:30,19:00-23:30",
+   "12:00-14:30,19:00-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-12"
  },
  {
   "id": "precieuses-0-resto-bouillon-chartier",
@@ -18552,11 +18627,22 @@
   "summary": "Dégustez des plats traditionnels français d'antan à petits prix, tels que les œufs mayonnaise ou le hachis Parmentier, au cœur d'une somptueuse salle historique au décor Belle Époque classé.",
   "resa": "inconnu",
   "institution": true,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menu": "https://www.bouillon-chartier.com/la-carte/",
   "menuSrc": "site",
   "photo": "https://lh3.googleusercontent.com/geougc/AF1QipOlq1h44IrwaT7DWM5Vi-n1MapDHv61nN0Jafoa=h400-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "11:30-00:00",
+   "11:30-00:00",
+   "11:30-00:00",
+   "11:30-00:00",
+   "11:30-00:00",
+   "11:30-00:00",
+   "11:30-00:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-12"
  },
  {
   "id": "precieuses-0-resto-miss-ko",
@@ -18581,7 +18667,7 @@
   "summary": "Découvrez une cuisine fusion aux accents asiatiques audacieux et créatifs dans un décor spectaculaire et branché imaginé par Philippe Starck.",
   "lat": 48.871024,
   "lng": 2.30062,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menu": "https://www.miss-ko.com/food",
   "menuSrc": "site"
  },
@@ -18608,7 +18694,7 @@
   "summary": "Laissez-vous tenter par des couscous et tajines faits maison riches en saveurs, servis dans un cadre chaleureux et convivial.",
   "lat": 48.848316,
   "lng": 2.354624,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -18674,7 +18760,7 @@
   "summary": "Un restaurant bistronomique engagé du Quartier Latin qui met à l'honneur une cuisine française raffinée aux notes éco-responsables. L'ambiance est intime et feutrée.",
   "lat": 48.847327,
   "lng": 2.347161,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menu": "https://latabledecolette.fr/fr/menu/nos-7-propositions",
   "menuSrc": "site"
  },
@@ -18780,7 +18866,7 @@
   "summary": "Un bistrot parisien authentique et chaleureux proposant une cuisine française traditionnelle de qualité. Idéal pour partager un verre et des plats généreux dans une ambiance conviviale.",
   "lat": 48.860147,
   "lng": 2.340163,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menu": "https://www.lecomptoirparis.fr/menus-carte/",
   "menuSrc": "site"
  },
@@ -18805,7 +18891,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -19347,7 +19433,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -19731,7 +19817,7 @@
   "summary": "Un restaurant intimiste et sophistiqué au cœur de Paris, idéal pour savourer une cuisine de marché soignée dans une ambiance feutrée et discrète.",
   "ogTry": "2|https://inavoue.com|https://www.opentable.co.uk/r/inavoue-reservations-paris?restref=173412&lang=fr-FR&ot_source=Restaurant%20website&ot_campaign=site-inavoue-com",
   "photo": "https://inavoue.com/wp-content/uploads/2024/03/signature-inavoue.png",
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "site"
  },
  {
@@ -19915,7 +20001,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -19985,7 +20071,7 @@
   "phone": "01 58 12 28 88",
   "summary": "Magnifique palace parisien offrant une cuisine raffinée dans un cadre somptueux et baigné de lumière, idéal pour un moment hors du temps.",
   "resa": "inconnu",
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menuSrc": "google"
  },
  {
@@ -20050,7 +20136,7 @@
   "aiFill": 1,
   "summary": "Un restaurant festif et élégant situé au sommet du Casino de Paris, idéal pour déguster une cuisine française raffinée dans une ambiance cabaret inspirée des Années folles.",
   "resa": "inconnu",
-  "ohTry": "2026-11-11",
+  "ohTry": "2026-12-12",
   "menu": "https://www.mistinguett.paris/menu",
   "menuSrc": "site"
  },
