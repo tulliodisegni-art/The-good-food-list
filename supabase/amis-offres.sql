@@ -90,3 +90,23 @@ create policy "retirer son accord" on public.gf_photo_consent for delete to auth
     select 1 from public.gf_venue_claims c where c.place_id = gf_photo_consent.place_id and c.user_id = auth.uid() and c.status = 'approved'));
 revoke all on public.gf_photo_consent from anon;
 grant select, insert, delete on public.gf_photo_consent to authenticated;
+
+-- 5. Suivre en retour quelqu'un qui nous suit déjà : accepté tout de suite (il a déjà choisi d'être ami).
+--    Corrige aussi les demandes restées « en attente » dans ce cas.
+create or replace function public.gf_follow_mutual() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if new.status = 'pending' and exists (select 1 from gf_follows b where b.follower = new.followee and b.followee = new.follower and b.status = 'accepted') then
+    new.status := 'accepted';
+  end if;
+  return new;
+end $$;
+revoke all on function public.gf_follow_mutual() from public, anon, authenticated;
+drop trigger if exists gf_follow_mutual on public.gf_follows;
+create trigger gf_follow_mutual before insert on public.gf_follows for each row execute function public.gf_follow_mutual();
+drop policy if exists "demander" on public.gf_follows;
+create policy "demander" on public.gf_follows for insert to authenticated with check (
+  follower = auth.uid() and not public.gf_blocked_between(auth.uid(), followee) and (status = 'pending' or exists (
+    select 1 from public.gf_follows b where b.follower = gf_follows.followee and b.followee = auth.uid() and b.status = 'accepted')));
+update public.gf_follows a set status = 'accepted'
+where a.status = 'pending' and exists (select 1 from public.gf_follows b where b.follower = a.followee and b.followee = a.follower and b.status = 'accepted');
