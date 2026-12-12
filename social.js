@@ -32,8 +32,9 @@
     SO.profiles = new Map((profs || []).map((p) => [p.user_id, p])); if (SO.me) SO.profiles.set(me, SO.me);
     SO.ownerId = (profs || []).find((p) => p.is_owner)?.user_id || null;
     const fids = accepted();
-    if (fids.length) { const { data: rows } = await sb.from("gf_shared").select("owner,id,data").in("owner", fids); SO.rows = rows || []; } else SO.rows = [];
+    if (fids.length) { const { data: rows } = await sb.from("gf_shared").select("owner,id,data,updated_at").in("owner", fids); SO.rows = rows || []; } else SO.rows = [];
     try { localStorage.setItem("gfl.socialCache", JSON.stringify({ follows: SO.follows, profiles: [...SO.profiles.values()], rows: SO.rows, ownerId: SO.ownerId, me: SO.me })); } catch (e) {}
+    try { await loadExtras(); } catch (e) {}
     SO.ready = true;
   }
   function fromCache() {
@@ -57,7 +58,9 @@
       const fp = r.data.place && window.gfCleanPlace ? window.gfCleanPlace({ ...r.data.place, id: String(r.id) }) : null;
       if (!p && fp) { p = { ...fp, id: r.id, fromFriend: r.owner, tested: false, rating: 0, want: false, mine: false, friends: [] }; places.push(p); by.set(r.id, p); }
       const fr = Math.round(Number(r.data.rating) || 0);
-      if (p) p.friends.push({ uid: r.owner, tested: !!r.data.tested, rating: fr >= 0 && fr <= 5 ? fr : 0, added: !!r.data.place });
+      if (p) p.friends.push({ uid: r.owner, tested: !!r.data.tested, rating: fr >= 0 && fr <= 5 ? fr : 0, added: !!r.data.place,
+        comment: typeof r.data.comment === "string" ? r.data.comment.slice(0, 1000) : "", deal: r.data.deal && typeof r.data.deal.t === "string" ? { t: r.data.deal.t.slice(0, 200), until: /^\d{4}-\d{2}-\d{2}$/.test(r.data.deal.until || "") ? r.data.deal.until : null } : null,
+        photos: Array.isArray(r.data.photos) ? r.data.photos.filter(okPath).slice(0, 6) : [] });
     }
   }
   function isOf(p, w) {
@@ -72,7 +75,7 @@
   }
 
   /* ---------- ce que je partage ---------- */
-  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating"];
+  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "deal", "shareComment", "toOrder"];
   let pubT = null;
   function publish() { clearTimeout(pubT); pubT = setTimeout(doPublish, 1500); }
   async function doPublish() {
@@ -83,8 +86,10 @@
     for (const p of S.places) {
       if (p.fromFriend || p.hidden) continue;
       const isCustom = custom.has(p.id), e = isCustom ? custom.get(p.id) : (ed[p.id] || {});
-      if (!isCustom && !e.tested && !e.rating) continue;
+      const ph = (e.myPhotos || []).filter(okPath), deal = e.deal && e.deal.t ? { t: String(e.deal.t).slice(0, 200), until: e.deal.until || null } : null, com = e.shareComment && e.comment ? String(e.comment).slice(0, 1000) : "";
+      if (!isCustom && !e.tested && !e.rating && !ph.length && !deal && !com) continue;
       const d = { tested: !!e.tested, rating: e.rating || 0 };
+      if (ph.length) d.photos = ph; if (deal) d.deal = deal; if (com) d.comment = com;
       if (isCustom) { const c = { ...custom.get(p.id) }; for (const k of STRIP) delete c[k]; d.place = c; }
       out[p.id] = d;
     }
@@ -158,13 +163,165 @@
   // Sur la carte, un ami choisi : seulement ses adresses que je n'ai pas.
   function mapMatch(p) { return SO.mapWho ? p.fromFriend === SO.mapWho : null; }
   function sheetHtml(p) {
-    const fr = (p.friends || []).filter((f) => f.tested || f.rating || f.added);
+    const fr = (p.friends || []).filter((f) => f.tested || f.rating || f.added || f.comment);
     const mineLine = !p.fromFriend && (p.tested || p.rating || store.get("custom", []).some((c) => c.id === p.id))
       ? `<button class="btn ghost small" data-share-toggle="${h(p.id)}">${p.hidden ? '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Masquée pour mes abonnés · la montrer' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Mes abonnés la voient · la masquer'}</button>` : "";
     if (!fr.length && !mineLine && !p.fromFriend) return "";
-    const lines = fr.map((f) => `<li><b>${h(nameOf(f.uid))}</b> ${f.added ? "l'a ajoutée" : ""}${f.tested ? (f.added ? " · " : "") + "a testé" : ""}${f.rating ? ` · ${"★".repeat(f.rating)}` : ""}</li>`).join("");
+    const lines = fr.map((f) => `<li><b>${h(nameOf(f.uid))}</b> ${f.added ? "l'a ajoutée" : ""}${f.tested ? (f.added ? " · " : "") + "a testé" : ""}${f.rating ? ` · ${"★".repeat(f.rating)}` : ""}${friendsLineComment(f)}</li>`).join("");
     return `<div class="friends-box">${p.fromFriend ? `<p class="muted small">Adresse de <b>${h(nameOf(p.fromFriend))}</b>.${window.Moderation && p.fromFriend !== SO.ownerId ? window.Moderation.blockBtn(p.fromFriend, nameOf(p.fromFriend)) : ""}</p>` : ""}${lines ? `<ul>${lines}</ul>` : ""}${mineLine}</div>`;
   }
+  /* =====================================================================
+     Fiches : photos des amis, bons plans des amis, offres des restos (Espace resto)
+     ===================================================================== */
+  SO.offers = []; SO.claims = []; SO.allClaims = [];
+  const BUCKET = "gf-photos";
+  const photoUrl = (path) => { try { return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl; } catch (e) { return ""; } };
+  const okPath = (x) => typeof x === "string" && /^[0-9a-f-]{36}\/[\w.-]{6,80}\.(jpe?g|webp|png)$/i.test(x);
+  const today = () => new Date().toISOString().slice(0, 10);
+  const live = (until) => !until || String(until) >= today();
+  const frDate = (d) => { try { return new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" }); } catch (e) { return d; } };
+  const edit = (id) => { const c = store.get("custom", []).find((x) => x.id === id); return c || store.get("edits", {})[id] || {}; };
+  const isOwner = () => !!(SO.me && SO.me.is_owner);
+  async function loadExtras() {
+    const me = meId(); if (!me) return;
+    const [o, c] = await Promise.all([
+      sb.from("gf_offers").select("id,place_id,place_name,author,text,until,photo,created_at").order("created_at", { ascending: false }).limit(500),
+      sb.from("gf_venue_claims").select("*").order("created_at", { ascending: false }).limit(200),
+    ]);
+    if (!o.error) SO.offers = (o.data || []).filter((x) => live(x.until) && !(window.Moderation && window.Moderation.isHidden("offre", x.id)));
+    if (!c.error) { SO.allClaims = c.data || []; SO.claims = SO.allClaims.filter((x) => x.user_id === me); }
+    try { localStorage.setItem("gfl.offersCache", JSON.stringify(SO.offers)); } catch (e) {}
+  }
+  try { SO.offers = JSON.parse(localStorage.getItem("gfl.offersCache") || "[]"); } catch (e) {}
+  const ownerClaims = () => (isOwner() ? SO.allClaims.filter((c) => c.status === "pending") : []);
+  const myClaim = (pid) => SO.claims.find((c) => c.place_id === pid);
+  const offersFor = (pid) => SO.offers.filter((o) => o.place_id === pid);
+
+  /* Photos : réduites sur le téléphone (1280 px, JPEG) avant l'envoi. */
+  function shrink(file) {
+    return new Promise((res, rej) => {
+      const img = new Image(), url = URL.createObjectURL(file);
+      img.onload = () => { const k = Math.min(1, 1280 / Math.max(img.width, img.height)); const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); c.toBlob((b) => (b ? res(b) : rej(new Error("Photo illisible"))), "image/jpeg", 0.82); };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("Photo illisible")); };
+      img.src = url;
+    });
+  }
+  async function upload(file) {
+    const blob = await shrink(file);
+    const rnd = Array.from(crypto.getRandomValues(new Uint8Array(12))).map((b) => b.toString(16).padStart(2, "0")).join("");
+    const path = `${meId()}/${rnd}.jpg`;
+    const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg", upsert: false });
+    if (error) throw new Error(/bucket|not found/i.test(error.message) ? "Les photos s'activeront dès que la base sera mise à jour." : "Photo non envoyée, réessaie avec du réseau.");
+    return path;
+  }
+  function pickPhoto(cb) {
+    const i = document.createElement("input"); i.type = "file"; i.accept = "image/*";
+    i.onchange = async () => { const f = i.files && i.files[0]; if (!f) return; toast("Envoi de la photo…"); try { await cb(await upload(f)); } catch (x) { toast(x.message || "Photo non envoyée"); } };
+    i.click();
+  }
+
+  /* Photos à mettre en tête de la galerie : les miennes, celles des amis, celle de l'offre du resto. Vraies photos prises sur place. */
+  function extraPhotos(p) {
+    const out = [];
+    for (const path of edit(p.id).myPhotos || []) if (okPath(path)) out.push(photoUrl(path));
+    for (const f of p.friends || []) for (const path of f.photos || []) if (okPath(path) && !(window.Moderation && window.Moderation.isHidden("photo", path))) out.push(photoUrl(path));
+    for (const o of offersFor(p.id)) if (okPath(o.photo)) out.push(photoUrl(o.photo));
+    return out;
+  }
+
+  function sheetMore(p) {
+    if (!Acc.user) return "";
+    const e = edit(p.id), fr = (p.friends || []).filter((f) => f.uid !== meId());
+    const off = offersFor(p.id), deals = fr.filter((f) => f.deal && live(f.deal.until) && !(window.Moderation && window.Moderation.isHidden("bonplan", f.uid + ":" + p.id)));
+    const mine = (e.myPhotos || []).filter(okPath), theirs = fr.flatMap((f) => (f.photos || []).filter(okPath).map((path) => ({ path, uid: f.uid }))).filter((x) => !(window.Moderation && window.Moderation.isHidden("photo", x.path)));
+    const claim = myClaim(p.id), myDeal = e.deal && live(e.deal.until) ? e.deal : null;
+    const rep = (kind, id, label, uid) => (window.Moderation ? window.Moderation.reportBtn(kind, id, label, uid, true) : "");
+    const offerHtml = (o) => `<li class="offer"><span class="offer-badge">Offre du resto</span>${okPath(o.photo) ? `<img src="${h(photoUrl(o.photo))}" alt="" loading="lazy">` : ""}<p>${h(o.text)}</p>
+      <small class="muted">${o.until ? "Jusqu'au " + h(frDate(o.until)) : "Sans date de fin"}</small>${o.author === meId() || isOwner() ? ` <button class="linkish small" data-offer-del="${h(o.id)}">Retirer</button>` : rep("offre", o.id, `Offre de ${p.name}`, o.author)}</li>`;
+    return `<section class="block social-more" data-social-more="${h(p.id)}">
+      ${off.length ? `<div class="block-head"><h3>Offres du resto</h3></div><ul class="offers">${off.map(offerHtml).join("")}</ul>` : ""}
+      <div class="block-head"><h3>Bons plans</h3></div>
+      ${deals.length ? `<ul class="deals">${deals.map((f) => `<li><b>${h(nameOf(f.uid))}</b> : ${h(f.deal.t)}${f.deal.until ? ` <small class="muted">jusqu'au ${h(frDate(f.deal.until))}</small>` : ""} ${rep("bonplan", f.uid + ":" + p.id, `Bon plan de ${nameOf(f.uid)}`, f.uid)}</li>`).join("")}</ul>` : ""}
+      ${myDeal ? `<p class="my-deal">Ton bon plan : <b>${h(myDeal.t)}</b>${myDeal.until ? ` · jusqu'au ${h(frDate(myDeal.until))}` : ""} <button class="linkish small" data-deal-del>retirer</button></p>` : ""}
+      ${!deals.length && !myDeal && !off.length ? `<p class="muted small">Pas encore de bon plan ici (menu du midi, happy hour, offre TheFork…).</p>` : ""}
+      ${myDeal ? "" : `<button class="btn small" data-deal-add>+ Ajouter un bon plan</button>`}
+      ${/thefork\./i.test(p.booking || "") ? ` <a class="btn ghost small" href="${h(typeof bookUrl === "function" ? bookUrl(p.booking) : p.booking)}" target="_blank" rel="noopener">Voir les offres TheFork</a>` : ""}
+      <div class="block-head" style="margin-top:14px"><h3>Photos des amis</h3><span class="rating-label">${mine.length + theirs.length || ""}</span></div>
+      ${mine.length || theirs.length ? `<div class="fr-photos">${mine.map((path) => `<figure><img src="${h(photoUrl(path))}" alt="" loading="lazy"><figcaption>Moi <button class="linkish" data-photo-del="${h(path)}">retirer</button></figcaption></figure>`).join("")}${theirs.map((x) => `<figure><img src="${h(photoUrl(x.path))}" alt="" loading="lazy"><figcaption>${h(nameOf(x.uid))} ${rep("photo", x.path, `Photo de ${nameOf(x.uid)}`, x.uid)}</figcaption></figure>`).join("")}</div>` : `<p class="muted small">Ajoute une photo prise sur place : tes amis la verront sur la fiche.</p>`}
+      <button class="btn small" data-photo-add>+ Ajouter une photo</button>
+      <label class="share-comment"><input type="checkbox" data-share-comment ${e.shareComment ? "checked" : ""}> Mes amis voient mon commentaire</label>
+      <div class="resto-zone">${claim && claim.status === "approved" ? `<h4>Espace resto</h4><form class="edit-info" data-offer-form><label>Ton offre ou ton bon plan</label><textarea name="t" rows="2" maxlength="300" required placeholder="Ex. -20 % sur l'addition du lundi au jeudi midi"></textarea><label>Jusqu'au (facultatif)</label><input type="date" name="until" min="${today()}"><div class="row-actions"><button class="btn primary small" type="submit">Publier l'offre</button><button class="btn ghost small" type="button" data-offer-photo>Avec une photo</button></div></form>`
+        : claim ? `<p class="muted small">Espace resto : ta demande pour gérer cette fiche est en cours de vérification.</p>`
+        : `<button class="linkish small" data-claim>C'est ton restaurant ? Publie tes offres ici</button>`}</div>
+    </section>`;
+  }
+  function friendsLineComment(f) { return f.comment ? `<q>${h(f.comment.slice(0, 280))}</q>` : ""; }
+
+  /* ---------- accueil : ce que font les amis, et les offres des restos ---------- */
+  function homeHtml() {
+    if (!Acc.user) return "";
+    const byId = new Map(S.places.map((p) => [p.id, p]));
+    const acts = SO.rows.filter((r) => r.owner !== meId() && r.owner !== SO.ownerId && r.data && byId.has(r.id) && !(window.Moderation && window.Moderation.isHidden("adresse", r.id)))
+      .sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || ""))).slice(0, 8);
+    const offs = SO.offers.filter((o) => byId.has(o.place_id)).slice(0, 10);
+    const verb = (d) => [d.place ? "a ajouté" : d.tested ? "a testé" : d.rating ? "a noté" : "aime", d.rating ? " " + "★".repeat(Math.max(0, Math.min(5, Math.round(d.rating)))) : ""];
+    const reqN = requests().length;
+    if (!acts.length && !offs.length) return `<section class="sec"><button class="fr-cta" data-open-friends>${reqN ? `<b>${reqN} demande${reqN > 1 ? "s" : ""} d'amis</b><span>Touche pour répondre</span>` : `<b>Ajoute tes amis</b><span>Vois leurs adresses, leurs avis, leurs photos et leurs bons plans</span>`}<i>›</i></button></section>`;
+    return `${offs.length ? `<section class="sec"><div class="sec-h"><h2>Offres des restos</h2></div><div class="rail">${offs.map((o) => { const p = byId.get(o.place_id); return `<button class="offer-tile" data-gf-id="${h(p.id)}"><span class="offer-badge">Offre</span><b>${h(p.name)}</b><span>${h(o.text.slice(0, 90))}</span>${o.until ? `<small>jusqu'au ${h(frDate(o.until))}</small>` : ""}</button>`; }).join("")}</div></section>` : ""}
+    ${acts.length ? `<section class="sec"><div class="sec-h"><h2>Chez tes amis</h2><button class="all" data-open-friends>${reqN ? `${reqN} demande${reqN > 1 ? "s" : ""} ›` : "Mes amis ›"}</button></div><div class="fr-feed">${acts.map((r) => { const p = byId.get(r.id), [v, st] = verb(r.data); return `<button class="fr-act-row" data-gf-id="${h(p.id)}">${avatar(r.owner)}<span><b>${h(nameOf(r.owner))}</b> ${v} <b>${h(p.name)}</b>${st}${r.data.comment ? `<q>${h(String(r.data.comment).slice(0, 90))}</q>` : ""}${r.data.deal && live(r.data.deal.until) ? `<em>Bon plan : ${h(String(r.data.deal.t).slice(0, 80))}</em>` : ""}</span></button>`; }).join("")}</div></section>` : ""}`;
+  }
+
+  /* ---------- clics de la fiche ---------- */
+  async function claimFlow(p) {
+    const role = prompt(`Tu gères ${p.name} ? Indique ton rôle (gérant, propriétaire, chef…)`, ""); if (!role) return;
+    const contact = prompt("Un téléphone ou un e-mail professionnel pour vérifier que c'est bien toi", ""); if (!contact) return;
+    const { error } = await sb.from("gf_venue_claims").insert({ place_id: p.id, place_name: p.name, role: role.slice(0, 80), contact: contact.slice(0, 200) });
+    if (error) throw new Error(/does not exist|relation/i.test(error.message) ? "L'Espace resto s'activera dès que la base sera mise à jour." : "Demande non envoyée, réessaie.");
+    await loadExtras(); toast("Demande envoyée : on te recontacte pour vérifier, puis tu pourras publier tes offres"); openSheet(p.id, true);
+  }
+  async function postOffer(p, form, photo) {
+    const t = form.querySelector("[name=t]").value.trim(), until = form.querySelector("[name=until]").value || null;
+    if (t.length < 3) throw new Error("Écris ton offre");
+    const { error } = await sb.from("gf_offers").insert({ place_id: p.id, place_name: p.name, text: t.slice(0, 300), until, photo: photo || null });
+    if (error) throw new Error("Offre non publiée, réessaie.");
+    await loadExtras(); toast("Offre publiée : tous les membres la voient sur la fiche"); openSheet(p.id, true);
+  }
+  document.addEventListener("change", (e) => {
+    if (!e.target.matches("[data-share-comment]") || !current) return;
+    setEdit(current.id, { shareComment: e.target.checked }); publish();
+    toast(e.target.checked ? "Tes amis voient ton commentaire" : "Ton commentaire redevient privé");
+  });
+  document.addEventListener("submit", async (e) => {
+    if (!e.target.matches("[data-offer-form]") || !current) return; e.preventDefault();
+    try { await postOffer(current, e.target, null); } catch (x) { toast(x.message); }
+  });
+  document.addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-photo-add],[data-photo-del],[data-deal-add],[data-deal-del],[data-claim],[data-offer-del],[data-offer-photo],[data-claim-ok],[data-claim-no]"); if (!t) return;
+    const p = current;
+    try {
+      if (t.dataset.claimOk || t.dataset.claimNo) {
+        const [pid, uid] = (t.dataset.claimOk || t.dataset.claimNo).split("|");
+        const q = t.dataset.claimOk ? sb.from("gf_venue_claims").update({ status: "approved" }) : sb.from("gf_venue_claims").delete();
+        const { error } = await q.eq("place_id", pid).eq("user_id", uid); if (error) throw new Error("Pas de connexion");
+        await loadExtras(); refresh(); toast(t.dataset.claimOk ? "Resto validé : il peut publier ses offres" : "Demande refusée"); return;
+      }
+      if (!p) return;
+      if (t.hasAttribute("data-photo-add")) { pickPhoto(async (path) => { const ph = [...(edit(p.id).myPhotos || []), path].slice(-6); setEdit(p.id, { myPhotos: ph }); publish(); openSheet(p.id, true); toast("Photo ajoutée : tes amis la voient"); }); return; }
+      if (t.dataset.photoDel) { const path = t.dataset.photoDel; setEdit(p.id, { myPhotos: (edit(p.id).myPhotos || []).filter((x) => x !== path) }); publish(); sb.storage.from(BUCKET).remove([path]).catch(() => {}); openSheet(p.id, true); return; }
+      if (t.hasAttribute("data-deal-add")) {
+        const txt = prompt("Ton bon plan (ex. menu midi 19 €, happy hour 18h-20h, -30 % sur TheFork)", ""); if (!txt || txt.trim().length < 3) return;
+        let until = prompt("Valable jusqu'à quand ? (ex. 31/12) Laisse vide si pas de date", "");
+        const m = /^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?$/.exec((until || "").trim());
+        if (m) { const y = m[3] ? (m[3].length === 2 ? "20" + m[3] : m[3]) : String(new Date().getFullYear() + (Number(m[2]) < new Date().getMonth() + 1 ? 1 : 0)); until = `${y}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; } else until = null;
+        setEdit(p.id, { deal: { t: txt.trim().slice(0, 200), until } }); publish(); openSheet(p.id, true); toast("Bon plan ajouté : tes amis le voient"); return;
+      }
+      if (t.hasAttribute("data-deal-del")) { setEdit(p.id, { deal: null }); publish(); openSheet(p.id, true); return; }
+      if (t.hasAttribute("data-claim")) { await claimFlow(p); return; }
+      if (t.dataset.offerDel) { if (!confirm("Retirer cette offre ?")) return; await sb.from("gf_offers").delete().eq("id", t.dataset.offerDel); await loadExtras(); openSheet(p.id, true); return; }
+      if (t.hasAttribute("data-offer-photo")) { const form = t.closest("form"); if (!form.querySelector("[name=t]").value.trim()) { toast("Écris d'abord ton offre"); return; } pickPhoto((path) => postOffer(p, form, path)); return; }
+    } catch (x) { toast(x.message || "Pas de connexion"); }
+  });
+
   const myLink = () => { const base = window.GF_NATIVE && window.GATE_CFG ? window.GATE_CFG.link : location.origin + location.pathname; return SO.me ? `${base}?suivre=${encodeURIComponent(SO.me.handle)}` : ""; }; // l'appli installée n'a pas d'adresse web
   const countOf = (uid) => SO.rows.filter((r) => r.owner === uid).length;
   const initial = (uid) => h((nameOf(uid).replace(/^@/, "")[0] || "?").toUpperCase());
@@ -184,6 +341,8 @@
     return `<div data-social>
       ${req.length ? `<section class="block fr-req"><h3>${req.length === 1 ? "1 personne veut te suivre" : req.length + " personnes veulent te suivre"}</h3><ul class="social-list">${req.map((f) => `<li>${avatar(f.follower)}<span class="fr-name">${h(nameOf(f.follower))}</span><span class="fr-act"><button class="btn primary small" data-social-ok="${f.follower}" data-also="1">Accepter</button><button class="btn ghost small" data-social-no="${f.follower}">Refuser</button>${block(f.follower)}</span></li>`).join("")}</ul>
         <p class="muted small">En acceptant, tu le suis aussi en retour pour voir ses adresses.</p></section>` : ""}
+      ${ownerClaims().length ? `<section class="block fr-req"><h3>Restos à vérifier</h3><ul class="social-list">${ownerClaims().map((c) => `<li><span class="fr-name">${h(c.place_name)}<small class="muted">${h(nameOf(c.user_id) === "?" ? "" : nameOf(c.user_id) + " · ")}${h(c.role)} · ${h(c.contact)}</small></span><span class="fr-act"><button class="btn primary small" data-claim-ok="${h(c.place_id)}|${h(c.user_id)}">Valider</button><button class="btn ghost small" data-claim-no="${h(c.place_id)}|${h(c.user_id)}">Refuser</button></span></li>`).join("")}</ul>
+        <p class="muted small">Appelle ou écris au contact pour vérifier que c'est bien le resto, puis valide : il pourra publier ses offres sur sa fiche.</p></section>` : ""}
       <section class="block fr-me">
         ${me ? `<div class="fr-card">${qrSvg(myLink()) ? `<div class="fr-qr" aria-label="QR code de ton profil">${qrSvg(myLink())}</div>` : ""}
           <div><p class="fr-handle">@${h(me.handle)}</p><p class="muted small">Ton ami scanne ce code avec l'appareil photo de son téléphone, ou tu lui envoies ton lien.</p></div></div>
@@ -245,7 +404,7 @@
   }
   function updateBadge() {
     ensureButton();
-    const n = Acc.user ? requests().length : 0;
+    const n = Acc.user ? requests().length + ownerClaims().length : 0;
     for (const b of document.querySelectorAll(".fr-badge")) { b.hidden = !n; b.textContent = n > 9 ? "9+" : String(n); }
     for (const b of document.querySelectorAll("[data-open-friends].fr-btn")) b.setAttribute("aria-label", n ? `Mes amis, ${n} demande${n > 1 ? "s" : ""}` : "Mes amis");
   }
@@ -267,6 +426,16 @@
 .fr-act{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .fr-ava{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.95rem}
 .fr-note{margin-top:4px}
+.social-more .offers,.social-more .deals{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
+.offer{border:1.5px solid #e9b949;background:rgba(233,185,73,.1);border-radius:14px;padding:10px 12px}.offer p{margin:6px 0 2px;font-weight:600}.offer img{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:6px;display:block}
+.offer-badge{display:inline-block;background:#e9b949;color:#1d2130;font-weight:800;font-size:.72rem;padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.03em}
+.deals li{border:1px solid var(--line,#e5e5e5);border-radius:12px;padding:8px 10px;font-size:.92rem}.my-deal{font-size:.92rem;margin:4px 0 8px}
+.fr-photos{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;scrollbar-width:none}.fr-photos figure{flex:none;margin:0;width:140px}.fr-photos img{width:140px;height:140px;object-fit:cover;border-radius:12px;display:block;background:var(--line,#eee)}.fr-photos figcaption{font-size:.78rem;margin-top:3px;display:flex;gap:6px;flex-wrap:wrap}
+.share-comment{display:flex;gap:8px;align-items:center;margin:12px 0 4px;font-size:.9rem}.resto-zone{margin-top:12px;border-top:1px dashed var(--line,#ddd);padding-top:10px}.resto-zone h4{margin:0 0 6px}
+.friends-box q{display:block;font-style:italic;color:var(--muted,#666);margin:2px 0 0;quotes:"« " " »"}
+.fr-cta{width:100%;display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;border:0;border-radius:18px;padding:16px 18px;background:linear-gradient(135deg,#2c7a4b,#1d3b78);color:#fff;cursor:pointer;font:inherit}.fr-cta b{font-size:1.05rem}.fr-cta span{opacity:.85;font-size:.88rem;grid-column:1}.fr-cta i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:1.6rem}
+.fr-feed{display:grid;gap:8px}.fr-act-row{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line,#e5e5e5);background:var(--surface,#fff);color:inherit;border-radius:14px;padding:10px 12px;font:inherit;font-size:.92rem;cursor:pointer;width:100%}.fr-act-row q{display:block;color:var(--muted,#666);font-style:italic;margin-top:2px;quotes:"« " " »"}.fr-act-row em{display:block;font-style:normal;color:#a86a1f;font-weight:600;margin-top:2px}
+.offer-tile{flex:none;width:210px;text-align:left;border:1.5px solid #e9b949;background:var(--surface,#fff);color:inherit;border-radius:16px;padding:12px;display:grid;gap:4px;font:inherit;cursor:pointer}.offer-tile span:not(.offer-badge){font-size:.88rem}.offer-tile small{color:var(--muted,#666)}.offer-tile .offer-badge{justify-self:start}
 [data-social] h4{margin:12px 0 4px;font-size:.9rem} .linkish{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
@@ -304,7 +473,7 @@
   /* ---------- démarrage ---------- */
   fromCache();
   ensureButton(); updateBadge();
-  window.Social = { openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, renderBars, sheetHtml, settingsHtml, state: SO };
+  window.Social = { sheetMore, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, renderBars, sheetHtml, settingsHtml, state: SO };
   (async () => {
     await Acc.ready;
     if (SO.me && SO.me.user_id && SO.me.user_id !== meId()) SO.me = null; // cache d'un autre compte

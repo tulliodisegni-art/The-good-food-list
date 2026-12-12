@@ -463,7 +463,7 @@ function loadGallery() {
 }
 function photosOf(p) {
   const seen = new Set(), out = [];
-  for (const u of [p.photo, ...(GAL[p.id] || [])]) if (u && !seen.has(u) && storePhotoOk(u)) { seen.add(u); out.push(u); }
+  for (const u of [p.photo, ...(window.Social && window.Social.extraPhotos ? window.Social.extraPhotos(p) : []), ...(GAL[p.id] || [])]) if (u && !seen.has(u) && storePhotoOk(u)) { seen.add(u); out.push(u); }
   return out;
 }
 function heroHtml(p, plaque) {
@@ -583,6 +583,7 @@ function openSheet(id, keepScroll) {
         <span class="saved" id="savedHint" hidden>Enregistré</span>
       </section>
 
+      ${window.Social && window.Social.sheetMore ? window.Social.sheetMore(p) : ""}
       ${typeof avisBlock === "function" ? avisBlock(p) : ""}
 
       ${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ""}
