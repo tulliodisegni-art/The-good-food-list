@@ -983,6 +983,8 @@ function initMap() {
   map.on("zoomend moveend", scheduleLabels);
   cluster.on("animationend", scheduleLabels);
   map.on("layeradd", scheduleLabels); // points qui apparaissent en faisant glisser la carte
+  // Glisser la carte arrête le mode « Me guider » (comme dans Plans).
+  map.on("dragstart", () => { if (typeof RT !== "undefined" && RT.follow) { RT.follow = false; renderRouteCard(); } });
   map.on("popupopen", (e) => {
     const b = e.popup.getElement().querySelector("[data-open]");
     if (b) b.onclick = () => openSheet(b.dataset.open);
@@ -1108,6 +1110,7 @@ $("#mapLists").addEventListener("click", (e) => {
 $("#mapCat").addEventListener("change", (e) => { S.mapCat = e.target.value; refreshMarkers(); });
 $("#locate").addEventListener("click", () => {
   if (!map) return toast("Localisation indisponible");
+  if (typeof startCompass === "function") startCompass();
   locateMe(true).then((me) => { map.setView([me.lat, me.lng], 16); showMe(); }).catch(() => {});
 });
 

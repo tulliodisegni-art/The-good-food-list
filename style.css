@@ -872,6 +872,17 @@ button.q { border: 0; cursor: pointer; font: inherit; font-size: 12px; font-weig
 .me-dot { width: 22px; height: 22px; position: relative; }
 .me-dot span { position: absolute; inset: 4px; border-radius: 50%; background: #2f6fed; border: 3px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.35); }
 .me-dot::before { content: ""; position: absolute; inset: -10px; border-radius: 50%; background: rgba(47,111,237,.22); animation: me-pulse 2s ease-out infinite; }
+/* Cône d'orientation (boussole) : dégradé bleu qui part du point, tourné selon la direction du téléphone */
+.me-cone { position: absolute; left: 50%; top: 50%; width: 90px; height: 90px; margin: -45px 0 0 -45px; pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, rgba(47,111,237,.75) 0, rgba(47,111,237,.4) 35%, rgba(47,111,237,0) 70%);
+  clip-path: polygon(50% 50%, 18% 0, 82% 0); opacity: 0; transition: transform .18s linear, opacity .3s; will-change: transform; }
+.me-cone.on { opacity: 1; }
+.rt-guide { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin: 0 0 10px; padding: 11px 12px; border-radius: 12px; border: 0;
+  background: #2f6fed; color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.rt-guide svg { width: 17px; height: 17px; fill: #fff; transform: rotate(0deg); }
+.rt-guide.on { background: color-mix(in srgb, #2f6fed 12%, var(--surface)); color: #2f6fed; box-shadow: inset 0 0 0 1.5px #2f6fed; }
+.rt-guide.on svg { fill: #2f6fed; }
+.route-card.guiding .rt-guide { margin: 10px 0 0; }
 @keyframes me-pulse { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(1.2); opacity: 0; } }
 /* Popup de la carte */
 .pop-actions { display: flex; gap: 6px; margin-top: 8px; }

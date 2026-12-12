@@ -20,6 +20,9 @@ let locating = null, watching = null, geoDenied = false, geoGranted = false;
 const geoOk = () => !!store.get("geoOk", 0);
 const savePos = (pos) => {
   S.me = { lat: pos.coords.latitude, lng: pos.coords.longitude, t: Date.now() };
+  // En marchant, le GPS donne aussi la direction : elle sert quand la boussole n'est pas disponible.
+  const c = pos.coords;
+  if (typeof setGpsHeading === "function") setGpsHeading(c.heading != null && !isNaN(c.heading) && c.speed != null && c.speed > 0.6 ? c.heading : null);
   store.set("me", S.me); store.set("geoOk", 1);
   if (typeof showMe === "function") showMe();
   return S.me;
@@ -665,9 +668,70 @@ function showMe() {
   if (!map || !S.me) return;
   const ll = [S.me.lat, S.me.lng];
   if (!meMarker) {
-    meMarker = L.marker(ll, { interactive: false, zIndexOffset: 1000,
-      icon: L.divIcon({ className: "", html: '<div class="me-dot"><span></span></div>', iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(map);
+    // Pane à part, au-dessus des points et de leurs noms : le point bleu et sa flèche restent toujours visibles.
+    if (!map.getPane("moi")) map.createPane("moi").style.zIndex = 650;
+    meMarker = L.marker(ll, { interactive: false, pane: "moi",
+      icon: L.divIcon({ className: "", html: '<div class="me-dot"><i class="me-cone"></i><span></span></div>', iconSize: [22, 22], iconAnchor: [11, 11] }) }).addTo(map);
   } else meMarker.setLatLng(ll);
+  paintHeading();
+  // Mode « Me guider » : la carte suit la position, la distance restante se met à jour.
+  if (RT.follow && RT.id) { renderRouteCard(); followView(); }
+}
+// Centre la carte sur moi, dans la partie visible au-dessus de la carte d'itinéraire.
+function followView(zoom) {
+  if (!map || !S.me) return;
+  const z = zoom || map.getZoom(), h = ($("#routeCard").offsetHeight || 0) + 20;
+  const c = map.unproject(map.project([S.me.lat, S.me.lng], z).add([0, h / 2]), z);
+  map.setView(c, z, { animate: true });
+}
+function distTo(p) {
+  if (!S.me) return null;
+  const R = 6371000, r = Math.PI / 180, dLa = (p.lat - S.me.lat) * r, dLo = (p.lng - S.me.lng) * r;
+  const a = Math.sin(dLa / 2) ** 2 + Math.cos(S.me.lat * r) * Math.cos(p.lat * r) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+// ---------- Boussole : cône bleu qui montre dans quelle direction on regarde (comme Plans) ----------
+// iPhone : la permission « Mouvement et orientation » se demande au toucher d'un bouton (startCompass doit
+// être appelé directement dans le clic). Android : deviceorientationabsolute, sans permission.
+// Sans boussole (ordinateur, refus), on prend la direction de marche donnée par le GPS.
+let compassOn = false, compassHeading = null, compassT = 0, gpsHeading = null, headingRaf = 0;
+function screenAngle() { return (screen.orientation && screen.orientation.angle) || window.orientation || 0; }
+function onOrient(e) {
+  let h = null;
+  if (typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0) h = e.webkitCompassHeading;
+  else if ((e.absolute || e.type === "deviceorientationabsolute") && e.alpha != null) h = 360 - e.alpha;
+  if (h == null) return;
+  compassHeading = (h + screenAngle() + 360) % 360; compassT = Date.now();
+  if (!headingRaf) headingRaf = requestAnimationFrame(() => { headingRaf = 0; paintHeading(); });
+}
+function startCompass() {
+  if (compassOn || typeof DeviceOrientationEvent === "undefined") return;
+  const listen = () => {
+    compassOn = true;
+    // iPhone : deviceorientation + webkitCompassHeading. Android : deviceorientationabsolute (l'autre est relatif, ignoré).
+    addEventListener("deviceorientation", onOrient);
+    if ("ondeviceorientationabsolute" in window) addEventListener("deviceorientationabsolute", onOrient);
+  };
+  if (typeof DeviceOrientationEvent.requestPermission === "function") {
+    DeviceOrientationEvent.requestPermission().then((r) => {
+      if (r === "granted") listen(); else toast("Boussole refusée : la flèche suivra ta direction de marche");
+    }).catch(() => {});
+  } else listen();
+}
+function setGpsHeading(h) { gpsHeading = h; paintHeading(); }
+let lastHeading = null;
+function paintHeading() {
+  const el = meMarker && meMarker.getElement && meMarker.getElement();
+  const cone = el && el.querySelector(".me-cone");
+  if (!cone) return;
+  const h = compassHeading != null && Date.now() - compassT < 5000 ? compassHeading : gpsHeading;
+  if (h == null) { cone.classList.remove("on"); return; }
+  // Rotation la plus courte (pas de tour complet en passant de 359° à 1°).
+  let d = h;
+  if (lastHeading != null) { d = lastHeading + ((((h - lastHeading) % 360) + 540) % 360) - 180; }
+  lastHeading = d;
+  cone.style.transform = `rotate(${d}deg)`;
+  cone.classList.add("on");
 }
 // Itinéraires calculés par OSRM sur les données OpenStreetMap (gratuit, sans clé).
 const ROUTERS = {
@@ -704,7 +768,7 @@ async function trafic(a, b) {
   } catch { return null; }
 }
 const fmtMin = (m) => (m < 60 ? `${Math.max(1, Math.round(m))} min` : `${Math.floor(m / 60)} h ${String(Math.round(m % 60)).padStart(2, "0")}`);
-const RT = { id: null, mode: "car", res: {}, line: null };
+const RT = { id: null, mode: "car", res: {}, line: null, follow: false };
 function goLinks(p, mode) {
   const dest = `${p.lat},${p.lng}`, name = enc(`${p.name}, ${p.address || "Paris"}`);
   const g = (tm) => `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=${tm}`;
@@ -729,7 +793,7 @@ function drawRoute() {
       L.geoJSON(r.geo, { style: { color: "#fff", weight: 9, opacity: 0.9 } }),
       L.geoJSON(r.geo, { style: { color: RT.mode === "car" ? "#1d3b78" : RT.mode === "bike" ? "#2c7a4b" : "#2f6fed", weight: 5, opacity: 1, dashArray: RT.mode === "foot" ? "2 9" : null, lineCap: "round" } }),
     ]).addTo(map);
-    map.fitBounds(L.geoJSON(r.geo).getBounds(), pad);
+    if (RT.follow && S.me) followView(Math.max(map.getZoom(), 17)); else map.fitBounds(L.geoJSON(r.geo).getBounds(), pad);
   } else if (S.me) {
     // Transports : pas de tracé disponible, on relie simplement les deux points.
     RT.line = L.polyline([[S.me.lat, S.me.lng], [p.lat, p.lng]], { color: "#2f6fed", weight: 4, dashArray: "6 10", opacity: 0.8 }).addTo(map);
@@ -761,14 +825,25 @@ function renderRouteCard() {
     if (!x) return "—";
     return `${x.est ? "≈ " : ""}${fmtMin(x.min)}`;
   };
+  if (RT.follow) {
+    // Guidage : carte réduite pour laisser la place au plan.
+    const d = distTo(p), dTxt = d == null ? "" : d < 1000 ? `${Math.round(d / 10) * 10} m` : `${(d / 1000).toFixed(1).replace(".", ",")} km`;
+    card.innerHTML = `<div class="rt-head"><div><b>${esc(p.name)}</b><span>${d != null && d < 30 ? "Tu es arrivé" : `Encore ${dTxt} à vol d'oiseau`}${r ? ` · trajet ${fmtMin(r.min)} ${MODES.find((m) => m[0] === RT.mode)[1].toLowerCase()}` : ""}</span></div>
+      <button class="rt-close" data-route-close aria-label="Fermer l'itinéraire"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <button class="rt-guide on" data-route-guide>Arrêter le guidage</button>`;
+    card.classList.add("guiding"); card.hidden = false; return;
+  }
+  card.classList.remove("guiding");
   card.innerHTML = `<div class="rt-head"><div><b>${esc(p.name)}</b><span>${r ? `${r.km.toFixed(1).replace(".", ",")} km${r.est ? " · estimation, horaires exacts dans Citymapper" : ""}` : "Calcul du trajet…"}</span></div>
       <button class="rt-close" data-route-close aria-label="Fermer l'itinéraire"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="rt-modes">${MODES.map(([k, l, e]) => `<button class="${k === RT.mode ? "on" : ""}" data-route-mode="${k}"><span>${e}</span><b>${time(k)}</b><small>${l}</small></button>`).join("")}</div>
     ${RT.mode === "car" ? rushNote(r) : ""}
+    ${S.me ? `<button class="rt-guide" data-route-guide><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 19 21 12 17 5 21Z"/></svg>Me guider sur la carte</button>` : ""}
     <div class="rt-go"><span>Y aller avec</span>${goLinks(p, RT.mode).map(([l, u, c]) => `<a class="nav-app ${c}" href="${esc(u)}" target="_blank" rel="noopener"><span class="app-dot"></span>${l}</a>`).join("")}</div>`;
   card.hidden = false;
 }
 async function showRoute(id) {
+  startCompass(); // dans le toucher sur « Itinéraire » : permission boussole sur iPhone
   const p = S.places.find((x) => x.id === id);
   if (!p || !p.lat) { toast("Ce lieu n'est pas encore placé sur la carte"); return; }
   // On attend que l'onglet Carte soit affiché : une carte cachée n'a pas de taille.
@@ -776,7 +851,7 @@ async function showRoute(id) {
   if (!map) await initMap();
   if (!map) return;
   map.invalidateSize();
-  RT.id = id; RT.res = {};
+  RT.id = id; RT.res = {}; RT.follow = false;
   renderRouteCard();
   try { await locateMe(true); } catch { RT.id = null; $("#routeCard").hidden = true; return; }
   if (RT.id !== id) return;
@@ -801,14 +876,24 @@ async function showRoute(id) {
   renderRouteCard();
 }
 function closeRoute() {
-  RT.id = null; $("#routeCard").hidden = true;
+  RT.id = null; RT.follow = false; $("#routeCard").hidden = true;
   if (RT.line && map) { map.removeLayer(RT.line); RT.line = null; }
 }
 document.addEventListener("click", (e) => {
   if (e.target.closest("[data-route-alt]")) { RT.alt = !RT.alt; renderRouteCard(); drawRoute(); return; }
+  if (e.target.closest("[data-route-guide]")) {
+    startCompass();
+    RT.follow = !RT.follow;
+    // À côté (moins de 2 km), on guide à pied.
+    if (RT.follow && RT.mode === "car" && RT.res.foot && RT.res.foot.km < 2) { RT.mode = "foot"; drawRoute(); }
+    renderRouteCard();
+    if (RT.follow && S.me && map) { followView(Math.max(map.getZoom(), 17)); startWatch(); }
+    else drawRoute();
+    return;
+  }
   const t = e.target.closest("[data-route-mode],[data-route-close],[data-route-sheet]");
   if (!t) return;
-  if (t.hasAttribute("data-route-sheet")) { const id = current?.id; closeSheet(); if (id) setTimeout(() => showRoute(id), 80); return; }
+  if (t.hasAttribute("data-route-sheet")) { startCompass(); const id = current?.id; closeSheet(); if (id) setTimeout(() => showRoute(id), 80); return; }
   if (t.hasAttribute("data-route-close")) { closeRoute(); return; }
   RT.mode = t.dataset.routeMode; renderRouteCard(); drawRoute();
 });
