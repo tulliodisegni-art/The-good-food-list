@@ -919,6 +919,8 @@ button.q { border: 0; cursor: pointer; font: inherit; font-size: 12px; font-weig
 
 /* Carte préparée en arrière-plan (invisible) */
 #view-carte.warm[hidden] { display: block !important; visibility: hidden; pointer-events: none; }
+/* Les noms des lieux se mettent en « visible » : sans ça ils passaient par-dessus l'accueil */
+#view-carte.warm[hidden] * { visibility: hidden !important; }
 .rt-note { margin: 8px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
 .rt-note b { color: var(--ink, inherit); }
 .trafic-btn { bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + 72px); }
