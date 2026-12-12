@@ -188,7 +188,7 @@ function gfHero() {
   const n = (id) => S.places.filter((p) => gfCityOf(p) === id && (GF.prec ? gfIsPrec(p) : p.list !== "precieuses" && p.list !== "sorties")).length;
   return `<header class="gf-hero" style="background-image:url('${img}')">
     <div class="gtop"><div class="brand"><small>${GF.prec ? "Les Précieuses" : esc(c.kick)}</small><h1>Cozy Spots</h1></div>
-    <div class="acts"><button class="ibtn" data-share-app aria-label="Envoyer l'appli"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
+    <div class="acts"><button class="ibtn fr-btn" data-open-friends aria-label="Mes amis"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>${window.Social && window.Social.badgeHtml ? window.Social.badgeHtml() : ""}</button><button class="ibtn" data-share-app aria-label="Envoyer l'appli"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
     <button class="ibtn" data-gf-dark aria-label="Mode sombre"><svg viewBox="0 0 24 24">${gfDark() ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>' : '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>'}</svg></button>
     <a class="ibtn add" href="#ajouter" aria-label="Ajouter"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></a></div></div>
     <div class="cities">${gfShown().map((x) => `<button class="city ${x.id === GF.city ? "on" : ""}" data-gf-city="${x.id}">${esc(x.name)}<b>${n(x.id)}</b></button>`).join("")}<button class="city edit" data-gf-cities aria-label="Choisir les villes affichées">${gfHidden().size ? `+${gfHidden().size} masquée${gfHidden().size > 1 ? "s" : ""}` : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> Villes'}</button></div>
@@ -281,6 +281,7 @@ function gfListBody() {
   if (L.cat) { items = P.filter((p) => gfCuis(p) === L.cat); title = esc(L.cat); flat = true; }
   if (L.mom) { items = P.filter((p) => gfMoment(p) === L.mom); title = esc(L.mom); }
   if (L.inst) { items = gfInst(); title = "Les institutions"; flat = true; }
+  if (L.who && window.Social) { items = S.places.filter((p) => p.list !== "pending" && gfVisible(p) && window.Social.isOf(p, L.who)); title = `Les adresses de ${esc(window.Social.nameOf(L.who))}`; }
   if (L.q != null) {
     const q = norm(L.q).trim();
     items = S.places.filter((p) => gfVisible(p) && norm(`${p.name} ${p.cat} ${p.cuisine || ""} ${p.address || ""} ${p.city || ""} ${p.summary || ""}`).includes(q));

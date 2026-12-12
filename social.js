@@ -60,6 +60,10 @@
       if (p) p.friends.push({ uid: r.owner, tested: !!r.data.tested, rating: fr >= 0 && fr <= 5 ? fr : 0, added: !!r.data.place });
     }
   }
+  function isOf(p, w) {
+    if ((p.friends || []).some((f) => f.uid === w && (f.tested || f.rating || f.added))) return true;
+    return w === SO.ownerId && !p.fromFriend && !p.custom && !p.friendsOnly && SO.baseIds && SO.baseIds.has(p.id);
+  }
   function match(p) {
     const w = SO.who; if (!w) return true;
     if (w === "me") return !!p.mine && !p.fromFriend;
@@ -121,7 +125,7 @@
   async function unfollow(uid) { await sb.from("gf_follows").delete().eq("follower", meId()).eq("followee", uid); if (SO.who === uid) SO.who = ""; await load(); refresh(); }
   async function removeFollower(uid) { await sb.from("gf_follows").delete().eq("follower", uid).eq("followee", meId()); await load(); refresh(); }
 
-  function refresh() { if (!S.base.length) return; rebuild(); renderAll(); if (document.querySelector("[data-social]")) { const s = document.querySelector("[data-social]"); s.outerHTML = settingsHtml(); } }
+  function refresh() { if (!S.base.length) return; rebuild(); renderAll(); if (document.querySelector("[data-social]")) { const s = document.querySelector("[data-social]"); const v = document.getElementById("socialFollow")?.value; s.outerHTML = panelHtml(); if (v) { const i = document.getElementById("socialFollow"); i.value = v; search(v); } } const sh = document.querySelector("[data-social-short]"); if (sh) sh.outerHTML = settingsHtml(); updateBadge(); }
 
   /* ---------- affichage ---------- */
   function barHtml() {
@@ -161,23 +165,89 @@
     const lines = fr.map((f) => `<li><b>${h(nameOf(f.uid))}</b> ${f.added ? "l'a ajoutée" : ""}${f.tested ? (f.added ? " · " : "") + "a testé" : ""}${f.rating ? ` · ${"★".repeat(f.rating)}` : ""}</li>`).join("");
     return `<div class="friends-box">${p.fromFriend ? `<p class="muted small">Adresse de <b>${h(nameOf(p.fromFriend))}</b>.${window.Moderation && p.fromFriend !== SO.ownerId ? window.Moderation.blockBtn(p.fromFriend, nameOf(p.fromFriend)) : ""}</p>` : ""}${lines ? `<ul>${lines}</ul>` : ""}${mineLine}</div>`;
   }
-  function settingsHtml() {
+  const myLink = () => { const base = window.GF_NATIVE && window.GATE_CFG ? window.GATE_CFG.link : location.origin + location.pathname; return SO.me ? `${base}?suivre=${encodeURIComponent(SO.me.handle)}` : ""; }; // l'appli installée n'a pas d'adresse web
+  const countOf = (uid) => SO.rows.filter((r) => r.owner === uid).length;
+  const initial = (uid) => h((nameOf(uid).replace(/^@/, "")[0] || "?").toUpperCase());
+  const avatar = (uid) => `<span class="fr-ava" style="background:${["#1d3b78", "#2c7a4b", "#c23b3b", "#d0782a", "#7a4ea3", "#0f7c8a"][[...String(uid)].reduce((a, c) => a + c.charCodeAt(0), 0) % 6]}">${initial(uid)}</span>`;
+  function qrSvg(text) {
+    if (typeof qrcode !== "function" || !text) return "";
+    try { const q = qrcode(0, "M"); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }); } catch (e) { return ""; }
+  }
+  /* Le panneau « Mes amis » : bien visible (bouton en haut de l'écran), tout se fait en un toucher. */
+  function panelHtml() {
     const me = SO.me, req = requests(), ids = accepted();
     const pend = SO.follows.filter((f) => f.follower === meId() && f.status === "pending");
     const followers = SO.follows.filter((f) => f.followee === meId() && f.status === "accepted");
-    const base = window.GF_NATIVE && window.GATE_CFG ? window.GATE_CFG.link : location.origin + location.pathname; // l'appli installée n'a pas d'adresse web
-    const link = me ? `${base}?suivre=${encodeURIComponent(me.handle)}` : "";
-    return `<section class="block" data-social><h3>Mes amis</h3>
-      ${me ? `<p class="muted small">Ton pseudo : <b>@${h(me.handle)}</b>. Ceux qui te suivent voient les adresses que tu as ajoutées et celles que tu as testées, avec ta note. Tes commentaires et tes envies restent privés.</p>
-        <div class="row-actions"><button class="btn primary" data-social-link="${h(link)}">Envoyer mon profil</button><button class="btn ghost" data-social-rename>Changer de pseudo</button></div>`
-      : `<p class="muted small">Choisis un pseudo pour que tes amis puissent te suivre.</p><div class="row-actions"><button class="btn primary" data-social-rename>Choisir mon pseudo</button></div>`}
-      ${req.length ? `<h4>Demandes reçues</h4><ul class="social-list">${req.map((f) => `<li><span>${h(nameOf(f.follower))}</span><span><button class="btn primary small" data-social-ok="${f.follower}">Accepter</button> <button class="btn ghost small" data-social-no="${f.follower}">Refuser</button>${window.Moderation ? window.Moderation.blockBtn(f.follower, nameOf(f.follower)) : ""}</span></li>`).join("")}</ul>` : ""}
-      <h4>Je suis</h4>
-      <div class="row-actions"><input id="socialFollow" placeholder="Pseudo d'un ami (ex. karim)" autocapitalize="off" autocomplete="off" style="flex:1;min-width:0"><button class="btn" data-social-follow>Suivre</button></div>
-      <ul class="social-list">${ids.map((u) => `<li><span>${h(nameOf(u))}</span>${u === SO.ownerId ? `<span class="muted small">liste de base</span>` : `<span><button class="btn ghost small" data-social-unfollow="${u}">Ne plus suivre</button>${window.Moderation ? window.Moderation.blockBtn(u, nameOf(u)) : ""}</span>`}</li>`).join("")}
-        ${pend.map((f) => `<li><span>${h(nameOf(f.followee))}</span><span class="muted small">demande envoyée · <button class="linkish" data-social-unfollow="${f.followee}">annuler</button></span></li>`).join("")}</ul>
-      ${followers.length ? `<h4>Me suivent</h4><ul class="social-list">${followers.map((f) => `<li><span>${h(nameOf(f.follower))}</span><span>${SO.follows.some((g) => g.follower === meId() && g.followee === f.follower) ? "" : `<button class="btn small" data-social-followback="${f.follower}">Suivre aussi</button> `}<button class="btn ghost small" data-social-remove="${f.follower}">Retirer</button>${window.Moderation ? window.Moderation.blockBtn(f.follower, nameOf(f.follower)) : ""}</span></li>`).join("")}</ul>` : ""}
-    </section>`;
+    const iFollow = (u) => SO.follows.some((g) => g.follower === meId() && g.followee === u);
+    const block = (u) => (window.Moderation && u !== SO.ownerId ? window.Moderation.blockBtn(u, nameOf(u)) : "");
+    if (!Acc.user) return `<section class="block" data-social><p class="muted small">Connecte-toi pour retrouver tes amis.</p></section>`;
+    return `<div data-social>
+      ${req.length ? `<section class="block fr-req"><h3>${req.length === 1 ? "1 personne veut te suivre" : req.length + " personnes veulent te suivre"}</h3><ul class="social-list">${req.map((f) => `<li>${avatar(f.follower)}<span class="fr-name">${h(nameOf(f.follower))}</span><span class="fr-act"><button class="btn primary small" data-social-ok="${f.follower}" data-also="1">Accepter</button><button class="btn ghost small" data-social-no="${f.follower}">Refuser</button>${block(f.follower)}</span></li>`).join("")}</ul>
+        <p class="muted small">En acceptant, tu le suis aussi en retour pour voir ses adresses.</p></section>` : ""}
+      <section class="block fr-me">
+        ${me ? `<div class="fr-card">${qrSvg(myLink()) ? `<div class="fr-qr" aria-label="QR code de ton profil">${qrSvg(myLink())}</div>` : ""}
+          <div><p class="fr-handle">@${h(me.handle)}</p><p class="muted small">Ton ami scanne ce code avec l'appareil photo de son téléphone, ou tu lui envoies ton lien.</p></div></div>
+          <div class="row-actions"><button class="btn primary" data-social-link="${h(myLink())}">Inviter un ami</button><button class="btn ghost" data-social-rename>Changer de pseudo</button></div>`
+        : `<p class="muted small">Choisis un pseudo pour que tes amis puissent te retrouver.</p><div class="row-actions"><button class="btn primary" data-social-rename>Choisir mon pseudo</button></div>`}
+      </section>
+      <section class="block"><h3>Trouver un ami</h3>
+        <input id="socialFollow" type="search" placeholder="Pseudo ou prénom" autocapitalize="off" autocomplete="off" enterkeyhint="search">
+        <ul class="social-list" id="socialFound"></ul>
+      </section>
+      <section class="block"><h3>Je suis <small class="muted">${ids.length}</small></h3>
+        <ul class="social-list">${ids.map((u) => `<li>${avatar(u)}<span class="fr-name">${h(nameOf(u))}<small class="muted">${u === SO.ownerId ? "liste de base" : countOf(u) + " adresse" + (countOf(u) > 1 ? "s" : "")}</small></span><span class="fr-act"><button class="btn small" data-social-see="${u}">Ses adresses</button>${u === SO.ownerId ? "" : `<button class="btn ghost small" data-social-unfollow="${u}">Ne plus suivre</button>${block(u)}`}</span></li>`).join("")}
+        ${pend.map((f) => `<li>${avatar(f.followee)}<span class="fr-name">${h(nameOf(f.followee))}<small class="muted">en attente de son accord</small></span><span class="fr-act"><button class="linkish" data-social-unfollow="${f.followee}">annuler</button></span></li>`).join("")}</ul>
+      </section>
+      ${followers.length ? `<section class="block"><h3>Me suivent <small class="muted">${followers.length}</small></h3><ul class="social-list">${followers.map((f) => `<li>${avatar(f.follower)}<span class="fr-name">${h(nameOf(f.follower))}</span><span class="fr-act">${iFollow(f.follower) ? "" : `<button class="btn small" data-social-followback="${f.follower}">Suivre aussi</button>`}<button class="btn ghost small" data-social-remove="${f.follower}">Retirer</button>${block(f.follower)}</span></li>`).join("")}</ul></section>` : ""}
+      <p class="muted small fr-note">Tes amis voient les adresses que tu as ajoutées et celles que tu as testées, avec ta note. Tes commentaires et tes envies restent privés, et tu peux masquer une adresse depuis sa fiche.</p>
+    </div>`;
+  }
+  function openFriends() {
+    if (typeof openPanel !== "function") return;
+    openPanel(`<h2 class="panel-title">Mes amis</h2>${panelHtml()}`, "friends-panel");
+    load().then(() => { const s = document.querySelector("[data-social]"); if (s) { const v = document.getElementById("socialFollow")?.value; s.outerHTML = panelHtml(); if (v) { const i = document.getElementById("socialFollow"); i.value = v; search(v); } } updateBadge(); }).catch(() => {});
+  }
+  /* Recherche en direct, par pseudo ou prénom (les profils sont lisibles par les comptes connectés). */
+  let findT = null, findSeq = 0;
+  function search(raw) {
+    clearTimeout(findT);
+    const out = document.getElementById("socialFound"); if (!out) return;
+    const q = String(raw || "").trim().replace(/^@/, "").replace(/[^\p{L}\p{N}._ -]/gu, "").slice(0, 30);
+    if (q.length < 2) { out.innerHTML = ""; return; }
+    findT = setTimeout(async () => {
+      const seq = ++findSeq;
+      const { data, error } = await sb.from("gf_profiles").select("user_id,handle,name").or(`handle.ilike.%${toHandle(q) || q}%,name.ilike.%${q}%`).limit(8);
+      if (seq !== findSeq || !document.getElementById("socialFound")) return;
+      if (error) { out.innerHTML = `<li class="muted small">Pas de connexion</li>`; return; }
+      const list = (data || []).filter((p) => p.user_id !== meId() && !(window.Moderation && window.Moderation.isBlocked && window.Moderation.isBlocked(p.user_id)));
+      for (const p of list) if (!SO.profiles.has(p.user_id)) SO.profiles.set(p.user_id, p);
+      out.innerHTML = list.length ? list.map((p) => {
+        const f = SO.follows.find((g) => g.follower === meId() && g.followee === p.user_id);
+        const st = !f ? `<button class="btn primary small" data-social-followid="${h(p.handle)}">Suivre</button>` : f.status === "accepted" ? `<span class="muted small">déjà suivi</span>` : `<span class="muted small">demande envoyée</span>`;
+        return `<li>${avatar(p.user_id)}<span class="fr-name">${h(p.name || "@" + p.handle)}<small class="muted">@${h(p.handle)}</small></span><span class="fr-act">${st}</span></li>`;
+      }).join("") : `<li class="muted small">Personne avec ce nom. Envoie-lui ton lien avec « Inviter un ami ».</li>`;
+    }, 250);
+  }
+  document.addEventListener("input", (e) => { if (e.target.id === "socialFollow") search(e.target.value); });
+  /* Dans Réglages : juste un raccourci vers le panneau. */
+  function settingsHtml() {
+    const n = requests().length;
+    return `<section class="block" data-social-short><h3>Mes amis</h3><p class="muted small">${SO.me ? `Ton pseudo : <b>@${h(SO.me.handle)}</b> · ${accepted().length} suivi${accepted().length > 1 ? "s" : ""}` : "Choisis un pseudo pour que tes amis te retrouvent."}</p>
+      <button class="btn" data-open-friends>${n ? `Voir les ${n} demande${n > 1 ? "s" : ""}` : "Ouvrir mes amis"}</button></section>`;
+  }
+  /* Bouton « Amis » en haut de l'écran, avec une pastille quand quelqu'un veut nous suivre. */
+  function ensureButton() {
+    const bar = document.querySelector(".top-actions"); if (!bar || document.getElementById("openFriends")) return;
+    const b = document.createElement("button");
+    b.className = "icon-btn fr-btn"; b.id = "openFriends"; b.setAttribute("aria-label", "Mes amis"); b.dataset.openFriends = "";
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span class="fr-badge" hidden></span>`;
+    bar.insertBefore(b, bar.firstChild);
+  }
+  function updateBadge() {
+    ensureButton();
+    const n = Acc.user ? requests().length : 0;
+    for (const b of document.querySelectorAll(".fr-badge")) { b.hidden = !n; b.textContent = n > 9 ? "9+" : String(n); }
+    for (const b of document.querySelectorAll("[data-open-friends].fr-btn")) b.setAttribute("aria-label", n ? `Mes amis, ${n} demande${n > 1 ? "s" : ""}` : "Mes amis");
   }
 
   const css = `.who-bar{margin-bottom:4px}.who-bar[hidden]{display:none}
@@ -187,12 +257,23 @@
 .social-list li{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--line,#e5e5e5);border-radius:12px;padding:8px 10px}
 .map-who{display:flex;gap:6px;overflow-x:auto;width:100%;padding:2px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.map-who::-webkit-scrollbar{display:none}
 .map-who .chip{flex:none;box-shadow:var(--shadow);background:var(--surface,#fff);white-space:nowrap}.map-who .chip.on{background:var(--plaque,#1d3b78);color:#fff}.map-who .chip small{opacity:.7;font-weight:700}
+.fr-btn{position:relative}.fr-badge{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#d93636;color:#fff;font:700 11px/18px Manrope,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--surface,#fff)}.fr-badge[hidden]{display:none}
+.friends-panel .block{margin-bottom:14px}.friends-panel h3 small{font-weight:600}
+.fr-req{border:1.5px solid #d93636;border-radius:16px;padding:12px}
+.fr-card{display:flex;gap:14px;align-items:center;margin-bottom:10px}.fr-qr{flex:none;width:118px;height:118px;background:#fff;border-radius:12px;padding:4px}.fr-qr svg{width:100%;height:100%;display:block}
+.fr-handle{font:700 1.25rem Manrope,system-ui,sans-serif;margin:0 0 4px}
+#socialFollow{width:100%;box-sizing:border-box}
+.social-list li{justify-content:flex-start;flex-wrap:wrap}.fr-name{flex:1 1 40%;min-width:0;display:grid;line-height:1.25;overflow:hidden;text-overflow:ellipsis}.fr-name small{font-size:.78rem}
+.fr-act{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.fr-ava{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.95rem}
+.fr-note{margin-top:4px}
 [data-social] h4{margin:12px 0 4px;font-size:.9rem} .linkish{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
 
   /* ---------- clics ---------- */
   document.addEventListener("click", async (e) => {
-    const t = e.target.closest("[data-map-who],[data-who],[data-share-toggle],[data-social-rename],[data-social-follow],[data-social-ok],[data-social-no],[data-social-unfollow],[data-social-remove],[data-social-followback],[data-social-link]");
+    if (e.target.closest("[data-open-friends]")) { openFriends(); return; }
+    const t = e.target.closest("[data-social-see],[data-social-followid],[data-map-who],[data-who],[data-share-toggle],[data-social-rename],[data-social-follow],[data-social-ok],[data-social-no],[data-social-unfollow],[data-social-remove],[data-social-followback],[data-social-link]");
     if (!t) return;
     /* Réponse immédiate : la ligne disparaît dès le toucher, et revient si le serveur refuse. */
     const quick = (t.dataset.socialOk || t.dataset.socialNo || t.dataset.socialUnfollow || t.dataset.socialRemove) ? t.closest("li") : null;
@@ -209,7 +290,9 @@
       if (t.dataset.shareToggle) { const p = S.places.find((x) => x.id === t.dataset.shareToggle); setEdit(p.id, { hidden: !p.hidden }); publish(); renderAll(); openSheet(p.id, true); return; }
       if (t.hasAttribute("data-social-rename")) { const v = prompt("Ton pseudo (3 à 20 lettres ou chiffres)", SO.me ? SO.me.handle : toHandle(store.get("name", "") || (Acc.user.email || "").split("@")[0])); if (v) { await setHandle(v); toast("Pseudo enregistré"); } return; }
       if (t.hasAttribute("data-social-follow")) { const i = document.getElementById("socialFollow"); const p = await follow(i.value); toast(`Demande envoyée à ${p.name || "@" + p.handle}`); return; }
-      if (t.dataset.socialOk) { await answer(t.dataset.socialOk, true); toast("Demande acceptée"); return; }
+      if (t.dataset.socialSee) { closeSheet(); if (typeof gfOpen === "function") { if (location.hash && location.hash !== "#accueil") location.hash = "accueil"; gfOpen({ who: t.dataset.socialSee }); } return; }
+      if (t.dataset.socialFollowid) { t.disabled = true; const p = await follow(t.dataset.socialFollowid); toast(`Demande envoyée à ${p.name || "@" + p.handle}`); return; }
+      if (t.dataset.socialOk) { const uid = t.dataset.socialOk; await answer(uid, true); let back = false; if (t.dataset.also && !SO.follows.some((g) => g.follower === meId() && g.followee === uid)) { const pr = SO.profiles.get(uid); if (pr) try { await follow(pr.handle); back = true; } catch (x) {} } toast(back ? `${nameOf(uid)} te suit, et ta demande pour le suivre lui est envoyée` : "Demande acceptée"); return; }
       if (t.dataset.socialNo) { await answer(t.dataset.socialNo, false); return; }
       if (t.dataset.socialUnfollow) { await unfollow(t.dataset.socialUnfollow); return; }
       if (t.dataset.socialFollowback) { const pr = SO.profiles.get(t.dataset.socialFollowback); if (!pr) return; await follow(pr.handle); toast(`Demande envoyée à ${pr.name || "@" + pr.handle} : sa carte apparaîtra dès son accord`); return; }
@@ -220,7 +303,8 @@
 
   /* ---------- démarrage ---------- */
   fromCache();
-  window.Social = { reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, renderBars, sheetHtml, settingsHtml, state: SO };
+  ensureButton(); updateBadge();
+  window.Social = { openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, renderBars, sheetHtml, settingsHtml, state: SO };
   (async () => {
     await Acc.ready;
     if (SO.me && SO.me.user_id && SO.me.user_id !== meId()) SO.me = null; // cache d'un autre compte
@@ -241,8 +325,8 @@
     }
     // lien de profil reçu : ?suivre=pseudo
     const q = new URLSearchParams(location.search).get("suivre");
-    if (q) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (x) {} if (confirm(`Demander à suivre @${toHandle(q)} ?`)) try { const p = await follow(q); toast(`Demande envoyée à ${p.name || "@" + p.handle}`); } catch (x) { toast(x.message); } }
-    const n = requests().length; if (n) toast(n === 1 ? `${nameOf(requests()[0].follower)} veut te suivre : Réglages › Mes amis` : `${n} demandes d'amis : Réglages › Mes amis`);
+    if (q) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (x) {} const hq = toHandle(q); if (hq && hq !== (SO.me && SO.me.handle)) { try { const p = await follow(hq); toast(`Demande envoyée à ${p.name || "@" + p.handle} : ses adresses apparaîtront dès son accord`); } catch (x) { toast(x.message); } openFriends(); } }
+    const n = requests().length; if (n) toast(n === 1 ? `${nameOf(requests()[0].follower)} veut te suivre : touche le bouton Amis en haut` : `${n} demandes d'amis : touche le bouton Amis en haut`);
     refresh(); publish();
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load().then(refresh).catch(() => {}); });
   })();
