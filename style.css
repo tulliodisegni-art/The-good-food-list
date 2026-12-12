@@ -985,3 +985,22 @@ html.note-open, html.note-open body { overflow: hidden; }
 .nl-addr { color: var(--muted); font-size: 17px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .note-arr h3 { color: var(--plaque-rim); } }
 :root[data-theme="dark"] .note-arr h3 { color: var(--plaque-rim); }
+
+/* Avis dicté et rangé (avis-vocal.js) */
+.av-card { display: grid; gap: 8px; margin: 6px 0 2px; padding: 12px; border-radius: 14px; background: var(--surface-2); }
+.av-row { display: grid; grid-template-columns: 28px 1fr; gap: 8px; align-items: start; }
+.av-ic { font-size: 18px; line-height: 1.4; text-align: center; }
+.av-row b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.av-row p { margin: 1px 0 0; font-size: 14.5px; line-height: 1.4; }
+.av-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.av-btn { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  border-radius: 999px; padding: 8px 14px; font: 600 13.5px var(--body); cursor: pointer; }
+.av-btn.ghost { background: transparent; color: var(--muted); }
+.av-btn:disabled { opacity: .5; }
+.av-mic.on { background: var(--danger); border-color: var(--danger); color: #fff; }
+.av-dot { display: none; width: 9px; height: 9px; border-radius: 50%; background: #fff; animation: avPulse 1s ease-in-out infinite; }
+.av-mic.on .av-dot { display: inline-block; }
+@keyframes avPulse { 50% { opacity: .25; transform: scale(.7); } }
+.av-hint { margin: 6px 0 0; }
+.friends-box .av-card { margin-top: 6px; padding: 10px; }
+.friends-box .av-row p { font-size: 13.5px; }
