@@ -197,17 +197,29 @@ main { max-width: 760px; margin: 0 auto; padding-bottom: calc(var(--tabs-h) + en
 /* Nom du lieu à côté du point (visible seulement quand la carte est assez zoomée). */
 .pin-wrap { display: grid; place-items: center; overflow: visible; }
 .pin-lbl {
-  display: none; position: absolute; left: calc(100% + 3px); top: 50%; transform: translateY(-50%);
-  max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font: 700 11.5px/1.25 var(--body); color: #141824; background: rgba(255,255,255,.92);
-  padding: 2px 6px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.28); pointer-events: auto; cursor: pointer;
+  display: none; position: absolute; left: calc(100% + 4px); top: 50%; transform: translateY(-50%);
+  max-width: 170px; white-space: nowrap; text-align: left;
+  font: 700 12px/1.2 var(--body); color: #141824; letter-spacing: -.005em;
+  background: rgba(255,255,255,.96); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  padding: 4px 10px 4px 8px; border-radius: 999px; border-left: 3px solid var(--pc, #1d3b78);
+  box-shadow: 0 2px 8px rgba(20,24,36,.18), 0 0 0 1px rgba(20,24,36,.05); pointer-events: auto; cursor: pointer;
 }
-.pin-lbl.left { left: auto; right: calc(100% + 3px); }
+.pin-lbl b { font-weight: 700; display: block; overflow: hidden; text-overflow: ellipsis; }
+.pin-lbl small { display: none; font: 600 10px/1.2 var(--body); color: #6b7183; overflow: hidden; text-overflow: ellipsis; }
+.labels-near .pin-lbl small { display: block; }
+.labels-near .pin-lbl { border-radius: 12px; padding: 5px 10px 5px 8px; }
+.pin-lbl .pl-ok { display: inline-block; vertical-align: -2px; font-style: normal; font-size: 9px; line-height: 14px; width: 14px; height: 14px; margin: 0 4px 0 0; border-radius: 50%; background: #2c7a4b; color: #fff; text-align: center; }
+.show-labels .pin-lbl.ok { animation: lblIn .22s ease-out; }
+@keyframes lblIn { from { opacity: 0; transform: translateY(-50%) translateX(-3px); } to { opacity: 1; transform: translateY(-50%); } }
+.pin-lbl.left { border-left: 0; border-right: 3px solid var(--pc, #1d3b78); padding: 4px 8px 4px 10px; }
+.pin-lbl.left.ok { animation-name: lblInL; }
+@keyframes lblInL { from { opacity: 0; transform: translateY(-50%) translateX(3px); } to { opacity: 1; transform: translateY(-50%); } }
+.pin-lbl.left { left: auto; right: calc(100% + 4px); }
 /* Affiché seulement après le test de chevauchement (classe « ok »), mesuré invisible avant. */
 .show-labels .pin-lbl { display: block; visibility: hidden; pointer-events: none; }
 .show-labels .pin-lbl.ok { visibility: visible; pointer-events: auto; }
-:root[data-theme="dark"] .pin-lbl { color: #eceef3; background: rgba(26,30,41,.92); box-shadow: 0 1px 3px rgba(0,0,0,.5); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pin-lbl { color: #eceef3; background: rgba(26,30,41,.92); box-shadow: 0 1px 3px rgba(0,0,0,.5); } }
+:root[data-theme="dark"] .pin-lbl { color: #eceef3; background: rgba(26,30,41,.94); box-shadow: 0 2px 8px rgba(0,0,0,.5); } :root[data-theme="dark"] .pin-lbl small { color: #a5abbb; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pin-lbl { color: #eceef3; background: rgba(26,30,41,.94); box-shadow: 0 2px 8px rgba(0,0,0,.5); } :root:not([data-theme="light"]) .pin-lbl small { color: #a5abbb; } }
 .marker-cluster-small, .marker-cluster-medium, .marker-cluster-large { background: rgba(29, 59, 120, .25); }
 .marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div {
   background: #1d3b78; color: #fff; font: 600 12px/30px var(--body);

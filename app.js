@@ -463,7 +463,7 @@ function loadGallery() {
 }
 function photosOf(p) {
   const seen = new Set(), out = [];
-  for (const u of [p.photo, ...(GAL[p.id] || [])]) if (u && !seen.has(u) && storePhotoOk(u)) { seen.add(u); out.push(u); }
+  for (const u of [p.photo, ...(window.Social && window.Social.extraPhotos ? window.Social.extraPhotos(p) : []), ...(GAL[p.id] || [])]) if (u && !seen.has(u) && (storePhotoOk(u) || (window.Social && window.Social.photoConsent && window.Social.photoConsent(p.id)))) { seen.add(u); out.push(u); }
   return out;
 }
 function heroHtml(p, plaque) {
@@ -583,6 +583,7 @@ function openSheet(id, keepScroll) {
         <span class="saved" id="savedHint" hidden>Enregistré</span>
       </section>
 
+      ${window.Social && window.Social.sheetMore ? window.Social.sheetMore(p) : ""}
       ${typeof avisBlock === "function" ? avisBlock(p) : ""}
 
       ${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ""}
@@ -1024,7 +1025,7 @@ function fillMapCats() {
 
 function markerFor(p) {
   // Le nom du lieu est écrit à côté du point ; il n'apparaît qu'une fois la carte assez zoomée (voir layoutLabels).
-  const icon = L.divIcon({ className: "pin-wrap", html: `<div class="pin ${p.tested ? "done" : ""} ${p.mark ? "star" : ""}" style="--pc:${catVar(p.cat)}"></div><span class="pin-lbl">${esc(p.name)}</span>`, iconSize: [20, 20], iconAnchor: [10, 10], popupAnchor: [0, -10] });
+  const icon = L.divIcon({ className: "pin-wrap", html: `<div class="pin ${p.tested ? "done" : ""} ${p.mark ? "star" : ""}" style="--pc:${catVar(p.cat)}"></div><span class="pin-lbl" style="--pc:${catVar(p.cat)}"><b>${p.tested ? '<i class="pl-ok" aria-hidden="true">✓</i>' : ""}${esc(p.name)}</b>${p.cat ? `<small>${esc(gfLblCat(p))}</small>` : ""}</span>`, iconSize: [20, 20], iconAnchor: [10, 10], popupAnchor: [0, -10] });
   const m = L.marker([p.lat, p.lng], { icon, title: p.name });
   m.bindPopup(`<div class="pop-name">${esc(p.name)}</div><div class="pop-meta">${esc(p.cat)}${p.arr ? " · " + arrLabel(p.arr) : ""} ${p.tested ? "· testé" : ""} ${esc(p.mark || "")}</div><div class="pop-actions"><button class="pop-btn" data-open="${esc(p.id)}">Voir la fiche</button><button class="pop-btn alt" data-route="${esc(p.id)}">Itinéraire</button></div>`);
   return m;
@@ -1053,6 +1054,8 @@ function refreshMarkers() {
 // Noms des lieux à côté des points : à partir du zoom LABEL_ZOOM, et sans qu'ils se chevauchent
 // (en cas de collision, on garde d'abord les coups de cœur et les lieux testés, puis les plus au centre).
 const LABEL_ZOOM = 15;
+// Petite ligne sous le nom (cuisine ou type), affichée seulement de très près (zoom 17 et plus).
+const gfLblCat = (p) => String((typeof gfCuis === "function" && gfCuis(p)) || p.cat || "").slice(0, 28);
 let labelTimer = 0;
 function scheduleLabels() { clearTimeout(labelTimer); labelTimer = setTimeout(layoutLabels, 350); } // après les animations des groupes de points
 function layoutLabels() {
@@ -1060,6 +1063,7 @@ function layoutLabels() {
   const box = map.getContainer();
   const on = map.getZoom() >= LABEL_ZOOM;
   box.classList.toggle("show-labels", on);
+  box.classList.toggle("labels-near", map.getZoom() >= 17);
   if (!on) return;
   const view = box.getBoundingClientRect();
   const cx = view.left + view.width / 2, cy = view.top + view.height / 2;
@@ -1078,6 +1082,8 @@ function layoutLabels() {
   // Les points et les groupes de points ne doivent pas être cachés par un nom.
   const taken = items.map((i) => ({ l: i.pin.left, t: i.pin.top, r: i.pin.right, b: i.pin.bottom }));
   for (const c of box.querySelectorAll(".marker-cluster")) { const r = c.getBoundingClientRect(); taken.push({ l: r.left, t: r.top, r: r.right, b: r.bottom }); }
+  // Ni sous les boutons posés sur la carte (listes, types, amis, ma position) ni sous la barre d'onglets.
+  for (const c of document.querySelectorAll("#view-carte .map-ui > *:not([hidden]), #view-carte .locate, .tabs")) { const r = c.getBoundingClientRect(); if (r.width) taken.push({ l: r.left, t: r.top, r: r.right, b: r.bottom }); }
   const hit = (r) => taken.some((o) => r.l < o.r && r.r > o.l && r.t < o.b && r.b > o.t);
   for (const it of items) {
     const midY = (it.pin.top + it.pin.bottom) / 2;
