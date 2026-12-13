@@ -90,14 +90,23 @@ async function apply(p, r) {
 // Wikipédia : pour les adresses connues (brasseries, institutions…), l'image de l'article.
 const norm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
 // Rend "" quand rien ne correspond, null quand Wikipédia n'a pas répondu (on réessaiera au prochain passage).
+// Règles de Wikimedia (2026) : un robot doit se présenter avec un lien complet pour le joindre (sinon 10 demandes
+// par minute seulement), rester sous 200 demandes par minute et attendre le délai « Retry-After » quand on lui répond 429.
+const WIKI_UA = `CozySpots/1.0 (https://github.com/tulliodisegni-art/The-good-food-list) node/${process.versions.node}`;
+const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 let wikiErr = "";
-async function wikiPhoto(p) {
+async function wikiPhoto(p, again = true) {
   const n = norm(p.name.replace(/\(.*\)/, ""));
   if (n.length < 5) return "";
   const city = p.list === "villes" ? p.city || "" : "Paris";
   const q = `https://fr.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=3&gsrsearch=${encodeURIComponent(`${p.name} ${city}`)}&prop=pageimages|extracts&exintro=1&explaintext=1&exchars=500&piprop=thumbnail&pithumbsize=1000`;
   try {
-    const r = await fetch(q, { headers: { "user-agent": "GoodFoodList/1.0 (carnet d'adresses personnel; github.com/tulliodisegni-art/The-good-food-list)" } });
+    const r = await fetch(q, { headers: { "user-agent": WIKI_UA, "api-user-agent": WIKI_UA } });
+    if ((r.status === 429 || r.status === 503) && again) {
+      await r.body?.cancel().catch(() => {});
+      await pause(Math.min(60, +r.headers.get("retry-after") || 10) * 1000);
+      return wikiPhoto(p, false);
+    }
     if (!r.ok) { wikiErr = `HTTP ${r.status}`; return null; }
     const pages = Object.values((await r.json())?.query?.pages || {}).sort((a, b) => a.index - b.index);
     for (const pg of pages) {
@@ -112,20 +121,25 @@ async function wikiPhoto(p) {
   return "";
 }
 // Version 4 (13/12/2026) : Wikipédia seulement, et la photo libre remplace une photo reprise d'un site (plus montrée).
-// Une demande à la fois, avec une pause, et un lot par passage : envoyées toutes ensemble, Wikipédia les refusait.
+// Une demande à la fois, avec une pause, et un lot par passage : envoyées 8 par 8 sans se présenter, Wikipédia les refusait (429).
 // Une fiche n'est marquée « regardée » que si Wikipédia a vraiment répondu.
 const PHOTO_V = 4, WIKI_MAX = +process.env.WIKI_MAX || 250;
 const freePhoto = (u) => /^https:\/\/((upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/|commons\.wikimedia\.org\/)/i.test(u || "");
 const noPic = places.filter((p) => !freePhoto(p.photo) && !p.photoManual && (+p.ogTry || 0) < PHOTO_V).slice(0, WIKI_MAX);
-let wpics = 0, wfails = 0;
+let wpics = 0, wseen = 0, wfails = 0, wrow = 0;
 for (const p of noPic) {
   const w = await wikiPhoto(p);
-  if (w === null) { if (++wfails >= 10) { console.log(`Wikipédia ne répond pas (${wikiErr}) : on reprendra au prochain passage`); break; } }
-  else { p.ogTry = PHOTO_V; if (freePhoto(w)) { p.photo = w; delete p.photoSrc; wpics++; console.log(`${p.name} : photo Wikipédia`); } }
-  await new Promise((ok) => setTimeout(ok, 250));
+  if (w === null) {
+    wfails++;
+    if (++wrow >= 3) { console.log(`Wikipédia ne répond pas (${wikiErr}) : on reprendra au prochain passage`); break; }
+  } else {
+    wrow = 0; wseen++; p.ogTry = PHOTO_V;
+    if (freePhoto(w)) { p.photo = w; delete p.photoSrc; wpics++; console.log(`${p.name} : photo Wikipédia`); }
+  }
+  await pause(400); // 150 demandes par minute au plus
 }
-console.log(`${noPic.length} fiches sans photo libre regardées : ${wpics} photos de Wikipédia, ${wfails} sans réponse`);
-if (noPic.length) await writeFile(FILE, JSON.stringify(places, null, 1));
+console.log(`${wseen} fiches sans photo libre regardées sur Wikipédia (${noPic.length} prévues) : ${wpics} photos trouvées, ${wfails} sans réponse`);
+if (wseen) await writeFile(FILE, JSON.stringify(places, null, 1));
 
 const todo = places.filter((p) => (+p.aiFill || 0) < V && missing(p).length);
 console.log(`${todo.length} fiches incomplètes, ${Math.min(todo.length, MAX * PER)} traitées ce passage`);
