@@ -11,3 +11,12 @@ revoke execute on function public.gf_on_profile() from public, anon, authenticat
 -- drop policy if exists "lecture par numero" on public.lectures;
 -- create policy "lecture par numero" on public.lectures for select to anon, authenticated using (created_at > now() - interval '15 minutes');
 -- revoke insert, update, delete, truncate on public.lectures from anon, authenticated;
+
+-- C. Projet « Good Food » (relecture « comme un pirate », 13/12/2026) : SQL Editor, puis « Run ».
+--    Les avis et les adresses partagées ne s'écrivent plus que par la fonction « publier » (compte obligatoire,
+--    40 par jour). Avant, n'importe qui pouvait écrire directement dans ces tables avec la clé publique,
+--    sans compte, et signer au nom de quelqu'un d'autre.
+drop policy if exists "ajout avis" on public.avis;
+drop policy if exists "ajout ajouts" on public.ajouts;
+revoke insert, update, delete, truncate on public.avis from anon, authenticated;
+revoke insert, update, delete, truncate on public.ajouts from anon, authenticated;
