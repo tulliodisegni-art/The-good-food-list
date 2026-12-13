@@ -470,8 +470,15 @@ function heroHtml(p, plaque) {
   const ph = photosOf(p);
   const mono = `<span class="mono" aria-hidden="true">${esc(p.name.replace(/^(le|la|les|l'|the)\s*/i, "").charAt(0).toUpperCase())}</span>`;
   if (!ph.length) return `<div class="hero" style="--hc:${catVar(p.cat)}">${mono}${plaque}</div>`;
+  // Crédit : chaque photo vient du site du lieu, on le nomme et on renvoie vers lui.
+  const credit = (u) => {
+    let src = p.website || u, host = "";
+    try { host = new URL(src).hostname.replace(/^www\./, ""); } catch (e) { src = u; }
+    try { if (!host) host = new URL(u).hostname.replace(/^www\./, ""); } catch (e) {}
+    return host ? `<a class="gal-credit" href="${esc(src)}" target="_blank" rel="noopener">Photo : ${esc(host)}</a>` : "";
+  };
   return `<div class="hero photo gal" style="--hc:${catVar(p.cat)}">
-      <div class="gal-track" data-gal>${ph.map((u, i) => `<div class="gal-slide"><img src="${esc(u)}" alt="" ${i ? 'loading="lazy"' : ""} referrerpolicy="no-referrer" decoding="async" onerror="galDrop(this)"></div>`).join("")}</div>
+      <div class="gal-track" data-gal>${ph.map((u, i) => `<div class="gal-slide"><img src="${esc(u)}" alt="Photo de ${esc(p.name)}" ${i ? 'loading="lazy"' : ""} referrerpolicy="no-referrer" decoding="async" onerror="galDrop(this)">${credit(u)}</div>`).join("")}</div>
       ${ph.length > 1 ? `<div class="gal-dots" aria-hidden="true">${ph.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div><span class="gal-count"><b>1</b>/${ph.length}</span>` : ""}
       ${plaque}
     </div>`;
