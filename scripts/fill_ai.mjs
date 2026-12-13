@@ -89,6 +89,8 @@ async function apply(p, r) {
 
 // Wikipédia : pour les adresses connues (brasseries, institutions…), l'image de l'article.
 const norm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
+// Rend "" quand rien ne correspond, null quand Wikipédia n'a pas répondu (on réessaiera au prochain passage).
+let wikiErr = "";
 async function wikiPhoto(p) {
   const n = norm(p.name.replace(/\(.*\)/, ""));
   if (n.length < 5) return "";
@@ -96,6 +98,7 @@ async function wikiPhoto(p) {
   const q = `https://fr.wikipedia.org/w/api.php?action=query&format=json&generator=search&gsrlimit=3&gsrsearch=${encodeURIComponent(`${p.name} ${city}`)}&prop=pageimages|extracts&exintro=1&explaintext=1&exchars=500&piprop=thumbnail&pithumbsize=1000`;
   try {
     const r = await fetch(q, { headers: { "user-agent": "GoodFoodList/1.0 (carnet d'adresses personnel; github.com/tulliodisegni-art/The-good-food-list)" } });
+    if (!r.ok) { wikiErr = `HTTP ${r.status}`; return null; }
     const pages = Object.values((await r.json())?.query?.pages || {}).sort((a, b) => a.index - b.index);
     for (const pg of pages) {
       const t = norm(pg.title);
@@ -105,22 +108,23 @@ async function wikiPhoto(p) {
       if (!/restaurant|brasserie|caf[eé]|bistrot|bar |h[oô]tel|palace|glacier|p[aâ]tisserie|salon de th[eé]|cabaret|boulangerie|traiteur|chef/i.test(pg.extract || "")) continue;
       return pg.thumbnail.source;
     }
-  } catch {}
+  } catch (e) { wikiErr = String(e?.message || e).slice(0, 120); return null; }
   return "";
 }
-// Version 3 (13/12/2026) : Wikipédia seulement, et la photo libre remplace une photo reprise d'un site (plus montrée).
-const PHOTO_V = 3;
+// Version 4 (13/12/2026) : Wikipédia seulement, et la photo libre remplace une photo reprise d'un site (plus montrée).
+// Une demande à la fois, avec une pause, et un lot par passage : envoyées toutes ensemble, Wikipédia les refusait.
+// Une fiche n'est marquée « regardée » que si Wikipédia a vraiment répondu.
+const PHOTO_V = 4, WIKI_MAX = +process.env.WIKI_MAX || 250;
 const freePhoto = (u) => /^https:\/\/((upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/|commons\.wikimedia\.org\/)/i.test(u || "");
-const noPic = places.filter((p) => !freePhoto(p.photo) && !p.photoManual && (+p.ogTry || 0) < PHOTO_V);
-let wpics = 0;
-for (let i = 0; i < noPic.length; i += 8) {
-  await Promise.all(noPic.slice(i, i + 8).map(async (p) => {
-    p.ogTry = PHOTO_V;
-    const w = await wikiPhoto(p);
-    if (freePhoto(w)) { p.photo = w; delete p.photoSrc; wpics++; console.log(`${p.name} : photo Wikipédia`); }
-  }));
+const noPic = places.filter((p) => !freePhoto(p.photo) && !p.photoManual && (+p.ogTry || 0) < PHOTO_V).slice(0, WIKI_MAX);
+let wpics = 0, wfails = 0;
+for (const p of noPic) {
+  const w = await wikiPhoto(p);
+  if (w === null) { if (++wfails >= 10) { console.log(`Wikipédia ne répond pas (${wikiErr}) : on reprendra au prochain passage`); break; } }
+  else { p.ogTry = PHOTO_V; if (freePhoto(w)) { p.photo = w; delete p.photoSrc; wpics++; console.log(`${p.name} : photo Wikipédia`); } }
+  await new Promise((ok) => setTimeout(ok, 250));
 }
-console.log(`${noPic.length} fiches sans photo libre regardées : ${wpics} photos de Wikipédia`);
+console.log(`${noPic.length} fiches sans photo libre regardées : ${wpics} photos de Wikipédia, ${wfails} sans réponse`);
 if (noPic.length) await writeFile(FILE, JSON.stringify(places, null, 1));
 
 const todo = places.filter((p) => (+p.aiFill || 0) < V && missing(p).length);
