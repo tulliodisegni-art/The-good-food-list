@@ -2,7 +2,8 @@
    Dans l'appli installée depuis l'App Store ou Google Play, il :
    - va chercher la liste à jour (data/…) et le plan de Paris (tiles/…) sur le site, avec la copie livrée dans l'appli en secours ;
    - active les notifications (demandes d'abonnement, nouvelles adresses des amis) ;
-   - gère le bouton retour d'Android, le partage et la barre d'état.
+   - gère le bouton retour d'Android, le partage et la barre d'état ;
+   - prend en silence le nouveau code publié avec le site (mise à jour express, voir APPLI-MOBILE.md).
    Chargé en premier, avant gate.js. */
 (function () {
   const Cap = window.Capacitor;
@@ -15,7 +16,14 @@
 
   const platform = Cap.getPlatform(); // "ios" ou "android"
   const SITE = "https://tulliodisegni-art.github.io/The-good-food-list/";
-  const CFG = window.GF_NATIVE_CFG || {}; // écrit par scripts/build_www.mjs (ex. { fcm: true } quand Firebase est configuré)
+  // Réglages écrits par scripts/build_www.mjs (ex. { fcm: true } quand Firebase est configuré). Le paquet de la
+  // mise à jour express ne les connaît pas ({ express: true }) : il reprend ceux qu'a gardés le code d'origine de l'appli.
+  const CFG0 = window.GF_NATIVE_CFG || {};
+  let CFG = CFG0;
+  try {
+    if (CFG0.express) CFG = JSON.parse(localStorage.getItem("gf.native.cfg") || "{}") || {};
+    else localStorage.setItem("gf.native.cfg", JSON.stringify(CFG0));
+  } catch (e) {}
   const plugin = (n) => (Cap.Plugins && Cap.Plugins[n]) || (Cap.registerPlugin ? Cap.registerPlugin(n) : null);
   document.documentElement.classList.add("native", "native-" + platform);
 
@@ -118,4 +126,42 @@
     });
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", afterLogin); else afterLogin();
+
+  /* ---------- nouveau code de l'appli sans repasser par les stores (« mise à jour express ») ----------
+     À chaque mise en ligne, le site publie le code web de l'appli (appli/maj.json, fait par scripts/paquet_appli.mjs).
+     L'appli le télécharge en silence et le prend au démarrage suivant. Seuls les numéros d'appli listés dans
+     appli-natifs.json le reçoivent : une version en cours de vérification chez Apple ou Google garde son code d'origine.
+     Rien ne s'affiche à l'écran. Si un nouveau code ne démarre pas, le module revient seul au précédent. */
+  const Maj = plugin("CapacitorUpdater");
+  if (Maj) {
+    Maj.notifyAppReady().catch(() => {}); // ce code-ci a bien démarré
+    const MOI = window.APPLI_VERSION || "";
+    const lire = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+    const garder = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+    const PRET = "appli.maj.pret", ESSAI = "appli.maj.essai";
+    const pret = lire(PRET);
+    if (pret && pret.version === MOI) garder(PRET, null); // le nouveau code tourne
+    else if (pret && lire(ESSAI) !== pret.version) {
+      garder(ESSAI, pret.version); // un seul essai par version : si elle ne démarre pas, on attend la suivante
+      Maj.set({ id: pret.id }).catch(() => { garder(PRET, null); garder(ESSAI, null); }); // relance l'appli sur le nouveau code
+    } else if (pret) garder(PRET, null);
+    let occupe = false;
+    const verifier = async () => {
+      if (occupe || !MOI) return;
+      occupe = true;
+      try {
+        const r = await fetch(SITE + "appli/maj.json?t=" + Date.now(), { cache: "no-store" });
+        const m = r.ok ? await r.json() : null;
+        if (!m || !m.version || m.version === MOI || m.version === lire(ESSAI) || !/^https:\/\//.test(m.url || "")) return;
+        if ((lire(PRET) || {}).version === m.version) return; // déjà téléchargé, pris au prochain démarrage
+        const nat = await Maj.getBuiltinVersion();
+        if (!Array.isArray(m.natifs) || !m.natifs.includes(nat && nat.version)) return;
+        const b = await Maj.download({ url: m.url, version: m.version, checksum: m.checksum });
+        if (b && b.id) garder(PRET, { id: b.id, version: m.version });
+      } catch (e) {} finally { occupe = false; }
+    };
+    setTimeout(verifier, 4000);
+    const AppMaj = plugin("App");
+    if (AppMaj) AppMaj.addListener("appStateChange", (s) => { if (s && s.isActive) verifier(); });
+  }
 })();
