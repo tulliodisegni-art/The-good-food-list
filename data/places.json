@@ -21086,7 +21086,7 @@
   "summary": "Un restaurant festif et élégant qui propose une cuisine méditerranéenne soignée. L'ambiance y est vibrante et rythmée pour prolonger la soirée.",
   "lat": 48.848647,
   "lng": 2.380989,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menu": "https://verde-paris.fr/wp-content/uploads/2026/10/EN-2026_Verde-PARIS-FINAL_SEPT.pdf",
   "menuSrc": "site",
   "ogTry": "2|https://verde-paris.fr|https://www.thefork.fr/restaurant/verde-paris-r850504",
@@ -21114,7 +21114,7 @@
   "summary": "Un restaurant festif au cœur du 8e arrondissement proposant une cuisine raffinée dans une ambiance chic et animée. Idéal pour prolonger la soirée en musique.",
   "lat": 48.871085,
   "lng": 2.308531,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menu": "https://www.lempiredu8eme.com/cartes",
   "menuSrc": "site",
   "photo": "https://static.wixstatic.com/media/2c71eb_b3b12d1d826f45498d2f74c19086edc7~mv2.webp/v1/fill/w_1200,h_900,al_c,q_80,enc_auto/photo.jpg",
@@ -21143,7 +21143,7 @@
   "cuisine": "Péruvien",
   "aiFill": 1,
   "summary": "Une table péruvienne vibrante orchestrée par Gastón Acurio, où l'on savoure des ceviches d'exception et des cocktails audacieux dans une ambiance festive et élégante.",
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menu": "https://hapi.mmcreation.com/hapidam/df3984cc-f749-437a-9275-f086988f0b73/Menu%20food%2023%3A03%3A2026%20WEB.pdf.pdf?size=",
   "menuSrc": "site"
  },
@@ -21170,7 +21170,7 @@
   "aiFill": 1,
   "summary": "Une table sicilienne festive située dans la salle Pleyel, idéale pour déguster des plats méditerranéens savoureux tout en profitant d'une ambiance musicale vibrante et élégante.",
   "resa": "inconnu",
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menu": "https://noto-paris.com/wp-content/uploads/2026/02/FOOD-NOTO-19-02-WEB.pdf",
   "menuSrc": "site"
  },
@@ -21197,7 +21197,7 @@
   "cuisine": "Français",
   "aiFill": 1,
   "summary": "Lieu mythique du Marais mêlant table gastronomique, bar à cocktails et club branché. On y vient pour savourer une cuisine créative dans une atmosphère artistique et survoltée.",
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -21223,11 +21223,22 @@
   "aiFill": 1,
   "summary": "Une brasserie historique et élégante au cœur de Paris qui propose une cuisine française raffinée dans un décor somptueux Belle Époque, avec une ambiance festive et animée en soirée.",
   "institution": true,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menu": "https://gallopin.com/wp-content/uploads/sites/5/2026/01/Carte-GALLOPIN-20-janvier-2026_.pdf",
   "menuSrc": "site",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RDZsWmr147vPfFAF-3PgR6URHMgmoEsEU-0dLsnx4FvFlwRYZ4CmfpVlWFOgdXZcuokch-anc543QzI-Nfe0HK8SoM4QQD-2CSyZDDiYRJikMGBmc60XAFPxU0UKWDhRWHZIOC=w1200-h900-k-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "12:00-14:30,19:00-23:00",
+   "12:00-14:30,19:00-23:00",
+   "12:00-14:30,19:00-23:00",
+   "12:00-14:30,19:00-23:00",
+   "12:00-14:30,19:00-23:30",
+   "12:00-14:30,19:00-23:30",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-13"
  },
  {
   "id": "precieuses-0-resto-festif-salvaje",
@@ -21260,9 +21271,18 @@
   "photo": "https://cdn.sortiraparis.com/images/80/98506/763320-salvaje-le-nouveau-restaurant-japonais-festif-a-l-ambiance-africaine.jpg",
   "photoSrc": "https://www.sortiraparis.com/hotel-restaurant/restaurant/articles/275623-salvaje-paris-definitivement-ferme",
   "photoManual": 1,
-  "closed": 1,
-  "closedSrc": "https://www.sortiraparis.com/hotel-restaurant/restaurant/articles/275623-salvaje-paris-definitivement-ferme",
-  "ohTry": "2026-11-13"
+  "ohTry": "2026-12-13",
+  "oh": [
+   "12:00-14:30,19:00-02:00",
+   "12:00-14:30,19:00-02:00",
+   "12:00-14:30,19:00-02:00",
+   "12:00-14:30,19:00-02:00",
+   "12:00-14:30,19:00-02:00",
+   "12:00-14:30,19:00-02:00",
+   "12:00-14:30,19:00-02:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-13"
  },
  {
   "id": "precieuses-0-resto-festif-mamamia",
@@ -21287,10 +21307,21 @@
   "aiFill": 1,
   "phone": "01 47 20 67 79",
   "summary": "Une table italienne festive et glamour qui propose des plats généreux et des cocktails signatures dans une atmosphère musicale et chaleureuse.",
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "site",
   "photo": "https://mamamia-paris.com/wp-content/uploads/2022/10/slider-mamamia-restaurant-festif-paris-1.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "19:00-02:00",
+   "19:00-02:00",
+   "19:00-02:00",
+   "19:00-02:00",
+   "19:00-02:00",
+   "19:00-02:00",
+   "19:00-02:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-13"
  },
  {
   "id": "precieuses-0-resto-festif-hollywood-savoy",
@@ -21316,9 +21347,20 @@
   "lng": 2.336341,
   "enriched": 5,
   "photo": "https://cdn.prod.website-files.com/657ebf942cf08a351e21c1b1/6ad8a72ba08cca1f5f7f67d5_og-hollywood-savoy.jpg",
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menu": "https://cdn.prod.website-files.com/657ebf942cf08a351e21c1b1/69d515d496bf49d8a3842845_Terrasse%20HS.pdf",
-  "menuSrc": "site"
+  "menuSrc": "site",
+  "oh": [
+   "12:00-15:00,19:00-02:00",
+   "12:00-15:00,19:00-02:00",
+   "12:00-15:00,19:00-02:00",
+   "12:00-15:00,19:00-02:00",
+   "12:00-15:00,19:00-02:00",
+   "12:00-15:00,19:00-02:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-13"
  },
  {
   "id": "precieuses-0-salon-de-the-coco-palais-garnier",
@@ -21346,8 +21388,19 @@
   "photo": "https://restaurant-beaucoco.com/paris-fr/app/app-uploads/sites/4/2024/10/01-Coco-Paris.jpg",
   "photoSrc": "https://restaurant-beaucoco.com/paris-fr/",
   "photoManual": 1,
-  "ohTry": "2026-11-13",
-  "menuSrc": "google"
+  "ohTry": "2026-12-13",
+  "menuSrc": "google",
+  "oh": [
+   "12:00-00:00",
+   "12:00-00:00",
+   "12:00-00:00",
+   "12:00-00:00",
+   "12:00-00:00",
+   "12:00-00:00",
+   "12:00-00:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-13"
  },
  {
   "id": "precieuses-0-salon-de-the-angelina",
@@ -21489,7 +21542,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -21513,7 +21566,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -21545,7 +21598,7 @@
   "photo": "https://www.paris-paris.com/hotel/data_le_meurice/images/500x400/le_meurice-1.jpg",
   "photoSrc": "https://www.paris-paris.com/hotel/le_meurice.php",
   "photoManual": 1,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -21570,7 +21623,7 @@
   "enriched": 5,
   "photo": "https://parislegrand.intercontinental.com/assets/uploads/2023/09/InterContinental-Paris-Le-Grand-Junior-Suite-Balcony-%C2%A9-Eric-Cuvillier-3-370x247.jpeg",
   "booking": "https://widget.thefork.com/fr/e85c5b5e-4c70-4f97-ae20-8b6e7f3efaf6?step=date",
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -21595,7 +21648,7 @@
   "phone": "01 58 12 67 30",
   "summary": "Ce restaurant doublement étoilé propose une cuisine française raffinée et aérienne avec vue imprenable sur Paris. L'ambiance est luxueuse et élégante, inspirée par l'aviation.",
   "resa": "inconnu",
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -21624,7 +21677,7 @@
   "pressTry": 1,
   "commonsTry": 1,
   "photoManual": 1,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RMPS2PVpcKb2Slkai1EygQj348oK72C8smIJ20RwghsSySD12y8UCxxCEOf4m57vhGlXcvQBje4CcWydqfeiinvxQR5NLbXAmVc1uLpT-tFxUTargANMrHvMO93CYBbM0CI-1H7w=w1200-h900-k-no",
   "photoSrc": "galerie"
@@ -21652,7 +21705,7 @@
   "resa": "inconnu",
   "ogTry": "2|https://www.fourseasons.com|",
   "photo": "https://www.fourseasons.com/alt/img-opt/~75.430.0,0000-0,0000-2499,5556-1406,0000/publish/content/dam/fourseasons/images/web/LCP/LCP_007_original.jpg",
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -21677,7 +21730,7 @@
   "aiFill": 1,
   "summary": "Un rooftop branché perché sur les toits du BHV Marais, idéal pour siroter des cocktails originaux face aux toits de Paris. L'ambiance est festive, décontractée et musicale.",
   "resa": "inconnu",
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -21703,7 +21756,7 @@
   "lng": 2.303279,
   "ogTry": "2|https://gigi-restaurant.com|https://www.sevenrooms.com/experiences/gigiparis",
   "photo": "https://gigi-restaurant.com/app/app-uploads/2023/10/Gigi-Val-d-isere-banner-1.jpg",
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -21728,7 +21781,7 @@
   "aiFill": 1,
   "summary": "Un rooftop branché et décontracté dans l'est parisien, idéal pour partager des pizzas généreuses et des cocktails entre amis. L'ambiance y est festive, colorée et résolument conviviale.",
   "resa": "inconnu",
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menu": "https://mamashelter.com/paris-east/#menu",
   "menuSrc": "site"
  },
@@ -21754,8 +21807,19 @@
   "summary": "Un rooftop d'exception face à la Tour Eiffel, spécialisé dans les poissons et fruits de mer d'une grande fraîcheur. L'atmosphère est luxueuse, lumineuse et spectaculaire.",
   "lat": 48.862905,
   "lng": 2.288342,
-  "ohTry": "2026-11-13",
-  "menuSrc": "google"
+  "ohTry": "2026-12-13",
+  "menuSrc": "google",
+  "oh": [
+   "12:00-14:30,19:00-22:30",
+   "12:00-14:30,19:00-22:30",
+   "12:00-14:30,19:00-22:30",
+   "12:00-14:30,19:00-22:30",
+   "12:00-14:30,19:00-23:00",
+   "12:00-14:30,19:00-23:00",
+   "12:00-14:30,19:00-22:30"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-13"
  },
  {
   "id": "precieuses-0-rooftop-madame-reve",
@@ -21779,8 +21843,19 @@
   "bookingOk": 2,
   "aiFill": 1,
   "summary": "Un rooftop suspendu au cœur de Paris offrant une vue panoramique époustouflante sur les monuments de la capitale. On y profite d'une cuisine aux accents méditerranéens dans un décor végétalisé et feutré.",
-  "ohTry": "2026-11-13",
-  "menuSrc": "google"
+  "ohTry": "2026-12-13",
+  "menuSrc": "google",
+  "oh": [
+   "07:00-01:00",
+   "07:00-01:00",
+   "07:00-01:00",
+   "07:00-01:00",
+   "07:00-01:00",
+   "07:00-01:00",
+   "07:00-01:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-13"
  },
  {
   "id": "precieuses-0-rooftop-chez-mila",
@@ -21805,7 +21880,7 @@
   "photo": "https://img.clubia.com/clubia/clubs/cmmysk7l201q2ic04p5gm7rnw/oxguc9hbjqoghoegyfvq.webp",
   "photoSrc": "https://www.clubia.com/france/paris/chez-mila",
   "photoManual": 1,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -21834,7 +21909,7 @@
   "photo": "https://www.therooftopguide.com/rooftop-bars-in-paris/Bilder/ivolo-600-1.jpg",
   "photoSrc": "https://www.therooftopguide.com/rooftop-bars-in-paris/ilvolo-bar-rooftop.html",
   "photoManual": 1,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -21863,7 +21938,7 @@
   "photo": "https://www.therooftopguide.com/rooftop-bars-in-paris/Bilder/10eme-ciel-600-1.jpg",
   "photoSrc": "https://www.therooftopguide.com/rooftop-bars-in-paris/frame-brasserie-and-rooftop.html",
   "photoManual": 1,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -21888,8 +21963,19 @@
   "summary": "Surplombant Paris depuis les hauteurs du 13e arrondissement, le TOO TacTac Skybar offre un panorama grandiose à couper le souffle. On y vient pour siroter des cocktails créations dans une atmosphère festive et ultra-design.",
   "lat": 48.825335,
   "lng": 2.382428,
-  "ohTry": "2026-11-13",
-  "menuSrc": "google"
+  "ohTry": "2026-12-13",
+  "menuSrc": "google",
+  "oh": [
+   "06:30-01:00",
+   "06:30-01:00",
+   "06:30-01:00",
+   "06:30-01:00",
+   "06:30-02:00",
+   "06:30-02:00",
+   "06:30-01:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-13"
  },
  {
   "id": "precieuses-0-rooftop-cheval-blanc",
@@ -21913,7 +21999,7 @@
   "phone": "01 79 35 50 22",
   "summary": "Profitez d'une vue spectaculaire sur la Seine et les monuments de Paris tout en dégustant une cuisine de brasserie contemporaine raffinée dans une ambiance chic et élégante.",
   "resa": "inconnu",
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -22008,7 +22094,7 @@
   "aiFill": 1,
   "phone": "01 80 40 77 70",
   "summary": "Situé sur le toit de l'Hôtel Madame Rêve, ce rooftop végétalisé offre un panorama d'exception sur l'église Saint-Eustache pour savourer des cocktails signatures dans une atmosphère feutrée et branchée.",
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -22033,7 +22119,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "summary": "Sur le rooftop du BHV Marais, la Terraza Mikuna propose une cuisine aux accents latino-américains à savourer dans une ambiance festive et estivale avec vue sur Paris.",
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menu": "https://mikunaparis.com/menu-terraza",
   "menuSrc": "site"
  },
@@ -22136,7 +22222,7 @@
   "photo": "https://beburger.be/wp-content/uploads/2025/07/spoonik-bar-scaled.webp",
   "photoSrc": "https://beburger.be/bars/bars-spootnik-bar-paris/",
   "photoManual": 1,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -22272,7 +22358,7 @@
   "summary": "Un bar-restaurant élégant situé à deux pas de l'Opéra, parfait pour boire un verre ou grignoter dans un décor théâtral et raffiné.",
   "lat": 48.871145,
   "lng": 2.33146,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menu": "https://entracte-opera.fr/fr/services",
   "menuSrc": "site"
  },
@@ -22299,7 +22385,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RXkBOpelG3G2b28yIU4I5Fo6wirgozgYI7kN96MoZWwnvHfAqG0QR4uj6LpvZYp0-2bT-qjFwPBnumDJTJMQ9WHfGn3W3wT4v9bcQ0zkARFOPmA1VakYEWMJpc5J1TnioiwuhU=w1200-h900-k-no",
   "photoSrc": "galerie"
@@ -22327,7 +22413,7 @@
   "phone": "01 76 35 11 80",
   "bookingScan": 1,
   "resa": "inconnu",
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -22358,7 +22444,7 @@
   "photo": "https://cdn.sortiraparis.com/images/80/108888/1134934-le-gouter-d-hiver-du-mandarin-oriental-par-julien-dugourd-2024-2025.jpg",
   "photoSrc": "https://www.sortiraparis.com/en/where-to-eat-in-paris/hotel/articles/335174-mandarin-oriental-a-former-circus-turned-into-a-palace-on-rue-saint-honore",
   "photoManual": 1,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -22386,7 +22472,7 @@
   "resa": "inconnu",
   "ogTry": 1,
   "photo": "https://www.hotelparticulier.com/wp-content/uploads/2026/10/HP-intro-img.png",
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -22571,7 +22657,7 @@
   "photo": "https://media.timeout.com/images/106088627/image.jpg",
   "photoSrc": "https://www.timeout.fr/paris/bars/grouvie",
   "photoManual": 1,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -22597,7 +22683,7 @@
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google",
   "photo": "https://a.storyblok.com/f/287000/2000x1333/8d44c379f0/rooftop-au-fouquet-s-paris.jpg/m/1536x1024/filters:format(webp):quality(80)",
   "photoSrc": "galerie"
@@ -22788,7 +22874,7 @@
   "photo": "https://cdn.sanity.io/images/wwxezq1v/production/cb3bd3d4f3461c1fa92df01c7992ef70a051725b-1065x1331.jpg",
   "photoSrc": "https://leoff-paris.com/restos-bars/bar-josephine/",
   "photoManual": 1,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -22815,7 +22901,7 @@
   "booking": "https://www.maisongainsbourg.fr/billetterie",
   "bookingOk": 2,
   "ogTry": 1,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google",
   "photo": "https://media-cdn.tripadvisor.com/media/photo-m/1280/32/44/57/fd/33-le-gainsbarre-restaurant.jpg",
   "photoSrc": "galerie"
@@ -22842,7 +22928,7 @@
   "summary": "Maison Revka propose une délicieuse cuisine aux accents slaves dans un cadre somptueux et feutré. L'ambiance y est élégante, idéale pour savourer un cocktail signature ou une coupe de champagne.",
   "lat": 48.867427,
   "lng": 2.285735,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
@@ -22867,8 +22953,19 @@
   "bookingOk": 2,
   "aiFill": 1,
   "summary": "Le bar de l'Hôtel Lancaster offre un cadre intimiste et feutré, parfait pour déguster des cocktails créatifs dans une atmosphère artistique et luxueuse. Un véritable havre de paix au cœur de Paris.",
-  "ohTry": "2026-11-13",
-  "menuSrc": "google"
+  "ohTry": "2026-12-13",
+  "menuSrc": "google",
+  "oh": [
+   "00:00-23:59",
+   "00:00-23:59",
+   "00:00-23:59",
+   "00:00-23:59",
+   "00:00-23:59",
+   "00:00-23:59",
+   "00:00-23:59"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-13"
  },
  {
   "id": "precieuses-0-boire-un-verre-la-marta",
@@ -22893,7 +22990,7 @@
   "photo": "https://s3.us-east-1.amazonaws.com/uploads.thevendry.co/24989/1703664694839_Fouquet-s-125.jpg",
   "photoSrc": "https://thevendry.com/venue/231092/le-marta-paris-paris-france",
   "photoManual": 1,
-  "ohTry": "2026-11-13",
+  "ohTry": "2026-12-13",
   "menuSrc": "google"
  },
  {
