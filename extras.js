@@ -496,6 +496,17 @@ async function publishFix(id, fix, attempt = 0, quiet = false) {
 const PERSONAL = ["tested", "rating", "comment", "want", "published", "createdAt", "mark"];
 // Publier ne demande plus de clé : l'adresse part dans la base Supabase (table « ajouts »),
 // tout le monde la voit au prochain chargement, et la mise en ligne l'enrichit (carte, photo…).
+// Publier pour tout le monde passe par la fonction « publier », qui vérifie que la personne est connectée
+// (les tables « avis » et « ajouts » n'acceptent plus d'écriture directe). Renvoie la ligne enregistrée.
+async function publierConnecte(table, row) {
+  const A = window.Account;
+  const ses = A && A.sb ? (await A.sb.auth.getSession()).data.session : null;
+  if (!ses) throw new Error("Connecte-toi à ton compte pour publier");
+  const r = await fetch(`${SB().url}/functions/v1/publier`, { method: "POST", headers: { apikey: SB().key, authorization: `Bearer ${ses.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ table, row }) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.message || (r.status === 401 ? "Connecte-toi à ton compte pour publier" : "Publication impossible, vérifie ta connexion"));
+  return j.saved;
+}
 const canPublish = () => !(window.gfStoreMember && window.gfStoreMember()) && !!(SB().url || store.get("ghToken", ""));
 async function publishPlace(id, attempt = 0, quiet = false) {
   const k = store.get("ghToken", "");
@@ -505,14 +516,13 @@ async function publishPlace(id, attempt = 0, quiet = false) {
   place.addedAt = new Date().toISOString().slice(0, 10);
   if (SB().url) {
     try {
-      const r = await fetch(`${SB().url}/rest/v1/ajouts`, { method: "POST", headers: { ...sbHead(), "content-type": "application/json" }, body: JSON.stringify({ place, author: store.get("name", "") || null }) });
-      if (!r.ok) throw new Error(r.status);
+      await publierConnecte("ajouts", { place, author: store.get("name", "") || null });
       setEdit(id, { published: true });
       // Le propriétaire valide d'office ses propres adresses pour l'appli des stores.
       if (store.get("ghToken", "")) publishFix(id, { valide: true }, 0, true);
       if (!quiet) toast(`${place.name} publié pour tous`);
       if (current?.id === id) openSheet(id, true);
-    } catch { toast("Publication impossible, vérifie ta connexion et réessaie depuis la fiche"); }
+    } catch (x) { toast(/Connecte-toi|Beaucoup/.test(x.message) ? x.message : "Publication impossible, vérifie ta connexion et réessaie depuis la fiche"); }
     return;
   }
   if (!k) return;
@@ -538,7 +548,7 @@ async function publishPlace(id, attempt = 0, quiet = false) {
 }
 
 // ---------- Avis des amis ----------
-// Stockés dans une petite base Supabase (table « avis ») : tout le monde peut en écrire et les lire.
+// Stockés dans une petite base Supabase (table « avis ») : tout le monde les lit, il faut un compte pour en écrire.
 const AVIS = { url: "", key: "", list: [], loaded: false };
 const avisHead = () => ({ apikey: AVIS.key, ...(AVIS.key.startsWith("sb_") ? {} : { authorization: `Bearer ${AVIS.key}` }) });
 async function loadAvis() {
@@ -595,13 +605,11 @@ document.addEventListener("submit", async (e) => {
   store.set("name", author);
   const row = { place_id: current.id, place_name: current.name, author, rating: avisRate || null, comment };
   try {
-    const r = await fetch(`${AVIS.url}/rest/v1/avis`, { method: "POST", headers: { ...avisHead(), "content-type": "application/json", prefer: "return=representation" }, body: JSON.stringify(row) });
-    if (!r.ok) throw new Error(r.status);
-    const [saved] = await r.json();
+    const saved = await publierConnecte("avis", row);
     AVIS.list.unshift(saved || { ...row, created_at: new Date().toISOString() });
     store.set("avisCache", AVIS.list);
     openSheet(current.id, true); toast("Merci pour ton avis !");
-  } catch { toast("Avis non envoyé, vérifie ta connexion"); }
+  } catch (x) { toast(/Connecte-toi|Beaucoup/.test(x.message) ? x.message : "Avis non envoyé, vérifie ta connexion"); }
 });
 loadAvis();
 
