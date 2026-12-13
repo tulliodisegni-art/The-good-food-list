@@ -214,7 +214,7 @@ function gfNearSec() {
 function gfOpenNear() {
   const go = () => gfOpen({ near: 1 });
   // Position récente (ou suivie en continu) : pas de nouvelle demande à iOS.
-  if (S.me && Date.now() - S.me.t < 30 * 60000) return go();
+  if (S.me && Date.now() - S.me.t < 2 * 60000 && (S.me.acc || 9999) <= 100) return go();
   toast("Je te localise…");
   locateMe(true).then(go).catch(() => {});
 }
