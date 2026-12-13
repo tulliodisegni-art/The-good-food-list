@@ -120,6 +120,7 @@
     if (p.user_id === meId()) throw new Error("C'est toi !");
     const r = await sb.from("gf_follows").insert({ follower: meId(), followee: p.user_id });
     if (r.error && !/duplicate/i.test(r.error.message)) throw new Error("Demande impossible.");
+    window.mesure && mesure("ami_suivi");
     await load(); refresh(); return p;
   }
   async function answer(follower, ok) {
