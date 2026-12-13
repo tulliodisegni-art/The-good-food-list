@@ -468,6 +468,9 @@
     if (e.target.closest("[data-open-friends]")) { openFriends(); return; }
     const t = e.target.closest("[data-social-see],[data-social-followid],[data-map-who],[data-who],[data-share-toggle],[data-social-rename],[data-social-follow],[data-social-ok],[data-social-no],[data-social-unfollow],[data-social-remove],[data-social-followback],[data-social-link]");
     if (!t) return;
+    // Réponse immédiate : le bouton change tout de suite, sans attendre le serveur ; il revient comme avant si ça échoue.
+    let undo = null;
+    const instant = (label) => { const was = t.innerHTML; t.disabled = true; t.setAttribute("aria-busy", "true"); t.textContent = label; undo = () => { t.disabled = false; t.removeAttribute("aria-busy"); t.innerHTML = was; }; };
     /* Réponse immédiate : la ligne disparaît dès le toucher, et revient si le serveur refuse. */
     const quick = (t.dataset.socialOk || t.dataset.socialNo || t.dataset.socialUnfollow || t.dataset.socialRemove) ? t.closest("li") : null;
     if (quick) quick.hidden = true;
@@ -484,14 +487,14 @@
       if (t.hasAttribute("data-social-rename")) { const v = prompt("Ton pseudo (3 à 20 lettres ou chiffres)", SO.me ? SO.me.handle : toHandle(store.get("name", "") || (Acc.user.email || "").split("@")[0])); if (v) { await setHandle(v); toast("Pseudo enregistré"); } return; }
       if (t.hasAttribute("data-social-follow")) { const i = document.getElementById("socialFollow"); const p = await follow(i.value); toast(`Demande envoyée à ${p.name || "@" + p.handle}`); return; }
       if (t.dataset.socialSee) { closeSheet(); if (typeof gfOpen === "function") { if (location.hash && location.hash !== "#accueil") location.hash = "accueil"; gfOpen({ who: t.dataset.socialSee }); } return; }
-      if (t.dataset.socialFollowid) { t.disabled = true; const p = await follow(t.dataset.socialFollowid); toast(`Demande envoyée à ${p.name || "@" + p.handle}`); return; }
+      if (t.dataset.socialFollowid) { instant("Demande envoyée ✓"); const p = await follow(t.dataset.socialFollowid); toast(`Demande envoyée à ${p.name || "@" + p.handle}`); return; }
       if (t.dataset.socialOk) { const uid = t.dataset.socialOk; await answer(uid, true); let back = false; if (t.dataset.also && !SO.follows.some((g) => g.follower === meId() && g.followee === uid)) { const pr = SO.profiles.get(uid); if (pr) try { await follow(pr.handle); back = true; } catch (x) {} } toast(back ? `Vous êtes amis avec ${nameOf(uid)}` : "Demande acceptée"); return; }
       if (t.dataset.socialNo) { await answer(t.dataset.socialNo, false); return; }
       if (t.dataset.socialUnfollow) { await unfollow(t.dataset.socialUnfollow); return; }
-      if (t.dataset.socialFollowback) { const pr = SO.profiles.get(t.dataset.socialFollowback); if (!pr) return; await follow(pr.handle); toast(SO.follows.some((g) => g.follower === meId() && g.followee === pr.user_id && g.status === "accepted") ? `Vous êtes amis avec ${pr.name || "@" + pr.handle}` : `Demande envoyée à ${pr.name || "@" + pr.handle}`); return; }
+      if (t.dataset.socialFollowback) { const pr = SO.profiles.get(t.dataset.socialFollowback); if (!pr) return; instant("Demande envoyée ✓"); await follow(pr.handle); toast(SO.follows.some((g) => g.follower === meId() && g.followee === pr.user_id && g.status === "accepted") ? `Vous êtes amis avec ${pr.name || "@" + pr.handle}` : `Demande envoyée à ${pr.name || "@" + pr.handle}`); return; }
       if (t.dataset.socialRemove) { await removeFollower(t.dataset.socialRemove); return; }
       if (t.dataset.socialLink) { const url = t.dataset.socialLink, text = "Suis-moi sur Cozy Spots pour voir mes adresses :"; try { if (navigator.share) { await navigator.share({ title: "Mon profil", text, url }); return; } } catch (x) { if (x && x.name === "AbortError") return; } try { await navigator.clipboard.writeText(text + " " + url); toast("Lien copié"); } catch (x) { prompt("Lien de ton profil", url); } return; }
-    } catch (x) { if (quick) quick.hidden = false; toast(x.message || "Pas de connexion"); }
+    } catch (x) { if (undo) undo(); if (quick) quick.hidden = false; toast(x.message || "Pas de connexion"); }
   });
 
   /* ---------- démarrage ---------- */
