@@ -76,6 +76,7 @@ async function sharePlace(p) {
   const url = p.lat ? `https://maps.apple.com/?q=${enc(p.name)}&ll=${p.lat},${p.lng}` : `https://maps.apple.com/?q=${enc(`${p.name}, ${p.address || p.city || "Paris"}`)}`;
   const text = [p.name, p.cat, p.address].filter(Boolean).join(" · ");
   try {
+    window.mesure && mesure("adresse_partagee");
     if (navigator.share) await navigator.share({ title: p.name, text, url });
     else { await navigator.clipboard.writeText(`${text}\n${url}`); toast("Lien copié"); }
   } catch { /* partage annulé */ }

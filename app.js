@@ -523,6 +523,7 @@ let current = null;
 function openSheet(id, keepScroll) {
   const p = S.places.find((x) => x.id === id);
   if (!p) return;
+  if (!keepScroll) window.mesure && mesure("fiche_ouverte");
   current = p;
   const L = linkFor(p);
   const custom = store.get("custom", []).some((c) => c.id === id);
@@ -777,6 +778,7 @@ $("#sheet").addEventListener("click", async (e) => {
   if (t.hasAttribute("data-want")) {
     const id = current.id, now = !current.want;
     setEdit(id, { want: now }); renderAll(); openSheet(id, true);
+    if (now) window.mesure && mesure("envie_ajoutee");
     $("#sheet .want-btn")?.classList.add("pop");
     toast(now ? "Ajouté à tes envies" : "Retiré de tes envies");
     return;
@@ -828,6 +830,7 @@ function toggleTested(id, btn) {
   if (!p) return;
   const now = !p.tested;
   setEdit(id, { tested: now });
+  if (now) window.mesure && mesure("adresse_testee");
   for (const b of $$(`.check[data-check="${CSS.escape(id)}"]`)) {
     b.classList.toggle("on", now); b.setAttribute("aria-pressed", now);
     b.closest(".row")?.classList.toggle("is-done", now);
@@ -1186,6 +1189,7 @@ function keepLink(url) {
   const custom = store.get("custom", []);
   custom.unshift({ id: uid(), list: "pending", name: "Lien à compléter", source: url, createdAt: Date.now() });
   store.set("custom", custom);
+  window.mesure && mesure("adresse_ajoutee", { source: "lien" });
   rebuild(); renderPending();
 }
 $("#keepLink").addEventListener("click", () => {
@@ -1514,6 +1518,7 @@ $("#placeForm").addEventListener("submit", (e) => {
   store.set("custom", custom);
   rebuild(); renderAll(); resetForm();
   if (map) geocodeMissing();
+  if (!(prev && prev.list !== "pending")) window.mesure && mesure("adresse_ajoutee", { source: "formulaire" });
   toast(prev && prev.list !== "pending" ? "Adresse modifiée" : extra.length ? `${p.name} ajouté avec ses ${extra.length + 1} adresses` : `${p.name} ajouté`);
   if (canPublish()) setTimeout(() => { publishPlace(id); extra.forEach((b, i) => setTimeout(() => publishPlace(b.id), 400 * (i + 1))); }, 1200);
   // Nouvelle adresse : on cherche tout seul ce qui manque (numéro, site, Insta, résa, photo…).
