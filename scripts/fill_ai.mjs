@@ -94,7 +94,7 @@ const norm = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[̀-
 // par minute seulement), rester sous 200 demandes par minute et attendre le délai « Retry-After » quand on lui répond 429.
 const WIKI_UA = `CozySpots/1.0 (https://github.com/tulliodisegni-art/The-good-food-list) node/${process.versions.node}`;
 const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
-let wikiErr = "";
+let wikiErr = "", wikiTitle = "";
 async function wikiPhoto(p, again = true) {
   const n = norm(p.name.replace(/\(.*\)/, ""));
   if (n.length < 5) return "";
@@ -111,10 +111,14 @@ async function wikiPhoto(p, again = true) {
     const pages = Object.values((await r.json())?.query?.pages || {}).sort((a, b) => a.index - b.index);
     for (const pg of pages) {
       const t = norm(pg.title);
-      if (!pg.thumbnail?.source || !(t === n || (t.includes(n) && t.length - n.length < 12))) continue;
+      // Titre identique au nom (ou « Nom (restaurant) ») ; un titre plus long n'est accepté que pour un nom assez long
+      // (sinon « Jolie » attraperait « Angelina Jolie » ou « La Jolie Môme »).
+      const same = t === n || t === n + "restaurant" || t === n + norm(city);
+      if (!pg.thumbnail?.source || !(same || (n.length >= 10 && t.includes(n) && t.length - n.length < 12))) continue;
       if (city && !norm(pg.extract).includes(norm(city))) continue;
       // L'article doit parler d'un lieu où l'on mange ou sort (pas d'un tableau ou d'un film du même nom).
       if (!/restaurant|brasserie|caf[eé]|bistrot|bar |h[oô]tel|palace|glacier|p[aâ]tisserie|salon de th[eé]|cabaret|boulangerie|traiteur|chef/i.test(pg.extract || "")) continue;
+      wikiTitle = pg.title;
       return pg.thumbnail.source;
     }
   } catch (e) { wikiErr = String(e?.message || e).slice(0, 120); return null; }
@@ -134,7 +138,7 @@ for (const p of noPic) {
     if (++wrow >= 3) { console.log(`Wikipédia ne répond pas (${wikiErr}) : on reprendra au prochain passage`); break; }
   } else {
     wrow = 0; wseen++; p.ogTry = PHOTO_V;
-    if (freePhoto(w)) { p.photo = w; delete p.photoSrc; wpics++; console.log(`${p.name} : photo Wikipédia`); }
+    if (freePhoto(w)) { p.photo = w; delete p.photoSrc; wpics++; console.log(`${p.name} : photo de l'article Wikipédia « ${wikiTitle} »`); }
   }
   await pause(400); // 150 demandes par minute au plus
 }
