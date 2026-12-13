@@ -928,10 +928,8 @@ async function loadShared() {
   } catch { mergeShared(store.get("sharedCache", [])); }
 }
 function mergeShared(rows) {
-  // Appli des stores : pas de photos reprises de Google Maps, TripAdvisor, Time Out ou Wolt (voir storePhotoOk),
-  // et pour les membres, seules les adresses partagées validées par le propriétaire (« valide » dans modifs.json).
-  // Sauf si le resto a donné son accord depuis l'Espace resto (gf_photo_consent).
-  if (window.GF_NATIVE) { let ok = new Set(); try { ok = new Set(JSON.parse(localStorage.getItem("gfl.photoConsent") || "[]")); } catch { /* */ } for (const p of S.base) if (p.photo && !storePhotoOk(p.photo) && !ok.has(p.id)) delete p.photo; }
+  // Appli des stores : pour les membres, seules les adresses partagées validées par le propriétaire (« valide » dans modifs.json).
+  // (Les photos sont triées partout dans rebuild : voir photoOk.)
   if (window.gfStoreMember && window.gfStoreMember()) { S.base = S.base.filter((p) => !p.shared || p.valide); rows = []; }
   const hide = new Set(store.get("masques", []));
   S.base = S.base.filter((p) => !hide.has(p.id));

@@ -1,5 +1,5 @@
-// Complète les fiches depuis le site de chaque resto : photo (og:image),
-// téléphone et lien de réservation. Ne remplace jamais une info déjà présente.
+// Complète les fiches depuis le site de chaque resto : téléphone, Instagram et lien de réservation.
+// Ne remplace jamais une info déjà présente. Plus de photo (13/12/2026) : on ne reprend pas celles des sites des restos.
 import { readFile, writeFile } from "node:fs/promises";
 
 const FILE = new URL("../data/places.json", import.meta.url);
@@ -27,37 +27,6 @@ async function get(url) {
 }
 
 const decode = (s) => s.replace(/&amp;/g, "&").replace(/&#0?39;/g, "'").replace(/&quot;/g, '"');
-
-function ogImage(html, base) {
-  const m = html.match(/<meta[^>]+(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image)["'][^>]*>/i);
-  const c = m && m[0].match(/content=["']([^"']+)["']/i);
-  if (!c) return null;
-  try {
-    const u = new URL(decode(c[1]), base).href;
-    return /logo|favicon|placeholder/i.test(u) ? null : u;
-  } catch { return null; }
-}
-
-// Sans og:image : image déclarée en JSON-LD, sinon la première grande photo de la page.
-function anyImage(html, base) {
-  const bad = /logo|favicon|icon|sprite|placeholder|avatar|badge|flag|arrow|loader|pixel|\.svg|\.gif|data:/i;
-  const cands = [
-    ...[...html.matchAll(/"image"\s*:\s*(?:\[\s*)?"([^"]+)"/gi)].map((m) => m[1]),
-    ...[...html.matchAll(/<link[^>]+rel=["']image_src["'][^>]+href=["']([^"']+)/gi)].map((m) => m[1]),
-    ...[...html.matchAll(/<img[^>]+>/gi)].map((m) => {
-      const tag = m[0];
-      const set = tag.match(/(?:data-)?srcset=["']([^"']+)["']/i);
-      if (set) { const parts = set[1].split(",").map((x) => x.trim().split(/\s+/)[0]); return parts[parts.length - 1]; }
-      return (tag.match(/(?:data-src|data-lazy-src|src)=["']([^"']+)["']/i) || [])[1];
-    }),
-    ...[...html.matchAll(/background-image:\s*url\(["']?([^"')]+)/gi)].map((m) => m[1]),
-  ];
-  for (const c of cands) {
-    if (!c || bad.test(c) || !/\.(jpe?g|webp|png)(\?|$)|images?\/|uploads|cdn|media/i.test(c)) continue;
-    try { return new URL(decode(c), base).href; } catch {}
-  }
-  return null;
-}
 
 // Mention kasher ou halal sur le site.
 const textOf = (html) => html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ");
@@ -136,7 +105,7 @@ for (const p of todo) {
   bySite.get(site).push(p);
 }
 
-let photos = 0, phones = 0, books = 0, done = 0;
+let phones = 0, books = 0, done = 0;
 const sites = [...bySite.keys()];
 async function worker() {
   while (sites.length) {
@@ -148,11 +117,9 @@ async function worker() {
       p.enriched = V;
       if (!p.website) p.website = site;
       if (!page) continue;
-      const img = !p.photo && (ogImage(page.html, page.url) || anyImage(page.html, page.url) || (page2 && anyImage(page2.html, page2.url)));
       const txt = textOf(page.html + (page2 ? page2.html : ""));
       if (p.kasher === undefined && KASHER.test(txt)) p.kasher = true;
       if (p.halal === undefined && HALAL.test(txt)) p.halal = true;
-      if (img) { p.photo = img; photos++; }
       // Un même site peut servir plusieurs adresses : le numéro n'est gardé que s'il n'y en a qu'une.
       const tel = !p.phone && bySite.get(site).length === 1 && (phone(page.html) || (page2 && phone(page2.html)));
       if (tel) { p.phone = tel; phones++; }
@@ -166,4 +133,4 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: 8 }, worker));
 await writeFile(FILE, JSON.stringify(places, null, 1));
-console.log(`${done} sites lus : ${photos} photos, ${phones} téléphones, ${books} liens de réservation ajoutés`);
+console.log(`${done} sites lus : ${phones} téléphones, ${books} liens de réservation ajoutés`);

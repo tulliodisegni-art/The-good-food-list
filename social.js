@@ -256,7 +256,7 @@
       <button class="btn small" data-photo-add>+ Ajouter une photo</button>
       <label class="share-comment"><input type="checkbox" data-share-comment ${e.shareComment ? "checked" : ""}> Mes amis voient mon commentaire</label>
       <div class="resto-zone">${claim && claim.status === "approved" ? `<h4>Espace resto</h4><form class="edit-info" data-offer-form><label>Ton offre ou ton bon plan</label><textarea name="t" rows="2" maxlength="300" required placeholder="Ex. -20 % sur l'addition du lundi au jeudi midi"></textarea><label>Jusqu'au (facultatif)</label><input type="date" name="until" min="${today()}"><div class="row-actions"><button class="btn primary small" type="submit">Publier l'offre</button><button class="btn ghost small" type="button" data-offer-photo>Avec une photo</button></div></form>
-          <label class="share-comment"><input type="checkbox" data-photo-consent ${SO.consent.has(p.id) ? "checked" : ""}> J'autorise Cozy Spots à afficher les photos de ma fiche (celles trouvées sur internet : Google Maps, notre site…)</label>`
+          <label class="share-comment"><input type="checkbox" data-photo-consent ${SO.consent.has(p.id) ? "checked" : ""}> J'autorise Cozy Spots à afficher sur ma fiche les photos de notre site internet</label>`
         : isOwner() ? `<label class="share-comment"><input type="checkbox" data-photo-consent ${SO.consent.has(p.id) ? "checked" : ""}> Le resto a donné son accord pour ses photos (par écrit)</label><button class="linkish small" data-claim>C'est ton restaurant ? Publie tes offres ici</button>`
         : claim ? `<p class="muted small">Espace resto : ta demande pour gérer cette fiche est en cours de vérification.</p>`
         : `<button class="linkish small" data-claim>C'est ton restaurant ? Publie tes offres ici</button>`}</div>
@@ -300,7 +300,8 @@
       if (r.error && !/duplicate/i.test(r.error.message)) { e.target.checked = !on; toast(/does not exist|relation/i.test(r.error.message) ? "S'activera dès que la base sera mise à jour" : "Pas de connexion"); return; }
       if (on) SO.consent.add(pid); else SO.consent.delete(pid);
       try { localStorage.setItem("gfl.photoConsent", JSON.stringify([...SO.consent])); } catch (x) {}
-      toast(on ? "Merci ! Les photos de la fiche sont autorisées" : "Accord retiré : les photos trouvées sur internet seront masquées dans l'appli");
+      toast(on ? "Merci ! Les photos de votre site s'affichent sur la fiche" : "Accord retiré : les photos de votre site ne s'affichent plus");
+      try { rebuild(); renderAll(); openSheet(pid, true); } catch (x) { /* la fiche se mettra à jour à la prochaine ouverture */ }
       return;
     }
     if (!e.target.matches("[data-share-comment]") || !current) return;
