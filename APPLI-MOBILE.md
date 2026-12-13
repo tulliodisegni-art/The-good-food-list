@@ -68,7 +68,7 @@ Le site web reste tel quel pour Tullio et ses amis. Seule l'appli App Store / Go
 | Comptes | À part, dans le projet Supabase « Good Food » (`supabase/comptes-appli.sql`), pas ceux de Repz, Mijonote et Jobello. Réglage : `GF_STORE_ACCT` dans `native.js`. Les amis du site recréeront un compte dans l'appli. |
 | IA | Réservée au propriétaire (la formule gratuite de Gemini est interdite pour des membres en Europe). |
 | Publier pour tous | Réservé au propriétaire. Une adresse publiée par un membre du site n'apparaît dans l'appli qu'une fois validée (bouton « Valider pour l'appli des stores » sur la fiche, `valide` dans `data/modifs.json`). |
-| Photos | Celles de Google Maps, TripAdvisor, Time Out et Wolt ne sont pas montrées. |
+| Photos | Même règle que le site depuis le 13/12/2026 : seulement les photos des membres, les photos libres de Wikimedia Commons (créditées) et celles d'un resto qui a donné son accord. Aucune photo reprise des sites des restos, de Google Maps ou de la presse (`photoOk` dans `app.js`). |
 
 À faire au moment de publier :
 1. Créer ton compte dans l'appli : il est reconnu comme propriétaire grâce à `gf_settings` (e-mail rangé dans la base, pas dans le dépôt).

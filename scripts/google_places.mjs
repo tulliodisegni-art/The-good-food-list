@@ -1,4 +1,5 @@
-// Complète les fiches avec Google Places (photo, téléphone, horaires, note Google).
+// Complète les fiches avec Google Places (téléphone, horaires, note Google).
+// Plus de photo (13/12/2026) : les photos Google ne sont pas à nous et ne peuvent pas être gardées dans la liste.
 // Ne tourne que si le secret GOOGLE_PLACES_KEY est défini sur le dépôt.
 import { readFile, writeFile } from "node:fs/promises";
 
@@ -10,7 +11,7 @@ const places = JSON.parse(await readFile(FILE, "utf8"));
 const FIELDS = [
   "places.id", "places.displayName", "places.formattedAddress", "places.location", "places.nationalPhoneNumber",
   "places.regularOpeningHours.weekdayDescriptions", "places.rating", "places.userRatingCount",
-  "places.websiteUri", "places.googleMapsUri", "places.photos", "places.priceLevel",
+  "places.websiteUri", "places.googleMapsUri", "places.priceLevel",
 ].join(",");
 
 async function search(p) {
@@ -25,11 +26,6 @@ async function search(p) {
   });
   if (!r.ok) throw new Error(`Google Places ${r.status}: ${(await r.text()).slice(0, 200)}`);
   return (await r.json()).places?.[0] || null;
-}
-
-async function photoUri(name) {
-  const r = await fetch(`https://places.googleapis.com/v1/${name}/media?maxWidthPx=1000&skipHttpRedirect=true&key=${KEY}`);
-  return r.ok ? (await r.json()).photoUri : null;
 }
 
 // Un lot par passage (chaque jour) pour rester dans le quota gratuit mensuel de Google.
@@ -53,8 +49,6 @@ for (const p of places) {
     if (lvl && p.priceSrc !== "moi") { p.price = lvl; p.priceSrc = "google"; }
     if (!p.address && g.formattedAddress) p.address = g.formattedAddress;
     if (!p.lat && g.location) { p.lat = g.location.latitude; p.lng = g.location.longitude; }
-    // La photo Google passe devant celle du site, sauf si une photo a été choisie à la main.
-    if (g.photos?.[0] && !p.photoManual) { const u = await photoUri(g.photos[0].name); if (u) p.photo = u; }
     n++;
   } catch (e) {
     failed++;

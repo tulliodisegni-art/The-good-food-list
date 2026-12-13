@@ -105,6 +105,35 @@ const PRICES = ["Tous les budgets", "€ Petit prix", "€€ Prix moyen", "€�
 const PRICE_HINT = ["", "moins de 20 € par personne", "20 à 40 € par personne", "40 à 80 € par personne", "plus de 80 € par personne"];
 const euros = (n) => (n ? "€".repeat(n) : "");
 
+// ---------- Photos : seulement celles qu'on a le droit de montrer (décision du 13/12/2026, site et appli) ----------
+// - « membre » : photos prises et ajoutées par les membres (stockées dans nos projets Supabase) ;
+// - « commons » : photos libres de Wikimedia Commons, créditées avec un lien vers leur auteur et leur licence ;
+// - « appli » : photos livrées avec l'appli (villes de l'accueil, créditées dans les mentions légales) ;
+// - « autre » (sites des restos, Google Maps, TripAdvisor…) : seulement si le resto a donné son accord (Espace resto).
+const OUR_PHOTO_HOSTS = /^(vvxkkqcmjrwytagbxdfg|lgccirvrgrghlczdabch)\.supabase\.co$/i;
+function photoKind(u) {
+  let x;
+  try { x = new URL(u, location.href); } catch (e) { return ""; }
+  if (x.origin === location.origin) return "appli";
+  if (OUR_PHOTO_HOSTS.test(x.hostname)) return "membre";
+  // Wikimedia héberge aussi des images non libres (logos « fair use » de Wikipédia) : seulement le dossier commons.
+  if (/^(upload|thumb)\.wikimedia\.org$/i.test(x.hostname) ? /^\/wikipedia\/commons\//i.test(x.pathname) : /^commons\.wikimedia\.org$/i.test(x.hostname)) return "commons";
+  return "autre";
+}
+// Page Wikimedia Commons de la photo : on y trouve son auteur et sa licence.
+function commonsPage(u) {
+  try {
+    const path = new URL(u).pathname;
+    const f = (path.match(/^\/wikipedia\/commons\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/]+)/i) || path.match(/\/Special:FilePath\/([^/]+)/i) || [])[1];
+    return f ? `https://commons.wikimedia.org/wiki/File:${f}` : "https://commons.wikimedia.org/";
+  } catch (e) { return "https://commons.wikimedia.org/"; }
+}
+const photoConsent = (id) => {
+  if (window.Social && window.Social.photoConsent) return window.Social.photoConsent(id);
+  try { return JSON.parse(localStorage.getItem("gfl.photoConsent") || "[]").includes(id); } catch (e) { return false; }
+};
+const photoOk = (u, id) => { const k = photoKind(u); return k === "appli" || k === "membre" || k === "commons" || (k === "autre" && photoConsent(id)); };
+
 function rebuild() {
   // Une adresse publiée pour tous arrive dans la liste commune : sa copie locale s'efface.
   const ids = new Set(S.base.map((p) => p.id));
@@ -129,6 +158,7 @@ function rebuild() {
     // Ces coches viennent de la note du propriétaire : elles ne comptent que sur son téléphone.
     if (p.tested === undefined) p.tested = TESTED.has(p.mark) && owner;
     if (TESTED.has(p.mark)) p.mark = "";
+    if (p.photo && !photoOk(p.photo, p.id)) delete p.photo; // S.places est une copie : la liste d'origine n'est pas touchée
     const g = p.address && S.geo[p.address];
     if (!p.lat && g) { p.lat = g[0]; p.lng = g[1]; }
   }
@@ -453,7 +483,7 @@ function linkFor(p) {
 
 // ---------- Photos de la fiche (galerie à faire défiler) ----------
 // data/photos.json : { id: [adresses des photos prises sur le site du lieu, vérifiées à l'œil] }, chargé à part
-// pour ne pas alourdir la liste.
+// pour ne pas alourdir la liste. Elles ne s'affichent que si le resto a donné son accord (voir photoOk).
 let GAL = {};
 function loadGallery() {
   return fetch("data/photos.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).then((g) => {
@@ -463,15 +493,20 @@ function loadGallery() {
 }
 function photosOf(p) {
   const seen = new Set(), out = [];
-  for (const u of [p.photo, ...(window.Social && window.Social.extraPhotos ? window.Social.extraPhotos(p) : []), ...(GAL[p.id] || [])]) if (u && !seen.has(u) && (storePhotoOk(u) || (window.Social && window.Social.photoConsent && window.Social.photoConsent(p.id)))) { seen.add(u); out.push(u); }
+  for (const u of [p.photo, ...(window.Social && window.Social.extraPhotos ? window.Social.extraPhotos(p) : []), ...(GAL[p.id] || [])]) if (u && !seen.has(u) && photoOk(u, p.id)) { seen.add(u); out.push(u); }
   return out;
 }
 function heroHtml(p, plaque) {
   const ph = photosOf(p);
   const mono = `<span class="mono" aria-hidden="true">${esc(p.name.replace(/^(le|la|les|l'|the)\s*/i, "").charAt(0).toUpperCase())}</span>`;
   if (!ph.length) return `<div class="hero" style="--hc:${catVar(p.cat)}">${mono}${plaque}</div>`;
-  // Crédit : chaque photo vient du site du lieu, on le nomme et on renvoie vers lui.
+  // Crédit de chaque photo : un membre, Wikimedia Commons (lien vers l'auteur et la licence), ou le site du lieu
+  // quand le resto a donné son accord.
   const credit = (u) => {
+    const k = photoKind(u);
+    if (k === "membre") return `<span class="gal-credit">Photo d'un membre</span>`;
+    if (k === "commons") return `<a class="gal-credit" href="${esc(commonsPage(u))}" target="_blank" rel="noopener" title="Auteur et licence de la photo">Photo : Wikimedia Commons</a>`;
+    if (k === "appli") return "";
     let src = p.website || u, host = "";
     try { host = new URL(src).hostname.replace(/^www\./, ""); } catch (e) { src = u; }
     try { if (!host) host = new URL(u).hostname.replace(/^www\./, ""); } catch (e) {}
@@ -631,7 +666,6 @@ function openSheet(id, keepScroll) {
           ${editField("menu", "Lien du menu", "url", p.menu, "https://…")}
           ${editField("website", "Site web", "url", p.website, "https://…")}
           ${editField("hours", "Horaires", "text", p.hours, "Mar–Sam 12h–14h30, 19h–23h")}
-          ${editField("photo", "Lien d'une photo", "url", p.photo, "https://…/photo.jpg")}
           ${editField("instagram", "Compte Instagram", "text", p.instagram, "@nomdurestaurant")}
           ${editField("source", "Lien d'une publication", "url", p.source, "https://www.instagram.com/reel/…")}
           <div class="row-actions"><button class="btn primary" type="submit">Enregistrer</button><button class="btn ghost" type="button" data-canceledit>Annuler</button></div>
@@ -1291,14 +1325,12 @@ function aiError(e) {
 }
 
 // Sans clé sur le téléphone, la lecture passe par la fonction « ia » de Supabase, qui garde la clé côté serveur.
-// Appli des stores (App Store, Google Play) : règles du lancement public, le site web garde tout.
+// Appli des stores (App Store, Google Play) : règles du lancement public.
 // - l'IA n'y sert qu'au propriétaire (la formule gratuite de Gemini est interdite pour des membres en Europe) ;
-// - « Publier pour tous » y est réservé au propriétaire, et seules les adresses validées par lui y apparaissent ;
-// - les photos reprises de Google Maps, TripAdvisor, Time Out ou Wolt n'y sont pas montrées.
+// - « Publier pour tous » y est réservé au propriétaire, et seules les adresses validées par lui y apparaissent.
+// (Les photos suivent la même règle partout, site et appli : voir photoOk.)
 const storeMember = () => !!window.GF_NATIVE && !(typeof isOwner === "function" && isOwner());
 window.gfStoreMember = storeMember;
-const STORE_PHOTO_BLOCK = /(^|\.)(googleusercontent\.com|ggpht\.com|tripadvisor\.[a-z.]+|tacdn\.com|timeout\.com|wolt\.com)$/i;
-const storePhotoOk = (u) => { if (!window.GF_NATIVE) return true; try { return !STORE_PHOTO_BLOCK.test(new URL(u).hostname); } catch (e) { return false; } };
 const aiServer = () => !storeMember() && !store.get("aiKey", "") && typeof AVIS !== "undefined" && AVIS.url;
 // Accord avant le premier envoi à l'IA (App Store 5.1.2, RGPD) : rien ne part sans lui. Révocable dans Réglages › Aide et confidentialité.
 function aiConsent() {
@@ -1531,15 +1563,8 @@ $("#placeForm").addEventListener("submit", (e) => {
 
 // ---------- Compléter une nouvelle fiche ----------
 // Après un ajout, l'IA cherche sur le web ce qui manque ; chaque info est vérifiée avant d'être gardée
-// (une image doit vraiment s'afficher, un lien doit être un vrai lien). Rien n'est jamais écrasé.
-const FILL_KEYS = ["address", "phone", "website", "instagram", "booking", "photo", "summary"];
-const imgOk = (u) => new Promise((ok) => {
-  if (!/^https?:\/\//.test(u || "")) return ok(false);
-  const i = new Image(); const t = setTimeout(() => ok(false), 8000);
-  i.onload = () => { clearTimeout(t); ok(i.naturalWidth >= 200 && i.naturalHeight >= 150); };
-  i.onerror = () => { clearTimeout(t); ok(false); };
-  i.src = u;
-});
+// (un lien doit être un vrai lien). Rien n'est jamais écrasé. Pas de photo : seules les photos des membres s'ajoutent.
+const FILL_KEYS = ["address", "phone", "website", "instagram", "booking", "summary"]; // pas de photo : on ne reprend pas celles des sites (13/12/2026)
 async function completePlace(ids) {
   if (!aiServer() || !store.get("aiOk", false)) return; // jamais sans l'accord de la personne
   const all = () => store.get("custom", []);
@@ -1558,9 +1583,8 @@ Règles strictes :
 - "instagram" : compte officiel du lieu, sans @.
 - "booking" : lien direct de réservation (TheFork, Zenchef, SevenRooms, page Réserver du site…).
 - "resa" : "en_ligne" si on peut réserver en ligne, "telephone" si seulement par téléphone, "sans" si pas de réservation, "" si tu ne sais pas.
-- "photo" : URL directe d'une image du lieu ou de ses plats. Ouvre le site officiel et prends l'image de partage (balise og:image) ou une grande photo de la page. Seulement une URL d'image exacte, sinon vide.
 - "summary" : 1 à 2 phrases en français, ce qu'il faut y goûter et l'ambiance.
-Réponds uniquement avec un objet JSON : {"address": "", "phone": "", "website": "", "instagram": "", "booking": "", "resa": "", "photo": "", "summary": ""}`;
+Réponds uniquement avec un objet JSON : {"address": "", "phone": "", "website": "", "instagram": "", "booking": "", "resa": "", "summary": ""}`;
   let r;
   try { r = aiParse(await aiAsk(prompt, [], true)); } catch { return; }
   const url = (u) => /^https?:\/\/[^\s"]+\.[a-z]{2,}/i.test(u || "");
@@ -1577,7 +1601,6 @@ Réponds uniquement avec un objet JSON : {"address": "", "phone": "", "website":
   if (!p.booking && url(r.booking)) add.booking = r.booking.trim();
   if (!p.booking && !add.booking && ["telephone", "sans"].includes(r.resa)) add.resa = r.resa;
   if (want.includes("summary") && String(r.summary || "").length > 20 && r.summary.length < 400) add.summary = r.summary.trim();
-  if (want.includes("photo") && await imgOk(r.photo)) add.photo = r.photo.trim();
   // Rien trouvé : on l'écrit sur la fiche (« pas de numéro », « pas d'Instagram »…).
   const got = Object.keys(add).filter((k) => k !== "resa");
   const custom = all();
@@ -1594,7 +1617,7 @@ Réponds uniquement avec un objet JSON : {"address": "", "phone": "", "website":
   store.set("custom", custom);
   rebuild(); renderAll();
   if (current && ids.includes(current.id)) openSheet(current.id, true);
-  const names = { address: "adresse", phone: "numéro", website: "site", instagram: "Instagram", booking: "réservation", photo: "photo", summary: "résumé" };
+  const names = { address: "adresse", phone: "numéro", website: "site", instagram: "Instagram", booking: "réservation", summary: "résumé" };
   if (got.length) toast(`${p.name} : ${got.map((k) => names[k]).join(", ")} trouvés`);
   if (canPublish()) ids.forEach((id, i) => setTimeout(() => publishPlace(id, 0, true), 400 * i));
 }

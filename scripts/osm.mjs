@@ -41,8 +41,10 @@ function frPhone(raw) {
 
 const today = new Date().toISOString().slice(0, 10);
 // Photo libre du lieu : lien direct vers une image, ou fichier de Wikimedia Commons.
+// Photos libres seulement (13/12/2026) : Wikimedia Commons. Un lien « image » vers un autre site n'est pas repris.
+const freePhoto = (u) => /^https:\/\/((upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/|commons\.wikimedia\.org\/)/i.test(u || "");
 function osmPhoto(o) {
-  if (/^https?:\/\/\S+\.(jpe?g|png|webp)(\?\S*)?$/i.test(o.image || "")) return o.image;
+  if (/^https:\/\/upload\.wikimedia\.org\/wikipedia\/commons\/\S+\.(jpe?g|png|webp)(\?\S*)?$/i.test(o.image || "")) return o.image;
   const f = String(o.commons || (/^File:/i.test(o.image || "") ? o.image : "")).replace(/^File:/i, "").trim();
   return /\.(jpe?g|png|webp)$/i.test(f) ? `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f.replace(/ /g, "_"))}?width=1200` : "";
 }
@@ -62,8 +64,8 @@ for (const p of places) {
     if (JSON.stringify(oh) !== JSON.stringify(p.oh)) hours++;
     p.oh = oh; p.ohSrc = "osm"; p.ohAt = today;
   }
-  const img = !p.photo && osmPhoto(match);
-  if (img) { p.photo = img; photos++; }
+  const img = !freePhoto(p.photo) && !p.photoManual && osmPhoto(match);
+  if (img) { p.photo = img; delete p.photoSrc; photos++; }
   if (p.phone && p.website && p.instagram) continue;
   const tel = !p.phone && frPhone(match.phone);
   if (tel) { p.phone = tel; phones++; }
