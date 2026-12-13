@@ -1,0 +1,94 @@
+# Captures de l'appli en ligne pour le réel envoyé aux restaurants (demande de photos).
+# Se lance quand ce fichier change sur une branche claude/reel-restos-* ; les images sont rangées dans reel-restos/caps.
+name: Captures réel restos
+
+on:
+  push:
+    branches: ["claude/reel-restos-*"]
+    paths: [.github/workflows/reel-restos-captures.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  captures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Captures
+        run: |
+          mkdir /tmp/cap && cd /tmp/cap
+          npm init -y > /dev/null
+          npm install playwright@1.48.2 > /dev/null
+          npx playwright install --with-deps chromium > /dev/null
+          mkdir out
+          cat > shot.js <<'JS'
+          const { chromium } = require("playwright");
+          const fs = require("fs");
+          const URL = "https://tulliodisegni-art.github.io/The-good-food-list/";
+          const APRES = "precieuses-0-resto-bouillon-chartier";
+          const AVANT = "paris-2-francais-astair";
+          (async () => {
+            const b = await chromium.launch();
+            const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "fr-FR", timezoneId: "Europe/Paris",
+              userAgent: "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36",
+              geolocation: { latitude: 48.8698, longitude: 2.3443 }, permissions: ["geolocation"] });
+            await ctx.addInitScript(() => { try { localStorage.setItem("gate.goodfood.ok", "1"); localStorage.setItem("gfl.theme", JSON.stringify("light")); } catch (e) {} });
+            const open = async (hash) => {
+              const p = await ctx.newPage();
+              p.on("pageerror", (e) => console.log("ERREUR:", e.message));
+              await p.goto(URL + "#" + hash, { waitUntil: "networkidle" }).catch(() => {});
+              await p.waitForTimeout(3500);
+              await clean(p);
+              return p;
+            };
+            const clean = (p) => p.evaluate(() => document.querySelectorAll(".ac-ov,.gt-ov,.toast").forEach((e) => e.remove()));
+            const step = async (name, fn) => { try { await fn(); console.log("ok", name); } catch (e) { console.log("RATÉ", name, String(e.message).slice(0, 400)); } };
+            const setTop = async (p, y) => { await p.evaluate((y) => { document.getElementById("sheet").scrollTop = y; }, y); await p.waitForTimeout(450); };
+            const tall = async (p, prefix) => {
+              const max = await p.evaluate(() => { const s = document.getElementById("sheet"); return s.scrollHeight - s.clientHeight; });
+              let i = 0;
+              for (let y = 0; y < Math.min(max, 2400) + 150; y += 150) { await setTop(p, Math.min(y, max)); await clean(p); await p.screenshot({ path: `out/${prefix}_${String(i++).padStart(3, "0")}.png` }); }
+            };
+            await step("accueil", async () => {
+              const p = await open("accueil");
+              await p.screenshot({ path: "out/accueil_vp.png" });
+              await p.screenshot({ path: "out/accueil_full.png", fullPage: true });
+              await p.close();
+            });
+            await step("avant", async () => {
+              const p = await open("accueil");
+              await p.evaluate((id) => openSheet(id), AVANT); await p.waitForTimeout(2500); await clean(p);
+              await p.screenshot({ path: "out/avant.png" });
+              await p.close();
+            });
+            await step("après", async () => {
+              const p = await open("accueil");
+              await p.evaluate((id) => openSheet(id), APRES); await p.waitForTimeout(5000); await clean(p);
+              await p.screenshot({ path: "out/apres.png" });
+              await tall(p, "apres");
+              await p.close();
+            });
+            await step("carte", async () => {
+              const p = await open("carte");
+              await p.evaluate(() => { try { map.setView([48.8722, 2.3437], 15); } catch (e) {} });
+              await p.waitForTimeout(7000); await clean(p);
+              await p.screenshot({ path: "out/carte.png" });
+              await p.close();
+            });
+            await step("itinéraire", async () => {
+              const p = await open("carte");
+              await p.evaluate((id) => showRoute(id), APRES); await p.waitForTimeout(9000); await clean(p);
+              await p.screenshot({ path: "out/route.png" });
+              await p.close();
+            });
+            await b.close();
+          })();
+          JS
+          node shot.js
+          ls -la out
+      - name: Ranger les captures
+        run: |
+          mkdir -p reel-restos/caps && cp /tmp/cap/out/*.png reel-restos/caps/
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reel-restos && git commit -m "Captures pour le réel restos" && git push
