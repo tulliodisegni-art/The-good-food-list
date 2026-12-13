@@ -12,16 +12,23 @@ const applyTheme = (t) => { if (t) document.documentElement.dataset.theme = t; e
 applyTheme(store.get("theme", ""));
 
 // ---------- Position ----------
-const FRESH = 20 * 60 * 1000;
-{ const last = store.get("me", null); if (last && Date.now() - last.t < FRESH) S.me = last; }
+// Une position n'est gardée que si elle est récente : au-delà, on ne l'affiche plus comme « ma position »
+// (sinon l'appli peut te placer là où tu étais il y a des heures).
+const FRESH = 5 * 60 * 1000;
+// Précision (en mètres) en dessous de laquelle un point est fiable (GPS). Au-dessus : Wi-Fi ou réseau, approximatif.
+const GOOD_ACC = 100;
+const isFresh = (m, age) => !!m && Date.now() - m.t < (age || FRESH);
+{ const last = store.get("me", null); if (isFresh(last)) S.me = last; else store.set("me", null); }
 let locating = null, watching = null, geoDenied = false, geoGranted = false;
 // Position autorisée une fois → on s'en souvient (geoOk) : ensuite on la suit en continu (watchPosition)
 // dès l'ouverture de la carte, sans attendre un bouton, et on ne la redemande jamais pendant que l'appli est ouverte.
 const geoOk = () => !!store.get("geoOk", 0);
 const savePos = (pos) => {
-  S.me = { lat: pos.coords.latitude, lng: pos.coords.longitude, t: Date.now() };
+  const c = pos.coords, acc = c.accuracy || 9999;
+  // Un point approximatif (Wi-Fi, antenne) ne remplace jamais un point GPS précis obtenu il y a moins de 2 min.
+  if (S.me && acc > GOOD_ACC && (S.me.acc || 9999) < acc && isFresh(S.me, 120000)) return S.me;
+  S.me = { lat: c.latitude, lng: c.longitude, acc: Math.round(acc), t: Date.now() };
   // En marchant, le GPS donne aussi la direction : elle sert quand la boussole n'est pas disponible.
-  const c = pos.coords;
   if (typeof setGpsHeading === "function") setGpsHeading(c.heading != null && !isNaN(c.heading) && c.speed != null && c.speed > 0.6 ? c.heading : null);
   store.set("me", S.me); store.set("geoOk", 1);
   if (typeof showMe === "function") showMe();
@@ -31,36 +38,56 @@ function startWatch() {
   if (watching != null || geoDenied || !navigator.geolocation) return;
   watching = navigator.geolocation.watchPosition(savePos, (err) => {
     if (err.code === 1) { geoDenied = true; store.set("geoOk", 0); navigator.geolocation.clearWatch(watching); watching = null; }
-  }, { enableHighAccuracy: true, maximumAge: 30000 });
+  }, { enableHighAccuracy: true, maximumAge: 0 });
+}
+// Demande une position neuve au GPS (jamais une position gardée en cache par le téléphone).
+// Si le premier point est approximatif, on attend quelques secondes un point plus précis.
+function freshFix() {
+  return new Promise((resolve, reject) => {
+    if (!navigator.geolocation) { reject(new Error("indisponible")); return; }
+    let best = null, done = false, id = null;
+    const finish = () => {
+      if (done) return; done = true;
+      if (id != null) navigator.geolocation.clearWatch(id);
+      clearTimeout(timer);
+      if (best) resolve(savePos(best)); else reject(new Error("délai"));
+    };
+    const timer = setTimeout(finish, 12000);
+    id = navigator.geolocation.watchPosition((pos) => {
+      if (!best || pos.coords.accuracy < best.coords.accuracy) best = pos;
+      if (pos.coords.accuracy <= GOOD_ACC) finish();
+      else if (!S.me || !isFresh(S.me)) { savePos(pos); setTimeout(finish, 6000); } // affiche déjà l'approximatif, affine ensuite
+    }, (err) => {
+      if (done) return; done = true; clearTimeout(timer);
+      if (id != null) navigator.geolocation.clearWatch(id);
+      if (best) { resolve(savePos(best)); return; }
+      reject(err);
+    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 });
+  });
 }
 function locateMe(force) {
-  const last = store.get("me", null);
-  if (!force && last && Date.now() - last.t < FRESH) { S.me = last; if (geoGranted) startWatch(); return Promise.resolve(last); }
-  // Position déjà suivie : pas de nouvelle demande.
-  if (watching != null && S.me && Date.now() - S.me.t < 600000) return Promise.resolve(S.me);
+  // Position GPS récente et précise : pas de nouvelle demande.
+  if (!force && isFresh(S.me, 120000) && (S.me.acc || 9999) <= GOOD_ACC) { if (geoGranted) startWatch(); return Promise.resolve(S.me); }
+  // Position suivie en continu et précise : elle est déjà à jour.
+  if (watching != null && isFresh(S.me, 30000) && (S.me.acc || 9999) <= GOOD_ACC) return Promise.resolve(S.me);
   if (geoDenied) { toast("Position refusée : Réglages › Safari › Position › Autoriser"); return Promise.reject(new Error("refusé")); }
   if (locating) return locating;
-  locating = new Promise((resolve, reject) => {
-    if (!navigator.geolocation) { reject(new Error("indisponible")); return; }
-    navigator.geolocation.getCurrentPosition((pos) => { resolve(savePos(pos)); startWatch(); }, (err) => {
-      if (err.code === 1) { geoDenied = true; store.set("geoOk", 0); }
-      toast("Position indisponible : Réglages › Safari › Position › Autoriser"); reject(err);
-    }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+  locating = freshFix().then((me) => { startWatch(); return me; }, (err) => {
+    if (err && err.code === 1) { geoDenied = true; store.set("geoOk", 0); }
+    toast(err && err.code === 1 ? "Position refusée : Réglages › Safari › Position › Autoriser" : "Position introuvable pour l'instant, réessaie dehors ou près d'une fenêtre");
+    throw err;
   }).finally(() => { locating = null; });
   return locating;
 }
 // Carte ouverte : si la position a déjà été autorisée une fois, on se localise tout seul.
-// La dernière position connue s'affiche tout de suite, en attendant la nouvelle.
+// Une position vieille de plus de 5 min n'est pas affichée : on en redemande une neuve.
 let mapCentered = false;
 function autoLocateOnMap() {
   if (!geoOk() || geoDenied) return;
-  if (!S.me) { const last = store.get("me", null); if (last) S.me = last; }
+  if (S.me && !isFresh(S.me)) { S.me = null; if (meMarker) { meMarker.remove(); meMarker = null; } }
   if (typeof showMe === "function") showMe();
   const center = (me) => { if (!mapCentered && typeof map !== "undefined" && map && me) { mapCentered = true; map.setView([me.lat, me.lng], 15); } };
-  if (watching != null && S.me && Date.now() - S.me.t < 120000) { center(S.me); return; }
-  // Sur iPhone, l'appli posée sur l'écran d'accueil redemande l'autorisation à chaque demande :
-  // sans autorisation permanente, on garde la dernière position connue (le bouton « me localiser » la met à jour).
-  if (!geoGranted) { if (S.me) center(S.me); return; }
+  if (watching != null && isFresh(S.me, 30000)) { center(S.me); return; }
   locateMe(true).then(center).catch(() => {});
 }
 // Si la position est déjà autorisée, on la suit sans rien demander.
