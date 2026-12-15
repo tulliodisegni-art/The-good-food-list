@@ -28445,10 +28445,21 @@
   "aiFill": 1,
   "phone": "+1 212-233-5588",
   "resa": "sans",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://www.joesginger.com/menus",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "11:00-22:30",
+   "11:00-22:30",
+   "11:00-22:30",
+   "11:00-22:30",
+   "11:00-23:00",
+   "11:00-23:00",
+   "11:00-22:30"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-15"
  },
  {
   "id": "ig-new-york-mott-street-eatery",
@@ -28476,7 +28487,7 @@
   "photo": "https://cdn.wherevi.com/781-wvphoto-1.jpg",
   "photoSrc": "https://mott-street-eatery.wherevi.com/menu.html",
   "photoManual": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google"
  },
  {
@@ -28501,7 +28512,7 @@
   "aiFill": 1,
   "phone": "+1 212-343-1135",
   "resa": "sans",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "ogTry": 4,
   "pressTry": 1
@@ -28645,7 +28656,7 @@
   "resa": "inconnu",
   "ogTry": 4,
   "photo": "https://images.ctfassets.net/kpmk8wktzj4t/5LrKjPVCkjTb7rj6f1xkkk/153d50f3b4d1c097ff2fdf17430e4d59/CL_Hop_Hero.jpg",
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menu": "https://www.circleline.com/about/menu",
   "menuSrc": "site"
  },
@@ -28670,7 +28681,7 @@
   "aiFill": 1,
   "phone": "+1 718-424-3433",
   "resa": "sans",
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menu": "https://phayul.localoria.com/full-menu",
   "menuSrc": "site",
   "ogTry": 4
@@ -28700,7 +28711,7 @@
   "photo": "https://static.wixstatic.com/media/ac2bd4_77cec424db0140b9a5598660a7c2242e~mv2.jpg/v1/fill/w_2054,h_936,al_c/ac2bd4_77cec424db0140b9a5598660a7c2242e~mv2.jpg",
   "lat": 40.802717,
   "lng": -73.968113,
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menuSrc": "google"
  },
  {
@@ -28727,7 +28738,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "noPhone": 1,
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menu": "https://www.abbabar.com/house-menu",
   "menuSrc": "site",
   "ogTry": 4
@@ -28755,7 +28766,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "noPhone": 1,
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menu": "https://www.donangie.com/menus/",
   "menuSrc": "site",
   "ogTry": 4
@@ -28783,7 +28794,7 @@
   "aiFill": 1,
   "resa": "inconnu",
   "noPhone": 1,
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "ogTry": 4
  },
@@ -28808,7 +28819,7 @@
   "aiFill": 1,
   "phone": "+1 718-777-1845",
   "resa": "inconnu",
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "ogTry": 4
  },
@@ -28835,7 +28846,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "phone": "+1 212-965-3565",
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "ogTry": 4
  },
@@ -28862,7 +28873,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "phone": "+1 718-388-4012",
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menu": "https://shalomjapannyc.com/menus/",
   "menuSrc": "site",
   "ogTry": 4
@@ -28890,7 +28901,7 @@
   "aiFill": 1,
   "phone": "+1 718-336-7245",
   "resa": "inconnu",
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "ogTry": 4,
   "photo": "https://sushitokyo.com/wp-content/uploads/2024/01/78660Tsunami_Roll.jpg",
@@ -28919,7 +28930,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "phone": "+1 212-768-3100",
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menu": "https://elsierooftop.com/menus/",
   "menuSrc": "site",
   "ogTry": 4
@@ -28947,7 +28958,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "phone": "+1 212-980-2766",
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menu": "https://www.opheliany.com/menus/",
   "menuSrc": "site",
   "ogTry": 4
@@ -28979,9 +28990,9 @@
   "photo": "https://s3.us-east-1.amazonaws.com/uploads.thevendry.co/36210/1748593514727_wide_medium.jpg",
   "photoSrc": "https://thevendry.com/venue/313881/candle-cafe-new-york-ny",
   "photoManual": 1,
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "closed": 1,
-  "closedSrc": "https://ny.eater.com/2022/9/1/23332560/candle-cafe-upper-east-side-vegan-restaurant-closed"
+  "closedSrc": "https://ny.eater.com/2022/9/8/23342316/candle-cafe-upper-east-side-vegan-pioneer-closed"
  },
  {
   "id": "ig-new-york-kura-revolving-sushi",
@@ -29009,7 +29020,7 @@
   "photo": "https://s.yimg.com/bj/693c/693c05dd189a89530901798a3091ad7e.jpg",
   "photoSrc": "https://local.yahoo.com/info-234674281-kura-revolving-sushi-bar-flushing/",
   "photoManual": 1,
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menuSrc": "google"
  },
  {
@@ -29041,7 +29052,7 @@
   "photo": "https://cdn6.localdatacdn.com/images/5808333/d_wall_street_grill_photo.jpg?q=6ae3592fa47bc",
   "photoSrc": "https://www.restaurantji.com/ny/new-york/wall-street-grill-/",
   "photoManual": 1,
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menuSrc": "google"
  },
  {
@@ -29074,7 +29085,7 @@
   "photo": "https://lh3.googleusercontent.com/places/ANXAkqEMQ2JknAvaZTn-ZD1P4eUpTnO8xaQRFw3XPFYYcEHcv3MJrQYLQufTd0YFbAwe4cq8WH-SKMacNYZFEEkHicXkh8rPYdVulck=s1600-w500-h500",
   "photoSrc": "https://kosherwithoutborders.com/manhattan/malka.html",
   "photoManual": 1,
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menu": "https://www.malka-usa.com/menu",
   "menuSrc": "site"
  },
@@ -29102,7 +29113,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "phone": "+1 212-564-8585",
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menu": "https://www.tabernaclesteakhouse.com/menus/",
   "menuSrc": "site",
   "ogTry": 4
@@ -29134,7 +29145,7 @@
   "photo": "https://cdn6.localdatacdn.com/images/9220069/d_shawarma_shabazi_photo.jpg?q=6af26eca46129",
   "photoSrc": "https://www.restaurantji.com/ny/new-york/shawarma-shabazi-/",
   "photoManual": 1,
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menuSrc": "google"
  },
  {
@@ -29166,7 +29177,7 @@
   "photo": "https://kosheat.com/wp-content/uploads/2024/12/2024-05-28-2.jpg",
   "photoSrc": "https://kosheat.com/listing/maison-valero",
   "photoManual": 1,
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menuSrc": "google"
  },
  {
@@ -29193,7 +29204,7 @@
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TDISuqa716H7yg5Xi65PNIOmdIYnKVA9v9O0OekyTylfAkMLw6LuxENDmT7UAsgTO1zWJnt2UZQfX0jV8GdjfmM03EGnTVRWsUhPwTAx6DHbaWlLxHGjxk5g5ifTrQTzRXntATh5XONEzI=w1200-h900-k-no",
   "photoSrc": "galerie"
@@ -29221,7 +29232,7 @@
   "noPhone": 1,
   "lat": 40.795591,
   "lng": -73.969484,
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menu": "https://www.tsumony.com/menu",
   "menuSrc": "site",
   "ogTry": 4
@@ -29249,7 +29260,7 @@
   "aiFill": 1,
   "resa": "sans",
   "noPhone": 1,
-  "ohTry": "2026-11-15",
+  "ohTry": "2026-12-15",
   "menu": "https://okiboru.com/sandy-springs-okiboru-locations",
   "menuSrc": "site",
   "ogTry": 4
@@ -40248,8 +40259,6 @@
   "ohTry": "2026-12-15",
   "menuSrc": "google",
   "valide": true,
-  "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QJxghVQxdXMCA3orGs7z_xAQGf4QkOQZyz7vw2b79-x5kjTKNqrI5vbKHE7raVvLbiof3k1b3L9Au3uscQ96IjvHL_EF7MVBiQJ-z2JMoxuQohSySUAB1VT2GUvKAcC2LG=w1200-h900-k-no",
-  "photoSrc": "galerie",
   "oh": [
    "12:00-15:00,18:30-22:30",
    "12:00-15:00,18:30-22:30",
@@ -40260,7 +40269,9 @@
    "12:00-15:00,18:30-22:30"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-15"
+  "ohAt": "2026-12-15",
+  "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QJxghVQxdXMCA3orGs7z_xAQGf4QkOQZyz7vw2b79-x5kjTKNqrI5vbKHE7raVvLbiof3k1b3L9Au3uscQ96IjvHL_EF7MVBiQJ-z2JMoxuQohSySUAB1VT2GUvKAcC2LG=w1200-h900-k-no",
+  "photoSrc": "galerie"
  },
  {
   "id": "u-mw9eh3oygqxo",
@@ -40380,8 +40391,6 @@
   "ohTry": "2026-12-15",
   "menuSrc": "google",
   "valide": true,
-  "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TSLSFuQoGjWGlKfsUZqJdzXcrf-fQgPh1fhlc0nwqcvTRfSNgmTP8sPAVoRwUPEMGFLqYDhRd2pFwIybHwsHm_md_OXFMjhgMYHdrOkDDn5z-Igz0fvUemBTci0BT5P3OZeTYo=w1200-h900-k-no",
-  "photoSrc": "galerie",
   "oh": [
    "12:00-23:00",
    "12:00-23:00",
@@ -40392,7 +40401,9 @@
    "12:00-23:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-15"
+  "ohAt": "2026-12-15",
+  "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TSLSFuQoGjWGlKfsUZqJdzXcrf-fQgPh1fhlc0nwqcvTRfSNgmTP8sPAVoRwUPEMGFLqYDhRd2pFwIybHwsHm_md_OXFMjhgMYHdrOkDDn5z-Igz0fvUemBTci0BT5P3OZeTYo=w1200-h900-k-no",
+  "photoSrc": "galerie"
  },
  {
   "id": "u-mw9y051qd04s",
