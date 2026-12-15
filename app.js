@@ -168,6 +168,12 @@ function rebuild() {
 function setEdit(id, patch) {
   const custom = store.get("custom", []);
   const i = custom.findIndex((p) => p.id === id);
+  // Un premier commentaire est partagé avec les amis d'office (case « Mes amis voient mon commentaire »).
+  // Les commentaires écrits avant restent privés tant qu'on ne coche pas.
+  if (patch.comment && !("shareComment" in patch)) {
+    const prev = i >= 0 ? custom[i] : (store.get("edits", {})[id] || {});
+    if (prev.shareComment === undefined && !prev.comment) patch = { ...patch, shareComment: true };
+  }
   if (i >= 0) { custom[i] = { ...custom[i], ...patch, updatedAt: Date.now() }; store.set("custom", custom); }
   else { const edits = store.get("edits", {}); edits[id] = { ...(edits[id] || {}), ...patch }; store.set("edits", edits); }
   rebuild();
@@ -624,14 +630,14 @@ function openSheet(id, keepScroll) {
         <label class="sr" for="comment">Mon commentaire</label>
         <textarea id="comment" rows="3" placeholder="Mon commentaire : plats à reprendre, ambiance, avec qui y aller… ou touche « Dicter mon avis »"${window.AvisVocal && window.AvisVocal.hideField(p) ? " hidden" : ""}>${esc(p.comment || "")}</textarea>
         ${window.AvisVocal ? window.AvisVocal.sheetHtml(p) : ""}
+        ${window.Social && window.Social.shareBox ? window.Social.shareBox(p) : ""}
         <span class="saved" id="savedHint" hidden>Enregistré</span>
       </section>
 
-      ${window.Social && window.Social.sheetMore ? window.Social.sheetMore(p) : ""}
       ${typeof avisBlock === "function" ? avisBlock(p) : ""}
+      ${window.Social && window.Social.sheetMore ? window.Social.sheetMore(p) : ""}
 
-      ${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ""}
-      ${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}
+      ${p.summary || p.note ? `<section class="block lieu"><h3>Le lieu</h3>${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ""}${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}</section>` : ""}
 
       <section class="block">
         <h3>Y aller</h3>

@@ -284,7 +284,7 @@ function gfListBody() {
   if (L.cat) { items = P.filter((p) => gfCuis(p) === L.cat); title = esc(L.cat); flat = true; }
   if (L.mom) { items = P.filter((p) => gfMoment(p) === L.mom); title = esc(L.mom); }
   if (L.inst) { items = gfInst(); title = "Les institutions"; flat = true; }
-  if (L.who && window.Social) { items = S.places.filter((p) => p.list !== "pending" && gfVisible(p) && window.Social.isOf(p, L.who)); title = `Les adresses de ${esc(window.Social.nameOf(L.who))}`; }
+  if (L.who && window.Social) return gfWhoBody(L, head);
   if (L.q != null) {
     const q = norm(L.q).trim();
     items = S.places.filter((p) => gfVisible(p) && norm(`${p.name} ${p.cat} ${p.cuisine || ""} ${p.address || ""} ${p.city || ""} ${p.summary || ""}`).includes(q));
@@ -292,6 +292,25 @@ function gfListBody() {
   }
   const body = flat ? `<div class="cards" style="margin-top:14px">${items.map((p) => gfCard(p)).join("")}</div>` : gfGrouped(items);
   return head(title) + (items.length ? body : `<p class="none">Rien ici pour l'instant.</p>`);
+}
+
+// « Les adresses de … » : sa liste par ville et par cuisine, comme l'accueil, et sur la carte.
+function gfWhoBody(L, head) {
+  const all = S.places.filter((p) => p.list !== "pending" && gfVisible(p) && window.Social.isOf(p, L.who));
+  const byCity = all.reduce((a, p) => { const c = gfCityOf(p); a[c] = (a[c] || 0) + 1; return a; }, {});
+  const cities = gfCities().filter((c) => byCity[c.id]);
+  if (!L.wcity || !byCity[L.wcity]) L.wcity = byCity[GF.city] ? GF.city : (cities.slice().sort((a, b) => byCity[b.id] - byCity[a.id])[0] || {}).id;
+  const inCity = all.filter((p) => gfCityOf(p) === L.wcity);
+  const cats = Object.entries(inCity.reduce((a, p) => { const k = gfGroup(p); a[k] = (a[k] || 0) + 1; return a; }, {})).sort((a, b) => gfCord(a[0]) - gfCord(b[0]));
+  if (L.wcat && !cats.some(([k]) => k === L.wcat)) L.wcat = "";
+  const items = L.wcat ? inCity.filter((p) => gfGroup(p) === L.wcat) : inCity;
+  const chip = (attr, v, label, n, on) => `<button class="chip ${on ? "on" : ""}" ${attr}="${esc(v)}">${esc(label)} <span class="n">${n}</span></button>`;
+  const bar = (cities.length > 1 ? `<div class="chips who-filter" aria-label="Ville">${cities.map((c) => chip("data-gf-wcity", c.id, c.name, byCity[c.id], c.id === L.wcity)).join("")}</div>` : "")
+    + (cats.length > 1 ? `<div class="chips who-filter" aria-label="Cuisine">${chip("data-gf-wcat", "", "Tout", inCity.length, !L.wcat)}${cats.map(([k, n]) => chip("data-gf-wcat", k, k, n, k === L.wcat)).join("")}</div>` : "")
+    + (items.some((p) => p.lat) ? `<button class="btn who-map" data-gf-wmap>${typeof icon === "function" ? icon("pin") : ""}Voir sur la carte</button>` : "");
+  const title = `Les adresses de ${esc(window.Social.nameOf(L.who))}`;
+  if (!all.length) return head(title) + `<p class="none">Rien ici pour l'instant.</p>`;
+  return head(title, bar) + (L.wcat ? `<div class="cards" style="margin-top:14px">${items.map((p) => gfCard(p)).join("")}</div>` : gfGrouped(items));
 }
 
 renderHome = function () {
@@ -354,6 +373,9 @@ document.addEventListener("click", (e) => {
   if ((b = t.closest("[data-gf-mom]"))) { gfOpen({ mom: b.dataset.gfMom }); return; }
   if ((b = t.closest("[data-gf-out]"))) { gfOpen({ out: b.dataset.gfOut }); return; }
   if ((b = t.closest("[data-gf-diet]"))) { gfOpen({ diet: b.dataset.gfDiet }); return; }
+  if ((b = t.closest("[data-gf-wcity]")) && GF.list?.who) { gfOpen({ ...GF.list, wcity: b.dataset.gfWcity, wcat: "" }, true); return; }
+  if ((b = t.closest("[data-gf-wcat]")) && GF.list?.who) { gfOpen({ ...GF.list, wcat: b.dataset.gfWcat }, true); return; }
+  if (t.closest("[data-gf-wmap]") && GF.list?.who && window.Social) { window.Social.showOnMap(GF.list.who, GF.list.wcity, GF.list.wcat); return; }
   if (t.closest("[data-gf-near]")) { gfOpenNear(); return; }
   if (t.closest("[data-gf-open]")) { GF.openOnly = !GF.openOnly; gfOpen(GF.list, true); return; }
   if (t.closest("[data-gf-inst]")) { gfOpen({ inst: 1 }); return; }
