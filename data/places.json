@@ -25653,8 +25653,19 @@
   "resa": "sans",
   "ogTry": 4,
   "photo": "https://starterlab.xyz/xcn/bos88-14.webp",
-  "ohTry": "2026-11-14",
-  "menuSrc": "google"
+  "ohTry": "2026-12-15",
+  "menuSrc": "google",
+  "oh": [
+   "13:30-23:00",
+   "13:30-23:00",
+   "13:30-23:00",
+   "13:30-23:00",
+   "13:30-00:00",
+   "13:30-00:00",
+   "13:30-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-15"
  },
  {
   "id": "ig-paris-cookidiction",
@@ -25678,9 +25689,20 @@
   "bookingScan": 1,
   "aiFill": 1,
   "resa": "sans",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "12:00-19:30",
+   "12:00-19:30",
+   "12:00-19:30",
+   "12:00-19:30",
+   "12:00-19:30",
+   "11:30-19:30",
+   "11:30-19:30"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-15"
  },
  {
   "id": "ig-paris-villa-maasai",
@@ -25749,8 +25771,19 @@
   "photo": "https://lh3.googleusercontent.com/places/ANXAkqEckGowHZXgKES8GG8D1Bp-Na1dOpKQvfoZ6ph1YHBYfI2m9zxtomPEp38b24gMOz9lBNznfa4Yl8L-nk31gwKNAvUHCPfzhQY=s1600-w640",
   "photoSrc": "https://mapstr.com/place/TzPBCkUJgD",
   "photoManual": 1,
-  "ohTry": "2026-11-14",
-  "menuSrc": "google"
+  "ohTry": "2026-12-15",
+  "menuSrc": "google",
+  "oh": [
+   "12:00-15:00,18:30-22:30",
+   "12:00-15:00,18:30-22:30",
+   "12:00-15:00,18:30-22:30",
+   "12:00-15:00,18:30-22:30",
+   "12:00-15:00,18:30-22:30",
+   "12:00-15:00,18:30-22:30",
+   "12:00-15:00,18:30-22:30"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-15"
  },
  {
   "id": "ig-paris-darkoum",
@@ -25773,7 +25806,7 @@
   "photo": "https://uniiti.com/images/shops/slides/6e974ab1b84308a3000374b8aabe6ce3f5f93814.jpeg",
   "booking": "https://darkoum-cantine-marocaine.fr/fr/booking",
   "bookingOk": 2,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "ogTry": 4
  },
@@ -25839,10 +25872,21 @@
   "bookingScan": 1,
   "aiFill": 1,
   "resa": "sans",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://princess-crepe.onataste.fr/menu/",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "12:00-19:00",
+   "12:00-19:00",
+   "12:00-19:00",
+   "12:00-19:00",
+   "12:00-19:30",
+   "12:00-19:30"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-15"
  },
  {
   "id": "ig-autour-de-paris-sushi-ken",
@@ -25868,7 +25912,7 @@
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RXGYXxDkOd5PyqJ8367I3xgIClFCP9Th_uXzWNemuwCZoSt4yFKx7c3ap8J6p0wTHANVRLPsk42QkkYQAZxvgOs7H3peqoeP4ta-2VUnj3XWIQfM7XoDHWAw2kab7JIUpcCn4g=w1200-h900-k-no",
   "photoSrc": "galerie"
@@ -25896,7 +25940,7 @@
   "instagram": "meilanparis",
   "aiFill": 1,
   "resa": "telephone",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "ogTry": 4
  },
@@ -25926,7 +25970,7 @@
   "photo": "https://lh3.googleusercontent.com/places/ANXAkqESVjJKOO8lXuFIlvU6cvSQJ3kpYbZSatCLGsSMNeuPJBAjwaqR-luOBD1pOBgNJ_HmN4hCbZ7Uaa8vTEP13kIg68bNVisjZTU=s1600-w640",
   "photoSrc": "https://mapstr.com/place/1nDSVyAajG",
   "photoManual": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google"
  },
  {
@@ -25951,7 +25995,7 @@
   "photo": "https://static.wixstatic.com/media/69ead8_a7c165eb3a32480398149bf5a9bd7c3c~mv2.jpg/v1/fill/w_1772,h_1329,al_c/69ead8_a7c165eb3a32480398149bf5a9bd7c3c~mv2.jpg",
   "booking": "https://bookings.zenchef.com/results?rid=365840&lang=fr",
   "bookingOk": 2,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "ogTry": 4
  },
@@ -25977,7 +26021,7 @@
   "aiFill": 1,
   "resa": "sans",
   "noPhone": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "ogTry": 4
  },
@@ -26005,7 +26049,7 @@
   "noPhone": 1,
   "ogTry": 4,
   "pressTry": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "photo": "https://le-chocolat-maxime-frederic-louis-vuitton.com/cdn/shop/files/DSC5066_ART_CULTURE_LVDREAM_CAFE_VISUAL_LV.COM_1600x2000_DII.jpg?v=1741710379&width=1070",
   "photoSrc": "galerie"
@@ -26035,7 +26079,7 @@
   "photo": "https://lh3.googleusercontent.com/places/AM5lPC8VpzUNZzw5Bvm2qpk3JjbO4GXkrCBDuH4O_DtmT1ony5C9RNn8HEInOmZT5R9W5gN6LBiAK2w6u6H4bH_0Ta7zw2y8O3i1hsU=s1600-w640",
   "photoSrc": "https://mapstr.com/place/CRtNuVwuA9g/jun-paris-restaurant-japonais-asiatique-tapas-bar",
   "photoManual": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google"
  },
  {
@@ -26060,7 +26104,7 @@
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "photo": "https://media-cdn.tripadvisor.com/media/photo-o/2b/a7/34/d0/les-avez-vous-deja-goutes.jpg",
   "photoSrc": "galerie"
@@ -26086,7 +26130,7 @@
   "photo": "https://www.bistrot-podium.fr/wp-content/uploads/2024/11/hero-bg-Podium-Paris15-BISTROTS-pas-parisiens-copie-3-2048x1152.webp",
   "phone": "04 12 44 00 08",
   "cuisine": "Français",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://www.bistrot-podium.fr/la-carte/",
   "menuSrc": "site",
   "ogTry": 4
@@ -26112,7 +26156,7 @@
   "phone": "07 85 17 33 80",
   "booking": "https://bookings.zenchef.com/results?rid=363710&lang=fr",
   "bookingOk": 2,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://makuparis.fr/wp-content/uploads/2025/09/MAKU_MENU_Sept-2025-FOOD-1.pdf",
   "menuSrc": "site",
   "ogTry": 4
@@ -26140,7 +26184,7 @@
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "photo": "https://www.access.sb/app/uploads/2024/09/4-restaurant-secret-garden-paris_jpg@1140w.webp",
   "photoSrc": "galerie"
@@ -26214,7 +26258,7 @@
   "photo": "https://cdn.website.dish.co/media/4e/31/9882637/LILANE-Capture-decran-2026-04-16-162817-png.jpg",
   "photoSrc": "https://lilane-restaurant.eatbu.com/?lang=fr",
   "photoManual": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google"
  },
  {
@@ -26313,7 +26357,7 @@
   "resa": "sans",
   "ogTry": 4,
   "photo": "https://elnopalparis.com/wp-content/uploads/2025/10/taco.png",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google"
  },
  {
@@ -26420,7 +26464,7 @@
   "photo": "https://lh3.googleusercontent.com/places/ANXAkqFglaO2kq7XJoHk_mB7c4fxHsC9o4kMOShtn65Ram32guT0TFGYno2Hitaori6n7XmwdQSRoZo4_EXhW2nUJACCZ4ZvepbvoBg=s1600-w640",
   "photoSrc": "https://mapstr.com/place/5HzhxpRNpE/yamiyami-paris-restaurant-japonais-asiatique-onigiri-ramen",
   "photoManual": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google"
  },
  {
@@ -26445,7 +26489,7 @@
   "bookingScan": 1,
   "aiFill": 1,
   "booking": "https://www.thefork.fr",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://pastasuta.fr/wp-content/uploads/2025/08/Menu-2025-.pdf",
   "menuSrc": "site",
   "ogTry": 4
@@ -26473,7 +26517,7 @@
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QJKAqGTascg9egLfpAe2x0Zv2u5FWXd9wMzsKXoR5X-klo99Xtn5wz5bSxefb1b2vZD0P9mKWecTkVygO3zridw9Y4-nThhpzkutWMSdHG4xn-cDxs43kgq-2k_2-yWVYwYui7=w1200-h900-k-no",
   "photoSrc": "galerie"
@@ -26501,7 +26545,7 @@
   "bookingScan": 1,
   "aiFill": 1,
   "resa": "sans",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "ogTry": 4
  },
@@ -26531,7 +26575,7 @@
   "photo": "https://privateaser-media.s3.eu-west-1.amazonaws.com/etab_photos/76/750x375/275919.jpg",
   "photoSrc": "https://www.privateaser.com/lieu/76-le-rehab-hotel-normandy",
   "photoManual": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google"
  },
  {
@@ -26556,7 +26600,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "noPhone": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "ogTry": 4
  },
@@ -26583,7 +26627,7 @@
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RJ4dpOt8vc4nEm1IF1kM0xIoXSW1ktHN7wLFrYTpBAKB47_KNDshVNjsIWa5M3t77sTKoUDFoeRHgi5UIj9AhSyMUEQUY82Zneo1xq9mcS5SvYXEsmNCcNzy0DBgmjittesXWD=w1200-h900-k-no",
   "photoSrc": "galerie"
@@ -26613,7 +26657,7 @@
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9S0hk3xzWN866AV0areMDkfPKCGEswUJmL30XlzT0lZuhDDvAGeOSJ5FVkebJe0CK7-Rby3waNGfkRYOMqh5HNk2QBg5VGeGrUJUnY7iiXtQ_noOxJGxxEWcD1FbzpPST1oIkvD=w1200-h900-k-no",
   "photoSrc": "galerie"
@@ -26644,7 +26688,7 @@
   "photo": "https://www.parisgourmand.com/images/18-restaurants/grand-duc-restaurant-paris-7503-f800.jpg",
   "photoSrc": "https://www.parisgourmand.com/restaurant-paris/le-grand-duc.html",
   "photoManual": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google"
  },
  {
@@ -26669,7 +26713,7 @@
   "phone": "01 45 51 38 38",
   "ogTry": 4,
   "photo": "https://cdn.prod.website-files.com/657ebf942cf08a351e21c1b1/658337e9bf17d5c7272c21ed_FITZ_HERO_DT.jpg",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://cdn.prod.website-files.com/657ebf942cf08a351e21c1b1/6a10746d57834bbb607bd35f_Fitzgerald%20BRUNCH%2021_05_26.pdf",
   "menuSrc": "site"
  },
@@ -26695,7 +26739,7 @@
   "bookingScan": 1,
   "aiFill": 1,
   "resa": "sans",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "ogTry": 4
  },
@@ -26721,7 +26765,7 @@
   "bookingScan": 1,
   "booking": "https://www.experimentalgroup.com/paris/experimental-marais?namastay=true",
   "bookingOk": 2,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://cdn.prod.website-files.com/6932dc91bcf2019d2c1c5686/6ad5e6ab67f0703957f4ac7f_DRINKS%20MENU%20PRESCRIPTION%20OCT%202026%20EN%20WEB.pdf",
   "menuSrc": "site",
   "ogTry": 4
@@ -26748,7 +26792,7 @@
   "bookingOk": 2,
   "ogTry": 4,
   "photo": "https://daroco.com/wp-content/uploads/2026/08/1W2A0930-scaled.jpg",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google"
  },
  {
@@ -26893,7 +26937,7 @@
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RF0MtTYQi5tOgSZkfVmJ5x53AMWfboqaZMiQxhFDdtLMCLqm6rpF7MZA4ijX7Xt4a2pZUNxTRxuHZO6XK0YwyKDt9fwLUeCMIP7Ooo9xWNp3sURzP3ubQYpuCPka2OfinStGNmEw=w1200-h900-k-no",
   "photoSrc": "galerie"
@@ -27230,7 +27274,7 @@
   "aiFill": 1,
   "phone": "01 40 28 00 00",
   "resa": "inconnu",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "ogTry": 4
  },
@@ -27298,9 +27342,9 @@
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "closed": 1,
-  "closedSrc": "https://www.boweryboogie.com/2023/04/moishes-bakery-on-grand-street-closes-for-good/"
+  "closedSrc": "https://gothamist.com/food/moishess-bakery-on-grand-street-has-closed-for-good"
  },
  {
   "id": "ig-new-york-barney-greengrass",
@@ -27405,9 +27449,20 @@
   "aiFill": 1,
   "phone": "+1 888-465-6772",
   "resa": "sans",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "06:00-19:00",
+   "06:00-19:00",
+   "06:00-19:00",
+   "06:00-19:00",
+   "06:00-19:00",
+   "06:00-19:00",
+   "06:00-19:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-15"
  },
  {
   "id": "ig-new-york-the-pickle-guys",
@@ -27433,9 +27488,20 @@
   "aiFill": 1,
   "phone": "+1 212-656-9739",
   "resa": "sans",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "09:00-17:00",
+   "09:00-17:00",
+   "09:00-17:00",
+   "09:00-17:00",
+   "09:00-17:00",
+   "09:00-17:00",
+   "09:00-17:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-15"
  },
  {
   "id": "ig-new-york-kikoo-sushi",
@@ -27458,10 +27524,21 @@
   "aiFill": 1,
   "resa": "inconnu",
   "noPhone": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://kikoosushi.com/menu/",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "12:00-22:00",
+   "12:00-22:00",
+   "12:00-22:00",
+   "12:00-22:00",
+   "12:00-23:00",
+   "12:00-23:00",
+   "12:00-22:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-15"
  },
  {
   "id": "ig-new-york-akimori",
@@ -27488,7 +27565,7 @@
   "noPhone": 1,
   "ogTry": 4,
   "photo": "https://images.squarespace-cdn.com/content/v1/6227e7c8ce356111dc47a21f/014ad445-8ab3-474b-a0e1-0d98d3e38a6d/DSC04274.JPG",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://www.akimorinyc.com/menu",
   "menuSrc": "site"
  },
@@ -27518,7 +27595,7 @@
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "photo": "https://static.where-e.com/United_States/New_York/New_York_City/Tempura-Nyc_678c235f3a67abb4458daa20a60084c0.jpg",
   "photoSrc": "galerie"
@@ -27589,7 +27666,7 @@
   "photo": "https://cdn6.localdatacdn.com/images/9048358/d_bis_photo.jpg?q=6a992df58ed79",
   "photoSrc": "https://www.restaurantji.com/ny/new-york/bis-/",
   "photoManual": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google"
  },
  {
@@ -27617,7 +27694,7 @@
   "ogTry": 4,
   "pressTry": 1,
   "photo": "https://media.timeout.com/images/100532263/image.jpg",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google"
  },
  {
@@ -27643,7 +27720,7 @@
   "aiFill": 1,
   "phone": "+1 212-685-4229",
   "resa": "inconnu",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "ogTry": 4
  },
@@ -27670,7 +27747,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "phone": "+1 212-683-1132",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://www.bangianyc.com/food",
   "menuSrc": "site",
   "ogTry": 4
@@ -27699,7 +27776,7 @@
   "phone": "+1 212-620-0920",
   "lat": 40.729671,
   "lng": -74.004156,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://sveta-nyc.com/food-menu",
   "menuSrc": "site",
   "ogTry": 4
@@ -27725,7 +27802,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "phone": "+1 212-230-5788",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://www.manhattarestaurant.com/bar-menu/",
   "menuSrc": "site",
   "ogTry": 4
@@ -27751,7 +27828,7 @@
   "enriched": 5,
   "aiFill": 1,
   "phone": "+1 212-966-2323",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://www.twentythreegrand.com/menus/dinner-2",
   "menuSrc": "site",
   "ogTry": 4,
@@ -27823,7 +27900,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "phone": "+1 718-359-5888",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://www.izakayanana.com/menu",
   "menuSrc": "site",
   "ogTry": 4
@@ -28201,7 +28278,7 @@
   "aiFill": 1,
   "phone": "+1 646-964-5192",
   "resa": "inconnu",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://www.thedickensnyc.com/menus/",
   "menuSrc": "site",
   "ogTry": 4
@@ -28230,7 +28307,7 @@
   "pressTry": 1,
   "commonsTry": 1,
   "bookingOk": 2,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "photo": "https://static.where-e.com/United_States/New_York/City_Of_New_York/Ortomare-Ristorante-Pizzeria_d836f63f55ca9a87f66e07cd5136f5d4.jpg",
   "photoSrc": "galerie"
@@ -28258,7 +28335,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "phone": "+1 212-689-8999",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "ogTry": 4
  },
@@ -28283,7 +28360,7 @@
   "aiFill": 1,
   "phone": "+1 718-433-1499",
   "resa": "inconnu",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://www.lostinparadiserooftop.com/menus/",
   "menuSrc": "site",
   "ogTry": 4
@@ -28311,7 +28388,7 @@
   "aiFill": 1,
   "phone": "+1 212-625-2359",
   "resa": "sans",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "ogTry": 4,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RiIAzTzWAndOgVeOYPzt7scNW_i33GlIw8bwJQdLApfd7rQ1ClYi0uP94bhqTLDSy1kjIz85U2oNnPKOFSpdTXMCRACzM_bzEWLmVNGfv9iQSZTYmAi-Kcf_yFZjfQCvlAmS6VVhuRQyly=w1200-h900-k-no",
@@ -28340,7 +28417,7 @@
   "aiFill": 1,
   "phone": "+1 212-766-0366",
   "resa": "sans",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "ogTry": 4
  },
@@ -30310,7 +30387,7 @@
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google"
  },
  {
@@ -40067,7 +40144,7 @@
   "phone": "01 72 68 50 89",
   "ogTry": 4,
   "photo": "https://lademocratierestaurant.com/wp-content/uploads/lademocratie-carte-noel-2026.jpg",
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://menuonline.fr/lademocratie/cartes",
   "menuSrc": "site",
   "valide": true
@@ -40137,7 +40214,7 @@
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "valide": true,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QJxghVQxdXMCA3orGs7z_xAQGf4QkOQZyz7vw2b79-x5kjTKNqrI5vbKHE7raVvLbiof3k1b3L9Au3uscQ96IjvHL_EF7MVBiQJ-z2JMoxuQohSySUAB1VT2GUvKAcC2LG=w1200-h900-k-no",
@@ -40168,11 +40245,22 @@
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "valide": true,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QJxghVQxdXMCA3orGs7z_xAQGf4QkOQZyz7vw2b79-x5kjTKNqrI5vbKHE7raVvLbiof3k1b3L9Au3uscQ96IjvHL_EF7MVBiQJ-z2JMoxuQohSySUAB1VT2GUvKAcC2LG=w1200-h900-k-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "12:00-15:00,18:30-22:30",
+   "12:00-15:00,18:30-22:30",
+   "12:00-15:00,18:30-22:30",
+   "12:00-15:00,18:30-22:30",
+   "12:00-15:00,18:30-23:00",
+   "12:00-15:00,18:30-23:00",
+   "12:00-15:00,18:30-22:30"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-15"
  },
  {
   "id": "u-mw9eh3oygqxo",
@@ -40289,11 +40377,22 @@
   "lat": 48.868942,
   "lng": 2.360165,
   "searched": 1,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menuSrc": "google",
   "valide": true,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TSLSFuQoGjWGlKfsUZqJdzXcrf-fQgPh1fhlc0nwqcvTRfSNgmTP8sPAVoRwUPEMGFLqYDhRd2pFwIybHwsHm_md_OXFMjhgMYHdrOkDDn5z-Igz0fvUemBTci0BT5P3OZeTYo=w1200-h900-k-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "12:00-23:00",
+   "12:00-23:00",
+   "12:00-23:00",
+   "12:00-23:00",
+   "12:00-23:00",
+   "12:00-23:00",
+   "12:00-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-15"
  },
  {
   "id": "u-mw9y051qd04s",
@@ -40322,10 +40421,21 @@
   "photo": "https://framerusercontent.com/images/LyoCS6ySnr6b0fBpZfiVtpptKk.jpg?width=1000&height=1499",
   "booking": "https://bookings.zenchef.com/results?rid=377296&lang=fr",
   "bookingOk": 2,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://kasumi-restaurant.com/menu",
   "menuSrc": "site",
-  "valide": true
+  "valide": true,
+  "oh": [
+   "12:00-14:30,19:00-22:30",
+   "12:00-14:30,19:00-22:30",
+   "12:00-14:30,19:00-22:30",
+   "12:00-14:30,19:00-22:30",
+   "12:00-14:30,19:00-22:30",
+   "",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-15"
  },
  {
   "id": "u-mwato9gx9nau",
@@ -40355,7 +40465,7 @@
   "phone": "01 53 83 09 41",
   "booking": "https://bookings.zenchef.com/results?rid=387472&lang=fr",
   "bookingOk": 2,
-  "ohTry": "2026-11-14",
+  "ohTry": "2026-12-15",
   "menu": "https://sushiclub-haussmann.fr/",
   "menuSrc": "site",
   "valide": true
