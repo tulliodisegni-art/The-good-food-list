@@ -1,0 +1,541 @@
+{
+ "africain": {
+  "key": "Africain",
+  "title": "Jollof rice with vegetable.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Jollof_rice_with_vegetable.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Segun Famisa"
+ },
+ "americain": {
+  "key": "Américain",
+  "title": "Burger and fries in Queensland, 2023.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Burger_and_fries_in_Queensland,_2023.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Kgbo"
+ },
+ "argentin": {
+  "key": "Argentin",
+  "title": "Asado (argentine meat) 2019.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Asado_(argentine_meat)_2019.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Robertaleotta2020"
+ },
+ "bar": {
+  "key": "Bar",
+  "title": "Elegant cocktail garnished with citrus twist presented in a stylish glass on a wooden bar.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Elegant_cocktail_garnished_with_citrus_twist_presented_in_a_stylish_glass_on_a_wooden_bar.jpg",
+  "license": "CC BY 2.0",
+  "artist": "Shixart1985"
+ },
+ "bar-a-cocktails": {
+  "key": "Bar à cocktails",
+  "title": "Refreshing cocktail served in a glass with a slice of citrus and ice on a vibrant bar background.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Refreshing_cocktail_served_in_a_glass_with_a_slice_of_citrus_and_ice_on_a_vibrant_bar_background.jpg",
+  "license": "CC BY 2.0",
+  "artist": "Shixart1985"
+ },
+ "bar-a-vin": {
+  "key": "Bar à vin",
+  "title": "Bottle and glass of red wine.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bottle_and_glass_of_red_wine.jpg",
+  "license": "CC0",
+  "artist": "congerdesign"
+ },
+ "bar-resto": {
+  "key": "Bar-resto",
+  "title": "Casa Classic Cocktail Bar & Jazz Club by Roland Barrera.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Casa_Classic_Cocktail_Bar_%26_Jazz_Club_by_Roland_Barrera.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": ""
+ },
+ "boire-un-verre": {
+  "key": "Boire un verre",
+  "title": "Casa Classic Cocktail Bar & Jazz Club by Roland Barrera.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Casa_Classic_Cocktail_Bar_%26_Jazz_Club_by_Roland_Barrera.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": ""
+ },
+ "bistrot": {
+  "key": "Bistrot",
+  "title": "Bistro 01 (8691077378).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bistro_01_(8691077378).jpg",
+  "license": "CC BY 2.0",
+  "artist": "Edmir Silvestre from Rio de Janeiro-RJ, Brasil"
+ },
+ "boukhare": {
+  "key": "Boukhare",
+  "title": "Polu.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Polu.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Mizu basyo at Japanese Wikipedia"
+ },
+ "brasserie": {
+  "key": "Brasserie",
+  "title": "Brasserie Vagenende 1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Brasserie_Vagenende_1.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Brasserie Vagenende"
+ },
+ "bresilien": {
+  "key": "Brésilien",
+  "title": "Feijoada à brasileira 1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Feijoada_%C3%A0_brasileira_1.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Melsj"
+ },
+ "brunch": {
+  "key": "Brunch",
+  "title": "Traditional Eggs Benedict.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Traditional_Eggs_Benedict.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Mark Miller"
+ },
+ "burger": {
+  "key": "Burger",
+  "title": "Cheeseburger on Plate.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cheeseburger_on_Plate.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Ceeseven"
+ },
+ "cafe": {
+  "key": "Café",
+  "title": "Cappuccino latte art 20260712 - 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cappuccino_latte_art_20260712_-_02.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Wiki Asmah"
+ },
+ "cambodgien": {
+  "key": "Cambodgien",
+  "title": "Fish Amok- Khmer specialty.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fish_Amok-_Khmer_specialty.jpg",
+  "license": "CC BY 2.0",
+  "artist": "Ben Yapp"
+ },
+ "chinois": {
+  "key": "Chinois",
+  "title": "Dumplings at Chinese restaurant in Tokyo Midtown 2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dumplings_at_Chinese_restaurant_in_Tokyo_Midtown_2.jpg",
+  "license": "CC0",
+  "artist": "Syced"
+ },
+ "colombien": {
+  "key": "Colombien",
+  "title": "Bandeja Paisa (Bogotá).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bandeja_Paisa_(Bogot%C3%A1).jpg",
+  "license": "CC BY 2.0",
+  "artist": "Edgar Zuniga Jr."
+ },
+ "corse": {
+  "key": "Corse",
+  "title": "Coppa de Corse - Coppa di Corsica - 001.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Coppa_de_Corse_-_Coppa_di_Corsica_-_001.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Thesupermat"
+ },
+ "creperie": {
+  "key": "Crêperie",
+  "title": "Cinnamon Banana and Butterscotch Crêpe - Crêpeaffaire, Brighton 2024-03-19.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cinnamon_Banana_and_Butterscotch_Cr%C3%AApe_-_Cr%C3%AApeaffaire,_Brighton_2024-03-19.jpg",
+  "license": "CC0",
+  "artist": "Andy Li"
+ },
+ "cubain": {
+  "key": "Cubain",
+  "title": "Cubano sandwich (1).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cubano_sandwich_(1).jpg",
+  "license": "CC BY 2.0",
+  "artist": "jeffreyw"
+ },
+ "deli": {
+  "key": "Deli",
+  "title": "Carnegie pastrami sandwich.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Carnegie_pastrami_sandwich.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "star5112"
+ },
+ "diner": {
+  "key": "Dîner",
+  "title": "Restaurant Näsinneula.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Restaurant_N%C3%A4sinneula.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "kallerna"
+ },
+ "divers": {
+  "key": "Divers",
+  "title": "Restaurant room of Amantaka luxury Resort & Hotel in Luang Prabang Laos.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Restaurant_room_of_Amantaka_luxury_Resort_%26_Hotel_in_Luang_Prabang_Laos.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Basile Morin"
+ },
+ "epicerie": {
+  "key": "Épicerie",
+  "title": "New York Deli.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:New_York_Deli.JPG",
+  "license": "CC BY-SA 3.0",
+  "artist": "Harrison Embrey"
+ },
+ "espagnol": {
+  "key": "Espagnol",
+  "title": "Paella Mixta at Celler sa Premsa.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Paella_Mixta_at_Celler_sa_Premsa.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Tsumugii"
+ },
+ "fancy": {
+  "key": "Fancy",
+  "title": "Obama china service - luncheon plate for Shinzo Abe (17322929431).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Obama_china_service_-_luncheon_plate_for_Shinzo_Abe_(17322929431).jpg",
+  "license": "Public domain",
+  "artist": "Tim Evanson from Cleveland Heights, Ohio, USA"
+ },
+ "francais": {
+  "key": "Français",
+  "title": "Bœuf bourguignon.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:B%C5%93uf_bourguignon.JPG",
+  "license": "CC BY-SA 3.0",
+  "artist": "Arnaud 25"
+ },
+ "fusion": {
+  "key": "Fusion",
+  "title": "Pan seared scallops with grilled asparagus fine dining appetizer.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pan_seared_scallops_with_grilled_asparagus_fine_dining_appetizer.jpg",
+  "license": "CC0",
+  "artist": "Wiki.cullin"
+ },
+ "glacier": {
+  "key": "Glacier",
+  "title": "Mango gelato (9368461646).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mango_gelato_(9368461646).jpg",
+  "license": "CC BY 2.0",
+  "artist": "Ruth Hartnup from Vancouver, Canada"
+ },
+ "grec": {
+  "key": "Grec",
+  "title": "Flickr - cyclonebill - Græsk salat.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Gr%C3%A6sk_salat.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "cyclonebill"
+ },
+ "grillades": {
+  "key": "Grillades",
+  "title": "Meat-barbecue-grill (23699080033).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Meat-barbecue-grill_(23699080033).jpg",
+  "license": "CC0",
+  "artist": "www.Pixel.la Free Stock Photos"
+ },
+ "indien": {
+  "key": "Indien",
+  "title": "Fish curry thali Kerala.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fish_curry_thali_Kerala.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Vis M"
+ },
+ "indonesien": {
+  "key": "Indonésien",
+  "title": "Nasi Goreng Kampung.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Nasi_Goreng_Kampung.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Supardisahabu"
+ },
+ "irakien": {
+  "key": "Irakien",
+  "title": "Kebab Bakhtyari.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kebab_Bakhtyari.jpg",
+  "license": "CC BY 2.0",
+  "artist": "Taylor and Kevin"
+ },
+ "iranien": {
+  "key": "Iranien",
+  "title": "Chelo Kabab Soltani Berlin Kourosh.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Chelo_Kabab_Soltani_Berlin_Kourosh.jpg",
+  "license": "CC BY 3.0",
+  "artist": "Benreis"
+ },
+ "israelien": {
+  "key": "Israélien",
+  "title": "Hummus plate.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Hummus_plate.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Orenrosenfeld"
+ },
+ "italien": {
+  "key": "Italien",
+  "title": "Pizza Margherita ピザ・マルゲリータ.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pizza_Margherita_%E3%83%94%E3%82%B6%E3%83%BB%E3%83%9E%E3%83%AB%E3%82%B2%E3%83%AA%E3%83%BC%E3%82%BF.jpg",
+  "license": "CC BY 4.0",
+  "artist": "ノボホショコロトソ"
+ },
+ "japonais": {
+  "key": "Japonais",
+  "title": "Sushi platter, Nikko, Japan.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sushi_platter,_Nikko,_Japan.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Joli Rumi"
+ },
+ "latino": {
+  "key": "Latino",
+  "title": "Al pastor tacos (34965815632).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Al_pastor_tacos_(34965815632).jpg",
+  "license": "CC BY 2.0",
+  "artist": "T.Tseng"
+ },
+ "libanais": {
+  "key": "Libanais",
+  "title": "Nourriture terreste dans un restaurant libanais, quartie des Grottes à Genêve (cropped).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Nourriture_terreste_dans_un_restaurant_libanais,_quartie_des_Grottes_%C3%A0_Gen%C3%AAve_(cropped).jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Tatakdh"
+ },
+ "marche": {
+  "key": "Marché",
+  "title": "Municipal Market of São Paulo city.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Municipal_Market_of_S%C3%A3o_Paulo_city.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Wilfredo Rodríguez (Wilfredor)"
+ },
+ "mediterraneen": {
+  "key": "Méditerranéen",
+  "title": "Typical Syrian Mezze (2254636467).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Typical_Syrian_Mezze_(2254636467).jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "Dan from Brussels, Europe"
+ },
+ "menu-degustation": {
+  "key": "Menu dégustation",
+  "title": "Pan seared scallops with grilled asparagus fine dining appetizer.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pan_seared_scallops_with_grilled_asparagus_fine_dining_appetizer.jpg",
+  "license": "CC0",
+  "artist": "Wiki.cullin"
+ },
+ "mexicain": {
+  "key": "Mexicain",
+  "title": "(El Flaco) Al Pastor Tacos.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:(El_Flaco)_Al_Pastor_Tacos.jpg",
+  "license": "CC BY 2.0",
+  "artist": "City Foodsters"
+ },
+ "oriental": {
+  "key": "Oriental",
+  "title": "Tajine Moroccan.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tajine_Moroccan.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Houssain tork"
+ },
+ "peruvien": {
+  "key": "Péruvien",
+  "title": "Ceviche del Perú.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ceviche_del_Per%C3%BA.jpg",
+  "license": "CC BY 3.0",
+  "artist": "No machine-readable author provided. Manuel González Olaechea assumed (based on "
+ },
+ "philippin": {
+  "key": "Philippin",
+  "title": "Chicken adobo.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Chicken_adobo.jpg",
+  "license": "CC BY 2.0",
+  "artist": "dbgg1979 on flickr"
+ },
+ "pizza": {
+  "key": "Pizza",
+  "title": "Margherita Originale.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Margherita_Originale.JPG",
+  "license": "CC BY-SA 3.0",
+  "artist": "Mario56"
+ },
+ "poisson-fruits-de-mer": {
+  "key": "Poisson & fruits de mer",
+  "title": "Plateau de fruits de mer 001.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Plateau_de_fruits_de_mer_001.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Arnaud 25"
+ },
+ "polonais": {
+  "key": "Polonais",
+  "title": "Pierogi at Mirror Bistro in Krakow.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pierogi_at_Mirror_Bistro_in_Krakow.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Sdkb"
+ },
+ "resto": {
+  "key": "Resto",
+  "title": "Table setting in a restaurant.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Table_setting_in_a_restaurant.JPG",
+  "license": "Public domain",
+  "artist": "User:Mattes"
+ },
+ "resto-festif": {
+  "key": "Resto festif",
+  "title": "Carrollton Avenue Restaurant Party Midsummer Mardi Gras 2018 New Orleans.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Carrollton_Avenue_Restaurant_Party_Midsummer_Mardi_Gras_2018_New_Orleans.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Infrogmation of New Orleans"
+ },
+ "rooftop": {
+  "key": "Rooftop",
+  "title": "Interior of Eleven Rooftop Bar, Fortiude Valley, Brisbane, 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Interior_of_Eleven_Rooftop_Bar,_Fortiude_Valley,_Brisbane,_01.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Kgbo"
+ },
+ "russe": {
+  "key": "Russe",
+  "title": "Singer Café - Blini with sour cream and red caviar IMG 3423.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Singer_Caf%C3%A9_-_Blini_with_sour_cream_and_red_caviar_IMG_3423.JPG",
+  "license": "CC BY-SA 3.0",
+  "artist": "Deror_avi"
+ },
+ "sabich": {
+  "key": "Sabich",
+  "title": "Sabich.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sabich.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Gilabrand"
+ },
+ "salon-de-the": {
+  "key": "Salon de thé",
+  "title": "2023-09-16 in Bristol, Wikipedia Hannover meets other Wikipedians in The Library Afternoon Tea Parler 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:2023-09-16_in_Bristol,_Wikipedia_Hannover_meets_other_Wikipedians_in_The_Library_Afternoon_Tea_Parler_01.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Bernd Schwabe"
+ },
+ "sandwichs": {
+  "key": "Sandwichs",
+  "title": "Sandwich on a cutting board.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sandwich_on_a_cutting_board.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Revital Salomon"
+ },
+ "shawarma": {
+  "key": "Shawarma",
+  "title": "Shawarma, Rostov-on-Don, Russia.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Shawarma,_Rostov-on-Don,_Russia.jpg",
+  "license": "CC BY 4.0",
+  "artist": "Vyacheslav Argenberg"
+ },
+ "steakhouse": {
+  "key": "Steakhouse",
+  "title": "Tomahawk steaks on the grill.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tomahawk_steaks_on_the_grill.jpg",
+  "license": "CC0",
+  "artist": "StoppedTime"
+ },
+ "taiwanais": {
+  "key": "Taïwanais",
+  "title": "Pot roast beef noodle soup at Master Kong Chef's Table Dongzhimen Store (20191214170043).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pot_roast_beef_noodle_soup_at_Master_Kong_Chef%27s_Table_Dongzhimen_Store_(20191214170043).jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "N509FZ"
+ },
+ "tapas": {
+  "key": "Tapas",
+  "title": "A plate of tapas in the Andes, Finca Yaruqui Embajada de España en Ecuador, Spain Consulate 2019 event.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:A_plate_of_tapas_in_the_Andes,_Finca_Yaruqui_Embajada_de_Espa%C3%B1a_en_Ecuador,_Spain_Consulate_2019_event.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "David Adam Kess"
+ },
+ "thailandais": {
+  "key": "Thaïlandais",
+  "title": "Pad Thai Noodles - Little Thai, Brighton 2024-03-21.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pad_Thai_Noodles_-_Little_Thai,_Brighton_2024-03-21.jpg",
+  "license": "CC0",
+  "artist": "Andy Li"
+ },
+ "tibetain": {
+  "key": "Tibétain",
+  "title": "Vegetable Momos - Yak Yeti Yak 2025-07-23.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Vegetable_Momos_-_Yak_Yeti_Yak_2025-07-23.jpg",
+  "license": "CC0",
+  "artist": "Andy Li"
+ },
+ "vegan": {
+  "key": "Vegan",
+  "title": "BuddhaBowlLot.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:BuddhaBowlLot.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "PizzaMan"
+ },
+ "viande": {
+  "key": "Viande",
+  "title": "Tomahawk steaks on the grill.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tomahawk_steaks_on_the_grill.jpg",
+  "license": "CC0",
+  "artist": "StoppedTime"
+ },
+ "viande-grill": {
+  "key": "Viande & grill",
+  "title": "Meat-barbecue-grill (23699080033).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Meat-barbecue-grill_(23699080033).jpg",
+  "license": "CC0",
+  "artist": "www.Pixel.la Free Stock Photos"
+ },
+ "vietnamien": {
+  "key": "Vietnamien",
+  "title": "Bowl of Meatball pho.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bowl_of_Meatball_pho.jpg",
+  "license": "CC BY 4.0",
+  "artist": "SerraKnightz"
+ },
+ "stand-up": {
+  "key": "Stand-up",
+  "title": "Comedy Club Starbugs.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Comedy_Club_Starbugs.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "Caro Gammenthaler"
+ },
+ "activite": {
+  "key": "Activité",
+  "title": "Escape Room - \"The Expedition\" (Escape Quest Bethesda).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Escape_Room_-_%22The_Expedition%22_(Escape_Quest_Bethesda).jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Hudson Bloom"
+ },
+ "coreen": {
+  "key": "Coréen",
+  "title": "Stone bowl Bibimbap (29938996780).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Stone_bowl_Bibimbap_(29938996780).jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "pelican from Tokyo, Japan"
+ },
+ "dejeuner": {
+  "key": "Déjeuner",
+  "title": "Salade niçoise (7545098258).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Salade_ni%C3%A7oise_(7545098258).jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "cyclonebill from Copenhagen, Denmark"
+ },
+ "patisserie": {
+  "key": "Pâtisserie",
+  "title": "Colorful Macarons (Unsplash).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Colorful_Macarons_(Unsplash).jpg",
+  "license": "CC0",
+  "artist": "Tatiana Lapina veila"
+ },
+ "petit-dejeuner": {
+  "key": "Petit-déjeuner",
+  "title": "Coffee-morning-breakfast-croissant (24300690486).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Coffee-morning-breakfast-croissant_(24300690486).jpg",
+  "license": "CC0",
+  "artist": "www.Pixel.la Free Stock Photos"
+ },
+ "soiree": {
+  "key": "Soirée",
+  "title": "Savic Music - Público em pista durante apresentação de música eletrônica.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Savic_Music_-_P%C3%BAblico_em_pista_durante_apresenta%C3%A7%C3%A3o_de_m%C3%BAsica_eletr%C3%B4nica.jpg",
+  "license": "CC0",
+  "artist": "Victor samuel candido"
+ },
+ "street-food": {
+  "key": "Street food",
+  "title": "Taco Truck St Louis MO.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Taco_Truck_St_Louis_MO.jpg",
+  "license": "CC BY 2.0",
+  "artist": "Paul Sableman"
+ },
+ "yemenite": {
+  "key": "Yéménite",
+  "title": "Jachnun, grated tomato, skhug and a boiled egg.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Jachnun,_grated_tomato,_skhug_and_a_boiled_egg.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Maor X"
+ }
+}
