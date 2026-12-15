@@ -7,7 +7,7 @@ const GF_CITIES = [
   { id: "tlv", name: "Tel-Aviv", kick: "Ce soir à Tel-Aviv", zoneTitle: "Par quartier" },
   { id: "jer", name: "Jérusalem", kick: "Ce soir à Jérusalem", zoneTitle: "Par quartier" },
 ];
-const GF_CREDIT = { paris: "Photo Terragio67, CC BY-SA 4.0", ny: "Photo King of Hearts, CC BY-SA 4.0", tlv: "Photo Shaulinb, CC BY-SA 3.0", jer: "Photo Radosław Botev, CC BY 3.0", nuit: "Photo Pierre Blaché, CC0" };
+const GF_CREDIT = { paris: "Photo NonOmnisMoriar, CC BY-SA 3.0", ny: "Photo King of Hearts, CC BY-SA 4.0", tlv: "Photo Shaulinb, CC BY-SA 3.0", jer: "Photo Radosław Botev, CC BY 3.0", nuit: "Photo Pierre Blaché, CC0" };
 const GF_PAL = ["#1d3b78", "#2c7a4b", "#c23b3b", "#d0782a", "#7a4ea3", "#0f7c8a", "#a86a1f", "#b03a6f"];
 const GF_OUT = { "Resto festif": "Restos festifs", "Soirée": "Soirées", "Rooftop": "Rooftops", "Boire un verre": "Bars", "Stand-up": "Stand-up", "Activité": "Activités", "Salon de thé": "Salons de thé", "Café": "Cafés", "À tester": "À tester" };
 const GF_CONCEPTS = [
@@ -136,7 +136,11 @@ const gfGoodPhoto = (u) => u && !/logo|icon|favicon|placeholder|\.svg|\d{3,4}x\d
 const gfPhoto = (arr, seed = 0) => { const w = arr.filter((p) => gfGoodPhoto(p.photo)); return w.length ? w[seed % w.length].photo : ""; };
 // Sans photo (on ne montre que celles qu'on a le droit de montrer, voir photoOk) : une couleur de la palette plutôt que du gris.
 const GF_TILE = ["fr", "it", "cafe", "bar", "orient", "asia", "jp", "burger", "fun"];
-const gfBg = (u, i = 0) => (u ? `style="background-image:url('${esc(u)}')"` : `style="background-color:var(--c-${GF_TILE[i % GF_TILE.length]})"`);
+// Tuile de catégorie sans photo : une photo d'illustration libre de droits (images/stock, crédits dans les mentions légales).
+const GF_STOCK = new Set(["activite", "africain", "americain", "argentin", "bar", "bar-a-cocktails", "bar-a-vin", "bar-resto", "bistrot", "boire-un-verre", "boukhare", "brasserie", "bresilien", "brunch", "burger", "cafe", "cambodgien", "chinois", "colombien", "coreen", "corse", "creperie", "cubain", "dejeuner", "deli", "diner", "divers", "epicerie", "espagnol", "fancy", "francais", "fusion", "glacier", "grec", "grillades", "indien", "indonesien", "irakien", "iranien", "israelien", "italien", "japonais", "latino", "libanais", "marche", "mediterraneen", "menu-degustation", "mexicain", "oriental", "patisserie", "peruvien", "petit-dejeuner", "philippin", "pizza", "poisson-fruits-de-mer", "polonais", "resto", "resto-festif", "rooftop", "russe", "sabich", "salon-de-the", "sandwichs", "shawarma", "soiree", "stand-up", "steakhouse", "street-food", "taiwanais", "tapas", "thailandais", "tibetain", "vegan", "viande", "viande-grill", "vietnamien", "yemenite"]);
+const gfSlug = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const gfStock = (key) => { const k = gfSlug(key); return k && GF_STOCK.has(k) ? `images/stock/${k}.jpg` : ""; };
+const gfBg = (u, i = 0, key) => { u = u || (key ? gfStock(key) : ""); return u ? `style="background-image:url('${esc(u)}')"` : `style="background-color:var(--c-${GF_TILE[i % GF_TILE.length]})"`; };
 const gfCount = (n) => `${n} adresse${n > 1 ? "s" : ""}`;
 
 function gfWish(q, P) {
@@ -240,13 +244,13 @@ function gfHomeBody() {
     <div class="wish"><textarea id="gfWish" rows="2" placeholder="Décris ce dont tu as envie… ex. un resto chaleureux, cuisine réconfortante et gourmande"></textarea><button data-gf-wish>Trouver</button></div>
     <div class="ex">${["Chaleureux, réconfortant et gourmand", "Léger et frais, pas cher", "Romantique avec une belle vue", "Festif entre amis, ça bouge", "Sushi de qualité", "Sucré pour le goûter"].map((x) => `<button data-gf-ex="${esc(x)}">${esc(x)}</button>`).join("")}</div></section>
   ${moms.length ? `<section class="sec"><div class="sec-h"><h2>Ta liste</h2></div>
-    <div class="rail">${moms.map(([n, v], i) => `<button class="tile cuis" data-gf-mom="${esc(n)}" ${gfBg(gfPhoto(P.filter((p) => gfMoment(p) === n), i), i + 1)}><div class="t"><h3>${esc(n)}</h3><p>${gfCount(v)}</p></div></button>`).join("")}</div></section>` : ""}
+    <div class="rail">${moms.map(([n, v], i) => `<button class="tile cuis" data-gf-mom="${esc(n)}" ${gfBg(gfPhoto(P.filter((p) => gfMoment(p) === n), i), i + 1, n)}><div class="t"><h3>${esc(n)}</h3><p>${gfCount(v)}</p></div></button>`).join("")}</div></section>` : ""}
   ${cats.length ? `<section class="sec"><div class="sec-h"><h2>Par cuisine</h2><button class="all" data-gf-allcats>Tout voir ›</button></div>
-    <div class="rail">${cats.slice(0, 10).map(([n, v], i) => `<button class="tile cuis" data-gf-cat="${esc(n)}" ${gfBg(gfPhoto(P.filter((p) => gfCuis(p) === n), i), i + 2)}><div class="t"><h3>${esc(n)}</h3><p>${gfCount(v)}</p></div></button>`).join("")}</div></section>` : ""}
+    <div class="rail">${cats.slice(0, 10).map(([n, v], i) => `<button class="tile cuis" data-gf-cat="${esc(n)}" ${gfBg(gfPhoto(P.filter((p) => gfCuis(p) === n), i), i + 2, n)}><div class="t"><h3>${esc(n)}</h3><p>${gfCount(v)}</p></div></button>`).join("")}</div></section>` : ""}
   ${GF.prec && outs.length ? `<section class="sec"><div class="sec-h"><h2>Soirées, rooftops & bars chic</h2></div>
-    <div class="rail">${outs.map(([n, v], i) => `<button class="tile cuis" data-gf-out="${esc(n)}" ${gfBg(gfPhoto(P.filter((p) => gfOutOf(p) === n), i + 3), i + 3)}><div class="t"><h3>${esc(GF_OUT[n])}</h3><p>${gfCount(v)}</p></div></button>`).join("")}</div></section>` : ""}
+    <div class="rail">${outs.map(([n, v], i) => `<button class="tile cuis" data-gf-out="${esc(n)}" ${gfBg(gfPhoto(P.filter((p) => gfOutOf(p) === n), i + 3), i + 3, n)}><div class="t"><h3>${esc(GF_OUT[n])}</h3><p>${gfCount(v)}</p></div></button>`).join("")}</div></section>` : ""}
   ${!GF.prec && SO_.length ? `<section class="sec"><div class="sec-h"><h2>Sorties & activités</h2><span>${gfCount(SO_.length)}</span></div>
-    <div class="rail">${souts.map(([n, v], i) => `<button class="tile cuis" data-gf-out="${esc(n)}" ${gfBg(gfPhoto(SO_.filter((p) => gfOutOf(p) === n), i + 5), i + 5)}><div class="t"><h3>${esc(GF_OUT[n])}</h3><p>${gfCount(v)}</p></div></button>`).join("")}</div></section>` : ""}
+    <div class="rail">${souts.map(([n, v], i) => `<button class="tile cuis" data-gf-out="${esc(n)}" ${gfBg(gfPhoto(SO_.filter((p) => gfOutOf(p) === n), i + 5), i + 5, n)}><div class="t"><h3>${esc(GF_OUT[n])}</h3><p>${gfCount(v)}</p></div></button>`).join("")}</div></section>` : ""}
   ${k || h ? `<section class="sec"><div class="sec-h"><h2>Régimes</h2></div><div class="diet">${k ? `<button data-gf-diet="kasher"><span class="seal" style="background:#1d3b78">K</span><span><b>Kasher</b><small>${gfCount(k)}</small></span></button>` : ""}${h ? `<button data-gf-diet="halal"><span class="seal" style="background:#2c7a4b">H</span><span><b>Halal</b><small>${gfCount(h)}</small></span></button>` : ""}</div></section>` : ""}
   <div style="height:20px"></div>`;
 }
@@ -257,7 +261,7 @@ function gfListBody() {
   if (L.coll || L.sharedColl) return collBody(L, head);
   if (L.allcats) {
     const cats = Object.entries(P.reduce((a, p) => { const k = gfCuis(p); if (k) a[k] = (a[k] || 0) + 1; return a; }, {})).sort((a, b) => gfCord(a[0]) - gfCord(b[0]));
-    return head("Toutes les cuisines") + `<div class="grid2">${cats.map(([n, v], i) => `<button class="tile" data-gf-cat="${esc(n)}" ${gfBg(gfPhoto(P.filter((p) => gfCuis(p) === n), i), i + 2)}><div class="t"><h3>${esc(n)}</h3><p>${v}</p></div></button>`).join("")}</div>`;
+    return head("Toutes les cuisines") + `<div class="grid2">${cats.map(([n, v], i) => `<button class="tile" data-gf-cat="${esc(n)}" ${gfBg(gfPhoto(P.filter((p) => gfCuis(p) === n), i), i + 2, n)}><div class="t"><h3>${esc(n)}</h3><p>${v}</p></div></button>`).join("")}</div>`;
   }
   if (L.zone) {
     const { ks } = gfZkeys(P), items = P.filter((p) => gfZone(p) === L.zone);
