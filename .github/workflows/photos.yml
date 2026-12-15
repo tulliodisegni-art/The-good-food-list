@@ -1,4 +1,4 @@
-name: Photos des villes (candidates)
+name: Photos d'illustration (candidates)
 on:
   workflow_dispatch:
     inputs:
@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
-      - run: node scripts/city_photos.mjs
+      - run: node scripts/stock_photos.mjs
         env: { ONLY: "${{ inputs.only }}" }
       - name: Déposer sur la branche photos
         run: |
