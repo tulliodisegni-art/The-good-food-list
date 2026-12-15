@@ -598,22 +598,24 @@ const ago = (d) => {
   const j = Math.floor((Date.now() - new Date(d)) / 864e5);
   return j < 1 ? "aujourd'hui" : j < 2 ? "hier" : j < 30 ? `il y a ${j} jours` : new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 };
+// Un seul endroit pour les avis des autres : mes amis (leurs étoiles, « a testé » et leur commentaire,
+// partagés depuis « Mon avis ») et les anciens avis publiés dans la table « avis ».
+// On ne donne plus son avis ici : c'est « Mon avis », plus haut, avec la case « Mes amis voient mon commentaire ».
 function avisBlock(p) {
-  if (!AVIS.url) return "";
-  const list = avisFor(p.id);
-  const avg = list.filter((a) => a.rating).reduce((s, a, _, l) => s + a.rating / l.length, 0);
+  const fr = window.Social && window.Social.friendReviews ? window.Social.friendReviews(p) : [];
+  const old = AVIS.url ? avisFor(p.id) : [];
+  if (!fr.length && !old.length && !(window.Social && window.Account && window.Account.user)) return "";
+  const rated = [...fr, ...old].filter((a) => a.rating);
+  const avg = rated.reduce((s, a) => s + a.rating / rated.length, 0);
+  const n = fr.length + old.length;
+  const stars = (r) => `<span class="avis-stars">${"★".repeat(r || 0)}<i>${"★".repeat(5 - (r || 0))}</i></span>`;
+  const friendLi = (f) => `<li><div class="avis-top"><b>${esc(f.author)}</b>${f.rating ? stars(f.rating) : ""}<span class="muted small">${[f.added ? "l'a ajoutée" : "", f.tested ? "a testé" : ""].filter(Boolean).join(" · ")}</span></div>
+      ${f.comment ? (window.AvisVocal ? window.AvisVocal.friendHtml(f.comment) : `<p>${esc(f.comment)}</p>`) : ""}</li>`;
+  const oldLi = (a) => `<li><div class="avis-top"><b>${esc(a.author)}</b>${stars(a.rating)}<span class="muted small">${ago(a.created_at)}</span>${window.Moderation && a.id ? window.Moderation.reportBtn("avis", a.id, `Avis de ${a.author} sur ${p.name}`, "", true) : ""}</div>
+      ${a.comment ? `<p>${esc(a.comment)}</p>` : ""}</li>`;
   return `<section class="block avis">
-    <div class="block-head"><h3>Avis des amis</h3>${list.length ? `<span class="rating-label"><span class="avis-stars">★</span> ${avg.toFixed(1).replace(".", ",")} · ${list.length} avis</span>` : ""}</div>
-    ${list.length ? `<ul class="avis-list">${list.map((a) => `<li><div class="avis-top"><b>${esc(a.author)}</b>
-      <span class="avis-stars">${"★".repeat(a.rating || 0)}<i>${"★".repeat(5 - (a.rating || 0))}</i></span><span class="muted small">${ago(a.created_at)}</span>${window.Moderation && a.id ? window.Moderation.reportBtn("avis", a.id, `Avis de ${a.author} sur ${p.name}`, "", true) : ""}</div>
-      ${a.comment ? `<p>${esc(a.comment)}</p>` : ""}</li>`).join("")}</ul>` : `<p class="muted small">Personne n'a encore donné son avis</p>`}
-    <button class="btn wide" data-avis-open>Donner mon avis</button>
-    <form class="edit-info avis-form" id="avisForm" hidden>
-      <label for="avisName">Ton prénom</label><input id="avisName" maxlength="40" value="${esc(store.get("name", ""))}" placeholder="Ex. Léa" required>
-      <label>Ta note</label><div class="stars small-stars">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="star" data-frate="${n}" aria-label="${n} sur 5">${STAR}</button>`).join("")}</div>
-      <label for="avisText">Ton avis</label><textarea id="avisText" rows="3" maxlength="1000" placeholder="Ce que tu as aimé ou pas, les plats à prendre…"></textarea>
-      <div class="row-actions"><button class="btn primary" type="submit">Envoyer</button><button class="btn ghost" type="button" data-avis-cancel>Annuler</button></div>
-    </form>
+    <div class="block-head"><h3>Avis des amis</h3>${n ? `<span class="rating-label">${rated.length ? `<span class="avis-stars">★</span> ${avg.toFixed(1).replace(".", ",")} · ` : ""}${n} avis</span>` : ""}</div>
+    ${n ? `<ul class="avis-list">${fr.map(friendLi).join("")}${old.map(oldLi).join("")}</ul>` : `<p class="muted small">Aucun de tes amis n'a encore noté cette adresse.</p>`}
   </section>`;
 }
 let avisRate = 0;

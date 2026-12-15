@@ -1005,3 +1005,10 @@ html.note-open, html.note-open body { overflow: hidden; }
 .av-hint { margin: 6px 0 0; }
 .friends-box .av-card { margin-top: 6px; padding: 10px; }
 .friends-box .av-row p { font-size: 13.5px; }
+
+/* Les adresses d'un ami : filtres ville et cuisine, bouton carte */
+.gf .who-filter { margin: 10px 0 0; }
+.gf .who-map { margin-top: 12px; display: inline-flex; gap: 6px; align-items: center; }
+.gf .who-map .ico { width: 18px; height: 18px; }
+/* Fiche : le texte de présentation a son titre, pour ne pas le confondre avec les avis */
+.block.lieu .summary, .block.lieu .note { margin: 6px 0 0; }

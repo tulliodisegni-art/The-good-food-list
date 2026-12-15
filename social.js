@@ -149,11 +149,16 @@
   }
   /* ---------- carte : défiler les amis et voir leurs adresses en plus des miennes ---------- */
   SO.mapWho = "";
-  const extras = (uid) => (S.places || []).filter((p) => p.fromFriend === uid && p.lat);
+  // Toute la liste de l'ami (pas seulement ce qu'il a en plus de moi), filtrable par ville et cuisine.
+  SO.mapCity = ""; SO.mapCat = "";
+  const mapOk = (p) => p.list !== "pending" && (!SO.mapCity || (typeof gfCityOf === "function" && gfCityOf(p) === SO.mapCity)) && (!SO.mapCat || (typeof gfGroup === "function" ? gfGroup(p) : p.cat) === SO.mapCat);
+  const extras = (uid) => (S.places || []).filter((p) => p.lat && isOf(p, uid) && mapOk(p));
+  const friendCount = (uid) => (S.places || []).filter((p) => p.lat && p.list !== "pending" && isOf(p, uid)).length;
   function mapBarHtml() {
-    const ids = accepted().filter((u) => u !== SO.ownerId); if (!ids.length) return "";
+    const ids = accepted().filter((u) => u !== meId()); if (!ids.length) return "";
     const chip = (v, label, n) => `<button class="chip ${SO.mapWho === v ? "on" : ""}" data-map-who="${h(v)}">${h(label)}${n != null ? ` <small>${n}</small>` : ""}</button>`;
-    return chip("", "Ma carte") + ids.sort((a, b) => nameOf(a).localeCompare(nameOf(b))).map((u) => chip(u, nameOf(u), extras(u).length)).join("");
+    return chip("", "Ma carte") + ids.sort((a, b) => nameOf(a).localeCompare(nameOf(b))).map((u) => chip(u, nameOf(u), SO.mapWho === u ? extras(u).length : friendCount(u))).join("")
+      + (SO.mapWho && (SO.mapCity || SO.mapCat) ? `<button class="chip" data-map-clear>${h([SO.mapCity && typeof gfCities === "function" ? (gfCities().find((c) => c.id === SO.mapCity) || {}).name : "", SO.mapCat].filter(Boolean).join(" · "))} ✕</button>` : "");
   }
   function renderMapBar() {
     const ui = document.querySelector("#view-carte .map-ui"); if (!ui) return;
@@ -162,14 +167,36 @@
     el.innerHTML = mapBarHtml(); el.hidden = !el.innerHTML;
   }
   // Sur la carte, un ami choisi : seulement ses adresses que je n'ai pas.
-  function mapMatch(p) { return SO.mapWho ? p.fromFriend === SO.mapWho : null; }
+  function mapMatch(p) { return SO.mapWho ? isOf(p, SO.mapWho) && mapOk(p) : null; }
+  // Depuis « Les adresses de … » : la carte avec sa liste, dans la ville et la cuisine choisies.
+  async function showOnMap(uid, city, cat) {
+    SO.mapWho = uid; SO.mapCity = city || ""; SO.mapCat = cat || "";
+    if (location.hash !== "#carte") { location.hash = "carte"; await new Promise((r) => setTimeout(r, 150)); }
+    if (typeof map === "undefined" || !map) { if (typeof initMap === "function") await initMap(); }
+    if (typeof map === "undefined" || !map) return;
+    map.invalidateSize(); renderMapBar(); refreshMarkers(); fitWho();
+  }
+  function fitWho() {
+    const pts = SO.mapWho ? extras(SO.mapWho) : [];
+    if (pts.length && typeof map !== "undefined" && map) map.fitBounds(L.latLngBounds(pts.map((p) => [p.lat, p.lng])), { padding: [50, 50], maxZoom: 15 });
+    else if (SO.mapWho) toast(`Aucune adresse de ${nameOf(SO.mapWho)} à placer sur la carte ici`);
+  }
   function sheetHtml(p) {
-    const fr = (p.friends || []).filter((f) => f.tested || f.rating || f.added || f.comment);
     const mineLine = !p.fromFriend && (p.tested || p.rating || store.get("custom", []).some((c) => c.id === p.id))
       ? `<button class="btn ghost small" data-share-toggle="${h(p.id)}">${p.hidden ? '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Masquée pour mes abonnés · la montrer' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Mes abonnés la voient · la masquer'}</button>` : "";
-    if (!fr.length && !mineLine && !p.fromFriend) return "";
-    const lines = fr.map((f) => `<li><b>${h(nameOf(f.uid))}</b> ${f.added ? "l'a ajoutée" : ""}${f.tested ? (f.added ? " · " : "") + "a testé" : ""}${f.rating ? ` · ${"★".repeat(f.rating)}` : ""}${friendsLineComment(f)}</li>`).join("");
-    return `<div class="friends-box">${p.fromFriend ? `<p class="muted small">Adresse de <b>${h(nameOf(p.fromFriend))}</b>.${window.Moderation && p.fromFriend !== SO.ownerId ? window.Moderation.blockBtn(p.fromFriend, nameOf(p.fromFriend)) : ""}</p>` : ""}${lines ? `<ul>${lines}</ul>` : ""}${mineLine}</div>`;
+    // Les notes et commentaires des amis sont dans « Avis des amis » (avisBlock, extras.js).
+    if (!mineLine && !p.fromFriend) return "";
+    return `<div class="friends-box">${p.fromFriend ? `<p class="muted small">Adresse de <b>${h(nameOf(p.fromFriend))}</b>.${window.Moderation && p.fromFriend !== SO.ownerId ? window.Moderation.blockBtn(p.fromFriend, nameOf(p.fromFriend)) : ""}</p>` : ""}${mineLine}</div>`;
+  }
+  // Avis des amis : chaque ami qui a noté, testé, ajouté ou commenté l'adresse.
+  function friendReviews(p) {
+    return (p.friends || []).filter((f) => f.tested || f.rating || f.added || f.comment).map((f) => ({ uid: f.uid, author: nameOf(f.uid), rating: f.rating, tested: f.tested, added: f.added, comment: f.comment }));
+  }
+  // Case sous « Mon avis » : mes amis voient mon commentaire (cochée d'office pour un nouveau commentaire).
+  function shareBox(p) {
+    if (!Acc.user || p.fromFriend) return "";
+    const e = edit(p.id), on = e.shareComment !== undefined ? !!e.shareComment : !e.comment;
+    return `<label class="share-comment"><input type="checkbox" data-share-comment ${on ? "checked" : ""}> Mes amis voient mon commentaire</label>`;
   }
   /* =====================================================================
      Fiches : photos des amis, bons plans des amis, offres des restos (Espace resto)
@@ -254,7 +281,6 @@
       <div class="block-head" style="margin-top:14px"><h3>Photos des amis</h3><span class="rating-label">${mine.length + theirs.length || ""}</span></div>
       ${mine.length || theirs.length ? `<div class="fr-photos">${mine.map((path) => `<figure><img src="${h(photoUrl(path))}" alt="" loading="lazy"><figcaption>Moi <button class="linkish" data-photo-del="${h(path)}">retirer</button></figcaption></figure>`).join("")}${theirs.map((x) => `<figure><img src="${h(photoUrl(x.path))}" alt="" loading="lazy"><figcaption>${h(nameOf(x.uid))} ${rep("photo", x.path, `Photo de ${nameOf(x.uid)}`, x.uid)}</figcaption></figure>`).join("")}</div>` : `<p class="muted small">Ajoute une photo prise sur place : tes amis la verront sur la fiche.</p>`}
       <button class="btn small" data-photo-add>+ Ajouter une photo</button>
-      <label class="share-comment"><input type="checkbox" data-share-comment ${e.shareComment ? "checked" : ""}> Mes amis voient mon commentaire</label>
       <div class="resto-zone">${claim && claim.status === "approved" ? `<h4>Espace resto</h4><form class="edit-info" data-offer-form><label>Ton offre ou ton bon plan</label><textarea name="t" rows="2" maxlength="300" required placeholder="Ex. -20 % sur l'addition du lundi au jeudi midi"></textarea><label>Jusqu'au (facultatif)</label><input type="date" name="until" min="${today()}"><div class="row-actions"><button class="btn primary small" type="submit">Publier l'offre</button><button class="btn ghost small" type="button" data-offer-photo>Avec une photo</button></div></form>
           <label class="share-comment"><input type="checkbox" data-photo-consent ${SO.consent.has(p.id) ? "checked" : ""}> J'autorise Cozy Spots à afficher sur ma fiche les photos de notre site internet</label>`
         : isOwner() ? `<label class="share-comment"><input type="checkbox" data-photo-consent ${SO.consent.has(p.id) ? "checked" : ""}> Le resto a donné son accord pour ses photos (par écrit)</label><button class="linkish small" data-claim>C'est ton restaurant ? Publie tes offres ici</button>`
@@ -468,6 +494,7 @@
   /* ---------- clics ---------- */
   document.addEventListener("click", async (e) => {
     if (e.target.closest("[data-open-friends]")) { openFriends(); return; }
+    if (e.target.closest("[data-map-clear]")) { SO.mapCity = ""; SO.mapCat = ""; renderMapBar(); refreshMarkers(); fitWho(); return; }
     const t = e.target.closest("[data-social-see],[data-social-followid],[data-map-who],[data-who],[data-share-toggle],[data-social-rename],[data-social-follow],[data-social-ok],[data-social-no],[data-social-unfollow],[data-social-remove],[data-social-followback],[data-social-link]");
     if (!t) return;
     // Réponse immédiate : le bouton change tout de suite, sans attendre le serveur ; il revient comme avant si ça échoue.
@@ -478,10 +505,7 @@
     if (quick) quick.hidden = true;
     try {
       if (t.dataset.mapWho !== undefined) {
-        SO.mapWho = t.dataset.mapWho; renderMapBar(); refreshMarkers();
-        const pts = SO.mapWho ? extras(SO.mapWho) : [];
-        if (pts.length && typeof map !== "undefined" && map) map.fitBounds(L.latLngBounds(pts.map((p) => [p.lat, p.lng])), { padding: [50, 50], maxZoom: 15 });
-        else if (SO.mapWho) toast(`${nameOf(SO.mapWho)} n'a pas encore d'adresse en plus des tiennes`);
+        SO.mapWho = t.dataset.mapWho; SO.mapCity = ""; SO.mapCat = ""; renderMapBar(); refreshMarkers(); fitWho();
         return;
       }
       if (t.dataset.who !== undefined) { SO.who = t.dataset.who; rebuild(); renderAll(); return; }
@@ -502,7 +526,7 @@
   /* ---------- démarrage ---------- */
   fromCache();
   ensureButton(); updateBadge();
-  window.Social = { photoConsent: (id) => SO.consent.has(id), sheetMore, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, renderBars, sheetHtml, settingsHtml, state: SO };
+  window.Social = { photoConsent: (id) => SO.consent.has(id), sheetMore, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, friendReviews, shareBox, friendCount, showOnMap, renderBars, sheetHtml, settingsHtml, state: SO };
   (async () => {
     await Acc.ready;
     if (SO.me && SO.me.user_id && SO.me.user_id !== meId()) SO.me = null; // cache d'un autre compte
