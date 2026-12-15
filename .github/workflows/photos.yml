@@ -1,5 +1,8 @@
 name: Photos des villes (candidates)
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      only: { description: "Villes (ex. paris), vide = toutes", required: false, default: "" }
 permissions:
   contents: write
 jobs:
@@ -10,6 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node scripts/city_photos.mjs
+        env: { ONLY: "${{ inputs.only }}" }
       - name: Déposer sur la branche photos
         run: |
           git config user.name "github-actions[bot]"

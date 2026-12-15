@@ -2,7 +2,7 @@
 // Les candidates sont déposées sur la branche "photos" pour être choisies à la main.
 import { writeFile, mkdir } from "node:fs/promises";
 const Q = {
-  paris: ["Paris café terrace street", "Paris Haussmann boulevard evening", "Paris bistro terrasse", "Montmartre street café"],
+  paris: ["Eiffel Tower Seine sunset", "Paris skyline rooftops Eiffel Tower", "Paris Haussmann rooftops panorama", "Pont Alexandre III Paris", "Paris panorama from Montparnasse tower", "Arc de Triomphe Champs-Élysées"],
   newyork: ["New York street restaurant evening", "Manhattan skyline sunset", "Brooklyn brownstone street", "West Village street New York"],
   telaviv: ["Tel Aviv Rothschild Boulevard", "Tel Aviv beach promenade sunset", "Jaffa port restaurant", "Tel Aviv Bauhaus street"],
   jerusalem: ["Jerusalem Mahane Yehuda market night", "Jerusalem old city street", "Jerusalem stone street evening", "Jerusalem Mamilla"],
@@ -11,7 +11,9 @@ const Q = {
 const api = (p) => `https://commons.wikimedia.org/w/api.php?format=json&origin=*&${p}`;
 const UA = { "user-agent": "TheGoodFoodList/1.0 (github.com/tulliodisegni-art/The-good-food-list)" };
 const credits = [];
+const ONLY = (process.env.ONLY || "").split(",").filter(Boolean); // ex. ONLY=paris
 for (const [city, qs] of Object.entries(Q)) {
+  if (ONLY.length && !ONLY.includes(city)) continue;
   await mkdir(`photos/${city}`, { recursive: true });
   let n = 0; const seen = new Set();
   for (const q of qs) {
@@ -29,9 +31,9 @@ for (const [city, qs] of Object.entries(Q)) {
       await writeFile(file, Buffer.from(await img.arrayBuffer()));
       const artist = (ii.extmetadata?.Artist?.value || "").replace(/<[^>]+>/g, "").trim();
       credits.push({ file, title: p.title, page: ii.descriptionurl, license: lic, artist });
-      if (n >= 10) break;
+      if (n >= 16) break;
     }
-    if (n >= 10) break;
+    if (n >= 16) break;
   }
   console.log(city, n);
 }
