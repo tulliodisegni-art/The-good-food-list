@@ -24,10 +24,15 @@ for (const [key, qs] of Object.entries(Q)) {
   const dir = `photos/${slug(key)}`; await mkdir(dir, { recursive: true });
   let n = 0; const seen = new Set();
   for (const q of qs) {
-    const r = await get(api(`action=query&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url|size|extmetadata|mime&iiurlwidth=1280`));
-    if (!r) continue;
-    const j = await r.json();
-    if (j.error) { console.log("  API", j.error.code, j.error.info); continue; }
+    let j = null;
+    for (let t = 0; t < 5 && !j; t++) { // la recherche Commons répond parfois « too busy » : on réessaie
+      const r = await get(api(`action=query&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url|size|extmetadata|mime&iiurlwidth=1280`));
+      if (!r) break;
+      const x = await r.json();
+      if (x.error) { console.log("  API", x.error.code); await sleep(5000 * (t + 1)); continue; }
+      j = x;
+    }
+    if (!j) continue;
     const pages = Object.values(j.query?.pages || {}).sort((a, b) => a.index - b.index);
     for (const p of pages) {
       const ii = p.imageinfo?.[0]; if (!ii || seen.has(p.title) || !/jpeg|png/.test(ii.mime || "")) continue;
