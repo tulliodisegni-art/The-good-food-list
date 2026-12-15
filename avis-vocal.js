@@ -14,7 +14,10 @@
   const LABELS = RUBS.map((r) => r[1]);
   const RE = new RegExp(`^\\s*(${LABELS.join("|")})\\s*:\\s*(.*)$`, "i");
   const h = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // Sur iPhone / iPad, la reconnaissance vocale de Safari est lente, coupe en plein milieu et répète des mots
+  // (surtout depuis l'écran d'accueil). La dictée du clavier d'Apple, elle, est rapide et fiable : on l'utilise.
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const SR = IOS ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
   const canTidy = () => !(window.gfStoreMember && window.gfStoreMember()) && typeof AVIS !== "undefined" && !!AVIS.url && typeof aiAsk === "function";
   const prev = {}; // texte d'avant le rangement, pour « Revenir à mon texte »
   let rec = null, recBase = "", recText = "", recId = null, editing = null;
@@ -71,8 +74,13 @@
   }
   function keyboardFallback(msg) {
     const f = field();
-    if (f) { f.hidden = false; f.focus(); }
-    hint(msg || "Touche le micro 🎤 du clavier pour dicter. Ensuite, « Ranger mon avis » le met au propre.");
+    if (f) {
+      f.hidden = false;
+      if (f.value.trim() && !/\n$/.test(f.value)) f.value += "\n";
+      f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) { /* rien */ }
+      f.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+    hint(msg || `Touche le micro 🎤 en bas du clavier et parle : le texte s'écrit tout seul.${canTidy() ? " Ensuite, « ✨ Ranger mon avis » le met au propre." : ""}`);
   }
   function startRec() {
     if (!current) return;
@@ -82,14 +90,12 @@
     recId = id; recBase = (f ? f.value : current.comment || "").trim(); recText = "";
     rec = new SR();
     rec.lang = "fr-FR"; rec.continuous = true; rec.interimResults = true;
-    let finals = "", failed = false;
+    let failed = false;
     rec.onresult = (ev) => {
-      let interim = "";
-      for (let i = ev.resultIndex; i < ev.results.length; i++) {
-        const r = ev.results[i];
-        if (r.isFinal) finals += (finals ? " " : "") + r[0].transcript.trim(); else interim += r[0].transcript;
-      }
-      recText = (finals + (interim ? " " + interim.trim() : "")).trim();
+      // On relit tous les résultats à chaque fois (au lieu de les additionner) : pas de mots répétés.
+      const parts = [];
+      for (let i = 0; i < ev.results.length; i++) { const t = ev.results[i][0].transcript.trim(); if (t) parts.push(t); }
+      recText = parts.join(" ").replace(/\s+/g, " ").trim();
       const el = field();
       if (el && current && current.id === id) el.value = (recBase ? recBase + "\n" : "") + recText;
     };
@@ -125,10 +131,11 @@ Avis :
   async function tidy(id, text) {
     if (!canTidy() || !text) return;
     if (typeof aiConsent === "function" && !aiConsent()) { reopen(id); return; }
-    hint("✨ Je range ton avis…");
+    hint("✨ Je range ton avis… (ton texte est déjà enregistré)");
     document.querySelectorAll("[data-av-tidy],[data-av-mic]").forEach((b) => (b.disabled = true));
     try {
-      const out = await aiAsk(prompt(text), [], false);
+      // L'IA gratuite répond parfois lentement : au-delà de 20 s, on garde le texte tel quel.
+      const out = await Promise.race([aiAsk(prompt(text), [], false), new Promise((_, no) => setTimeout(() => no(Object.assign(new Error("lent"), { slow: true })), 20000))]);
       const m = String(out).match(/\{[\s\S]*\}/);
       const j = m ? JSON.parse(m[0]) : null;
       if (!j) throw new Error("réponse illisible");
@@ -144,7 +151,8 @@ Avis :
       reopen(id);
       toast("Avis rangé ✨");
     } catch (e) {
-      hint(typeof aiError === "function" ? aiError(e).replace("La lecture", "Le rangement") : "Le rangement a échoué, réessaie.");
+      hint(e && e.slow ? "Le rangement prend trop de temps : ton avis est enregistré tel quel. Tu pourras réessayer plus tard."
+        : typeof aiError === "function" ? aiError(e).replace("La lecture", "Le rangement") : "Le rangement a échoué, réessaie.");
       document.querySelectorAll("[data-av-tidy],[data-av-mic]").forEach((b) => (b.disabled = false));
     }
   }
