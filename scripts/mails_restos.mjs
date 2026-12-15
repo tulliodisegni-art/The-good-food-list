@@ -10,7 +10,7 @@ const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 fs.mkdirSync('out', { recursive: true });
 const log = (s) => fs.appendFileSync('out/journal.txt', s + '\n');
 
-const BAD_DOM = /(^|\.)(example\.(com|org|fr)|domain\.(com|fr)|email\.com|mail\.com|sentry\.io|wixpress\.com|sentry-next\.wixpress\.com|godaddy\.com|yourdomain\.com|mysite\.com|test\.com|squarespace\.com|wordpress\.(com|org)|w3\.org|schema\.org|ingest\.sentry\.io|latofonts\.com|typekit\.net|google\.com|apple\.com|facebook\.com|instagram\.com|sentry\.wixpress\.com|parastorage\.com|shopify\.com|cloudflare\.com|thefork\.com|lafourchette\.com|zenchef\.com|sevenrooms\.com|resy\.com|opentable\.com|tock\.com|ubereats\.com|deliveroo\.(fr|com)|tripadvisor\.(fr|com)|toasttab\.com|squareup\.com|mailchimp\.com|hubspot\.com|gstatic\.com|website\.com|company\.com|site\.com|adresse\.fr|votresite\.(fr|com)|monsite\.(fr|com))$/i;
+const BAD_DOM = /(^|\.)(example\.(com|org|fr)|domain\.(com|fr)|email\.com|mail\.com|sentry\.io|wixpress\.com|sentry-next\.wixpress\.com|godaddy\.com|yourdomain\.com|mysite\.com|test\.com|squarespace\.com|wordpress\.(com|org)|w3\.org|schema\.org|ingest\.sentry\.io|latofonts\.com|typekit\.net|google\.com|apple\.com|facebook\.com|instagram\.com|sentry\.wixpress\.com|parastorage\.com|joinoko\.com|centralapp\.com|framer\.com|alchimiedatasolutions\.com|venue\.com|hrvprod\.com|1chr\.fr|udevweb\.co|pascalevenot\.fr|criteo\.com|adform\.net|automattic\.com|wulture\.com|digitalmoove\.com|coverpr\.co|spread-the-word\.com|comama\.com|kamukera\.com|hodayaagency\.com|domaine\.com|exemple\.fr|shopify\.com|cloudflare\.com|thefork\.com|lafourchette\.com|zenchef\.com|sevenrooms\.com|resy\.com|opentable\.com|tock\.com|ubereats\.com|deliveroo\.(fr|com)|tripadvisor\.(fr|com)|toasttab\.com|squareup\.com|mailchimp\.com|hubspot\.com|gstatic\.com|website\.com|company\.com|site\.com|adresse\.fr|votresite\.(fr|com)|monsite\.(fr|com))$/i;
 const BAD_LOCAL = /^(no-?reply|donotreply|do-not-reply|privacy|dpo|rgpd|gdpr|legal|juridique|jobs?|recrutement|recrute|careers?|hr|rh|candidature|candidatures|compta|comptabilite|accounting|invoices?|factur\w*|billing|webmaster|postmaster|abuse|unsubscribe|desabonnement|support-?tech|wix|sentry|user|name|nom|prenom|votre\.?nom|your\.?name|john\.?doe|jane|email|mail|test|exemple|example)$/i;
 const GOOD_LOCAL = /^(contact|contacts|info|infos|information|hello|hi|bonjour|hola|shalom|ciao|reservations?|resa|booking|bookings|book|events?|evenements?|evenementiel|privati[sz]ation|private|privatevents|marketing|communication|com|press|presse|pr|media|office|restaurant|team|equipe|manager|direction|partenariats?|partnerships?|collab|collabs?|social)$/i;
 const FREE = /^(gmail|googlemail|hotmail|outlook|live|yahoo|icloud|me|orange|wanadoo|free|sfr|laposte|aol|msn|walla|012|bezeqint|netvision)\./i;
@@ -135,6 +135,16 @@ async function one(c) {
       const cand = subs.find((u) => /contact|צור/i.test(u));
       if (cand) { const r = await render(cand); if (r.ok) add(emailsIn(r.html), siteBase, false, cand + ' (rendu)'); }
     }
+    if (!found.size) {
+      // pages habituelles, même si elles ne sont pas en lien sur l'accueil
+      for (const path of ['contact', 'contact-us', 'contactez-nous', 'nous-contacter', 'mentions-legales', 'legal', 'infos-pratiques', 'informations', 'about', 'privatisation', 'en/contact', 'fr/contact']) {
+        if (found.size || Date.now() - T0 > MAX_MS) break;
+        const u = new URL('/' + path, home.url).href;
+        if (pages.includes(u)) continue;
+        const r = await get(u, 10000); pages.push(u);
+        if (r.ok) add(emailsIn(r.html), siteBase, false, u);
+      }
+    }
     if ([...found.values()].some((x) => x.s >= 7)) break;
   }
   const emails = [...found.values()].sort((a, b) => b.s - a.s).slice(0, 6);
@@ -160,3 +170,4 @@ if (browser) await browser.close();
 fs.writeFileSync('out/mails.json', JSON.stringify(res, null, 0));
 const ok = res.filter((r) => r.best).length;
 log(`FIN ${res.length} cibles, ${ok} avec mail, ${Math.round((Date.now() - T0) / 60e3)} min`);
+process.exit(0);

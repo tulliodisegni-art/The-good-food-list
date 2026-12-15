@@ -1,64 +1,13 @@
 {
-"essai": 1,
-"maxMin": 160,
+"essai": 2,
+"maxMin": 60,
 "conc": 8,
 "cibles": [
-{
-"k": "fitzgroupevents",
-"nom": "Vesper",
-"sites": [
-"https://vesperparis.com",
-"https://www.fitz-group.fr/fitzgerald-paris"
-]
-},
 {
 "k": "kith",
 "nom": "Kith",
 "sites": [
 "https://kith.com"
-]
-},
-{
-"k": "lempiredu8eme.paris",
-"nom": "L'Empire du 8e",
-"sites": [
-"https://www.lempiredu8eme.com"
-]
-},
-{
-"k": "budjiparis",
-"nom": "Budji",
-"sites": [
-"https://www.budji-food.com"
-]
-},
-{
-"k": "okitoconvention",
-"nom": "Okito",
-"sites": [
-"https://birhakeim.okito.fr",
-"https://ternes.okito.fr"
-]
-},
-{
-"k": "perruche_paris",
-"nom": "Perruche",
-"sites": [
-"https://perruche-restaurant.com"
-]
-},
-{
-"k": "pereetfishgang",
-"nom": "Père & Fish",
-"sites": [
-"https://www.pereetfish.com"
-]
-},
-{
-"k": "parenthesebrunch",
-"nom": "Parenthèse",
-"sites": [
-"https://www.parenthesebrunch.com"
 ]
 },
 {
@@ -73,13 +22,6 @@
 "nom": "31 Street Burgers",
 "sites": [
 "https://31streetburgers.com"
-]
-},
-{
-"k": "goiko",
-"nom": "Goiko",
-"sites": [
-"https://www.goiko.fr"
 ]
 },
 {
@@ -104,59 +46,10 @@
 ]
 },
 {
-"k": "panamcafe",
-"nom": "Panam Café",
-"sites": [
-"https://www.panameartcafe.com/"
-]
-},
-{
 "k": "soumsoum_paris",
 "nom": "Soumsoum",
 "sites": [
 "https://soumsoum.fr"
-]
-},
-{
-"k": "pachamamaparis",
-"nom": "Pachamama",
-"sites": [
-"https://www.pachamama-paris.com"
-]
-},
-{
-"k": "tikounolam",
-"nom": "Tikounolam",
-"sites": [
-"https://tikounolam.fr"
-]
-},
-{
-"k": "lafelicita.fr",
-"nom": "La Felicità",
-"sites": [
-"https://www.lafelicita.fr"
-]
-},
-{
-"k": "scalini_paris",
-"nom": "Scalini",
-"sites": [
-"https://scalini.fr"
-]
-},
-{
-"k": "taotao_france",
-"nom": "Tao Tao",
-"sites": [
-"https://chezly75013.fr"
-]
-},
-{
-"k": "toohotelparis",
-"nom": "TOO Hôtel",
-"sites": [
-"https://toohotel.com"
 ]
 },
 {
@@ -181,34 +74,6 @@
 ]
 },
 {
-"k": "auteuilbrasserie",
-"nom": "Brasserie Auteuil",
-"sites": [
-"https://www.auteuil-brasserie.com"
-]
-},
-{
-"k": "dreamsushi91",
-"nom": "Dream Sushi",
-"sites": [
-"https://dreamsushi75116.fr"
-]
-},
-{
-"k": "letouringparis",
-"nom": "Le Touring",
-"sites": [
-"https://lor.paris"
-]
-},
-{
-"k": "lesdeuxstations",
-"nom": "Les 2 Stations",
-"sites": [
-"https://www.lesdeuxstations.com"
-]
-},
-{
 "k": "ozio_resto",
 "nom": "Ozio",
 "sites": [
@@ -230,13 +95,6 @@
 ]
 },
 {
-"k": "sourireduvietnam",
-"nom": "Sourire du Vietnam",
-"sites": [
-"https://www.pho16paris.fr"
-]
-},
-{
 "k": "sushimarcheparis",
 "nom": "Sushi Marché",
 "sites": [
@@ -244,39 +102,10 @@
 ]
 },
 {
-"k": "gaston.restaurant.paris",
-"nom": "Gaston",
-"sites": [
-"https://www.gastondesbatignolles.fr/"
-]
-},
-{
 "k": "gustinopizza",
 "nom": "Gustino Pizza",
 "sites": [
 "https://www.gustinopizza.com"
-]
-},
-{
-"k": "lerelaisdeveniseofficial",
-"nom": "Le Relais de Venise",
-"sites": [
-"https://relaisdevenise.com/locations/paris.php",
-"https://relaisdevenise.com/"
-]
-},
-{
-"k": "maisonsauvageparis",
-"nom": "Maison Sauvage",
-"sites": [
-"https://www.maison-sauvage.fr"
-]
-},
-{
-"k": "mapitomparis",
-"nom": "Mapitom",
-"sites": [
-"https://mapitom-paris.com"
 ]
 },
 {
@@ -294,115 +123,10 @@
 ]
 },
 {
-"k": "vickybypaco",
-"nom": "Vicky",
-"sites": [
-"https://www.restaurantvicky.com"
-]
-},
-{
-"k": "basis.paris",
-"nom": "Basis",
-"sites": [
-"https://basis.paris"
-]
-},
-{
 "k": "chezsommay_restaurant_thai",
 "nom": "Chez Sommay",
 "sites": [
 "https://chez-sommay.wheree.com"
-]
-},
-{
-"k": "artisanlibanais",
-"nom": "L'Artisan Libanais",
-"sites": [
-"http://artisan-libanais.com"
-]
-},
-{
-"k": "disneylandparis",
-"nom": "Disneyland",
-"sites": [
-"https://www.disneylandparis.com"
-]
-},
-{
-"k": "larcparis",
-"nom": "L'Arc",
-"sites": [
-"https://www.larc-paris.com"
-]
-},
-{
-"k": "mirage.paris",
-"nom": "Le Mirage",
-"sites": [
-"https://mirage-club.com"
-]
-},
-{
-"k": "parcasterix",
-"nom": "Parc Astérix",
-"sites": [
-"https://www.parcasterix.fr"
-]
-},
-{
-"k": "urbanjumpfrance",
-"nom": "Urban Jump",
-"sites": [
-"https://www.urban-jump.com"
-]
-},
-{
-"k": "angelina_paris",
-"nom": "Angelina",
-"sites": [
-"https://www.angelina-paris.fr"
-]
-},
-{
-"k": "darocoparis",
-"nom": "Daroco",
-"sites": [
-"https://daroco.com/"
-]
-},
-{
-"k": "medellin.paris",
-"nom": "Medellín",
-"sites": [
-"https://medellinparis.fr"
-]
-},
-{
-"k": "boumboum.paris",
-"nom": "Boum Boum",
-"sites": [
-"https://boumboum-paris.com"
-]
-},
-{
-"k": "raspoutine.paris",
-"nom": "Le Raspoutine",
-"sites": [
-"https://raspoutine.com"
-]
-},
-{
-"k": "sondesguitaresparis",
-"nom": "Le Son des Guitares",
-"sites": [
-"https://au-son-des-guitares.eventofy.com"
-]
-},
-{
-"k": "matignonparisofficiel",
-"nom": "Matignon",
-"sites": [
-"https://matignon-paris.com/"
 ]
 },
 {
@@ -420,87 +144,10 @@
 ]
 },
 {
-"k": "marlottiparis",
-"nom": "Marlotti",
-"sites": [
-"https://www.lemarlottiparis.fr"
-]
-},
-{
-"k": "cepeetfigue",
-"nom": "Cèpe et Figue",
-"sites": [
-"https://cepeetfigue.fr"
-]
-},
-{
-"k": "giocoparis",
-"nom": "Gioco",
-"sites": [
-"https://www.gioco.fr"
-]
-},
-{
 "k": "andia_paris",
 "nom": "Andia",
 "sites": [
 "https://api.hapidam.com"
-]
-},
-{
-"k": "lebarbotaniste",
-"nom": "Bar Botaniste",
-"sites": [
-"https://www.shangri-la.com"
-]
-},
-{
-"k": "baronne_restaurant",
-"nom": "Baronne",
-"sites": [
-"https://baronne-restaurant.com"
-]
-},
-{
-"k": "coyacity",
-"nom": "Coya",
-"sites": [
-"https://coyarestaurant.com"
-]
-},
-{
-"k": "laventurehotel",
-"nom": "L'Aventure",
-"sites": [
-"https://www.laventurehotel.com"
-]
-},
-{
-"k": "maisonrevka_restaurant",
-"nom": "Maison Revka",
-"sites": [
-"https://maisonrevka.com"
-]
-},
-{
-"k": "mankoparis",
-"nom": "Manko Paris",
-"sites": [
-"https://manko-paris.com"
-]
-},
-{
-"k": "mistinguettparis",
-"nom": "Mistinguett",
-"sites": [
-"https://www.mistinguett.paris"
-]
-},
-{
-"k": "victoriaparisrestaurant",
-"nom": "Victoria",
-"sites": [
-"https://victoria-paris.com"
 ]
 },
 {
@@ -518,38 +165,10 @@
 ]
 },
 {
-"k": "inavoue_restaurant",
-"nom": "Inavoué",
-"sites": [
-"https://inavoue.com"
-]
-},
-{
-"k": "restaurantkei",
-"nom": "Kei",
-"sites": [
-"https://restaurant-kei.fr"
-]
-},
-{
 "k": "espadonritzparis",
 "nom": "L'Espadon",
 "sites": [
 "https://fr.ritzparis.com/"
-]
-},
-{
-"k": "hotelchateauvoltaire",
-"nom": "L'Émil",
-"sites": [
-"https://www.chateauvoltaire.com"
-]
-},
-{
-"k": "restaurantlatrinity",
-"nom": "La Dame de Pic",
-"sites": [
-"https://www.anne-sophie-pic.com"
 ]
 },
 {
@@ -558,20 +177,6 @@
 "sites": [
 "https://www.dorchestercollection.com/paris/le-meurice/dining/restaurant-le-meurice-alain-ducasse",
 "https://www.dorchestercollection.com/"
-]
-},
-{
-"k": "lepetitbouillonpharamond",
-"nom": "Le Petit Bouillon Pharamond",
-"sites": [
-"https://www.petitbouillonpharamond.com/"
-]
-},
-{
-"k": "hotelmadamereve",
-"nom": "Le Roof",
-"sites": [
-"https://madamereve.com"
 ]
 },
 {
@@ -596,102 +201,10 @@
 ]
 },
 {
-"k": "marieakaneya",
-"nom": "Marie Akaneya",
-"sites": [
-"https://marieakaneya.com"
-]
-},
-{
-"k": "shabour.paris",
-"nom": "Shabour",
-"sites": [
-"https://www.restaurantshabour.com",
-"https://shabour.com"
-]
-},
-{
-"k": "spoon_restaurant_paris",
-"nom": "Spoon",
-"sites": [
-"https://www.spoonrestaurants.com"
-]
-},
-{
-"k": "lesbainsparis",
-"nom": "Les Bains",
-"sites": [
-"https://www.lesbains-paris.com"
-]
-},
-{
-"k": "ristorantenational",
-"nom": "Ristorante National",
-"sites": [
-"https://www.hotelnational.paris"
-]
-},
-{
-"k": "sinner_paris",
-"nom": "Sinner Paris",
-"sites": [
-"https://sinner.parishotelsfr.com"
-]
-},
-{
-"k": "terraparis",
-"nom": "Terra",
-"sites": [
-"https://www.terraparis.fr"
-]
-},
-{
-"k": "berthillon_officiel",
-"nom": "Berthillon",
-"sites": [
-"https://berthillon.fr/"
-]
-},
-{
 "k": "brasserie_bofinger",
 "nom": "Bofinger",
 "sites": [
 "https://www.bofingerparis.com/"
-]
-},
-{
-"k": "bonnie_restaurant",
-"nom": "Bonnie",
-"sites": [
-"https://bonnie-restaurant.com/"
-]
-},
-{
-"k": "danslenoirparis",
-"nom": "Dans le Noir ?",
-"sites": [
-"https://paris.danslenoir.com"
-]
-},
-{
-"k": "ambroisieparis",
-"nom": "L'Ambroisie",
-"sites": [
-"https://www.ambroisie-paris.com"
-]
-},
-{
-"k": "lanouvelleseine",
-"nom": "La Nouvelle Seine",
-"sites": [
-"https://lanouvelleseine.com/"
-]
-},
-{
-"k": "latabledecoletteparis",
-"nom": "La Table de Colette",
-"sites": [
-"https://latabledecolette.fr"
 ]
 },
 {
@@ -702,94 +215,10 @@
 ]
 },
 {
-"k": "solera.paris",
-"nom": "Solera",
-"sites": [
-"https://soleraparis.com"
-]
-},
-{
-"k": "alcazar_paris",
-"nom": "Alcazar",
-"sites": [
-"https://www.alcazar.fr"
-]
-},
-{
-"k": "cyrillignac",
-"nom": "Dragon",
-"sites": [
-"https://cyrillignac.com"
-]
-},
-{
-"k": "ferrandiparis",
-"nom": "Ferrandi",
-"sites": [
-"https://www.ferrandi-paris.com"
-]
-},
-{
-"k": "shiro.paris",
-"nom": "Shiro",
-"sites": [
-"https://restaurantshiro.fr"
-]
-},
-{
-"k": "cocorestaurant_",
-"nom": "Coco",
-"sites": [
-"https://restaurant-beaucoco.com"
-]
-},
-{
-"k": "francette_restaurant",
-"nom": "Francette",
-"sites": [
-"https://www.francette.paris"
-]
-},
-{
-"k": "lalmaparis",
-"nom": "L'Alma",
-"sites": [
-"https://www.cafe-de-l-alma.com"
-]
-},
-{
 "k": "lafontainedemars",
 "nom": "La Fontaine de Mars",
 "sites": [
 "http://www.fontainedemars.com/"
-]
-},
-{
-"k": "akirabackparis",
-"nom": "Akira Back",
-"sites": [
-"https://www.akirabackparis.com"
-]
-},
-{
-"k": "allenoparis",
-"nom": "Alléno Paris",
-"sites": [
-"https://www.yannick-alleno.com"
-]
-},
-{
-"k": "aquakyotoparis",
-"nom": "Aquakyoto",
-"sites": [
-"https://aquakyoto.fr"
-]
-},
-{
-"k": "bar_8_",
-"nom": "Bar 8",
-"sites": [
-"https://www.mandarinoriental.com"
 ]
 },
 {
@@ -800,32 +229,11 @@
 ]
 },
 {
-"k": "gigi_restaurant",
-"nom": "Gigi",
-"sites": [
-"https://gigi-restaurant.com"
-]
-},
-{
-"k": "hotellecollectionneur",
-"nom": "Hôtel Le Collectionneur",
-"sites": [
-"https://www.hotelducollectionneur.com"
-]
-},
-{
 "k": "plaza_athenee",
 "nom": "La Cour Jardin",
 "sites": [
 "https://www.dorchestercollection.com/fr/paris/hotel-plaza-athenee/restaurants-bars/la-cour-jardin",
 "https://www.dorchestercollection.com/"
-]
-},
-{
-"k": "leboudoir_paris",
-"nom": "Le Boudoir",
-"sites": [
-"https://boudoirparis.fr"
 ]
 },
 {
@@ -844,64 +252,6 @@
 ]
 },
 {
-"k": "leroyalmonceau",
-"nom": "Le Royal Monceau",
-"sites": [
-"https://www.raffles.com/paris",
-"https://www.raffles.com/"
-]
-},
-{
-"k": "letaillevent",
-"nom": "Le Taillevent",
-"sites": [
-"https://www.letaillevent.com"
-]
-},
-{
-"k": "lesambassadeursofficiel",
-"nom": "Les Ambassadeurs",
-"sites": [
-"https://www.rosewoodhotels.com/fr/crillon/dining/bar-les-ambassadeurs",
-"https://www.rosewoodhotels.com/"
-]
-},
-{
-"k": "lucascartonparis",
-"nom": "Lucas Carton",
-"sites": [
-"https://lucascarton.com"
-]
-},
-{
-"k": "mamamiaparis",
-"nom": "Mamamia",
-"sites": [
-"https://mamamia-paris.com"
-]
-},
-{
-"k": "misskorestaurant",
-"nom": "Miss Ko",
-"sites": [
-"https://www.miss-ko.com"
-]
-},
-{
-"k": "mun_restaurant_paris",
-"nom": "Mun Paris",
-"sites": [
-"https://restaurant-mun.com/"
-]
-},
-{
-"k": "notoparis",
-"nom": "Noto Paris",
-"sites": [
-"https://noto-paris.com"
-]
-},
-{
 "k": "salvajeparis",
 "nom": "Salvaje",
 "sites": [
@@ -909,80 +259,10 @@
 ]
 },
 {
-"k": "siena.paris",
-"nom": "Siena",
-"sites": [
-"https://siena-restaurants.com"
-]
-},
-{
-"k": "sphere.restaurant.paris",
-"nom": "Sphère",
-"sites": [
-"https://restaurantsphere.com"
-]
-},
-{
 "k": "aoizakaya",
 "nom": "Ao Izakaya",
 "sites": [
 "https://www.aoizakaya.com"
-]
-},
-{
-"k": "dame_resto",
-"nom": "Dame",
-"sites": [
-"https://dame-resto.fr"
-]
-},
-{
-"k": "hollywood_savoy",
-"nom": "Hollywood Savoy",
-"sites": [
-"https://hollywoodsavoy.fr"
-]
-},
-{
-"k": "entracte_paris",
-"nom": "L'Entracte",
-"sites": [
-"https://entracte-opera.fr"
-]
-},
-{
-"k": "onyx.restaurant.paris",
-"nom": "Onyx",
-"sites": [
-"https://www.onyx.paris"
-]
-},
-{
-"k": "brasserieflodererparis",
-"nom": "Brasserie Floderer",
-"sites": [
-"https://www.floderer-paris.com/"
-]
-},
-{
-"k": "lareverie_paris",
-"nom": "La Rêverie",
-"sites": [
-"https://lareverie-paris.com"
-]
-},
-{
-"k": "restaurantletrainbleu",
-"nom": "Le Train Bleu",
-"sites": [
-"https://www.le-train-bleu.com/"
-]
-},
-{
-"k": "verde.paris",
-"nom": "Le Verde",
-"sites": [
-"https://verde-paris.fr"
 ]
 },
 {
@@ -1000,87 +280,10 @@
 ]
 },
 {
-"k": "chakaiseki_akiyoshi",
-"nom": "Chakaiseki Akiyoshi",
-"sites": [
-"https://chakaiseki-akiyoshi.fr"
-]
-},
-{
-"k": "villamhotel",
-"nom": "Villa M",
-"sites": [
-"https://www.hotelvillam-paris15.com/"
-]
-},
-{
-"k": "chaletdesiles",
-"nom": "Chalet des Îles",
-"sites": [
-"https://chalet-des-iles.com"
-]
-},
-{
-"k": "lemuratparis",
-"nom": "Le Murat",
-"sites": [
-"https://restaurant-lemurat.com"
-]
-},
-{
-"k": "girafe_paris",
-"nom": "Le Toit de la Girafe",
-"sites": [
-"https://girafe-restaurant.com"
-]
-},
-{
-"k": "pruniercaviar",
-"nom": "Prunier",
-"sites": [
-"https://prunier.com"
-]
-},
-{
 "k": "shangrilaparis",
 "nom": "Shangri-La",
 "sites": [
 "https://www.shangri-la.com"
-]
-},
-{
-"k": "chezfred1945",
-"nom": "Chez Fred",
-"sites": [
-"https://www.chezfreddepuis1945.com"
-]
-},
-{
-"k": "lascenetheleme",
-"nom": "La Scène Thélème",
-"sites": [
-"https://www.lascenetheleme.fr"
-]
-},
-{
-"k": "gateclubparis",
-"nom": "Le Gâte",
-"sites": [
-"https://www.gateclubparis.com"
-]
-},
-{
-"k": "hotelparticuliermontmartre",
-"nom": "Hôtel Particulier Montmartre",
-"sites": [
-"https://www.hotelparticulier.com"
-]
-},
-{
-"k": "cache_paris",
-"nom": "Caché",
-"sites": [
-"https://www.cache-paris.com"
 ]
 },
 {
@@ -1098,24 +301,10 @@
 ]
 },
 {
-"k": "initium_swiss",
-"nom": "Initium",
-"sites": [
-"https://initium.swiss"
-]
-},
-{
 "k": "le_kiwi__",
 "nom": "Le Kiwi",
 "sites": [
 "https://pariskiwi.org"
-]
-},
-{
-"k": "marrakechdurire",
-"nom": "Marrakech du rire",
-"sites": [
-"https://marrakechdurire.com"
 ]
 },
 {
@@ -1133,13 +322,6 @@
 ]
 },
 {
-"k": "akiboulangercafe",
-"nom": "Aki",
-"sites": [
-"https://akiparis.fr"
-]
-},
-{
 "k": "baguettscafe",
 "nom": "Baguett's Café",
 "sites": [
@@ -1154,38 +336,10 @@
 ]
 },
 {
-"k": "cafelaperouse_paris",
-"nom": "Café Lapérouse",
-"sites": [
-"https://cafelaperouse-concorde.com"
-]
-},
-{
 "k": "cicciolinaparis",
 "nom": "Cicciolina",
 "sites": [
 "https://www.cicciolina-restaurant.com"
-]
-},
-{
-"k": "djakartabali",
-"nom": "Djakarta Bali",
-"sites": [
-"https://djakarta-bali.com"
-]
-},
-{
-"k": "ellsworth.paris",
-"nom": "Elisworth",
-"sites": [
-"http://www.ellsworthparis.com"
-]
-},
-{
-"k": "restaurant_enyaa",
-"nom": "Enyaa",
-"sites": [
-"https://enyaa-paris.com"
 ]
 },
 {
@@ -1238,20 +392,6 @@
 ]
 },
 {
-"k": "lecafedelepoque",
-"nom": "Le Café de l'Époque",
-"sites": [
-"https://cafedelepoque.fr"
-]
-},
-{
-"k": "cafe_marly",
-"nom": "Le Café Marly",
-"sites": [
-"https://cafe-marly.com/"
-]
-},
-{
 "k": "le_cochon_a_loreille_paris",
 "nom": "Le Cochon à l'Oreille",
 "sites": [
@@ -1273,102 +413,10 @@
 ]
 },
 {
-"k": "lesartizans",
-"nom": "Les Artizans",
-"sites": [
-"https://lesartizans.fr"
-]
-},
-{
-"k": "maslow_restaurants",
-"nom": "Maslow",
-"sites": [
-"https://maslow-restaurants.com"
-]
-},
-{
-"k": "miamor.paris1",
-"nom": "Miamor",
-"sites": [
-"https://www.privateaser.com/lieu/11777-miamor",
-"https://www.privateaser.com/"
-]
-},
-{
-"k": "lemussetparis",
-"nom": "Musset",
-"sites": [
-"https://lemusset.paris"
-]
-},
-{
-"k": "nodaiwa_paris",
-"nom": "Nodaïwa",
-"sites": [
-"https://www.nodaiwa.com/"
-]
-},
-{
-"k": "laplumebymadamereve",
-"nom": "Plume",
-"sites": [
-"https://laplumerivedroite.com"
-]
-},
-{
-"k": "presto_fresco",
-"nom": "Presto fresco",
-"sites": [
-"https://prestofresco.fr"
-]
-},
-{
-"k": "proost_madeleines",
-"nom": "Proost Madeleines",
-"sites": [
-"https://proost.fr"
-]
-},
-{
-"k": "restaurantzenparis",
-"nom": "Restaurant Zen",
-"sites": [
-"https://www.zenrestaurantparis.fr"
-]
-},
-{
-"k": "science_experiences",
-"nom": "Science Expérience",
-"sites": [
-"https://science-experiences.com"
-]
-},
-{
-"k": "scilicetparis",
-"nom": "Scilicet",
-"sites": [
-"https://scilicet.fr"
-]
-},
-{
-"k": "shoei_1951",
-"nom": "Shoei",
-"sites": [
-"https://www.shoei-paris.fr"
-]
-},
-{
 "k": "sushiwayofficiel",
 "nom": "Sushi way",
 "sites": [
 "http://sushiway.fr"
-]
-},
-{
-"k": "takara_paris",
-"nom": "Takara",
-"sites": [
-"https://www.takara-paris.com"
 ]
 },
 {
@@ -1387,46 +435,10 @@
 ]
 },
 {
-"k": "yamato.grill",
-"nom": "Yamato grill",
-"sites": [
-"https://yamatogrill.fr"
-]
-},
-{
-"k": "asadoparis",
-"nom": "Asado",
-"sites": [
-"https://www.asadoparis.com"
-]
-},
-{
-"k": "astair_paris",
-"nom": "Astair",
-"sites": [
-"https://www.astair.paris/"
-]
-},
-{
-"k": "bianco.paris",
-"nom": "Bianco",
-"sites": [
-"https://www.biancoparis.com"
-]
-},
-{
 "k": "bomba__paris",
 "nom": "Bomba",
 "sites": [
 "https://bombaparis.com"
-]
-},
-{
-"k": "lanouvellegarde",
-"nom": "Brasserie Martin, Brasserie Dubillot et Brasserie des prés",
-"sites": [
-"https://nouvellegardegroupe.com",
-"https://lanouvellegarde.com/fr/brasserie-des-pres/"
 ]
 },
 {
@@ -1437,38 +449,10 @@
 ]
 },
 {
-"k": "cheztoye",
-"nom": "Chez Toye",
-"sites": [
-"https://cheztoye.fr"
-]
-},
-{
-"k": "circonstances.paris",
-"nom": "Circonstances",
-"sites": [
-"https://www.circonstances.fr"
-]
-},
-{
 "k": "contrastes.paris",
 "nom": "Contrastes",
 "sites": [
 "https://www.contrastesparis.com"
-]
-},
-{
-"k": "squarespace",
-"nom": "Dalia",
-"sites": [
-"https://www.dalia-paris.com"
-]
-},
-{
-"k": "dalmatapizza",
-"nom": "Dalmata",
-"sites": [
-"https://www.gruppodalmata.com"
 ]
 },
 {
@@ -1514,35 +498,6 @@
 ]
 },
 {
-"k": "lafontainegaillonparis",
-"nom": "La Fontaine Gaillon",
-"sites": [
-"https://www.fitz-group.fr/fontaine-gaillon-paris",
-"https://www.fitz-group.fr/"
-]
-},
-{
-"k": "la__grappe",
-"nom": "La Grappe",
-"sites": [
-"https://lagrappeparis.com"
-]
-},
-{
-"k": "fridgecomedy",
-"nom": "Le Fridge",
-"sites": [
-"https://lefridgecomedy.com"
-]
-},
-{
-"k": "lespetitespepites_sandwicherie",
-"nom": "Les petites pépites",
-"sites": [
-"https://www.lespetitespepites.com"
-]
-},
-{
 "k": "B200M",
 "nom": "Maker",
 "sites": [
@@ -1554,36 +509,6 @@
 "nom": "Mama Nissa",
 "sites": [
 "https://www.mamanissa.fr"
-]
-},
-{
-"k": "manhattns.burgers",
-"nom": "Manhattn's burgers",
-"sites": [
-"https://www.manhattns.com/fr/lieu/montorgueil",
-"https://www.manhattns.com/"
-]
-},
-{
-"k": "mira__paris",
-"nom": "Mira",
-"sites": [
-"https://miraparis.fr"
-]
-},
-{
-"k": "moemachi.paris",
-"nom": "Moemachi",
-"sites": [
-"https://moe-machi.eatbu.com/?lang=fr",
-"https://moe-machi.eatbu.com/"
-]
-},
-{
-"k": "montecitorestaurantparis",
-"nom": "Montecito",
-"sites": [
-"https://montecitoparis.com"
 ]
 },
 {
@@ -1608,31 +533,10 @@
 ]
 },
 {
-"k": "sam_chic_paris",
-"nom": "Sam Chic",
-"sites": [
-"https://samchic.fr"
-]
-},
-{
-"k": "supermian.paris",
-"nom": "Supermian",
-"sites": [
-"https://www.supermian.fr"
-]
-},
-{
 "k": "sweeteasparis",
 "nom": "Sweetea's",
 "sites": [
 "https://www.sweeteas-paris.com"
-]
-},
-{
-"k": "sweetraviolis___",
-"nom": "Sweetraviolis",
-"sites": [
-"https://montmartre.sweetraviolis.com"
 ]
 },
 {
@@ -1650,13 +554,6 @@
 ]
 },
 {
-"k": "xiaolongkanparis",
-"nom": "Xialongkan",
-"sites": [
-"https://www.xiaolongkan-hotpot.fr"
-]
-},
-{
 "k": "zuzuttomo",
 "nom": "Zuzuttomo",
 "sites": [
@@ -1671,46 +568,10 @@
 ]
 },
 {
-"k": "le404paris",
-"nom": "404",
-"sites": [
-"https://www.brunch.fr"
-]
-},
-{
 "k": "888nightmarket",
 "nom": "888 Night Market",
 "sites": [
 "https://www.888nightmarket.com"
-]
-},
-{
-"k": "allanticovinaiofirenze",
-"nom": "All'antico vinaio",
-"sites": [
-"https://www.allanticovinaio.com/parigi/",
-"https://www.allanticovinaio.com/"
-]
-},
-{
-"k": "andy_wahloo",
-"nom": "Andy Wahloo",
-"sites": [
-"https://www.andywahloo-bar.com"
-]
-},
-{
-"k": "benedict_paris",
-"nom": "Benedict",
-"sites": [
-"http://benedict-paris.com"
-]
-},
-{
-"k": "bar_bisou",
-"nom": "Bisou",
-"sites": [
-"https://www.bar-bisou.com/"
 ]
 },
 {
@@ -1721,52 +582,10 @@
 ]
 },
 {
-"k": "cafe_des_musees",
-"nom": "Café des Musées",
-"sites": [
-"https://www.lecafedesmusees.fr"
-]
-},
-{
 "k": "candelariaparis",
 "nom": "Candelaria",
 "sites": [
 "http://candelariaparis.com"
-]
-},
-{
-"k": "lebouclard.paris",
-"nom": "Chez Alain Miam Miam",
-"sites": [
-"https://chezalainmiammiam.com"
-]
-},
-{
-"k": "fringecoffeeparis",
-"nom": "Chez Fringe",
-"sites": [
-"https://www.fringecoffeeparis.com"
-]
-},
-{
-"k": "dimdimsum.paris",
-"nom": "Dimdimsum",
-"sites": [
-"https://dimdimsum.fr"
-]
-},
-{
-"k": "domaparis3",
-"nom": "Doma",
-"sites": [
-"https://restaurant-doma.fr"
-]
-},
-{
-"k": "envie.lebanquet",
-"nom": "Envie le banquet",
-"sites": [
-"https://lebanquet.paris/"
 ]
 },
 {
@@ -1777,53 +596,10 @@
 ]
 },
 {
-"k": "thehungryfamily.fr",
-"nom": "KafKaf et Santa Lyna",
-"sites": [
-"https://thehungryfamily.com",
-"https://thehungryfamily.com/kafkaf/"
-]
-},
-{
-"k": "lamaisondumochi",
-"nom": "La maison du mochi",
-"sites": [
-"https://www.maisondumochi.fr"
-]
-},
-{
-"k": "lapatatedouce_radio",
-"nom": "La Patate Douce",
-"sites": [
-"https://www.lapatatedouceradio.com"
-]
-},
-{
-"k": "le153",
-"nom": "Le 153",
-"sites": [
-"https://www.le153.com"
-]
-},
-{
 "k": "mabrouk.restaurant",
 "nom": "Mabrouk",
 "sites": [
 "https://mabrouk.foxorders.com"
-]
-},
-{
-"k": "maodumplingbar",
-"nom": "Mao Dumpling Bar",
-"sites": [
-"https://www.mao-corp.com"
-]
-},
-{
-"k": "matka.restaurant",
-"nom": "Matka",
-"sites": [
-"https://matkarestaurant.fr"
 ]
 },
 {
@@ -1834,73 +610,10 @@
 ]
 },
 {
-"k": "objectifhorlogerie",
-"nom": "Objectif Horlogerie",
-"sites": [
-"https://www.objectifhorlogerie.com"
-]
-},
-{
 "k": "ogata.official",
 "nom": "Ogata",
 "sites": [
 "https://ogata.com"
-]
-},
-{
-"k": "oniisanizakaya",
-"nom": "Onii-san",
-"sites": [
-"https://www.onii-san.fr"
-]
-},
-{
-"k": "pnyburger",
-"nom": "Paris New York",
-"sites": [
-"https://www.pnyburger.com"
-]
-},
-{
-"k": "qasti.shawarma.grill",
-"nom": "Qasti shawarma",
-"sites": [
-"https://qastishawarmagrill.fr/"
-]
-},
-{
-"k": "seasonparis",
-"nom": "Season",
-"sites": [
-"https://www.season-paris.com"
-]
-},
-{
-"k": "baobar_paris",
-"nom": "Baobar",
-"sites": [
-"https://baobar-restaurant-chinois.localoria.com"
-]
-},
-{
-"k": "bar_demory",
-"nom": "Bar Demory",
-"sites": [
-"https://demoryparis.com/"
-]
-},
-{
-"k": "janet_byhomer",
-"nom": "Janet by Homer",
-"sites": [
-"https://homerlobster.com"
-]
-},
-{
-"k": "joli.restaurant",
-"nom": "Jolie",
-"sites": [
-"https://www.joli-restaurant.fr"
 ]
 },
 {
@@ -1915,20 +628,6 @@
 "nom": "La Baguette du Relais",
 "sites": [
 "https://www.labaguette.relaisdevenise.fr/"
-]
-},
-{
-"k": "lafavoritesaintpaul",
-"nom": "La Favorite",
-"sites": [
-"https://lafavorite.paris"
-]
-},
-{
-"k": "lamangerie",
-"nom": "La Mangerie",
-"sites": [
-"https://la-mangerie.com"
 ]
 },
 {
@@ -1981,48 +680,6 @@
 ]
 },
 {
-"k": "tekes_paris",
-"nom": "Tekes",
-"sites": [
-"https://www.tekesrestaurant.com/"
-]
-},
-{
-"k": "arrivedercipizzeriaparis",
-"nom": "Arrivederci",
-"sites": [
-"https://www.arrivedercipizzeria.com"
-]
-},
-{
-"k": "bibie.paris",
-"nom": "Bibie",
-"sites": [
-"https://www.bibie-paris.com"
-]
-},
-{
-"k": "lepetitbalperduparis",
-"nom": "Le Petit Bal Perdu",
-"sites": [
-"https://www.lepetitbalperdu.com"
-]
-},
-{
-"k": "lewoksaintgermain",
-"nom": "Le Wok Saint-Germain",
-"sites": [
-"https://www.lewoksaintgermain.com/"
-]
-},
-{
-"k": "pee.bee_paris",
-"nom": "Pee & Bee",
-"sites": [
-"https://pee-and-bee.com"
-]
-},
-{
 "k": "pepita_paris",
 "nom": "Pepita",
 "sites": [
@@ -2037,59 +694,10 @@
 ]
 },
 {
-"k": "darkoum_cantine_marocaine",
-"nom": "Restaurant marocain",
-"sites": [
-"https://darkoum-cantine-marocaine.fr"
-]
-},
-{
-"k": "smash_burger_paris",
-"nom": "Smash burger",
-"sites": [
-"https://smashsmash.com"
-]
-},
-{
-"k": "u.mulinu",
-"nom": "U Mulinu",
-"sites": [
-"https://www.umulinu.fr/"
-]
-},
-{
 "k": "agata.pizzeria",
 "nom": "Agata",
 "sites": [
 "https://agata-pizzeria.com"
-]
-},
-{
-"k": "anima.paris",
-"nom": "Anima",
-"sites": [
-"https://www.anima.paris"
-]
-},
-{
-"k": "blueberry_maki_bar",
-"nom": "Blueberry",
-"sites": [
-"https://www.blueberrymakibar.com"
-]
-},
-{
-"k": "cassarosparis",
-"nom": "Cassaro's",
-"sites": [
-"https://www.cassaros.fr"
-]
-},
-{
-"k": "demo",
-"nom": "Desi Road",
-"sites": [
-"http://desiroadrestaurant.com"
 ]
 },
 {
@@ -2107,38 +715,10 @@
 ]
 },
 {
-"k": "ippudoparis",
-"nom": "Ippudo Paris",
-"sites": [
-"https://www.ippudo.fr"
-]
-},
-{
-"k": "lava__paris",
-"nom": "Lava",
-"sites": [
-"https://www.lava-paris.com"
-]
-},
-{
-"k": "le_hibou_paris",
-"nom": "Le Hibou",
-"sites": [
-"https://www.lehibou-paris.com/"
-]
-},
-{
 "k": "metou_officiel",
 "nom": "Metou",
 "sites": [
 "https://metoucuisinedasie.com"
-]
-},
-{
-"k": "muku.paris",
-"nom": "Muku",
-"sites": [
-"https://www.muku-paris.fr/"
 ]
 },
 {
@@ -2149,45 +729,10 @@
 ]
 },
 {
-"k": "okomeonigiriparis6",
-"nom": "O-Komé",
-"sites": [
-"https://o-kome-onigiri.com"
-]
-},
-{
-"k": "patateparis",
-"nom": "Patate",
-"sites": [
-"https://www.patateparis.com"
-]
-},
-{
-"k": "patrol_paris",
-"nom": "Patrol",
-"sites": [
-"https://patrol-paris.com"
-]
-},
-{
-"k": "experimentalgroup",
-"nom": "Prescription Cocktail Club",
-"sites": [
-"https://www.prescriptioncocktailclub.com/"
-]
-},
-{
 "k": "silenciodespres",
 "nom": "Silencio des Prés",
 "sites": [
 "http://www.silenciodespres.com"
-]
-},
-{
-"k": "tsukiziparis",
-"nom": "Sushi Tsukizi",
-"sites": [
-"https://www.tsukizi.fr"
 ]
 },
 {
@@ -2198,31 +743,10 @@
 ]
 },
 {
-"k": "berkeley_garden",
-"nom": "Berkeley Garden",
-"sites": [
-"https://berkeley-garden-paris.com/"
-]
-},
-{
 "k": "burgerpereetfils",
 "nom": "Burger Père & Fils",
 "sites": [
 "https://perefilsparalleno.com"
-]
-},
-{
-"k": "mila_club_paris",
-"nom": "Chez Mila",
-"sites": [
-"https://milaclubparis.com"
-]
-},
-{
-"k": "gatsbybarparis",
-"nom": "Gatsby",
-"sites": [
-"https://legatsby.fr"
 ]
 },
 {
@@ -2240,37 +764,6 @@
 ]
 },
 {
-"k": "lademocratie_paris",
-"nom": "La Démocratie",
-"sites": [
-"https://lademocratierestaurant.com"
-]
-},
-{
-"k": "legainsbarre",
-"nom": "Le Gainsbarre",
-"sites": [
-"https://www.maisongainsbourg.fr"
-]
-},
-{
-"k": "bigmammagroup",
-"nom": "Libertino, Pink Mamma, Gloria Osteria et Pizzeria Popolare",
-"sites": [
-"https://gloria-osteria.com/fr/gloria-osteria-paris",
-"https://gloria-osteria.com/",
-"https://www.bigmammagroup.com/en/trattorias/pizzeria-popolare"
-]
-},
-{
-"k": "merseaparis",
-"nom": "Mersea",
-"sites": [
-"https://www.merseaparis.com/nos-restaurants/mersea-beaupassage/",
-"https://www.merseaparis.com/"
-]
-},
-{
 "k": "new.jawad",
 "nom": "New Jawad",
 "sites": [
@@ -2278,31 +771,10 @@
 ]
 },
 {
-"k": "solum.paris",
-"nom": "Solum",
-"sites": [
-"https://solum.paris"
-]
-},
-{
-"k": "amazonia_restaurant",
-"nom": "Amazonia",
-"sites": [
-"https://amazonia-paris.fr"
-]
-},
-{
 "k": "parisanna1",
 "nom": "Anna",
 "sites": [
 "https://restaurant-anna.com"
-]
-},
-{
-"k": "bensai_paris",
-"nom": "Bensai Thai & Japanese Fusion",
-"sites": [
-"https://www.bensai.fr"
 ]
 },
 {
@@ -2320,41 +792,6 @@
 ]
 },
 {
-"k": "dokidoki_handrollbar",
-"nom": "Doki Doki",
-"sites": [
-"https://dokidoki-handroll.com"
-]
-},
-{
-"k": "enniudon",
-"nom": "Enni Udon",
-"sites": [
-"https://enniudon.com"
-]
-},
-{
-"k": "giulia_ristorante",
-"nom": "Giulia",
-"sites": [
-"https://www.giulia-restaurant.com"
-]
-},
-{
-"k": "hite.family",
-"nom": "Hite",
-"sites": [
-"https://www.hitefamily.com/"
-]
-},
-{
-"k": "kalamata.paris",
-"nom": "Kalamata",
-"sites": [
-"https://www.kalamata-restaurant.com"
-]
-},
-{
 "k": "kokubanparis",
 "nom": "Kokuban",
 "sites": [
@@ -2362,45 +799,10 @@
 ]
 },
 {
-"k": "komatsubaki",
-"nom": "Komatsubaki",
-"sites": [
-"https://komatsubaki.fr"
-]
-},
-{
-"k": "labysse_paris",
-"nom": "L'Abysse",
-"sites": [
-"https://www.laperouse.com"
-]
-},
-{
-"k": "kavodbassari",
-"nom": "Le Kavod",
-"sites": [
-"https://www.kavod.fr"
-]
-},
-{
-"k": "lepiaf_restaurant",
-"nom": "Le Piaf",
-"sites": [
-"https://lepiaf-restaurant.com"
-]
-},
-{
 "k": "lhotse_paris",
 "nom": "Lhotse",
 "sites": [
 "https://www.lhotse.fr"
-]
-},
-{
-"k": "machiya.bento",
-"nom": "Machiya",
-"sites": [
-"https://machiyabento.com"
 ]
 },
 {
@@ -2418,13 +820,6 @@
 ]
 },
 {
-"k": "paillettesparis",
-"nom": "Paillettes",
-"sites": [
-"https://www.paillettes-paris.com"
-]
-},
-{
 "k": "sergentgarciaparis",
 "nom": "Sergent Garcia",
 "sites": [
@@ -2436,13 +831,6 @@
 "nom": "Sushi Club Haussmann",
 "sites": [
 "https://sushiclub-haussmann.fr"
-]
-},
-{
-"k": "wecandoo",
-"nom": "Wecandoo",
-"sites": [
-"https://wecandoo.fr"
 ]
 },
 {
@@ -2464,20 +852,6 @@
 "nom": "Abri Soba",
 "sites": [
 "https://abri-soba.onataste.fr"
-]
-},
-{
-"k": "bieneleve_paris",
-"nom": "Bien élevé",
-"sites": [
-"http://www.bieneleve.fr"
-]
-},
-{
-"k": "bknk_paris",
-"nom": "Book Nook",
-"sites": [
-"https://www.bknkparis.com"
 ]
 },
 {
@@ -2516,13 +890,6 @@
 ]
 },
 {
-"k": "komekome.paris",
-"nom": "Komé Komé",
-"sites": [
-"https://komekome.fr"
-]
-},
-{
 "k": "labouchebleueparis",
 "nom": "La Bouche Bleue",
 "sites": [
@@ -2537,31 +904,10 @@
 ]
 },
 {
-"k": "leshackparis",
-"nom": "Le Shack",
-"sites": [
-"https://leshack.fr"
-]
-},
-{
 "k": "levertsauvage",
 "nom": "Le Vert Sauvage",
 "sites": [
 "https://le-vert-sauvage.wheree.com"
-]
-},
-{
-"k": "les_commeres_paris",
-"nom": "Les Commères",
-"sites": [
-"https://www.lescommeres-paris.com"
-]
-},
-{
-"k": "lizaparis",
-"nom": "Liza",
-"sites": [
-"https://www.restaurant-liza.com"
 ]
 },
 {
@@ -2593,13 +939,6 @@
 ]
 },
 {
-"k": "miranchitopaisaparis",
-"nom": "Mi Ranchito Paisa",
-"sites": [
-"https://miranchitopaisa.com"
-]
-},
-{
 "k": "molokoparis",
 "nom": "Moloko",
 "sites": [
@@ -2621,20 +960,6 @@
 ]
 },
 {
-"k": "nekoramen_paris",
-"nom": "Neko Ramen",
-"sites": [
-"https://www.nekoramen.fr"
-]
-},
-{
-"k": "paradoxmuseum",
-"nom": "Paradox Museum",
-"sites": [
-"https://paradoxmuseum.com"
-]
-},
-{
 "k": "peperonchon",
 "nom": "Pepe Ronchon",
 "sites": [
@@ -2653,20 +978,6 @@
 "nom": "Phood",
 "sites": [
 "https://click.and.phood.fr"
-]
-},
-{
-"k": "pioupioufriedchicken",
-"nom": "Piou Piou",
-"sites": [
-"https://piou-piou.fr"
-]
-},
-{
-"k": "rivages_restaurant",
-"nom": "Rivages",
-"sites": [
-"https://www.restaurantrivages.com"
 ]
 },
 {
@@ -2698,13 +1009,6 @@
 ]
 },
 {
-"k": "cocktailsparis",
-"nom": "Atelier cocktails personnalisés",
-"sites": [
-"https://cocktails-paris.com"
-]
-},
-{
 "k": "baba_zulu_paris",
 "nom": "Baba Zulu",
 "sites": [
@@ -2720,59 +1024,10 @@
 ]
 },
 {
-"k": "bolobolo.paris",
-"nom": "Bolobolo",
-"sites": [
-"https://boloboloparis.com"
-]
-},
-{
-"k": "_danterestaurant_",
-"nom": "C'est Dante",
-"sites": [
-"https://www.danterestaurant.info"
-]
-},
-{
-"k": "casimir_paris",
-"nom": "Casimir",
-"sites": [
-"https://www.casimir.paris/"
-]
-},
-{
-"k": "cheper.perchoir",
-"nom": "Cheper Perchoir",
-"sites": [
-"https://leperchoir.fr"
-]
-},
-{
-"k": "elnopalparis",
-"nom": "El Nopal",
-"sites": [
-"https://elnopalparis.com/"
-]
-},
-{
 "k": "espacejapon",
 "nom": "Espace Japon",
 "sites": [
 "https://www.espacejapon.com"
-]
-},
-{
-"k": "gastonetmarlo",
-"nom": "Gaston et Marlo",
-"sites": [
-"https://gastonetmarlo.fr"
-]
-},
-{
-"k": "harakiri.ramen",
-"nom": "Hara-Kiri Ramen",
-"sites": [
-"http://www.harakiriramen.fr"
 ]
 },
 {
@@ -2783,13 +1038,6 @@
 ]
 },
 {
-"k": "immersionparis_",
-"nom": "Immersion",
-"sites": [
-"https://immersionparis.fr"
-]
-},
-{
 "k": "john___weng",
 "nom": "John Weng",
 "sites": [
@@ -2797,45 +1045,10 @@
 ]
 },
 {
-"k": "kali.greekfood",
-"nom": "Kali Greek Food",
-"sites": [
-"https://www.kaligreekfood.fr"
-]
-},
-{
 "k": "le.candide",
 "nom": "Le Candide",
 "sites": [
 "https://www.candide.paris"
-]
-},
-{
-"k": "lepetitcambodge",
-"nom": "Le Petit Cambodge",
-"sites": [
-"http://www.LePetitCambodge.fr"
-]
-},
-{
-"k": "lesyndicat",
-"nom": "Le Syndicat",
-"sites": [
-"http://www.domainesyndicat.com"
-]
-},
-{
-"k": "levantineparis",
-"nom": "Levantine",
-"sites": [
-"https://www.levantine.paris"
-]
-},
-{
-"k": "mamaioa.paris",
-"nom": "Mamaioa",
-"sites": [
-"https://mamaioa.fr"
 ]
 },
 {
@@ -2867,13 +1080,6 @@
 ]
 },
 {
-"k": "newsoulfood",
-"nom": "New Soul Food",
-"sites": [
-"https://newsoulfood.fr"
-]
-},
-{
 "k": "nomas.taqueria",
 "nom": "Nomás Tacos",
 "sites": [
@@ -2895,66 +1101,10 @@
 ]
 },
 {
-"k": "menujoys",
-"nom": "O.B.U",
-"sites": [
-"https://obu-organisation-des-burgers-unis.menujoys.com"
-]
-},
-{
-"k": "onehour_escape",
-"nom": "One Hour Escape Game",
-"sites": [
-"https://www.one-hour.fr"
-]
-},
-{
 "k": "oraparis_",
 "nom": "Ora",
 "sites": [
 "https://www.ora-paris.co"
-]
-},
-{
-"k": "residence_kann",
-"nom": "Résidence Kann",
-"sites": [
-"https://residencekann.wordpress.com"
-]
-},
-{
-"k": "siseng",
-"nom": "Siseng",
-"sites": [
-"https://siseng.paris"
-]
-},
-{
-"k": "sissi.paris.republique",
-"nom": "Sissi",
-"sites": [
-"https://www.sissi-republique.fr/"
-]
-},
-{
-"k": "sonatafamily",
-"nom": "Sonata",
-"sites": [
-"https://www.sonata-pizzeria.com"
-]
-},
-{
-"k": "vendredisoirparis",
-"nom": "Vendredi soir",
-"sites": [
-"https://www.vendredi-soir.paris"
-]
-},
-{
-"k": "vertueux.restaurant.paris",
-"nom": "Vertueux",
-"sites": [
-"https://restaurantvertueux.com/"
 ]
 },
 {
@@ -2965,24 +1115,10 @@
 ]
 },
 {
-"k": "bao.family",
-"nom": "Bao Express",
-"sites": [
-"https://www.baofamily.co"
-]
-},
-{
 "k": "bladi_paris",
 "nom": "Bladi",
 "sites": [
 "https://bladi-paris.business.site"
-]
-},
-{
-"k": "bobiparis",
-"nom": "Bobi",
-"sites": [
-"https://www.bobiparis.com"
 ]
 },
 {
@@ -3007,13 +1143,6 @@
 ]
 },
 {
-"k": "cafemareva",
-"nom": "Café Mareva",
-"sites": [
-"https://www.cafemareva.com"
-]
-},
-{
 "k": "cafemericourt",
 "nom": "Café Méricourt",
 "sites": [
@@ -3028,24 +1157,10 @@
 ]
 },
 {
-"k": "bar_chopemoi",
-"nom": "Chope Moi",
-"sites": [
-"https://chope-moi.fr"
-]
-},
-{
 "k": "citybarbecue",
 "nom": "City Barbecue",
 "sites": [
 "https://citybarbecueparis.com"
-]
-},
-{
-"k": "claudine_slowdwich",
-"nom": "Claudine",
-"sites": [
-"https://claudine-slowdwich.com"
 ]
 },
 {
@@ -3056,31 +1171,10 @@
 ]
 },
 {
-"k": "cutstreetfood",
-"nom": "Cut",
-"sites": [
-"https://www.cut-streetfood.com"
-]
-},
-{
-"k": "dadou_paris",
-"nom": "Dadou",
-"sites": [
-"https://www.dadourestaurant.com"
-]
-},
-{
 "k": "diggity.paris",
 "nom": "Diggity",
 "sites": [
 "https://www.diggityparis.com"
-]
-},
-{
-"k": "frequenceparis",
-"nom": "Fréquence",
-"sites": [
-"http://duneparis.fr/"
 ]
 },
 {
@@ -3105,45 +1199,10 @@
 ]
 },
 {
-"k": "echoppedeparis",
-"nom": "L'échoppe",
-"sites": [
-"https://echoppedeparis.fr/"
-]
-},
-{
-"k": "lacantinecoreenne",
-"nom": "La Cantine Coréenne",
-"sites": [
-"https://lacantinecoreenne.fr"
-]
-},
-{
 "k": "lecamionquifume",
 "nom": "Le Camion Qui Fume",
 "sites": [
 "https://lecamionquifume.com"
-]
-},
-{
-"k": "charbonmdg",
-"nom": "Le Charbon",
-"sites": [
-"https://www.lecafecharbon.fr/"
-]
-},
-{
-"k": "alloj_officiel",
-"nom": "Lossa et Chez François",
-"sites": [
-"https://www.alloj.com"
-]
-},
-{
-"k": "malaboom.paris",
-"nom": "Mala Boom",
-"sites": [
-"https://www.malaboom.com/"
 ]
 },
 {
@@ -3161,31 +1220,10 @@
 ]
 },
 {
-"k": "moommamparis",
-"nom": "Moommam et Chakchouka",
-"sites": [
-"https://www.moommam.fr"
-]
-},
-{
-"k": "moonshiner_cocktail_bar",
-"nom": "Moonshiner",
-"sites": [
-"https://moonshinerbar.fr"
-]
-},
-{
 "k": "myflowerclass",
 "nom": "My Flower Class",
 "sites": [
 "https://myflowerclass.com"
-]
-},
-{
-"k": "notredame_musicbar",
-"nom": "Notre Dame Music Bar",
-"sites": [
-"https://notre-dame-music-bar.eventofy.com"
 ]
 },
 {
@@ -3196,21 +1234,6 @@
 ]
 },
 {
-"k": "bigmammafr",
-"nom": "Ober Mamma, East Mamma et Mamma Primi",
-"sites": [
-"https://www.bigmammagroup.com/",
-"https://www.bigmammagroup.com/fr/trattorias/east-mamma"
-]
-},
-{
-"k": "originiresto",
-"nom": "Origini",
-"sites": [
-"https://originiresto.com"
-]
-},
-{
 "k": "rainbaoparis",
 "nom": "Rainbao",
 "sites": [
@@ -3218,25 +1241,10 @@
 ]
 },
 {
-"k": "savane.mousson",
-"nom": "Savane Mousson",
-"sites": [
-"https://www.savane-mousson.fr/notre-restaurant-paris-11/",
-"https://www.savane-mousson.fr/"
-]
-},
-{
 "k": "seizemetrescarres_",
 "nom": "Seizemetrescarrés",
 "sites": [
 "https://www.seizemetrescarres.fr"
-]
-},
-{
-"k": "superbaoparis",
-"nom": "Superbao",
-"sites": [
-"https://www.superbao.fr"
 ]
 },
 {
@@ -3251,13 +1259,6 @@
 "nom": "Sushi Rainbow",
 "sites": [
 "https://sushirainbow.fr"
-]
-},
-{
-"k": "aunreve",
-"nom": "Unrêve",
-"sites": [
-"https://aunreve.fr"
 ]
 },
 {
@@ -3282,20 +1283,6 @@
 ]
 },
 {
-"k": "chezvictorberbeche",
-"nom": "Berbeche",
-"sites": [
-"https://www.berbecheparis.com"
-]
-},
-{
-"k": "chaletdesilesd",
-"nom": "Chalet des Îles Daumesnil",
-"sites": [
-"https://chalet-des-iles.com"
-]
-},
-{
 "k": "hostariaurbana",
 "nom": "Hostaria Urbana",
 "sites": [
@@ -3310,66 +1297,10 @@
 ]
 },
 {
-"k": "kintsugiparis",
-"nom": "Kintsugi",
-"sites": [
-"https://kintsugiparis.com"
-]
-},
-{
-"k": "lademesuresurseine",
-"nom": "La Démesure",
-"sites": [
-"https://www.3615demesure.com"
-]
-},
-{
-"k": "marvely_officiel",
-"nom": "Marvely",
-"sites": [
-"https://marvely.fr"
-]
-},
-{
-"k": "pedzouilleparis",
-"nom": "Pedzouille Lagrange",
-"sites": [
-"https://www.pedzouille.fr"
-]
-},
-{
 "k": "thegodfather_paris12",
 "nom": "The Godfather Paris",
 "sites": [
 "http://places.singleplatform.com"
-]
-},
-{
-"k": "towa_restaurant",
-"nom": "Towa",
-"sites": [
-"https://towarestaurantparis.fr"
-]
-},
-{
-"k": "meilanparis",
-"nom": "Chez Meilan",
-"sites": [
-"https://chez-meilan.fr"
-]
-},
-{
-"k": "citeimmersivefables",
-"nom": "Cité immersive des fables",
-"sites": [
-"https://fables.cites-immersives.fr"
-]
-},
-{
-"k": "thefuryroom",
-"nom": "Fury Room",
-"sites": [
-"https://www.furyroom.fr"
 ]
 },
 {
@@ -3387,45 +1318,10 @@
 ]
 },
 {
-"k": "la_tropicale_glacier",
-"nom": "La Tropicale",
-"sites": [
-"https://latropicaleglacier.com"
-]
-},
-{
-"k": "le_b.a.ba",
-"nom": "Le B.A.BA",
-"sites": [
-"https://leba-ba.eatbu.com"
-]
-},
-{
-"k": "lesoixantedouze",
-"nom": "Le Soixante-Douze",
-"sites": [
-"https://www.lesoixantedouze.com"
-]
-},
-{
 "k": "move.it.game",
 "nom": "Move It Game",
 "sites": [
 "https://www.moveitgame.fr"
-]
-},
-{
-"k": "offparisseine",
-"nom": "Off Paris Seine",
-"sites": [
-"https://offparisseine.com"
-]
-},
-{
-"k": "petitbain",
-"nom": "Petit Bain",
-"sites": [
-"https://petitbain.org"
 ]
 },
 {
@@ -3443,20 +1339,6 @@
 ]
 },
 {
-"k": "yukga.paris",
-"nom": "Yukga",
-"sites": [
-"https://yukga.fr"
-]
-},
-{
-"k": "assanabel.paris",
-"nom": "Assanabel",
-"sites": [
-"https://www.restaurant-assanabel.com/"
-]
-},
-{
 "k": "restaurantbasilicthai",
 "nom": "Basilic Thaï",
 "sites": [
@@ -3471,13 +1353,6 @@
 ]
 },
 {
-"k": "darkoum_cantinemarocaine",
-"nom": "Darkoum",
-"sites": [
-"https://darkoum-cantine-marocaine.fr"
-]
-},
-{
 "k": "lebouquetalesia",
 "nom": "Le Bouquet Alésia",
 "sites": [
@@ -3485,31 +1360,10 @@
 ]
 },
 {
-"k": "le_dalea",
-"nom": "Le Dalea",
-"sites": [
-"https://dalea.fr"
-]
-},
-{
-"k": "lesfondusdelaraclette_fr",
-"nom": "Les Fondus de la Raclette",
-"sites": [
-"https://lesfondusdelaraclette.fr"
-]
-},
-{
 "k": "maisonedgar.paris",
 "nom": "Maison Edgard",
 "sites": [
 "https://maison-edgar.fr"
-]
-},
-{
-"k": "mosugo",
-"nom": "Mosugo",
-"sites": [
-"https://mosugo.com"
 ]
 },
 {
@@ -3527,20 +1381,6 @@
 ]
 },
 {
-"k": "skybarparis",
-"nom": "SkyBar",
-"sites": [
-"https://www.skybarparis.com"
-]
-},
-{
-"k": "sushipacha.paris",
-"nom": "Sushi Pacha",
-"sites": [
-"https://sushipacha.fr"
-]
-},
-{
 "k": "bandedecheffes",
 "nom": "Bande de Cheffes",
 "sites": [
@@ -3555,46 +1395,10 @@
 ]
 },
 {
-"k": "bistrot_podium",
-"nom": "Bistrot Podium",
-"sites": [
-"https://www.bistrot-podium.fr"
-]
-},
-{
-"k": "e_motion.racing.paris",
-"nom": "E-Motion",
-"sites": [
-"https://www.e-motion.racing"
-]
-},
-{
 "k": "fratellicastellano",
 "nom": "Fratelli Castellano",
 "sites": [
 "https://www.pizzeriafratellicastellanoparis.fr"
-]
-},
-{
-"k": "guillaumegrasso",
-"nom": "Guillaume Grasso",
-"sites": [
-"https://www.guillaume-grasso.com/pizzeria/",
-"https://www.guillaume-grasso.com/"
-]
-},
-{
-"k": "harpersparis",
-"nom": "Harper's",
-"sites": [
-"https://www.harpers-restaurant.com"
-]
-},
-{
-"k": "kasumi.paris",
-"nom": "Kasumi",
-"sites": [
-"https://kasumi-restaurant.com"
 ]
 },
 {
@@ -3605,31 +1409,10 @@
 ]
 },
 {
-"k": "misu.paris",
-"nom": "Misu",
-"sites": [
-"https://www.misu-paris.com"
-]
-},
-{
-"k": "okirama_",
-"nom": "Okirama",
-"sites": [
-"https://www.okirama.fr"
-]
-},
-{
 "k": "polichinelle_restaurant",
 "nom": "Polichinelles",
 "sites": [
 "https://polichinelle-restaurant.com"
-]
-},
-{
-"k": "rasnarestaurant.paris",
-"nom": "Rasna",
-"sites": [
-"https://rasnarestaurant.fr"
 ]
 },
 {
@@ -3640,52 +1423,10 @@
 ]
 },
 {
-"k": "shabestanchampselysees",
-"nom": "Shabestan",
-"sites": [
-"https://shabestan.paris"
-]
-},
-{
-"k": "starving.club",
-"nom": "Starving Club",
-"sites": [
-"https://starvingclub.fr/"
-]
-},
-{
 "k": "tlmep_paris",
 "nom": "Tout le monde en parle",
 "sites": [
 "https://www.tlmep.com"
-]
-},
-{
-"k": "bambini_restaurant",
-"nom": "Bambini",
-"sites": [
-"https://bambini-restaurant.com"
-]
-},
-{
-"k": "brasserievictorhugoparis",
-"nom": "Brasserie Victor Hugo",
-"sites": [
-"https://brasserievictorhugo-paris.com"
-]
-},
-{
-"k": "cookidiction",
-"nom": "Cookidiction",
-"sites": [
-"https://www.cookidiction.com"
-]
-},
-{
-"k": "dino_paris",
-"nom": "Dino",
-"sites": [
-"https://www.restaurantdino.fr/"
 ]
 },
 {
@@ -3703,66 +1444,10 @@
 ]
 },
 {
-"k": "petitvictorhugo",
-"nom": "Le Petit Victor Hugo",
-"sites": [
-"https://www.petitvictorhugo.fr"
-]
-},
-{
-"k": "lesjardinsdupresbourg",
-"nom": "Les Jardins du Presbourg",
-"sites": [
-"https://www.lesjardinsdupresbourg.com"
-]
-},
-{
 "k": "restaurantlesmarches",
 "nom": "Les Marches",
 "sites": [
 "http://www.lesmarches-restaurant.com"
-]
-},
-{
-"k": "maisonrusseaparis",
-"nom": "Maison Russe",
-"sites": [
-"https://maison.com"
-]
-},
-{
-"k": "maku.paris",
-"nom": "Maku",
-"sites": [
-"https://makuparis.fr"
-]
-},
-{
-"k": "marzoparis",
-"nom": "Marzo",
-"sites": [
-"https://www.marzo-paris.com"
-]
-},
-{
-"k": "monsieur_bleu",
-"nom": "Monsieur Bleu",
-"sites": [
-"https://monsieurbleu-restaurant.com"
-]
-},
-{
-"k": "ragazzicannes",
-"nom": "Ragazzi",
-"sites": [
-"https://ragazzi-group.fr"
-]
-},
-{
-"k": "rebellato.paris",
-"nom": "Rebellato",
-"sites": [
-"https://giuliorebellato.com"
 ]
 },
 {
@@ -3787,20 +1472,6 @@
 ]
 },
 {
-"k": "woojung.paris",
-"nom": "Woo Jung",
-"sites": [
-"https://www.woojungparis.com"
-]
-},
-{
-"k": "arnaudnicolasparis",
-"nom": "Arnaud Nicolas",
-"sites": [
-"https://www.arnaudnicolas.paris"
-]
-},
-{
 "k": "17841453866208643",
 "nom": "Bloom Sushi",
 "sites": [
@@ -3815,31 +1486,10 @@
 ]
 },
 {
-"k": "restaurant_busan_park",
-"nom": "Busan Park",
-"sites": [
-"https://busanpark.fr"
-]
-},
-{
-"k": "chezfranck_restaurant",
-"nom": "Chez Franck",
-"sites": [
-"https://www.restaurantchezfranck.com"
-]
-},
-{
 "k": "doronrestaurants",
 "nom": "Doron",
 "sites": [
 "https://doron-restaurants.fr"
-]
-},
-{
-"k": "restaurantfiguig",
-"nom": "Figuig",
-"sites": [
-"https://www.aufiguig.fr"
 ]
 },
 {
@@ -3850,45 +1500,10 @@
 ]
 },
 {
-"k": "junglii_paris",
-"nom": "Junglii",
-"sites": [
-"https://www.junglii.fr"
-]
-},
-{
-"k": "hoba.paris",
-"nom": "Just Ramen",
-"sites": [
-"https://hoba.paris"
-]
-},
-{
-"k": "konvives_restaurant",
-"nom": "Konvives",
-"sites": [
-"https://konvives.fr"
-]
-},
-{
 "k": "leboeufvolant",
 "nom": "Le Bœuf Volant",
 "sites": [
 "https://www.leboeufvolant.fr/"
-]
-},
-{
-"k": "leguersant",
-"nom": "Le Guersant",
-"sites": [
-"https://leguersant.fr"
-]
-},
-{
-"k": "mezzencore",
-"nom": "Mezzencore",
-"sites": [
-"https://www.mezzencore.fr/"
 ]
 },
 {
@@ -3899,13 +1514,6 @@
 ]
 },
 {
-"k": "safrane_restaurant",
-"nom": "Safrane",
-"sites": [
-"https://safrane-paris-17.fr"
-]
-},
-{
 "k": "amineifakren",
 "nom": "Solis",
 "sites": [
@@ -3913,52 +1521,10 @@
 ]
 },
 {
-"k": "tigermilkgroup",
-"nom": "Tigermilk",
-"sites": [
-"https://tigermilkrestaurants.com"
-]
-},
-{
-"k": "yansai.asian.food",
-"nom": "Yansai",
-"sites": [
-"https://yansai.fr"
-]
-},
-{
-"k": "amone_cordonbleu",
-"nom": "Amone",
-"sites": [
-"https://restaurants-amone.com"
-]
-},
-{
-"k": "bobby.resto",
-"nom": "Bobby",
-"sites": [
-"https://lebobby.com"
-]
-},
-{
-"k": "b.o.u.l.o.m",
-"nom": "Boulom",
-"sites": [
-"https://www.boulom.net"
-]
-},
-{
 "k": "constantia.paris",
 "nom": "Constantia",
 "sites": [
 "https://www.constantiaparis.com"
-]
-},
-{
-"k": "gemuseparis",
-"nom": "Gemüse",
-"sites": [
-"https://gemuseparis.fr"
 ]
 },
 {
@@ -3987,27 +1553,6 @@
 "nom": "Le Grand Phénicien",
 "sites": [
 "http://www.legrandphenicien.fr"
-]
-},
-{
-"k": "levraiparisbistrot",
-"nom": "Le Vrai Paris",
-"sites": [
-"http://levraiparis-bistrot.com"
-]
-},
-{
-"k": "olascafe",
-"nom": "Ola's",
-"sites": [
-"https://www.olascoffee.shop"
-]
-},
-{
-"k": "rivktraiteur",
-"nom": "Riv'K",
-"sites": [
-"https://www.rivkparis.fr"
 ]
 },
 {
@@ -4046,13 +1591,6 @@
 ]
 },
 {
-"k": "belushis_pariscanal",
-"nom": "Belushi's Canal",
-"sites": [
-"https://belushis.com"
-]
-},
-{
 "k": "iflyparis",
 "nom": "iFly",
 "sites": [
@@ -4060,24 +1598,10 @@
 ]
 },
 {
-"k": "lepavillondescanaux",
-"nom": "Le Pavillon des Canaux",
-"sites": [
-"https://www.pavillondescanaux.com/"
-]
-},
-{
 "k": "xiiie_paris",
 "nom": "Xiii",
 "sites": [
 "https://cafe-jean.mapauseetmoi.fr"
-]
-},
-{
-"k": "JewboyBurgers",
-"nom": "Austin Boys Burger",
-"sites": [
-"http://jewboyburgers.com"
 ]
 },
 {
@@ -4092,13 +1616,6 @@
 "nom": "Boken",
 "sites": [
 "https://www.boken-paris.fr/"
-]
-},
-{
-"k": "juicypoprestaurant",
-"nom": "Juicy Pop",
-"sites": [
-"https://juicypop-restaurant.eatbu.com"
 ]
 },
 {
@@ -4130,24 +1647,10 @@
 ]
 },
 {
-"k": "quaiouestsurseine",
-"nom": "Quai Ouest",
-"sites": [
-"https://www.quaiouestrestaurant.com"
-]
-},
-{
 "k": "230fifthrooftop",
 "nom": "230 Fifth Rooftop Bar",
 "sites": [
 "https://www.230-fifth.com/"
-]
-},
-{
-"k": "5napkinburger",
-"nom": "5 Napkin Burger",
-"sites": [
-"https://www.5napkinburger.com/"
 ]
 },
 {
@@ -4158,24 +1661,10 @@
 ]
 },
 {
-"k": "abbabargrill",
-"nom": "Abba Bar & Grill",
-"sites": [
-"https://www.abbabar.com"
-]
-},
-{
 "k": "akimorinyc",
 "nom": "Akimori",
 "sites": [
 "https://www.akimorinyc.com"
-]
-},
-{
-"k": "apothekenyc",
-"nom": "Apotheke",
-"sites": [
-"https://www.apothekemixology.com/"
 ]
 },
 {
@@ -4186,58 +1675,6 @@
 ]
 },
 {
-"k": "attaboy134",
-"nom": "Attaboy",
-"sites": [
-"https://attaboy.us/nyc",
-"https://attaboy.us/"
-]
-},
-{
-"k": "AuChevalDiner",
-"nom": "Au Cheval",
-"sites": [
-"https://www.auchevaldiner.com"
-]
-},
-{
-"k": "baekjeongnyc",
-"nom": "Baekjeong Black",
-"sites": [
-"https://www.baekjeongblack.com/"
-]
-},
-{
-"k": "bangianyc",
-"nom": "Bangia",
-"sites": [
-"https://www.bangianyc.com"
-]
-},
-{
-"k": "barneygreengrassnyc",
-"nom": "Barney Greengrass",
-"sites": [
-"https://www.barneygreengrass.com"
-]
-},
-{
-"k": "bhithursdays",
-"nom": "BHI Thursdays",
-"sites": [
-"https://www.bhithursdays.com"
-]
-},
-{
-"k": "blacktapnyc",
-"nom": "Black Tap",
-"sites": [
-"https://blacktap.com/location/soho/",
-"https://blacktap.com/",
-"https://blacktap.com/location/35th/"
-]
-},
-{
 "k": "buvettenyc",
 "nom": "Buvette",
 "sites": [
@@ -4245,52 +1682,10 @@
 ]
 },
 {
-"k": "cafemogador",
-"nom": "Cafe Mogador",
-"sites": [
-"https://www.cafemogador.com/"
-]
-},
-{
-"k": "caffearonne",
-"nom": "Caffe Aronne",
-"sites": [
-"https://www.caffearonne.com"
-]
-},
-{
-"k": "cantinarooftop",
-"nom": "Cantina Rooftop",
-"sites": [
-"https://cantinarooftop.com"
-]
-},
-{
-"k": "chelseamarketny",
-"nom": "Chelsea Market",
-"sites": [
-"https://www.chelseamarket.com/"
-]
-},
-{
-"k": "citizensofny",
-"nom": "Citizens of Chelsea",
-"sites": [
-"https://www.citizensofbreakfast.com/"
-]
-},
-{
 "k": "cornerbistrony",
 "nom": "Corner Bistro",
 "sites": [
 "http://www.cornerbistrony.com/"
-]
-},
-{
-"k": "cotenyc",
-"nom": "COTE Flatiron",
-"sites": [
-"https://www.cotekoreansteakhouse.com/"
 ]
 },
 {
@@ -4308,74 +1703,10 @@
 ]
 },
 {
-"k": "donangienyc",
-"nom": "Don Angie",
-"sites": [
-"https://www.donangie.com"
-]
-},
-{
 "k": "dongiovanninyc",
 "nom": "Don Giovanni",
 "sites": [
 "https://www.dongiovanni-ny.com/"
-]
-},
-{
-"k": "duzannyc",
-"nom": "Duzan",
-"sites": [
-"https://www.duzannyc.com"
-]
-},
-{
-"k": "ellensstardustdiner",
-"nom": "Ellen's Stardust Diner",
-"sites": [
-"https://www.ellensstardustdiner.com/"
-]
-},
-{
-"k": "elsierooftopny",
-"nom": "Elsie Rooftop",
-"sites": [
-"https://elsierooftop.com"
-]
-},
-{
-"k": "essabagel",
-"nom": "Ess-a-Bagel",
-"sites": [
-"https://www.ess-a-bagel.com"
-]
-},
-{
-"k": "fellinicoffee",
-"nom": "Fellini Coffee",
-"sites": [
-"https://www.fellinicoffee.com"
-]
-},
-{
-"k": "fiveleavesny",
-"nom": "Five Leaves",
-"sites": [
-"https://fiveleavesny.com/"
-]
-},
-{
-"k": "gilligansnyc",
-"nom": "Gilligan's",
-"sites": [
-"https://www.gilligansnyc.com"
-]
-},
-{
-"k": "harrietsbk",
-"nom": "Harriet's Rooftop",
-"sites": [
-"https://www.1hotels.com/brooklyn-bridge/taste/harriets-rooftop",
-"https://www.1hotels.com/"
 ]
 },
 {
@@ -4384,27 +1715,6 @@
 "sites": [
 "https://www.hersheyland.com/times-square",
 "https://www.hersheyland.com/"
-]
-},
-{
-"k": "hometownbarbque",
-"nom": "Hometown Bar-B-Que",
-"sites": [
-"https://hometownbbq.com/"
-]
-},
-{
-"k": "ilcortile_nyc",
-"nom": "Il Cortile",
-"sites": [
-"http://ilcortile.com/"
-]
-},
-{
-"k": "izakayanana",
-"nom": "Izakaya Nana",
-"sites": [
-"https://www.izakayanana.com"
 ]
 },
 {
@@ -4422,13 +1732,6 @@
 ]
 },
 {
-"k": "joesgingernyc",
-"nom": "Joe's Ginger",
-"sites": [
-"https://www.joesginger.com"
-]
-},
-{
 "k": "joespizzanyc",
 "nom": "Joe's Pizza",
 "sites": [
@@ -4443,31 +1746,10 @@
 ]
 },
 {
-"k": "jongrobbq",
-"nom": "Jongro BBQ",
-"sites": [
-"https://www.jongrobbqny.com/"
-]
-},
-{
-"k": "kaitenzushi_nomad",
-"nom": "Kaiten Zushi",
-"sites": [
-"https://www.kaitenzushiusa.com"
-]
-},
-{
 "k": "kikoosushi",
 "nom": "Kikoo Sushi",
 "sites": [
 "https://kikoosushi.com"
-]
-},
-{
-"k": "kossars",
-"nom": "Kossar's",
-"sites": [
-"https://kossars.com"
 ]
 },
 {
@@ -4482,55 +1764,6 @@
 "nom": "La Barca Cantina",
 "sites": [
 "https://www.labarcacantina.com"
-]
-},
-{
-"k": "lafayette380",
-"nom": "Lafayette",
-"sites": [
-"https://www.lafayetteny.com"
-]
-},
-{
-"k": "lastcrumb",
-"nom": "Last Crumb",
-"sites": [
-"https://lastcrumb.com"
-]
-},
-{
-"k": "lemarais_steak",
-"nom": "Le Marais",
-"sites": [
-"https://www.lemarais.net"
-]
-},
-{
-"k": "levainbakery",
-"nom": "Levain Bakery",
-"sites": [
-"https://levainbakery.com"
-]
-},
-{
-"k": "lexingtoncandyshop",
-"nom": "Lexington Candy Shop",
-"sites": [
-"https://www.lexingtoncandyshop.com"
-]
-},
-{
-"k": "rubyscafe",
-"nom": "Little Ruby's",
-"sites": [
-"https://www.rubyscafe.com/"
-]
-},
-{
-"k": "rubys",
-"nom": "Little Ruby's",
-"sites": [
-"https://www.rubyscafe.com/"
 ]
 },
 {
@@ -4555,13 +1788,6 @@
 ]
 },
 {
-"k": "lostinparadiserooftop",
-"nom": "Lost in Paradise",
-"sites": [
-"https://www.lostinparadiserooftop.com"
-]
-},
-{
 "k": "maisonvalero",
 "nom": "Maison Valero",
 "sites": [
@@ -4569,45 +1795,10 @@
 ]
 },
 {
-"k": "malka_nyc",
-"nom": "Malka",
-"sites": [
-"https://www.malka-usa.com"
-]
-},
-{
 "k": "manhatta_nyc",
 "nom": "Manhatta",
 "sites": [
 "https://www.manhattarestaurant.com"
-]
-},
-{
-"k": "mimichengs",
-"nom": "Mimi Cheng's",
-"sites": [
-"https://mimichengs.com"
-]
-},
-{
-"k": "mrpurplenyc",
-"nom": "Mr. Purple",
-"sites": [
-"https://www.mrpurplenyc.com/"
-]
-},
-{
-"k": "okiboru_udon",
-"nom": "Okiboru Udon",
-"sites": [
-"https://okiboru.com"
-]
-},
-{
-"k": "opheliany",
-"nom": "Ophelia",
-"sites": [
-"https://www.opheliany.com"
 ]
 },
 {
@@ -4639,38 +1830,10 @@
 ]
 },
 {
-"k": "phayulrestaraunt",
-"nom": "Phayul",
-"sites": [
-"https://phayul.localoria.com"
-]
-},
-{
-"k": "pita_bar_nyc",
-"nom": "PitaBar",
-"sites": [
-"https://pitabar.nyc"
-]
-},
-{
-"k": "popupbagels",
-"nom": "Pop Up Bagels",
-"sites": [
-"https://www.popupbagels.com"
-]
-},
-{
 "k": "princestreetpizza",
 "nom": "Prince Street Pizza",
 "sites": [
 "https://princestreetpizzamenu.com"
-]
-},
-{
-"k": "robertaspizza",
-"nom": "Roberta's",
-"sites": [
-"https://www.robertaspizza.com/"
 ]
 },
 {
@@ -4681,31 +1844,10 @@
 ]
 },
 {
-"k": "sadelles",
-"nom": "Sadelle's",
-"sites": [
-"https://www.sadelles.com/"
-]
-},
-{
-"k": "saomainyc",
-"nom": "Sao Mai",
-"sites": [
-"http://saomainyc.com/"
-]
-},
-{
 "k": "sauteednyc",
 "nom": "Sautéed",
 "sites": [
 "https://sauteed.wheree.com"
-]
-},
-{
-"k": "schmackarys",
-"nom": "Schmackary's",
-"sites": [
-"https://schmackarys.com/"
 ]
 },
 {
@@ -4716,32 +1858,10 @@
 ]
 },
 {
-"k": "shalomjapan",
-"nom": "Shalom Japan",
-"sites": [
-"https://shalomjapannyc.com"
-]
-},
-{
-"k": "shanghai21mottst",
-"nom": "Shanghai 21",
-"sites": [
-"https://shanghai21nyc.com"
-]
-},
-{
 "k": "shintakuminyc",
 "nom": "Shintaku",
 "sites": [
 "https://www.shintakuminyc.com"
-]
-},
-{
-"k": "smorgasburg",
-"nom": "Smorgasburg",
-"sites": [
-"https://www.smorgasburg.com/new-york",
-"https://www.smorgasburg.com/"
 ]
 },
 {
@@ -4752,45 +1872,10 @@
 ]
 },
 {
-"k": "sundayinbrooklyn",
-"nom": "Sunday in Brooklyn",
-"sites": [
-"https://www.sundayinbrooklyn.com/"
-]
-},
-{
 "k": "sushitokyo",
 "nom": "Sushi Tokyo",
 "sites": [
 "https://sushitokyo.com"
-]
-},
-{
-"k": "sveta.nyc",
-"nom": "Sveta",
-"sites": [
-"https://sveta-nyc.com"
-]
-},
-{
-"k": "tabernaclesteakhouse",
-"nom": "Tabernacle Steakhouse",
-"sites": [
-"https://www.tabernaclesteakhouse.com"
-]
-},
-{
-"k": "tacombi",
-"nom": "Tacombi",
-"sites": [
-"https://www.tacombi.com/"
-]
-},
-{
-"k": "tavern29nyc",
-"nom": "Tavern 29",
-"sites": [
-"https://www.tavern29.com"
 ]
 },
 {
@@ -4801,73 +1886,10 @@
 ]
 },
 {
-"k": "thaidiner",
-"nom": "Thai Diner",
-"sites": [
-"https://www.thaidiner.com/"
-]
-},
-{
-"k": "thebackroomnyc",
-"nom": "The Back Room",
-"sites": [
-"http://www.backroomnyc.com/"
-]
-},
-{
-"k": "thedickensnyc",
-"nom": "The Dickens",
-"sites": [
-"https://www.thedickensnyc.com"
-]
-},
-{
-"k": "themulberrybar",
-"nom": "The Mulberry Bar",
-"sites": [
-"https://www.themulberrybar.com"
-]
-},
-{
-"k": "pickleguys",
-"nom": "The Pickle Guys",
-"sites": [
-"https://pickleguys.com"
-]
-},
-{
 "k": "thesmithrestaurant",
 "nom": "The Smith",
 "sites": [
 "https://thesmithrestaurant.com/"
-]
-},
-{
-"k": "tsumonyc",
-"nom": "Tsumo",
-"sites": [
-"https://www.tsumony.com"
-]
-},
-{
-"k": "twentythreegrand",
-"nom": "Twenty Three Grand",
-"sites": [
-"https://www.twentythreegrand.com"
-]
-},
-{
-"k": "wallstreetgrill",
-"nom": "Wall Street Grill",
-"sites": [
-"https://wallstreetgrill.com"
-]
-},
-{
-"k": "westlight_nyc",
-"nom": "Westlight",
-"sites": [
-"https://www.westlightnyc.com/"
 ]
 },
 {
@@ -4882,13 +1904,6 @@
 "nom": "Xi'an Famous Foods",
 "sites": [
 "https://www.xianfoods.com/"
-]
-},
-{
-"k": "zabars",
-"nom": "Zabar's",
-"sites": [
-"https://www.zabars.com"
 ]
 },
 {
@@ -4913,13 +1928,6 @@
 ]
 },
 {
-"k": "bar_51",
-"nom": "Bar 51",
-"sites": [
-"https://www.bar51tlv.com/"
-]
-},
-{
 "k": "beitkandinof",
 "nom": "Beit Kandinof",
 "sites": [
@@ -4941,24 +1949,10 @@
 ]
 },
 {
-"k": "buckecafe",
-"nom": "Bucke",
-"sites": [
-"https://www.bucke-cafe.com/"
-]
-},
-{
 "k": "cafe_cucu",
 "nom": "Café Cucu",
 "sites": [
 "http://www.cafecucu.co.il/"
-]
-},
-{
-"k": "cafenoir.tlv",
-"nom": "Café Noir",
-"sites": [
-"https://www.cafenoir.co.il/"
 ]
 },
 {
@@ -4976,46 +1970,11 @@
 ]
 },
 {
-"k": "shneorcafe",
-"nom": "Café Shneor",
-"sites": [
-"http://www.shneor-cafe.com/"
-]
-},
-{
-"k": "cafexoho",
-"nom": "Café Xoho",
-"sites": [
-"http://www.cafexoho.com/"
-]
-},
-{
 "k": "cantina_tlv",
 "nom": "Cantina",
 "sites": [
 "http://www.the-rothschild.com/cantina-restaurant",
 "http://www.the-rothschild.com/"
-]
-},
-{
-"k": "olala.creative",
-"nom": "Cicchetti",
-"sites": [
-"https://www.cicchettitlv.com/"
-]
-},
-{
-"k": "clarotlv",
-"nom": "Claro",
-"sites": [
-"http://clarotlv.com/"
-]
-},
-{
-"k": "daryatlv",
-"nom": "Darya",
-"sites": [
-"https://www.daryatlv.com"
 ]
 },
 {
@@ -5026,46 +1985,10 @@
 ]
 },
 {
-"k": "dvora.tlv",
-"nom": "Dvora",
-"sites": [
-"https://dvoratlv.com"
-]
-},
-{
-"k": "emesh_tlv",
-"nom": "Emesh",
-"sites": [
-"https://emeshtlv.co.il/"
-]
-},
-{
-"k": "florentina_restaurant_bar",
-"nom": "Florentina",
-"sites": [
-"https://florentina.co.il"
-]
-},
-{
 "k": "gazzetta_tlv",
 "nom": "Gazzetta",
 "sites": [
 "http://gazzetta.co.il/"
-]
-},
-{
-"k": "haachim",
-"nom": "HaAchim",
-"sites": [
-"http://www.haachim.co.il/"
-]
-},
-{
-"k": "haiku_skybar",
-"nom": "Haiku Skybar",
-"sites": [
-"https://brownhotels.com/haikuskybar",
-"https://brownhotels.com/"
 ]
 },
 {
@@ -5076,53 +1999,10 @@
 ]
 },
 {
-"k": "itzik_hagadol",
-"nom": "Itzik HaGadol",
-"sites": [
-"http://www.itzikhagadol.co.il/"
-]
-},
-{
 "k": "kabkem",
 "nom": "Kab Kem",
 "sites": [
 "http://www.kabkem.com/"
-]
-},
-{
-"k": "kalamata_jaffa",
-"nom": "Kalamata",
-"sites": [
-"http://www.kalamata.co.il/"
-]
-},
-{
-"k": "kaparamio",
-"nom": "Kapara Mio",
-"sites": [
-"https://kaparamio.com"
-]
-},
-{
-"k": "katzir.telaviv",
-"nom": "Katzir",
-"sites": [
-"https://katzirtlv.com"
-]
-},
-{
-"k": "kirshcafe",
-"nom": "Kirsh",
-"sites": [
-"https://kirshcafe239.wixsite.com/kirshcafe",
-"https://kirshcafe239.wixsite.com/"
-]
-},
-{
-"k": "la_shuk",
-"nom": "La Shuk",
-"sites": [
-"http://www.la-shuk.co.il/"
 ]
 },
 {
@@ -5147,31 +2027,10 @@
 ]
 },
 {
-"k": "mashya_tlv",
-"nom": "Mashya",
-"sites": [
-"http://www.mashya.co.il/"
-]
-},
-{
 "k": "milgoandmilbar",
 "nom": "Milgo & Milbar",
 "sites": [
 "https://milgomilbar.co.il/"
-]
-},
-{
-"k": "hotelmontefiore",
-"nom": "Montefiore",
-"sites": [
-"http://www.hotelmontefiore.co.il/"
-]
-},
-{
-"k": "moonsushitlv",
-"nom": "Moon",
-"sites": [
-"http://www.moon-sushi.co.il/"
 ]
 },
 {
@@ -5186,27 +2045,6 @@
 "nom": "OCD",
 "sites": [
 "http://www.ocdtlv.com/"
-]
-},
-{
-"k": "ouzeria.restaurant.tlv",
-"nom": "Ouzeria",
-"sites": [
-"http://www.ouzeria.co.il/"
-]
-},
-{
-"k": "passador.exp",
-"nom": "Pasador",
-"sites": [
-"https://www.passador.co.il"
-]
-},
-{
-"k": "popina_rest",
-"nom": "Popina",
-"sites": [
-"http://popina.co.il/"
 ]
 },
 {
@@ -5231,14 +2069,6 @@
 ]
 },
 {
-"k": "rusticotlv",
-"nom": "Rustico",
-"sites": [
-"https://www.rustico.co.il/",
-"https://www.rustico.co.il/bazel/"
-]
-},
-{
 "k": "sabich_tchernichovsky",
 "nom": "Sabich Tchernichovsky",
 "sites": [
@@ -5250,13 +2080,6 @@
 "nom": "Salon Yevani",
 "sites": [
 "https://www.salonyevani.co.il"
-]
-},
-{
-"k": "saronamarket",
-"nom": "Sarona Market",
-"sites": [
-"http://saronamarket.co.il/"
 ]
 },
 {
@@ -5288,45 +2111,10 @@
 ]
 },
 {
-"k": "teder.fm",
-"nom": "Teder.fm",
-"sites": [
-"http://www.teder.fm/"
-]
-},
-{
 "k": "thaihousetlv",
 "nom": "Thai House",
 "sites": [
 "http://www.thai-house.co.il/"
-]
-},
-{
-"k": "thejaffahotel",
-"nom": "The Jaffa",
-"sites": [
-"https://www.thejaffahotel.com/"
-]
-},
-{
-"k": "thenorman_tlv",
-"nom": "The Norman",
-"sites": [
-"https://thenorman.com"
-]
-},
-{
-"k": "tyo_tlv",
-"nom": "TYO",
-"sites": [
-"http://www.tyo.co.il/"
-]
-},
-{
-"k": "whiskeybarandmuseum",
-"nom": "Whiskey Bar & Museum",
-"sites": [
-"http://whiskeybm.co.il/"
 ]
 },
 {
@@ -5348,20 +2136,6 @@
 "nom": "Zuta",
 "sites": [
 "https://zuta.wheree.com"
-]
-},
-{
-"k": "burger_station_il",
-"nom": "Burger Station",
-"sites": [
-"https://www.burgerstation.co.il"
-]
-},
-{
-"k": "yashka.il",
-"nom": "Yashka",
-"sites": [
-"https://www.yashka.co.il/"
 ]
 },
 {
@@ -5407,13 +2181,6 @@
 ]
 },
 {
-"k": "p_paris-6-coreen-joayo",
-"nom": "Joayo",
-"sites": [
-"https://joayo-luxembourg.fr"
-]
-},
-{
 "k": "p_paris-14-americain-la-cabane",
 "nom": "La Cabane",
 "sites": [
@@ -5432,13 +2199,6 @@
 "nom": "Crispy Soul",
 "sites": [
 "https://app.pulp.eu"
-]
-},
-{
-"k": "p_paris-15-japonais-okito",
-"nom": "Okito",
-"sites": [
-"https://birhakeim.okito.fr"
 ]
 },
 {
