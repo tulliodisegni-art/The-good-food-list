@@ -1,0 +1,2047 @@
+{
+ "port25": true,
+ "count": {
+  "accepte_tout": 87,
+  "inconnu": 85,
+  "ok": 214,
+  "mauvais": 10
+ },
+ "res": {
+  "hello@basis.paris": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "hello@budji-food.com": {
+   "verdict": "accepte_tout",
+   "mx": "smtp.google.com",
+   "code": 250
+  },
+  "dreamsushi75116@hotmail.com": {
+   "verdict": "inconnu",
+   "mx": "hotmail-com.olc.protection.outlook.com",
+   "raison": "mailfrom 550 5.7.1 Unfortunately, messages from [52.165.86.216] weren't sent. Please contact your Internet service provider since part of their network is on our block list (S3140). You can also refer your provider to http://mail.live.com/mail/troubleshooting.aspx#errors. [Name=Protocol Filter Agent][AGT=PFA"
+  },
+  "circonstances@hotmail.com": {
+   "verdict": "inconnu",
+   "mx": "hotmail-com.olc.protection.outlook.com",
+   "raison": "mailfrom 550 5.7.1 Unfortunately, messages from [52.165.86.216] weren't sent. Please contact your Internet service provider since part of their network is on our block list (S3140). You can also refer your provider to http://mail.live.com/mail/troubleshooting.aspx#errors. [Name=Protocol Filter Agent][AGT=PFA"
+  },
+  "contact@dejavu-paris.fr": {
+   "verdict": "inconnu",
+   "mx": "mx01.ionos.fr",
+   "raison": "accueil 554-kundenserver.de (mxeue102) Nemesis ESMTP Service not available | 554-No SMTP service | 554-Invalid DNS PTR resource record | 554 For explanation visit https://postmaster.1und1.de/en/case?c=r0602&i=ip&v=52.165.86.216&r=1MW8nU-1xslDd2Q0Y-00UL9t"
+  },
+  "privats.lafelicita@bigmamma.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@parenthesebrunch.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@mapitom-paris.com": {
+   "verdict": "accepte_tout",
+   "mx": "smtp.google.com",
+   "code": 250
+  },
+  "contact@scalini.fr": {
+   "verdict": "inconnu",
+   "mx": "mx00.ionos.fr",
+   "raison": "accueil 554-kundenserver.de (mxeue001) Nemesis ESMTP Service not available | 554-No SMTP service | 554-Invalid DNS PTR resource record | 554 For explanation visit https://postmaster.1und1.de/en/case?c=r0602&i=ip&v=52.165.86.216&r=1M9pED-1xjaeP1EST-000LNC"
+  },
+  "city@relaisdevenise.com": {
+   "verdict": "inconnu",
+   "mx": "eu-smtp-inbound-1.mimecast.com",
+   "code": 451,
+   "raison": "451 Internal resource temporarily unavailable - https://community.mimecast.com/docs/DOC-1369#451 [1Zn5SVa1NdaiIRlfZ9zISw.uk236]"
+  },
+  "reservations@pachamama-paris.com": {
+   "verdict": "ok",
+   "mx": "mx-mibc-fr-11.mailinblack.com",
+   "code": 250
+  },
+  "contact@paris-society.com": {
+   "verdict": "ok",
+   "mx": "accor.in.tmes.trendmicro.eu",
+   "code": 250
+  },
+  "events@toohotel.com": {
+   "verdict": "ok",
+   "mx": "toohotel-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@daroco.com": {
+   "verdict": "inconnu",
+   "mx": "mx01.ionos.fr",
+   "raison": "accueil 554-kundenserver.de (mxeue102) Nemesis ESMTP Service not available | 554-No SMTP service | 554-Invalid DNS PTR resource record | 554 For explanation visit https://postmaster.1und1.de/en/case?c=r0602&i=ip&v=52.165.86.216&r=1M6XJH-1xkgaD47fl-003drK"
+  },
+  "dlp.guest.communication@disneylandparis.com": {
+   "verdict": "accepte_tout",
+   "mx": "generalsmtp.disney.com",
+   "code": 250
+  },
+  "contact@fitz-group.fr": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "reservation@larc-paris.com": {
+   "verdict": "ok",
+   "mx": "larcparis-com01b.mail.protection.outlook.com",
+   "code": 250
+  },
+  "princedegalles.restaurants@luxurycollection.com": {
+   "verdict": "ok",
+   "mx": "luxurycollection-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@raspoutine.com": {
+   "verdict": "ok",
+   "mx": "raspoutine-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "reservation@medellinparis.fr": {
+   "verdict": "ok",
+   "mx": "medellinparis-fr.mail.protection.outlook.com",
+   "code": 250
+  },
+  "reservations@alcazar.fr": {
+   "verdict": "ok",
+   "mx": "alcazar-fr.mail.protection.outlook.com",
+   "code": 250
+  },
+  "presse@yannick-alleno.com": {
+   "verdict": "ok",
+   "mx": "yannickalleno-com01i.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@aqua-kyoto.fr": {
+   "verdict": "ok",
+   "mx": "aquakyoto-fr01b.mail.protection.outlook.com",
+   "code": 250
+  },
+  "shangri-la.circle@shangri-la.com": {
+   "verdict": "ok",
+   "mx": "shangrila-com01i.mail.protection.outlook.com",
+   "code": 250
+  },
+  "momay-reservations@mohg.com": {
+   "verdict": "inconnu",
+   "mx": "eu-smtp-inbound-2.mimecast.com",
+   "code": 451,
+   "raison": "451 Internal resource temporarily unavailable - https://community.mimecast.com/docs/DOC-1369#451 [E1umwm6pMiyGzxUaazsXXA.uk200]"
+  },
+  "contact@baronne-restaurant.com": {
+   "verdict": "ok",
+   "mx": "accor.in.tmes.trendmicro.eu",
+   "code": 250
+  },
+  "contact@chezfreddepuis1945.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "event@lechaletdesiles.net": {
+   "verdict": "ok",
+   "mx": "lechaletdesiles-net.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@floderer-paris.com": {
+   "verdict": "inconnu",
+   "mx": "spool.mail.gandi.net",
+   "code": 550,
+   "raison": "550 5.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "reservations@coyarestaurant.com": {
+   "verdict": "ok",
+   "mx": "coyarestaurant-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@beaumarly.com": {
+   "verdict": "ok",
+   "mx": "vade-mx-fr02.hornetsecurity.com",
+   "code": 250
+  },
+  "presse@beaumarly.com": {
+   "verdict": "ok",
+   "mx": "vade-mx-fr02.hornetsecurity.com",
+   "code": 250
+  },
+  "contact@cyrillignac.com": {
+   "verdict": "ok",
+   "mx": "cyrillignac-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "resaresto@ferrandi-paris.fr": {
+   "verdict": "ok",
+   "mx": "ferrandiparis-fr02b.mail.protection.outlook.com",
+   "code": 250
+  },
+  "evenementiel@fugafamily.com": {
+   "verdict": "accepte_tout",
+   "mx": "smtp.google.com",
+   "code": 250
+  },
+  "privatisation@maison-sauvage.fr": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "event@hotelparticulier.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "reservation@tikounolam.fr": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "mv@urban-jump.com": {
+   "verdict": "inconnu",
+   "mx": "mx1.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@hotelchateauvoltaire.com": {
+   "verdict": "ok",
+   "mx": "hotelchateauvoltaire-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "presse@groupe-pic.com": {
+   "verdict": "accepte_tout",
+   "mx": "d342436.b.ess.de.barracudanetworks.com",
+   "code": 250
+  },
+  "event@lanouvelleseine.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "bonjour@laventurehotel.com": {
+   "verdict": "ok",
+   "mx": "vade-mx-fr01.hornetsecurity.com",
+   "code": 250
+  },
+  "contact@dame-resto.fr": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact-fr@danslenoir.com": {
+   "verdict": "inconnu",
+   "mx": "mx0.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "marie@latabledecolette.com": {
+   "verdict": "ok",
+   "mx": "latabledecolette-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@lareverie-paris.com": {
+   "verdict": "ok",
+   "mx": "lareverie-paris.com",
+   "code": 250
+  },
+  "contact@lascenetheleme.fr": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@restaurant-lemurat.net": {
+   "verdict": "mauvais",
+   "raison": "le domaine ne reçoit pas de mail (pas de MX)"
+  },
+  "info@boudoirparis.fr": {
+   "verdict": "inconnu",
+   "mx": "mx1.forwardmx.net",
+   "code": 550,
+   "raison": "550 We didn't send the message"
+  },
+  "privatisation@gateclubparis.com": {
+   "verdict": "ok",
+   "mx": "gateclubparis-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "commercial-paris@bouillon-pharamond.com": {
+   "verdict": "inconnu",
+   "mx": "spool.mail.gandi.net",
+   "code": 550,
+   "raison": "550 5.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@madamereve.com": {
+   "verdict": "ok",
+   "mx": "madamereve-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "paris@raffles.com": {
+   "verdict": "ok",
+   "mx": "accor.in.tmes.trendmicro.eu",
+   "code": 250
+  },
+  "contact@verde-paris.fr": {
+   "verdict": "inconnu",
+   "mx": "mx00.ionos.fr",
+   "raison": "accueil 554-kundenserver.de (mxeue002) Nemesis ESMTP Service not available | 554-No SMTP service | 554-Invalid DNS PTR resource record | 554 For explanation visit https://postmaster.1und1.de/en/case?c=r0602&i=ip&v=52.165.86.216&r=1N00RS-1yZUQe15aI-00rXWF"
+  },
+  "letaillevent@taillevent.com": {
+   "verdict": "ok",
+   "mx": "taillevent-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "restaurant@inavoue.com": {
+   "verdict": "inconnu",
+   "mx": "mx0.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "newzealand.groupsreservations@rosewoodhotels.com": {
+   "verdict": "ok",
+   "mx": "rosewoodhotels-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@lesbains-paris.com": {
+   "verdict": "ok",
+   "mx": "lesbainsparis-com02b.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@mamamia-paris.com": {
+   "verdict": "inconnu",
+   "mx": "mx01.ionos.fr",
+   "raison": "accueil 554-kundenserver.de (mxeue103) Nemesis ESMTP Service not available | 554-No SMTP service | 554-Invalid DNS PTR resource record | 554 For explanation visit https://postmaster.1und1.de/en/case?c=r0602&i=ip&v=52.165.86.216&r=1N2CQC-1yOX7t0g9O-016xsU"
+  },
+  "commercial@lucascarton.fr": {
+   "verdict": "ok",
+   "mx": "lucascarton-fr.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@ambroisie-paris.com": {
+   "verdict": "inconnu",
+   "mx": "mx1.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@mistinguett.paris": {
+   "verdict": "inconnu",
+   "mx": "mx01.ionos.fr",
+   "raison": "accueil 554-kundenserver.de (mxeue101) Nemesis ESMTP Service not available | 554-No SMTP service | 554-Invalid DNS PTR resource record | 554 For explanation visit https://postmaster.1und1.de/en/case?c=r0602&i=ip&v=52.165.86.216&r=1MNvXK-1y24t93Fwe-00KyKD"
+  },
+  "commercial@manko-paris.com": {
+   "verdict": "ok",
+   "mx": "mankoparis-com01c.mail.protection.outlook.com",
+   "code": 250
+  },
+  "gastondesbatignolles@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "lartisanlibanais@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "okitosushi@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "renzhongda1983@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "pascalzyto@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "cepeetfiguerestaurant@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "giocotrattoria@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "mirageclub.paris@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "centerfood01@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "wabijaponparis@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "reservationkei@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "grupoakaneya@gmail.com": {
+   "verdict": "inconnu",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 552,
+   "raison": "552-5.2.2 The recipient's inbox is out of storage space and inactive. Please | 552-5.2.2 direct the recipient to | 552 5.2.2  https://support.google.com/mail/?p=OverQuotaPerm 46e09a7af769-865961ff6a6si8144841a34.25 - gsmtp"
+  },
+  "solera.paris@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "terra.marais@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "amazoniareservation@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "arrivedercinfo@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "localoria.com@gmail.com": {
+   "verdict": "inconnu",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 550,
+   "raison": "550-5.2.1 The email account that you tried to reach is inactive. For more | 550-5.2.1 information, go to | 550 5.2.1  https://support.google.com/mail/?p=DisabledUser 46e09a7af769-865961ff6a6si8144841a34.25 - gsmtp"
+  },
+  "chezvictorberbeche@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "biancomontorgueil@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "restaurantbieneleve@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "dante.infosrestaurant@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "ciealainroussel@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "limeilan200679@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "elnopal.paris@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "ellsworthparis@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "gemusekebap@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "privatisationgiulia@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "ehcs.sas@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "juicypoprestaurant@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "junglii.paris@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "kasumiparis@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "tomoka.tsuchida@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "resto.komekome@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "echoppedeparis@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "latropicaleglacier@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "brasseriebaba@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "kavodbassari@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "lewoksaintgermain@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "lesartizans.privatisation@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "resto.machiya@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "resa.maisonedgar@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "15misuparis@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "moemachi1995@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "foxboost365@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "moommam.reservations@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "resa.newsoulfood@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "contactproost@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "restaurantzen8@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "reserv.samchic@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "restaurant.siseng@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "directeur.sonatafamily@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "supermianparis@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "sushipacha14@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "towarestaurantparis@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "u.mulinu.paris@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "vertueux.restaurant@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "violettaetalfredo@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "woojungparis@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "yansai.asian.food@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "rive4agency@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "abbabargrill492@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "bar51tlv@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "100yearsbg@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "buckecafe@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "cafemogador101@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "2orcaffe@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "cafe.xoho@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "cicchetti.tlv@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "daryatlv.restaurant@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "yona.r1984@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "ihmeatboutique@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "izakayaseven@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "jongrobbq@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "kaitenzushinomad276@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "kaparamiopuertoesc@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "kirshcafe239@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "lostinparadiserooftop@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "omermiz367@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "eivogvily@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "shilabar@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "svetaswestvillage@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "tyo.tlv@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "sivanyashka@gmail.com": {
+   "verdict": "ok",
+   "mx": "gmail-smtp-in.l.google.com",
+   "code": 250
+  },
+  "reservation@noto-paris.com": {
+   "verdict": "ok",
+   "mx": "notoparis-com01b.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@restaurantshabour.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "julie.pobel@prunier.com": {
+   "verdict": "ok",
+   "mx": "prunier-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@hnam.paris": {
+   "verdict": "ok",
+   "mx": "hnam-paris.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@restaurantshiro.fr": {
+   "verdict": "inconnu",
+   "mx": "spool.mail.gandi.net",
+   "code": 550,
+   "raison": "550 5.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "ny.eve@miss-ko.com": {
+   "verdict": "ok",
+   "mx": "missko-com01b.mail.protection.outlook.com",
+   "code": 250
+  },
+  "book@siena-restaurants.com": {
+   "verdict": "ok",
+   "mx": "accor.in.tmes.trendmicro.eu",
+   "code": 250
+  },
+  "booking@sinnerparis.com": {
+   "verdict": "ok",
+   "mx": "sinnerparis-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@restaurantsphere.com": {
+   "verdict": "inconnu",
+   "mx": "spool.mail.gandi.net",
+   "code": 550,
+   "raison": "550 5.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "reservation@victoria-paris.com": {
+   "verdict": "ok",
+   "mx": "victoriaparis-com02b.mail.protection.outlook.com",
+   "code": 250
+  },
+  "ciao@agata-pizzeria.com": {
+   "verdict": "ok",
+   "mx": "mail.agata-pizzeria.com",
+   "code": 250
+  },
+  "avhq@allanticovinaio.com": {
+   "verdict": "ok",
+   "mx": "allanticovinaio-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@amone.fr": {
+   "verdict": "ok",
+   "mx": "amone-fr.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@akiparis.fr": {
+   "verdict": "inconnu",
+   "mx": "spool.mail.gandi.net",
+   "code": 550,
+   "raison": "550 5.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "hola@clasico-argentino.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@astair.paris": {
+   "verdict": "inconnu",
+   "mx": "mail.mymail.eu.com",
+   "code": 550,
+   "raison": "550 5.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "animaparis@icloud.com": {
+   "verdict": "ok",
+   "mx": "mx01.mail.icloud.com",
+   "code": 250
+  },
+  "mazdak00@icloud.com": {
+   "verdict": "ok",
+   "mx": "mx01.mail.icloud.com",
+   "code": 250
+  },
+  "888@baofamily.co": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@demoryparis.com": {
+   "verdict": "inconnu",
+   "mx": "mx01.ionos.fr",
+   "raison": "accueil 554-kundenserver.de (mxeue103) Nemesis ESMTP Service not available | 554-No SMTP service | 554-Invalid DNS PTR resource record | 554 For explanation visit https://postmaster.1und1.de/en/case?c=r0602&i=ip&v=52.165.86.216&r=1MwS4B-1yVw3Z117N-00vi7g"
+  },
+  "reservation.trainbleu@ssp.fr": {
+   "verdict": "inconnu",
+   "mx": "mta-st2.ssp-intl.com",
+   "code": 450,
+   "raison": "450 4.2.0 <reservation.trainbleu@ssp.fr>: Recipient address rejected: Greylisted, see http://postgrey.schweikert.ch/help/ssp.fr.html"
+  },
+  "pr@belushis.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "event@ducasse-paris.com": {
+   "verdict": "ok",
+   "mx": "vade-mx-fr01.hornetsecurity.com",
+   "code": 250
+  },
+  "contact@pasparisiens.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@benedict-paris.com": {
+   "verdict": "mauvais",
+   "mx": "mail-fr.securemail.pro",
+   "code": 550,
+   "raison": "550 5.1.1 <info@benedict-paris.com> sorry, no mailbox here by that name. #5.5.1"
+  },
+  "contact@blueberrymakibar.com": {
+   "verdict": "inconnu",
+   "mx": "mx00.ionos.fr",
+   "raison": "accueil 554-kundenserver.de (mxeue001) Nemesis ESMTP Service not available | 554-No SMTP service | 554-Invalid DNS PTR resource record | 554 For explanation visit https://postmaster.1und1.de/en/case?c=r0602&i=ip&v=52.165.86.216&r=1N8Dpo-1yQBI13QZc-010sNV"
+  },
+  "bonjour@bobiparis.com": {
+   "verdict": "inconnu",
+   "mx": "mx01.ionos.fr",
+   "raison": "accueil 554-kundenserver.de (mxeue101) Nemesis ESMTP Service not available | 554-No SMTP service | 554-Invalid DNS PTR resource record | 554 For explanation visit https://postmaster.1und1.de/en/case?c=r0602&i=ip&v=52.165.86.216&r=1MafG8-1yEXE80g3e-00hbnz"
+  },
+  "hello@lebobby.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@boloboloparis.com": {
+   "verdict": "inconnu",
+   "mx": "mx01.ionos.com",
+   "raison": "accueil 554-perfora.net (mxeueus002) Nemesis ESMTP Service not available | 554-No SMTP service | 554-Invalid DNS PTR resource record | 554 For explanation visit https://postmaster.1und1.de/en/case?c=r0602&i=ip&v=52.165.86.216&r=1M8kEX-1xiUjj1uPh-000Urv"
+  },
+  "resa@boulom.net": {
+   "verdict": "ok",
+   "mx": "boulom-net.mail.protection.outlook.com",
+   "code": 250
+  },
+  "bookings@lanouvellegarde.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@thegatecollection.com": {
+   "verdict": "ok",
+   "mx": "mx-01-eu-west-1.prod.hydra.sophos.com",
+   "code": 250
+  },
+  "contact@cafelaperouse-concorde.com": {
+   "verdict": "ok",
+   "mx": "cafelaperouseconcorde-com03c.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@restaurant-assanabel.com": {
+   "verdict": "inconnu",
+   "mx": "mx4.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@cocktails-paris.com": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "puebla@leperchoir.fr": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "hello@jewboyburgers.com": {
+   "verdict": "mauvais",
+   "mx": "mx1-usg1.ppe-hosted.com",
+   "code": 550,
+   "raison": "550 5.7.1 <hello@jewboyburgers.com>: Recipient address rejected: User email address is marked as invalid."
+  },
+  "contact@cafemareva.com": {
+   "verdict": "inconnu",
+   "mx": "mx.zoho.com",
+   "code": 554,
+   "raison": "554 5.7.1 Mail rejected due to antispam policy"
+  },
+  "contact@bibie-paris.com": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@bensai.fr": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "fables@cites-immersives.fr": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "ilovecoffee@fringecoffeeparis.com": {
+   "verdict": "ok",
+   "mx": "mail-fr.securemail.pro",
+   "code": 250
+  },
+  "jaifaim@cookidiction.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "hello@cut-streetfood.com": {
+   "verdict": "inconnu",
+   "mx": "mx01.ionos.fr",
+   "raison": "accueil 554-kundenserver.de (mxeue101) Nemesis ESMTP Service not available | 554-No SMTP service | 554-Invalid DNS PTR resource record | 554 For explanation visit https://postmaster.1und1.de/en/case?c=r0602&i=ip&v=52.165.86.216&r=1MbUCt-1yFMa01wRV-00hLJZ"
+  },
+  "contact@claudine-slowdwich.com": {
+   "verdict": "inconnu",
+   "mx": "mail.claudine-slowdwich.com",
+   "raison": "mailfrom 450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "server@dadourestaurant.com": {
+   "verdict": "ok",
+   "mx": "route1.mx.cloudflare.net",
+   "code": 250
+  },
+  "contact@dalmata.co": {
+   "verdict": "mauvais",
+   "mx": "aspmx.l.google.com",
+   "code": 550,
+   "raison": "550-5.1.1 The email account that you tried to reach does not exist. Please try | 550-5.1.1 double-checking the recipient's email address for typos or | 550-5.1.1 unnecessary spaces. For more information, go to | 550 5.1.1  https://support.google.com/mail/?p=NoSuchUser 46e09a7af769-8659622a244si76995"
+  },
+  "seb.lemarchand@yahoo.fr": {
+   "verdict": "inconnu",
+   "mx": "europe.mta.mail.yahoo.com",
+   "raison": "mailfrom 550 5.7.25 Forward-confirmed reverse DNS failed tnmpmscs"
+  },
+  "team@bknkparis.com": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@djakarta-bali.com": {
+   "verdict": "inconnu",
+   "mx": "spool.mail.gandi.net",
+   "code": 550,
+   "raison": "550 5.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "commercial@richard-paris.com": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "enni@enniudon.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@e-motion.racing": {
+   "verdict": "ok",
+   "mx": "emotion-racing0c.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@bonaloi.fr": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@casimir.paris": {
+   "verdict": "inconnu",
+   "mx": "mx2.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "restaurant@aufiguig.com": {
+   "verdict": "inconnu",
+   "mx": "mail.aufiguig.com",
+   "raison": "mailfrom 450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "admin@restaurantchezfranck.com": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "timeo@duneparis.fr": {
+   "verdict": "inconnu",
+   "mx": "duneparis.fr",
+   "raison": "ETIMEDOUT"
+  },
+  "reservation@legatsby.fr": {
+   "verdict": "inconnu",
+   "mx": "mx01.ionos.fr",
+   "raison": "accueil 554-kundenserver.de (mxeue103) Nemesis ESMTP Service not available | 554-No SMTP service | 554-Invalid DNS PTR resource record | 554 For explanation visit https://postmaster.1und1.de/en/case?c=r0602&i=ip&v=52.165.86.216&r=1MpBiT-1yBWY649Nf-00lCFM"
+  },
+  "guillaume-grasso@outlook.com": {
+   "verdict": "inconnu",
+   "mx": "outlook-com.olc.protection.outlook.com",
+   "raison": "mailfrom 550 5.7.1 Unfortunately, messages from [52.165.86.216] weren't sent. Please contact your Internet service provider since part of their network is on our block list (S3140). You can also refer your provider to http://mail.live.com/mail/troubleshooting.aspx#errors. [Name=Protocol Filter Agent][AGT=PFA"
+  },
+  "rebellatogroupfrance@outlook.com": {
+   "verdict": "inconnu",
+   "mx": "outlook-com.olc.protection.outlook.com",
+   "raison": "mailfrom 550 5.7.1 Unfortunately, messages from [52.165.86.216] weren't sent. Please contact your Internet service provider since part of their network is on our block list (S3140). You can also refer your provider to http://mail.live.com/mail/troubleshooting.aspx#errors. [Name=Protocol Filter Agent][AGT=PFA"
+  },
+  "contact@furyroom.fr": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@hanami-paris.fr": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "pigalle@chope-moi.fr": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@harakiriramen.fr": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "hello@immersionparis.fr": {
+   "verdict": "ok",
+   "mx": "smtp.google.com",
+   "code": 250
+  },
+  "contact@ippudo.fr": {
+   "verdict": "inconnu",
+   "mx": "spool.mail.gandi.net",
+   "code": 550,
+   "raison": "550 5.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@dokidoki-handroll.com": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "event@homerfoodgroup.com": {
+   "verdict": "ok",
+   "mx": "homerfoodgroup-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "info@joli-restaurant.fr": {
+   "verdict": "ok",
+   "mx": "jolirestaurant-fr01b.mail.protection.outlook.com",
+   "code": 250
+  },
+  "infos@espacejapon.com": {
+   "verdict": "inconnu",
+   "mx": "mx0.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@thehungryfamily.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "alexandre@kiitch.fr": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "reservations@kalamata-restaurant.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "restaurant@komatsubaki.fr": {
+   "verdict": "ok",
+   "mx": "komatsubaki-fr.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@gastonetmarlo.fr": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@enyaa-paris.com": {
+   "verdict": "ok",
+   "mx": "mx01.lolipop.jp",
+   "code": 250
+  },
+  "contact@la-demesure.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "reservation@laperouse.com": {
+   "verdict": "ok",
+   "mx": "laperouse-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@lafavorite.paris": {
+   "verdict": "inconnu",
+   "mx": "mx00.ionos.fr",
+   "raison": "accueil 554-kundenserver.de (mxeue001) Nemesis ESMTP Service not available | 554-No SMTP service | 554-Invalid DNS PTR resource record | 554 For explanation visit https://postmaster.1und1.de/en/case?c=r0602&i=ip&v=52.165.86.216&r=1MCHvG-1xUWER1s9a-00EyRc"
+  },
+  "contact@lademocratierestaurant.com": {
+   "verdict": "inconnu",
+   "mx": "spool.mail.gandi.net",
+   "code": 550,
+   "raison": "550 5.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "restaurant@lava-paris.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@le153.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@maisondumochi.fr": {
+   "verdict": "ok",
+   "mx": "maisondumochi-fr.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@lecamionquifume.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@initium.swiss": {
+   "verdict": "ok",
+   "mx": "mta-gw.infomaniak.ch",
+   "code": 250
+  },
+  "contact@harpers-restaurant.com": {
+   "verdict": "inconnu",
+   "mx": "mx1.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@lepetitbalperdu.com": {
+   "verdict": "inconnu",
+   "mx": "mx00.ionos.fr",
+   "raison": "accueil 554-kundenserver.de (mxeue003) Nemesis ESMTP Service not available | 554-No SMTP service | 554-Invalid DNS PTR resource record | 554 For explanation visit https://postmaster.1und1.de/en/case?c=r0602&i=ip&v=52.165.86.216&r=1M4tPT-1xeeiW0oY3-005JHf"
+  },
+  "contact@maisongainsbourg.fr": {
+   "verdict": "ok",
+   "mx": "maisongainsbourg-fr.mail.protection.outlook.com",
+   "code": 250
+  },
+  "privatisation@lefridgecomedy.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact-evenementiel@groupebourdoncle.com": {
+   "verdict": "ok",
+   "mx": "groupebourdoncle-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "hello@lepetitcambodge.fr": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "evenements.pvh@outlook.fr": {
+   "verdict": "inconnu",
+   "mx": "eur.olc.protection.outlook.com",
+   "raison": "mailfrom 550 5.7.1 Unfortunately, messages from [52.165.86.216] weren't sent. Please contact your Internet service provider since part of their network is on our block list (S3140). You can also refer your provider to http://mail.live.com/mail/troubleshooting.aspx#errors. [Name=Protocol Filter Agent][AGT=PFA"
+  },
+  "lesyndicat@syndicatcocktailclub.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@leshack.fr": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@lepiaf-paris.com": {
+   "verdict": "ok",
+   "mx": "lepiafparis-com01e.mail.protection.outlook.com",
+   "code": 250
+  },
+  "adele@les-commeres.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@milaclubparis.com": {
+   "verdict": "ok",
+   "mx": "mx1.hostinger.com",
+   "code": 250
+  },
+  "reservation@hoba.paris": {
+   "verdict": "ok",
+   "mx": "mta-gw.infomaniak.ch",
+   "code": 250
+  },
+  "contact@lesfondusdelaraclette.com": {
+   "verdict": "accepte_tout",
+   "mx": "ASPMX.L.GOOGLE.com",
+   "code": 250
+  },
+  "ciaoparis@gloria-osteria.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "hello@levantine.paris": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "commande@lespetitespepites.com": {
+   "verdict": "inconnu",
+   "mx": "spool.mail.gandi.net",
+   "code": 550,
+   "raison": "550 5.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "coucou@malaboom.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@restaurant-liza.com": {
+   "verdict": "ok",
+   "mx": "restaurantliza-com02e.mail.protection.outlook.com",
+   "code": 250
+  },
+  "social@marrakechdurire.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@manhattns.com": {
+   "verdict": "ok",
+   "mx": "manhattns-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@maslow-group.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@marvely.fr": {
+   "verdict": "accepte_tout",
+   "mx": "smtp.google.com",
+   "code": 250
+  },
+  "contact@matkarestaurant.fr": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "equipe@konvives.fr": {
+   "verdict": "inconnu",
+   "mx": "mx0.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "anastasiya@mersea.com.co": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@privateaser.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "bonjour@montecitoparis.com": {
+   "verdict": "accepte_tout",
+   "mx": "mxb-0036c501.gslb.pphosted.com",
+   "code": 250
+  },
+  "contact@mezzencore.fr": {
+   "verdict": "inconnu",
+   "mx": "mx0.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "hello@muku-paris.fr": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "hello@nekoramen.fr": {
+   "verdict": "accepte_tout",
+   "mx": "ALT2.ASPMX.L.GOOGLE.COM",
+   "code": 250
+  },
+  "prestations@mosugo.com": {
+   "verdict": "inconnu",
+   "mx": "aspmx1.migadu.com",
+   "raison": "ehlo 450 4.7.25 no reverse DNS record for IP address 52.165.86.216"
+  },
+  "info@nodaiwa.com": {
+   "verdict": "inconnu",
+   "mx": "spool.mail.gandi.net",
+   "code": 550,
+   "raison": "550 5.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@menujoys.com": {
+   "verdict": "inconnu",
+   "mx": "menujoys.com",
+   "raison": "ETIMEDOUT"
+  },
+  "contact@bigmammagroup.com": {
+   "verdict": "mauvais",
+   "mx": "aspmx.l.google.com",
+   "code": 550,
+   "raison": "550-5.1.1 The email account that you tried to reach does not exist. Please try | 550-5.1.1 double-checking the recipient's email address for typos or | 550-5.1.1 unnecessary spaces. For more information, go to | 550 5.1.1  https://support.google.com/mail/?p=NoSuchUser 5614622812f47-58043f43c00si7932"
+  },
+  "contact@objectifhorlogerie.com": {
+   "verdict": "inconnu",
+   "mx": "spool.mail.gandi.net",
+   "code": 550,
+   "raison": "550 5.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@levraiparis-bistrot.com": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@makuparis.fr": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@offparisseine.com": {
+   "verdict": "ok",
+   "mx": "offparisseine-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "linalexandre@live.cn": {
+   "verdict": "inconnu",
+   "mx": "apc.olc.protection.outlook.com",
+   "raison": "mailfrom 550 5.7.1 Unfortunately, messages from [52.165.86.216] weren't sent. Please contact your Internet service provider since part of their network is on our block list (S3140). You can also refer your provider to http://mail.live.com/mail/troubleshooting.aspx#errors. [Name=Protocol Filter Agent][AGT=PFA"
+  },
+  "hello@olascoffee.shop": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "support@alloj.com": {
+   "verdict": "inconnu",
+   "mx": "mx1.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@one-hour.fr": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "hello@agenzio.com": {
+   "verdict": "mauvais",
+   "raison": "le domaine ne reçoit pas de mail (pas de MX)"
+  },
+  "evi@paradoxmuseum.com": {
+   "verdict": "ok",
+   "mx": "paradoxmuseum-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "ciao@pastasutaparis.fr": {
+   "verdict": "mauvais",
+   "raison": "le domaine ne reçoit pas de mail (pas de MX)"
+  },
+  "911@pnyburger.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "speakeasy@moonshinerbar.fr": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@lemusset.paris": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@pee-and-bee.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@patrol-paris.com": {
+   "verdict": "mauvais",
+   "mx": "patrolparis-com01e.mail.protection.outlook.com",
+   "code": 550,
+   "raison": "550 5.4.1 Recipient address rejected: Access denied. For more information see https://aka.ms/EXOSmtpErrors [ZR1PEPF0000E45E.eurprd04.prod.outlook.com 2026-12-16T14:23:05.945Z 08DF5B05378EAD70]"
+  },
+  "privatisation@petitbain.org": {
+   "verdict": "ok",
+   "mx": "petitbain-org.mail.protection.outlook.com",
+   "code": 250
+  },
+  "hello@piou-piou.fr": {
+   "verdict": "ok",
+   "mx": "pioupiou-fr01b.mail.protection.outlook.com",
+   "code": 250
+  },
+  "press@expegroup.com": {
+   "verdict": "accepte_tout",
+   "mx": "ASPMX.L.GOOGLE.com",
+   "code": 250
+  },
+  "contact@laplumerivedroite.com": {
+   "verdict": "ok",
+   "mx": "laplumerivedroite-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@prestofresco.fr": {
+   "verdict": "ok",
+   "mx": "prestofresco-fr.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@o-kome-onigiri.com": {
+   "verdict": "inconnu",
+   "mx": "mx0.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@rivkparis.fr": {
+   "verdict": "inconnu",
+   "mx": "spool.mail.gandi.net",
+   "code": 550,
+   "raison": "550 5.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@savane-mousson.fr": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "rivages.restaurant@sofitel.com": {
+   "verdict": "ok",
+   "mx": "accor.in.tmes.trendmicro.eu",
+   "code": 250
+  },
+  "resa@science-experiences.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "cathyclosier@hotmail.fr": {
+   "verdict": "inconnu",
+   "mx": "eur.olc.protection.outlook.com",
+   "raison": "mailfrom 550 5.7.1 Unfortunately, messages from [52.165.86.216] weren't sent. Please contact your Internet service provider since part of their network is on our block list (S3140). You can also refer your provider to http://mail.live.com/mail/troubleshooting.aspx#errors. [Name=Protocol Filter Agent][AGT=PFA"
+  },
+  "contact@shabestan.paris": {
+   "verdict": "accepte_tout",
+   "mx": "smtp.google.com",
+   "code": 250
+  },
+  "contact@qastishawarmagrill.fr": {
+   "verdict": "accepte_tout",
+   "mx": "mail1.copperfasten.ch",
+   "code": 250
+  },
+  "info@shoei-paris.fr": {
+   "verdict": "ok",
+   "mx": "mta-gw.infomaniak.ch",
+   "code": 250
+  },
+  "kanpai@onii-san.fr": {
+   "verdict": "inconnu",
+   "mx": "mx0.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "contact@sissi-republique.fr": {
+   "verdict": "ok",
+   "mx": "mta-gw.infomaniak.ch",
+   "code": 250
+  },
+  "viensla@starvingclub.fr": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@takara-paris.com": {
+   "verdict": "accepte_tout",
+   "mx": "smtp.google.com",
+   "code": 250
+  },
+  "contact@kobofamily.com": {
+   "verdict": "accepte_tout",
+   "mx": "smtp.google.com",
+   "code": 250
+  },
+  "contact@smashsmash.com": {
+   "verdict": "inconnu",
+   "mx": "mx0.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "dismoitout@pedzouille.fr": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "hello@tigermilkgroup.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@tekesrestaurant.com": {
+   "verdict": "accepte_tout",
+   "mx": "ASPMX.L.GOOGLE.com",
+   "code": 250
+  },
+  "hello@vendredi-soir.paris": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@chefdriven.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@pavillondescanaux.com": {
+   "verdict": "ok",
+   "mx": "mail01.idianet.net",
+   "code": 250
+  },
+  "contact@aunreve.fr": {
+   "verdict": "ok",
+   "mx": "resto.lidesign.fr",
+   "code": 250
+  },
+  "info@attaboynyc.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "c.joseph@groupe-bertrand.com": {
+   "verdict": "ok",
+   "mx": "groupebertrand-com01e.mail.protection.outlook.com",
+   "code": 250
+  },
+  "contact@restaurantsolis.com": {
+   "verdict": "accepte_tout",
+   "mx": "mx1.coaxis.com",
+   "code": 250
+  },
+  "info@baekjeongblack.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "events@blacktapnyc.com": {
+   "verdict": "accepte_tout",
+   "mx": "d365572a.ess.barracudanetworks.com",
+   "code": 250
+  },
+  "info@bangianyc.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@auchevalchicago.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "israel@burgerstation.co.il": {
+   "verdict": "ok",
+   "mx": "smtp.google.com",
+   "code": 250
+  },
+  "info@cafecucu.co": {
+   "verdict": "mauvais",
+   "raison": "le domaine ne reçoit pas de mail (pas de MX)"
+  },
+  "hello@ilovebuvette.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "events@caffearonne.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@cantinarooftop.com": {
+   "verdict": "ok",
+   "mx": "ASPMX.L.GOOGLE.com",
+   "code": 250
+  },
+  "info@burgersbar.co.il": {
+   "verdict": "ok",
+   "mx": "burgersbar-co-il.mail.protection.outlook.com",
+   "code": 250
+  },
+  "events@citizens.coffee": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@noirgroup.co.il": {
+   "verdict": "ok",
+   "mx": "noirgroup-co-il.mail.protection.outlook.com",
+   "code": 250
+  },
+  "info@ellensstardustdiner.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "reservations@cotekoreansteakhouse.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@clarotlv.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx3.googlemail.com",
+   "code": 250
+  },
+  "events@elsierooftop.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "hello@fellinicoffee.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@fiveleavesny.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "events@florentina.co.il": {
+   "verdict": "accepte_tout",
+   "mx": "ASPMX.L.GOOGLE.COM",
+   "code": 250
+  },
+  "contact@haachim.co.il": {
+   "verdict": "accepte_tout",
+   "mx": "smtp.google.com",
+   "code": 250
+  },
+  "ahoy@gilligansnyc.com": {
+   "verdict": "accepte_tout",
+   "mx": "mxa-0023cf03.gslb.pphosted.com",
+   "code": 250
+  },
+  "reservations.greece@brownhotels.com": {
+   "verdict": "ok",
+   "mx": "brownhotels-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "harrietsrooftopandlounge@1hotels.com": {
+   "verdict": "accepte_tout",
+   "mx": "mxa-003bff01.gslb.pphosted.com",
+   "code": 250
+  },
+  "ilcortile@aol.com": {
+   "verdict": "inconnu",
+   "mx": "mx-aol.mail.gm0.yahoodns.net",
+   "raison": "mailfrom 550 5.7.25 Forward-confirmed reverse DNS failed tnmpmscs"
+  },
+  "lexingtoncandy@aol.com": {
+   "verdict": "inconnu",
+   "mx": "mx-aol.mail.gm0.yahoodns.net",
+   "raison": "mailfrom 550 5.7.25 Forward-confirmed reverse DNS failed tnmpmscs"
+  },
+  "info@hometownbbq.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@kossars.com": {
+   "verdict": "ok",
+   "mx": "kossars-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "info@joesginger.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "restaurant.telaviv@kempinski.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@scilicet.fr": {
+   "verdict": "inconnu",
+   "mx": "mx1.mail.ovh.net",
+   "code": 450,
+   "raison": "450 4.7.1 Client host rejected: cannot find your reverse hostname, [52.165.86.216]"
+  },
+  "rest@lashuk.biz": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@lafayetteny.com": {
+   "verdict": "ok",
+   "mx": "ASPMX.L.GOOGLE.com",
+   "code": 250
+  },
+  "hello@lastcrumb.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@kalamata.co.il": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@lemarais.net": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@mashya.co.il": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "events@rubyscafe.com": {
+   "verdict": "ok",
+   "mx": "rubyscafe-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "dumboevents@malka-usa.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@mimichengs.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@okiboru.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@mrpurplenyc.com": {
+   "verdict": "ok",
+   "mx": "mrpurplenyc-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "info@opheliany.com": {
+   "verdict": "accepte_tout",
+   "mx": "d356165a.ess.barracudanetworks.com",
+   "code": 250
+  },
+  "info@hotelmontefiore.co.il": {
+   "verdict": "accepte_tout",
+   "mx": "spamwall.allnet.co.il",
+   "code": 250
+  },
+  "info@popupbagels.com": {
+   "verdict": "ok",
+   "mx": "popupbagels-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "eat@passador.co.il": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "office@ouzeria.co.il": {
+   "verdict": "accepte_tout",
+   "mx": "ASPMX.L.GOOGLE.COM",
+   "code": 250
+  },
+  "events@robertaspizza.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "office@popina.co.il": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@saomainyc.com": {
+   "verdict": "inconnu",
+   "mx": "mx01.ionos.com",
+   "raison": "accueil 554-perfora.net (mxeueus002) Nemesis ESMTP Service not available | 554-No SMTP service | 554-Invalid DNS PTR resource record | 554 For explanation visit https://postmaster.1und1.de/en/case?c=r0602&i=ip&v=52.165.86.216&r=1M1JAs-1xfTXY3sgU-007NdC"
+  },
+  "info@russanddaughters.com": {
+   "verdict": "ok",
+   "mx": "west.smtp.mx.exch080.serverdata.net",
+   "code": 250
+  },
+  "info@schmackarys.com": {
+   "verdict": "accepte_tout",
+   "mx": "smtp.google.com",
+   "code": 250
+  },
+  "reservations@sadelles.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "office@saronamarket.co.il": {
+   "verdict": "ok",
+   "mx": "saronamarket-co-il.mail.protection.outlook.com",
+   "code": 250
+  },
+  "info@originiresto.com": {
+   "verdict": "ok",
+   "mx": "mail.originiresto.com",
+   "code": 250
+  },
+  "events@apothekemixology.com": {
+   "verdict": "ok",
+   "mx": "mx2-usg1.ppe-hosted.com",
+   "code": 250
+  },
+  "newyork@smorgasburg.com": {
+   "verdict": "accepte_tout",
+   "mx": "alt1.aspmx.l.google.com",
+   "code": 250
+  },
+  "info@sushitokyo.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "hello@sundaybk.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@tabernaclesteakhouse.com": {
+   "verdict": "accepte_tout",
+   "mx": "d222001a.ess.barracudanetworks.com",
+   "code": 250
+  },
+  "info@tavern29.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@sunyoung.co.il": {
+   "verdict": "ok",
+   "mx": "sunyoung-co-il.mail.protection.outlook.com",
+   "code": 250
+  },
+  "info@tacombi.com": {
+   "verdict": "ok",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "thebackroomnyc@yahoo.com": {
+   "verdict": "inconnu",
+   "mx": "mta7.am0.yahoodns.net",
+   "raison": "mailfrom 550 5.7.25 Forward-confirmed reverse DNS failed tnmpmscs"
+  },
+  "hi@thaidiner.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "contact@teder.fm": {
+   "verdict": "accepte_tout",
+   "mx": "ASPMX.L.GOOGLE.COM",
+   "code": 250
+  },
+  "chalky@themulberrybar.com": {
+   "verdict": "accepte_tout",
+   "mx": "smtp.google.com",
+   "code": 250
+  },
+  "events@thedickensnyc.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "sales@pickleguys.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "info@thesmithrestaurant.com": {
+   "verdict": "ok",
+   "mx": "thesmithrestaurant-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "reservations@thenorman.com": {
+   "verdict": "ok",
+   "mx": "thenorman-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "info@twentythreegrand.com": {
+   "verdict": "ok",
+   "mx": "twentythreegrand-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "events@levainbakery.com": {
+   "verdict": "ok",
+   "mx": "cloud11.spamtitan.com",
+   "code": 250
+  },
+  "hello@tsumony.com": {
+   "verdict": "accepte_tout",
+   "mx": "aspmx.l.google.com",
+   "code": 250
+  },
+  "office@tokopaya.co.il": {
+   "verdict": "ok",
+   "mx": "tokopaya-co-il.mail.protection.outlook.com",
+   "code": 250
+  },
+  "info@westlightnyc.com": {
+   "verdict": "ok",
+   "mx": "ASPMX.L.GOOGLE.com",
+   "code": 250
+  },
+  "info@zabars.com": {
+   "verdict": "ok",
+   "mx": "zabars-com.mail.protection.outlook.com",
+   "code": 250
+  },
+  "info@whiskeybm.co.il": {
+   "verdict": "ok",
+   "mx": "ASPMX.L.GOOGLE.COM",
+   "code": 250
+  },
+  "info@wallstreetgrill.com": {
+   "verdict": "ok",
+   "mx": "smtp.google.com",
+   "code": 250
+  },
+  "info@getbhi.com": {
+   "verdict": "accepte_tout",
+   "mx": "mx1.hostinger.com",
+   "code": 250
+  },
+  "info@zincbar.com": {
+   "verdict": "accepte_tout",
+   "mx": "mx10.antispam.mailspamprotection.com",
+   "code": 250
+  },
+  "info@shanghai21nyc.com": {
+   "verdict": "mauvais",
+   "mx": "mail.shanghai21nyc.com",
+   "code": 550,
+   "raison": "550 No Such User Here"
+  },
+  "info@shalomjapannyc.com": {
+   "verdict": "ok",
+   "mx": "mail.shalomjapannyc.com",
+   "code": 250
+  }
+ }
+}
