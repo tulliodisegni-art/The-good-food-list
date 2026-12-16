@@ -128,11 +128,35 @@ function commonsPage(u) {
     return f ? `https://commons.wikimedia.org/wiki/File:${f}` : "https://commons.wikimedia.org/";
   } catch (e) { return "https://commons.wikimedia.org/"; }
 }
+// Accords donnés par écrit (mail ou Instagram) et notés dans data/consentements.json : valables pour tout le monde,
+// sans attendre la base Supabase. Le fichier est relu à chaque ouverture ; un nouvel accord fait réafficher les listes.
+let CONSENT = new Set(store.get("consentCache", []));
+function loadConsent() {
+  return fetch("data/consentements.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((c) => {
+    if (!c) return;
+    const ids = Object.keys(c).filter((k) => !k.startsWith("_")).sort();
+    if (ids.join() === [...CONSENT].sort().join()) return;
+    CONSENT = new Set(ids);
+    store.set("consentCache", ids);
+    if (S.base.length) { rebuild(); renderAll(); if (current && !$("#sheet").hidden) openSheet(current.id, true); }
+  }).catch(() => {});
+}
 const photoConsent = (id) => {
+  if (CONSENT.has(id)) return true;
   if (window.Social && window.Social.photoConsent) return window.Social.photoConsent(id);
   try { return JSON.parse(localStorage.getItem("gfl.photoConsent") || "[]").includes(id); } catch (e) { return false; }
 };
-const photoOk = (u, id) => { const k = photoKind(u); return k === "appli" || k === "membre" || k === "commons" || (k === "autre" && photoConsent(id)); };
+// L'accord d'un resto vaut pour les photos de SON site (ou de l'outil qui l'héberge), jamais pour celles d'autres
+// sites (Google Maps, TripAdvisor, guides…) : elles appartiennent à ceux qui les ont prises.
+const SITE_CDN = /(^|\.)(wixstatic\.com|squarespace-cdn\.com|squarespace\.com|prismic\.io|ctfassets\.net|cloudinary\.com|imgix\.net|website-files\.com|webflow\.com|shopify\.com|storyblok\.com|sanity\.io|wp\.com)$/i;
+const baseDomain = (h) => { const a = h.toLowerCase().replace(/^www\./, "").split("."); return a.slice(/^(co|com|org|net|gov|ac)$/.test(a[a.length - 2] || "") && (a[a.length - 1] || "").length === 2 ? -3 : -2).join("."); };
+function fromOwnSite(u, site) {
+  try {
+    const h = new URL(u).hostname;
+    return SITE_CDN.test(h) || (!!site && baseDomain(h) === baseDomain(new URL(site).hostname));
+  } catch (e) { return false; }
+}
+const photoOk = (u, id, site) => { const k = photoKind(u); return k === "appli" || k === "membre" || k === "commons" || (k === "autre" && photoConsent(id) && fromOwnSite(u, site)); };
 
 function rebuild() {
   // Une adresse publiée pour tous arrive dans la liste commune : sa copie locale s'efface.
@@ -158,7 +182,7 @@ function rebuild() {
     // Ces coches viennent de la note du propriétaire : elles ne comptent que sur son téléphone.
     if (p.tested === undefined) p.tested = TESTED.has(p.mark) && owner;
     if (TESTED.has(p.mark)) p.mark = "";
-    if (p.photo && !photoOk(p.photo, p.id)) delete p.photo; // S.places est une copie : la liste d'origine n'est pas touchée
+    if (p.photo && !photoOk(p.photo, p.id, p.website)) delete p.photo; // S.places est une copie : la liste d'origine n'est pas touchée
     const g = p.address && S.geo[p.address];
     if (!p.lat && g) { p.lat = g[0]; p.lng = g[1]; }
   }
@@ -499,7 +523,7 @@ function loadGallery() {
 }
 function photosOf(p) {
   const seen = new Set(), out = [];
-  for (const u of [p.photo, ...(window.Social && window.Social.extraPhotos ? window.Social.extraPhotos(p) : []), ...(GAL[p.id] || [])]) if (u && !seen.has(u) && photoOk(u, p.id)) { seen.add(u); out.push(u); }
+  for (const u of [p.photo, ...(window.Social && window.Social.extraPhotos ? window.Social.extraPhotos(p) : []), ...(GAL[p.id] || [])]) if (u && !seen.has(u) && photoOk(u, p.id, p.website)) { seen.add(u); out.push(u); }
   return out;
 }
 function heroHtml(p, plaque) {
@@ -1642,7 +1666,7 @@ async function freshBase() {
   } catch { return null; }
 }
 async function boot() {
-  loadGallery();
+  loadGallery(); loadConsent();
   const cached = store.get("baseCache", []);
   if (cached.length) {
     S.base = cached; mergeShared(store.get("sharedCache", []));

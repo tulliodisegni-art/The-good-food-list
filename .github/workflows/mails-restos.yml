@@ -1,0 +1,36 @@
+name: Mails des restos (à vérifier)
+# Cherche l'adresse mail publique de chaque resto sur son propre site.
+# Lancé en modifiant .github/mails/cibles.json sur une branche autre que main. Résultat : branche « mails-restos ».
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: [".github/mails/cibles.json", "scripts/mails_restos.mjs"]
+permissions:
+  contents: write
+jobs:
+  chercher:
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Navigateur
+        run: npm install --no-save --no-audit --no-fund --ignore-scripts playwright >/dev/null && npx playwright install --with-deps chromium >/dev/null
+      - name: Chercher
+        timeout-minutes: 170
+        run: node scripts/mails_restos.mjs
+      - name: Déposer sur la branche mails-restos
+        if: always()
+        run: |
+          RUN=$(jq -r '.essai // "1"' .github/mails/cibles.json)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/res && cp -r out "/tmp/res/essai-$RUN"
+          if git fetch origin mails-restos; then git checkout -qf -B mails-restos FETCH_HEAD; else git checkout -q --orphan mails-restos; git rm -rfq . ; fi
+          git clean -fdq
+          rm -rf "essai-$RUN" && cp -r "/tmp/res/essai-$RUN" "essai-$RUN"
+          git add -A "essai-$RUN"
+          git commit -qm "Mails des restos : essai $RUN" || true
+          git push origin HEAD:mails-restos

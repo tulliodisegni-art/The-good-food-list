@@ -1,0 +1,34 @@
+name: Vérifier les mails des restos
+# Vérifie les adresses (domaine + boîte) sans envoyer de mail. Lancé en modifiant .github/mails/verif.json
+# sur une branche autre que main. Résultat : branche « mails-restos », dossier verif-N.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths: [".github/mails/verif.json", "scripts/verif_mails.mjs"]
+permissions:
+  contents: write
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: Vérifier
+        timeout-minutes: 45
+        run: node scripts/verif_mails.mjs
+      - name: Déposer sur la branche mails-restos
+        if: always()
+        run: |
+          RUN=$(jq -r '.essai // "1"' .github/mails/verif.json)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p /tmp/res && cp -r out "/tmp/res/verif-$RUN"
+          if git fetch origin mails-restos; then git checkout -qf -B mails-restos FETCH_HEAD; else git checkout -q --orphan mails-restos; git rm -rfq . ; fi
+          git clean -fdq
+          rm -rf "verif-$RUN" && cp -r "/tmp/res/verif-$RUN" "verif-$RUN"
+          git add -A "verif-$RUN"
+          git commit -qm "Mails des restos : vérification $RUN" || true
+          git push origin HEAD:mails-restos

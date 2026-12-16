@@ -178,7 +178,8 @@
  "precieuses-0-resto-peppe-pizzeria-napoletana": {
   "cuisine": "Italien",
   "list": "paris",
-  "cat": "Italien"
+  "cat": "Italien",
+  "photo": ""
  },
  "precieuses-0-resto-andia": {
   "cuisine": "Latino"
@@ -505,7 +506,8 @@
   "list": "sorties"
  },
  "precieuses-0-activite-gate-vr": {
-  "list": "sorties"
+  "list": "sorties",
+  "photo": ""
  },
  "precieuses-0-activite-pixel-game": {
   "list": "sorties"
@@ -888,5 +890,15 @@
  },
  "u-mws3399rahus-2": {
   "valide": true
+ },
+ "paris-5-italien-pepe-pizza": {
+  "photo": ""
+ },
+ "paris-9-italien-peppe": {
+  "photo": "",
+  "website": "https://peppe.pizza/peppe-martyrs/"
+ },
+ "paris-20-italien-peppe-pizzeria": {
+  "photo": ""
  }
 }

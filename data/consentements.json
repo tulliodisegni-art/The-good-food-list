@@ -1,0 +1,8 @@
+{
+ "_lisezmoi": "Restos qui ont donné leur accord par écrit (mail ou Instagram) pour qu'on montre les photos de leur site. Clé = id de la fiche. L'appli lit ce fichier à chaque ouverture.",
+ "paris-2-libanais-noura": {"resto": "Noura", "le": "2026-12-16", "par": "Instagram @noura_france"},
+ "precieuses-0-activite-gate-vr": {"resto": "The Gate VR", "le": "2026-12-16", "par": "Instagram @thegatevr (a envoyé ses photos)"},
+ "paris-9-italien-peppe": {"resto": "Peppe", "le": "2026-12-16", "par": "Instagram @peppe.family (photos du site)"},
+ "paris-20-italien-peppe-pizzeria": {"resto": "Peppe", "le": "2026-12-16", "par": "Instagram @peppe.family (photos du site)"},
+ "precieuses-0-resto-peppe-pizzeria-napoletana": {"resto": "Peppe", "le": "2026-12-16", "par": "Instagram @peppe.family (photos du site)"}
+}
