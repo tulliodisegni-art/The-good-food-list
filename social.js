@@ -381,7 +381,7 @@
     const pend = SO.follows.filter((f) => f.follower === meId() && f.status === "pending");
     const followers = SO.follows.filter((f) => f.followee === meId() && f.status === "accepted");
     const block = (u) => (window.Moderation && u !== SO.ownerId ? window.Moderation.blockBtn(u, nameOf(u)) : "");
-    if (!Acc.user) return `<section class="block" data-social><p class="muted small">Connecte-toi pour retrouver tes amis.</p></section>`;
+    if (!Acc.user) return `<section class="block" data-social><p class="muted small">${Acc.guest ? "Avec un compte gratuit, tu suis tes amis et tu vois leurs adresses préférées." : "Connecte-toi pour retrouver tes amis."}</p>${Acc.guest ? `<div class="row-actions"><button class="btn primary" data-signin>Me connecter ou créer mon compte</button></div>` : ""}</section>`;
     return `<div data-social>
       ${req.length ? `<section class="block fr-req"><h3>${req.length === 1 ? "1 personne veut te suivre" : req.length + " personnes veulent te suivre"}</h3><ul class="social-list">${req.map((f) => `<li>${avatar(f.follower)}<span class="fr-name">${h(nameOf(f.follower))}</span><span class="fr-act"><button class="btn primary small" data-social-ok="${f.follower}" data-also="1">Accepter</button><button class="btn ghost small" data-social-no="${f.follower}">Refuser</button>${block(f.follower)}</span></li>`).join("")}</ul>
         <p class="muted small">En acceptant, tu le suis aussi en retour pour voir ses adresses.</p></section>` : ""}
@@ -445,7 +445,7 @@
   /* Dans Réglages : juste un raccourci vers le panneau. */
   function settingsHtml() {
     const n = requests().length;
-    return `<section class="block" data-social-short><h3>Mes amis</h3><p class="muted small">${SO.me ? `Ton pseudo : <b>@${h(SO.me.handle)}</b> · ${accepted().length} suivi${accepted().length > 1 ? "s" : ""}` : "Choisis un pseudo pour que tes amis te retrouvent."}</p>
+    return `<section class="block" data-social-short><h3>Mes amis</h3><p class="muted small">${SO.me ? `Ton pseudo : <b>@${h(SO.me.handle)}</b> · ${accepted().length} suivi${accepted().length > 1 ? "s" : ""}` : Acc.user ? "Choisis un pseudo pour que tes amis te retrouvent." : "Avec un compte, tu suis tes amis et tu vois leurs adresses."}</p>
       <button class="btn" data-open-friends>${n ? `Voir les ${n} demande${n > 1 ? "s" : ""}` : "Ouvrir mes amis"}</button></section>`;
   }
   /* Bouton « Amis » en haut de l'écran, avec une pastille quand quelqu'un veut nous suivre. */

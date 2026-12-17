@@ -6,7 +6,9 @@
 (function () {
   const C = Object.assign({}, window.ACCT_CFG || {});
   // Appli des stores : comptes à part, dans le projet Supabase de Cozy Spots (pas ceux de Repz, Mijonote et Jobello).
-  if (window.GF_NATIVE && window.GF_STORE_ACCT) Object.assign(C, window.GF_STORE_ACCT, { shared: false });
+  // On peut y découvrir les adresses sans compte (règle 5.1.1 d'Apple) : le compte sert aux amis, à publier, et à tout
+  // retrouver sur ses autres appareils.
+  if (window.GF_NATIVE && window.GF_STORE_ACCT) Object.assign(C, window.GF_STORE_ACCT, { shared: false, guest: true });
   const AUTH_KEY = C.storageKey || "td.auth";
   if (!C.url || !C.key || !window.supabase) { window.Account = null; return; }
   const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, storageKey: AUTH_KEY, detectSessionInUrl: true } });
@@ -60,6 +62,7 @@
     return out;
   }
   const pending = () => Object.keys(LS.get(okey(), {}));
+  const guestKey = () => "acct." + C.app + ".sansCompte";
   const syncedKey = () => "acct." + C.app + "." + (user ? user.id : "x") + ".synced";
 
   /* ---------- fichiers (photos) ---------- */
@@ -91,16 +94,17 @@
 .ac-card .err{min-height:1.2em;font-size:.88rem;text-align:center;color:#C8352B} .ac-card .err.ok{color:#1E9C80}`;
   const st = document.createElement("style"); st.textContent = css; (document.head || document.documentElement).appendChild(st);
 
-  function login() {
+  function login(later) {
     return new Promise((res) => {
       const d = document.createElement("div"); d.className = "ac-ov";
       d.innerHTML = `<div class="ac-card">${C.logo ? `<img src="${esc(C.logo)}" alt="">` : ""}<h1>${esc(C.name)}</h1>
-        <p>Connecte-toi pour retrouver tes données sur tous tes appareils.${C.shared === false ? "" : " Le même compte marche pour toutes les applis."}</p>
+        <p>${C.guest ? "Avec un compte gratuit, tu suis tes amis, tu publies tes adresses et tu retrouves tout sur tes autres appareils." : "Connecte-toi pour retrouver tes données sur tous tes appareils."}${C.shared === false ? "" : " Le même compte marche pour toutes les applis."}</p>
         <div id="ac-soc" style="display:grid;gap:8px"></div>
         <label>E-mail<input id="ac-mail" type="email" autocomplete="username" inputmode="email" autocapitalize="off"></label>
         <label>Mot de passe<span class="ac-pw"><input id="ac-pass" type="password" autocomplete="current-password"><button type="button" class="ac-eye" id="ac-eye" aria-pressed="false" aria-controls="ac-pass">Afficher</button></span></label>
         <div class="err" id="ac-err" role="alert"></div>
         <button id="ac-in">Se connecter</button><button class="ghost" id="ac-up">Créer mon compte</button><button class="link" id="ac-fg">Mot de passe oublié</button>
+        ${C.guest ? `<button class="link" id="ac-skip">${later ? "Plus tard" : "Découvrir sans compte"}</button>` : ""}
         <p class="legal">En créant un compte, tu acceptes les <a href="${esc(C.link)}cgu.html" target="_blank" rel="noopener">conditions d'utilisation</a> (aucun contenu choquant ou haineux n'est toléré) et la <a href="${esc(C.link)}confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</p></div>`;
       document.body.appendChild(d); try { window.mesure && mesure("ecran_connexion"); } catch (e) {} 
       const $ = (s) => d.querySelector(s), err = $("#ac-err");
@@ -131,6 +135,7 @@
         d.remove(); res(r.data.user);
       };
       $("#ac-in").onclick = () => go(false); $("#ac-up").onclick = () => go(true);
+      if ($("#ac-skip")) $("#ac-skip").onclick = () => { LS.set(guestKey(), true); try { window.mesure && mesure("sans_compte"); } catch (e) {} d.remove(); res(null); };
       $("#ac-pass").onkeydown = (e) => { if (e.key === "Enter") go(false); };
       $("#ac-eye").onclick = () => { const p = $("#ac-pass"), show = p.type === "password"; p.type = show ? "text" : "password"; $("#ac-eye").textContent = show ? "Masquer" : "Afficher"; $("#ac-eye").setAttribute("aria-pressed", String(show)); p.focus(); };
       $("#ac-fg").onclick = async () => {
@@ -149,9 +154,18 @@
   async function start() {
     const { data } = await sb.auth.getSession();
     user = data.session?.user || null;
-    if (!user) user = await login();
+    // sans compte (appli des stores) : on ne redemande pas à chaque ouverture, le bouton reste dans Réglages et Mes amis
+    if (!user && !(C.guest && LS.get(guestKey(), false))) user = await login();
     readyRes(user);
   }
+  // Se connecter plus tard, depuis l'appli : on recharge pour tout reprendre avec le compte (coches et notes du téléphone comprises).
+  async function signIn() {
+    if (user) return user;
+    const u = await login(true);
+    if (u) { LS.set(guestKey(), undefined); location.reload(); }
+    return u;
+  }
+  if (C.guest) document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-signin]"); if (b) { e.preventDefault(); signIn(); } });
   async function signOut(clearLocal) { try { await sb.auth.signOut(); } catch (e) {} if (clearLocal) await clearLocal(); location.reload(); }
 
   /* ---------- suppression du compte (exigée par Apple et Google) ----------
@@ -188,8 +202,8 @@
   }
 
   window.Account = {
-    shared: C.shared !== false,
-    ready, push, flush, pullAll, pending, putBlob, getBlob, delBlob, listBlobs, signOut, deleteAccount, sb,
+    shared: C.shared !== false, guest: !!C.guest,
+    ready, push, flush, pullAll, pending, putBlob, getBlob, delBlob, listBlobs, signIn, signOut, deleteAccount, sb,
     get user() { return user; },
     isFirstSync: () => !LS.get(syncedKey(), false), markSynced: () => LS.set(syncedKey(), true),
   };
