@@ -174,6 +174,9 @@ function rebuild() {
     store.set("custom", custom); store.set("edits", edits);
   }
   S.places = [...S.base, ...custom].map((p) => ({ ...p, ...(edits[p.id] || {}) }));
+  // Villes en pause (voir GF_PAUSE dans home.js) : leurs adresses restent dans data/places.json mais ne s'affichent nulle part.
+  // Les adresses qu'on a ajoutées soi-même restent visibles.
+  if (typeof gfPaused === "function") { const mine = new Set(custom.map((p) => p.id)); S.places = S.places.filter((p) => mine.has(p.id) || !gfPaused(p)); }
   S.removed = S.places.filter((p) => p.removed);
   S.places = S.places.filter((p) => !p.removed);
   const owner = !!(window.Gate && window.Gate.isOwner()) || (typeof isOwner === "function" && isOwner());
@@ -416,8 +419,6 @@ function renderPrec() {
 // Autres villes : un onglet par ville, New York et Tel-Aviv pour commencer.
 const CITIES = [
   { name: "New York", sub: "États-Unis", color: "var(--c-jp)" },
-  { name: "Tel-Aviv", sub: "Israël", color: "var(--c-cafe)" },
-  { name: "Jérusalem", sub: "Israël", color: "var(--c-it)" },
   { name: "Autour de Paris", sub: "Île-de-France", color: "var(--c-fr)" },
 ];
 // Même rangement que l'accueil : les villes voisines vont avec Tel-Aviv et Jérusalem.

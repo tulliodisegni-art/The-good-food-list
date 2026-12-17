@@ -99,15 +99,122 @@ navigator.permissions?.query({ name: "geolocation" }).then((st) => {
 }).catch(() => {});
 
 // ---------- Partager ----------
-async function sharePlace(p) {
-  const url = p.lat ? `https://maps.apple.com/?q=${enc(p.name)}&ll=${p.lat},${p.lng}` : `https://maps.apple.com/?q=${enc(`${p.name}, ${p.address || p.city || "Paris"}`)}`;
-  const text = [p.name, p.cat, p.address].filter(Boolean).join(" · ");
-  try {
-    window.mesure && mesure("adresse_partagee");
-    if (navigator.share) await navigator.share({ title: p.name, text, url });
-    else { await navigator.clipboard.writeText(`${text}\n${url}`); toast("Lien copié"); }
-  } catch { /* partage annulé */ }
+// Partager une adresse : une belle carte (image) avec la photo, le nom, le quartier et le résumé, plus un lien
+// qui présente l'adresse et l'appli (rejoindre.html?lieu=…). On montre la carte d'abord : le partage part au toucher
+// (Safari n'accepte un partage que juste après un geste).
+const SITE_URL = "https://tulliodisegni-art.github.io/The-good-food-list/";
+const placeLink = (p) => `${SITE_URL}rejoindre.html?lieu=${enc(p.id)}`;
+const placeWhere = (p) => (p.list !== "villes" && p.arr ? `Paris ${p.arr === 1 ? "1er" : p.arr + "e"}` : p.city || (typeof gfCityOf === "function" && gfCityOf(p) === "ny" ? "New York" : "Paris"));
+function shareText(p) {
+  return `${p.name} · ${[p.cuisine || p.cat, placeWhere(p)].filter(Boolean).join(" · ")}${p.address ? "\n" + p.address : ""}\nTrouvé sur Cozy Spots : ${placeLink(p)}`;
 }
+function cardImg(src) {
+  return new Promise((ok) => {
+    if (!src) return ok(null);
+    const im = new Image(); im.crossOrigin = "anonymous"; im.decoding = "async";
+    const t = setTimeout(() => ok(null), 5000);
+    im.onload = () => { clearTimeout(t); ok(im); }; im.onerror = () => { clearTimeout(t); ok(null); };
+    im.src = src;
+  });
+}
+function cardLines(ctx, text, maxW, maxLines) {
+  const words = String(text || "").split(/\s+/).filter(Boolean), lines = [];
+  let cur = "";
+  for (const w of words) {
+    const t = cur ? cur + " " + w : w;
+    if (ctx.measureText(t).width <= maxW) { cur = t; continue; }
+    if (cur) lines.push(cur); cur = w;
+    if (lines.length === maxLines) break;
+  }
+  if (lines.length < maxLines && cur) lines.push(cur);
+  if (lines.length === maxLines && words.join(" ").length > lines.join(" ").length) {
+    let l = lines[maxLines - 1]; while (l && ctx.measureText(l + "…").width > maxW) l = l.replace(/\s*\S+$/, "");
+    lines[maxLines - 1] = l + "…";
+  }
+  return lines;
+}
+async function placeCard(p) {
+  const W = 1080, H = 1350, PH = 700, M = 72;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const ctx = cv.getContext("2d");
+  try { await Promise.all([document.fonts.load('400 80px "Gloock"'), document.fonts.load('600 34px "Manrope"'), document.fonts.load('800 26px "Manrope"')]); } catch (e) {}
+  const [photo, logo] = await Promise.all([cardImg(p.photo), cardImg("icons/icon-192.png")]);
+  const accent = "#1d3b78";
+  ctx.fillStyle = "#f6f2ea"; ctx.fillRect(0, 0, W, H);
+  // Photo (ou grand monogramme sur fond de couleur)
+  if (photo) {
+    const r = Math.max(W / photo.width, PH / photo.height), w = photo.width * r, h = photo.height * r;
+    ctx.drawImage(photo, (W - w) / 2, (PH - h) / 2, w, h);
+  } else {
+    ctx.fillStyle = accent; ctx.fillRect(0, 0, W, PH);
+    ctx.fillStyle = "rgba(255,255,255,.16)"; ctx.font = '400 520px "Gloock", Georgia, serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText((p.name || "?")[0].toUpperCase(), W / 2, PH / 2 + 30); ctx.textAlign = "left";
+  }
+  // Étiquette du quartier, comme une plaque de rue
+  const where = placeWhere(p);
+  ctx.font = '800 30px "Manrope", system-ui, sans-serif'; ctx.textBaseline = "middle";
+  const tw = ctx.measureText(where).width;
+  ctx.fillStyle = accent; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(M, PH - 36, tw + 48, 72, 14) : ctx.rect(M, PH - 36, tw + 48, 72); ctx.fill();
+  ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(M + 6, PH - 30, tw + 36, 60, 10) : ctx.rect(M + 6, PH - 30, tw + 36, 60); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.fillText(where, M + 24, PH + 1);
+  // Nom, type, résumé
+  let y = PH + 110;
+  ctx.textBaseline = "alphabetic"; ctx.fillStyle = "#14182a"; ctx.font = '400 84px "Gloock", Georgia, serif';
+  for (const l of cardLines(ctx, p.name, W - 2 * M, 2)) { ctx.fillText(l, M, y); y += 92; }
+  const sub = [p.cuisine || p.cat, p.price ? "€".repeat(p.price) : "", p.address ? String(p.address).replace(/,?\s*\d{5}\s*Paris$/i, "") : ""].filter(Boolean).join("  ·  ");
+  ctx.fillStyle = accent; ctx.font = '700 32px "Manrope", system-ui, sans-serif';
+  ctx.fillText(cardLines(ctx, sub, W - 2 * M, 1)[0] || "", M, y - 20); y += 46;
+  ctx.fillStyle = "#3b4053"; ctx.font = '500 34px "Manrope", system-ui, sans-serif';
+  for (const l of cardLines(ctx, p.summary || "", W - 2 * M, Math.max(1, Math.floor((H - 150 - y) / 48)))) { ctx.fillText(l, M, y); y += 48; }
+  // Pied : logo et nom de l'appli
+  ctx.fillStyle = "#e6dfd2"; ctx.fillRect(M, H - 130, W - 2 * M, 2);
+  if (logo) ctx.drawImage(logo, M, H - 102, 64, 64);
+  ctx.fillStyle = "#14182a"; ctx.font = '400 40px "Gloock", Georgia, serif'; ctx.fillText("Cozy Spots", M + (logo ? 84 : 0), H - 56);
+  ctx.fillStyle = "#7a7f90"; ctx.font = '600 26px "Manrope", system-ui, sans-serif'; ctx.textAlign = "right";
+  ctx.fillText("Les bonnes adresses, choisies une à une", W - M, H - 58); ctx.textAlign = "left";
+  return new Promise((ok) => cv.toBlob((b) => ok(b), "image/jpeg", 0.9));
+}
+let SHARE_CARD = null;
+async function sharePlace(p) {
+  window.mesure && mesure("adresse_partagee");
+  openPanel(`<h2 class="panel-title">Partager ${esc(p.name)}</h2><p class="panel-sub">Une jolie carte à envoyer, avec le lien de l'adresse.</p>
+    <div class="share-card" id="shareCard"><span class="spin">Je prépare la carte…</span></div>
+    <div class="share-acts"><button class="btn primary" data-share-card disabled>Envoyer la carte</button><button class="btn" data-share-link>Envoyer juste le lien</button></div>`, "share-panel");
+  SHARE_CARD = { p, blob: null };
+  let blob = null;
+  try { blob = await placeCard(p); } catch (e) { blob = null; }
+  if (!SHARE_CARD || SHARE_CARD.p !== p) return;
+  SHARE_CARD.blob = blob;
+  const box = $("#shareCard"), btn = document.querySelector("[data-share-card]");
+  if (!box) return;
+  if (!blob) { box.innerHTML = `<p class="none">La carte n'a pas pu être préparée. Tu peux envoyer le lien.</p>`; return; }
+  box.innerHTML = `<img alt="Carte de ${esc(p.name)}" src="${URL.createObjectURL(blob)}">`;
+  if (btn) btn.disabled = false;
+}
+async function shareLinkOnly(p) {
+  const text = shareText(p);
+  try {
+    if (navigator.share) await navigator.share({ title: p.name, text });
+    else { await navigator.clipboard.writeText(text); toast("Lien copié"); }
+  } catch (e) { /* partage annulé */ }
+}
+async function shareCardNow() {
+  const c = SHARE_CARD; if (!c || !c.blob) return;
+  const p = c.p, text = shareText(p), name = (norm(p.name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "adresse") + ".jpg";
+  try {
+    if (window.GFShareFile) { await window.GFShareFile(c.blob, name, p.name, text); return; } // appli iPhone / Android
+    const file = new File([c.blob], name, { type: "image/jpeg" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: p.name, text }); return; }
+    // Ordinateur : on télécharge la carte et on copie le texte.
+    const a = document.createElement("a"); a.href = URL.createObjectURL(c.blob); a.download = name; a.click();
+    try { await navigator.clipboard.writeText(text); toast("Carte enregistrée, lien copié"); } catch (e) { toast("Carte enregistrée"); }
+  } catch (e) { if (!e || e.name !== "AbortError") shareLinkOnly(p); }
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest) return;
+  if (e.target.closest("[data-share-card]")) { shareCardNow(); return; }
+  if (e.target.closest("[data-share-link]") && SHARE_CARD) shareLinkOnly(SHARE_CARD.p);
+});
 
 // ---------- Petites cartes ----------
 function cardHtml(p, sub) {

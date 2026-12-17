@@ -7,6 +7,10 @@ const GF_CITIES = [
   { id: "tlv", name: "Tel-Aviv", kick: "Ce soir à Tel-Aviv", zoneTitle: "Par quartier" },
   { id: "jer", name: "Jérusalem", kick: "Ce soir à Jérusalem", zoneTitle: "Par quartier" },
 ];
+// Villes en pause pour le lancement (choix de Tullio, 17/12/2026) : Tel-Aviv et Jérusalem (et leurs villes voisines)
+// ne s'affichent pas. Leurs adresses restent dans data/places.json : pour les remettre, vider cette liste.
+const GF_PAUSE = new Set(["tlv", "jer"]);
+const gfPaused = (p) => GF_PAUSE.has(gfCityOf(p));
 const GF_CREDIT = { paris: "Photo NonOmnisMoriar, CC BY-SA 3.0", ny: "Photo King of Hearts, CC BY-SA 4.0", tlv: "Photo Shaulinb, CC BY-SA 3.0", jer: "Photo Radosław Botev, CC BY 3.0", nuit: "Photo Pierre Blaché, CC0" };
 const GF_PAL = ["#1d3b78", "#2c7a4b", "#c23b3b", "#d0782a", "#7a4ea3", "#0f7c8a", "#a86a1f", "#b03a6f"];
 const GF_OUT = { "Resto festif": "Restos festifs", "Soirée": "Soirées", "Rooftop": "Rooftops", "Boire un verre": "Bars", "Stand-up": "Stand-up", "Activité": "Activités", "Salon de thé": "Salons de thé", "Café": "Cafés", "À tester": "À tester" };
@@ -50,7 +54,7 @@ function gfCityOf(p) {
 // Les quatre villes de base, puis les autres villes où il y a au moins une adresse.
 function gfCities() {
   const extra = [...new Set(S.places.map(gfCityOf).filter((id) => id.startsWith("v:")))].sort((a, b) => a.localeCompare(b, "fr"));
-  return [...GF_CITIES, ...extra.map((id) => ({ id, name: id.slice(2), kick: `À ${id.slice(2)}`, zoneTitle: "Par quartier", other: true }))];
+  return [...GF_CITIES.filter((c) => !GF_PAUSE.has(c.id)), ...extra.map((id) => ({ id, name: id.slice(2), kick: `À ${id.slice(2)}`, zoneTitle: "Par quartier", other: true }))];
 }
 // Villes masquées (celles où on ne compte pas aller) : elles disparaissent de l'accueil et de la recherche,
 // sans rien effacer. On les réaffiche quand on veut depuis « Villes ».
@@ -223,6 +227,60 @@ function gfOpenNear() {
   locateMe(true).then(go).catch(() => {});
 }
 
+/* ---------- Choisir vite : filtres rapides (combinables) ----------
+   Avec plus de 600 adresses rien qu'à Paris, on aide à trancher en un geste : ouvert maintenant, ce soir, près de moi,
+   en amoureux, pas cher, en terrasse. Plusieurs filtres s'additionnent (ex. « Ce soir » + « Pas cher »). */
+// Heure de « ce soir » : 20h, ou dans un quart d'heure s'il est déjà plus tard.
+const gfTonight = () => { const d = new Date(), t = new Date(d); t.setHours(20, 0, 0, 0); return d > t ? new Date(d.getTime() + 15 * 60000) : t; };
+const gfTxt = (p) => norm(`${p.summary || ""} ${p.name} ${p.note || ""} ${p.comment || ""}`);
+const GF_QUICK = [
+  { id: "open", label: "Ouvert maintenant", hours: 1, test: (p) => openState(p)?.open },
+  { id: "soir", label: "Ce soir", hours: 1, test: (p) => !/Petit-déjeuner|Brunch|Café|Pâtisserie|Glacier|Salon de thé|Activité/.test(`${p.cat} ${p.cuisine || ""}`) && openState(p, gfTonight())?.open },
+  { id: "near", label: "Près de moi" },
+  { id: "love", label: "En amoureux", test: (p) => !/Burger|Street|Sandwich|Deli|Fast|Stand-up|Activité/.test(`${p.cat} ${p.cuisine || ""}`)
+    && /romanti|intimi|intime|amoureu|tete a tete|en couple|en amoureux|bougie|tamise|feutre|lumiere douce|date\b/.test(gfTxt(p)) },
+  { id: "cheap", label: "Pas cher", test: (p) => p.price === 1 },
+  { id: "out", label: "En terrasse", test: (p) => /Rooftop/.test(p.cat) || /terrasse|rooftop|jardin|peniche|en plein air|bord de l.eau|patio/.test(gfTxt(p)) },
+];
+// Toutes les adresses de la ville (restos, Précieuses, sorties), sans doublon d'une liste à l'autre.
+function gfQuickPool() {
+  const seen = new Set();
+  return S.places.filter((p) => gfCityOf(p) === GF.city && gfVisible(p) && !p.closed && p.list !== "pending").filter((p) => {
+    const k = norm(p.name).replace(/[^a-z0-9]/g, "") + "|" + (p.arr || "");
+    if (seen.has(k)) return false; seen.add(k); return true;
+  });
+}
+function gfQuickRes(on) {
+  const F = GF_QUICK.filter((f) => on.includes(f.id) && f.test);
+  let R = gfQuickPool().filter((p) => F.every((f) => f.test(p))).map((p) => ({ p, m: S.me ? distM(S.me, p) : null }));
+  if (on.includes("near")) R = R.filter((x) => x.m != null && x.m < 2000);
+  // Plus proches d'abord si on connaît la position, sinon les adresses avec photo et déjà testées d'abord.
+  R.sort((a, b) => (a.m != null && b.m != null ? a.m - b.m : 0) || (gfGoodPhoto(b.p.photo) - gfGoodPhoto(a.p.photo)) || (!!b.p.tested - !!a.p.tested));
+  return R;
+}
+const gfQuickBar = (on = []) => `<div class="qf" role="group" aria-label="Choisir vite">${GF_QUICK.map((f) =>
+  `<button class="${on.includes(f.id) ? "on" : ""}" data-gf-quick="${f.id}" aria-pressed="${on.includes(f.id)}">${esc(f.label)}</button>`).join("")}</div>`;
+function gfQuickSec() {
+  const n = gfQuickPool().length;
+  return `<section class="sec qsec"><div class="sec-h"><h2>Choisir vite</h2><span>${n > 100 ? `Plus de ${Math.floor(n / 100) * 100} adresses${GF.city === "paris" ? " rien qu'à Paris" : ""}` : gfCount(n)}</span></div>${gfQuickBar()}</section>`;
+}
+function gfQuickBody(L, head) {
+  const on = L.quick, R = gfQuickRes(on);
+  const needPos = on.includes("near") && !S.me;
+  const hrs = on.some((id) => GF_QUICK.find((f) => f.id === id)?.hours);
+  const known = hrs ? gfQuickPool().filter(hasOh).length : 0;
+  const title = on.length ? GF_QUICK.filter((f) => on.includes(f.id)).map((f) => f.label).join(" · ") : "Choisir vite";
+  const note = [
+    on.length ? `<b>${gfCount(R.length)}</b>` : "Choisis un ou plusieurs filtres.",
+    hrs ? `d'après les horaires connus (${known} adresses)` : "",
+    on.includes("soir") ? `ouvertes à ${ohFmt(gfTonight().getHours() * 60 + gfTonight().getMinutes())}` : "",
+  ].filter(Boolean).join(" · ");
+  const list = needPos ? `<p class="none">Pour voir ce qui est près de toi, autorise la position.</p><button class="btn" data-gf-quick-pos>Me localiser</button>`
+    : on.length && !R.length ? `<p class="none">Rien avec tous ces filtres. Retire-en un pour voir plus d'adresses.</p>`
+    : `<div class="cards">${R.slice(0, 60).map((x) => gfCard(x.p, null, x.m)).join("")}</div>${R.length > 60 ? `<p class="none">Et ${R.length - 60} autres : ajoute un filtre pour affiner.</p>` : ""}`;
+  return head(esc(title), `${gfQuickBar(on)}<p class="qnote">${note}</p>`) + list;
+}
+
 function gfHomeBody() {
   const c = gfCity(), P = gfPool();
   const { Z, ks } = gfZkeys(P);
@@ -234,6 +292,7 @@ function gfHomeBody() {
   const moms = GF_MOMENTS.map((n) => [n, P.filter((p) => gfMoment(p) === n).length]).filter((x) => x[1]);
   const INS = gfInst().sort((a, b) => (gfGoodPhoto(b.photo) ? 1 : 0) - (gfGoodPhoto(a.photo) ? 1 : 0));
   return `<div style="height:34px"></div>
+  ${GF.prec ? "" : gfQuickSec()}
   ${gfNearSec()}
   ${!GF.prec && window.Social && window.Social.homeHtml ? window.Social.homeHtml() : ""}
   <section class="sec"><div class="sec-h"><h2>${esc(c.zoneTitle)}</h2>${GF.city === "paris" && !GF.prec ? `<button class="all" data-note-open>Tout voir ›</button>` : `<span>${gfCount(P.length)}</span>`}</div>
@@ -259,6 +318,7 @@ function gfListBody() {
   const L = GF.list, P = L.all ? S.places : gfPool();
   const head = (t, extra = "") => `<div style="height:30px"></div><div class="list-h"><button class="back" data-gf-back aria-label="Retour">‹</button><h2>${t}</h2></div>${extra}`;
   if (L.coll || L.sharedColl) return collBody(L, head);
+  if (L.quick) return gfQuickBody(L, head);
   if (L.allcats) {
     const cats = Object.entries(P.reduce((a, p) => { const k = gfCuis(p); if (k) a[k] = (a[k] || 0) + 1; return a; }, {})).sort((a, b) => gfCord(a[0]) - gfCord(b[0]));
     return head("Toutes les cuisines") + `<div class="grid2">${cats.map(([n, v], i) => `<button class="tile" data-gf-cat="${esc(n)}" ${gfBg(gfPhoto(P.filter((p) => gfCuis(p) === n), i), i + 2, n)}><div class="t"><h3>${esc(n)}</h3><p>${v}</p></div></button>`).join("")}</div>`;
@@ -380,6 +440,16 @@ document.addEventListener("click", (e) => {
   if ((b = t.closest("[data-gf-wcity]")) && GF.list?.who) { gfOpen({ ...GF.list, wcity: b.dataset.gfWcity, wcat: "" }, true); return; }
   if ((b = t.closest("[data-gf-wcat]")) && GF.list?.who) { gfOpen({ ...GF.list, wcat: b.dataset.gfWcat }, true); return; }
   if (t.closest("[data-gf-wmap]") && GF.list?.who && window.Social) { window.Social.showOnMap(GF.list.who, GF.list.wcity, GF.list.wcat); return; }
+  if ((b = t.closest("[data-gf-quick]"))) {
+    const id = b.dataset.gfQuick, cur = GF.list?.quick || [];
+    const on = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
+    window.mesure && mesure("filtre_rapide", { filtre: id });
+    const go = () => gfOpen({ quick: on }, !!GF.list?.quick);
+    // « Près de moi » : on demande la position seulement à ce moment-là.
+    if (id === "near" && on.includes("near") && !(S.me && Date.now() - S.me.t < 2 * 60000)) { toast("Je te localise…"); locateMe(true).then(go).catch(go); return; }
+    go(); return;
+  }
+  if (t.closest("[data-gf-quick-pos]")) { locateMe(true).then(() => gfOpen(GF.list, true)).catch(() => toast("Position refusée : active-la dans les réglages du téléphone")); return; }
   if (t.closest("[data-gf-near]")) { gfOpenNear(); return; }
   if (t.closest("[data-gf-open]")) { GF.openOnly = !GF.openOnly; gfOpen(GF.list, true); return; }
   if (t.closest("[data-gf-inst]")) { gfOpen({ inst: 1 }); return; }

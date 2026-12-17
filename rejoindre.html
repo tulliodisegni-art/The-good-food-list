@@ -21,12 +21,19 @@
   .stores a { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
   .bientot { display: inline-block; margin-top: 8px; padding: 6px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); font-size: .92rem; }
   .pseudo { font-weight: 700; color: var(--accent); }
+  .lieu { border-radius: 18px; overflow: hidden; background: #fff; border: 1px solid var(--line); margin: 0 0 18px; box-shadow: 0 8px 24px rgba(20, 24, 42, .08); }
+  .lieu .ph { height: 200px; background: #1d3b78 center/cover; }
+  .lieu .tx { padding: 14px 16px 16px; }
+  .lieu .k { font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #1d3b78; }
+  .lieu h2 { margin: 4px 0 6px; }
+  .lieu p { margin: 0; }
 </style>
 </head>
 <body>
 <main>
 <div class="hero"><img src="icons/icon-192.png" alt=""><div><h1 id="titre">Rejoins Cozy Spots</h1><p class="muted" style="margin:4px 0 0">Gratuit, sans publicité, sur iPhone et Android.</p></div></div>
-<p>Plus de 1 200 restos, cafés et bars choisis un par un, à Paris et ailleurs, triés par quartier et par envie. Tu gardes tes envies, tu notes ce que tu as testé, et tu découvres les adresses préférées de tes amis.</p>
+<div class="lieu" id="lieu" hidden></div>
+<p>Des restos, cafés et bars choisis un par un et triés par quartier et par envie : déjà plus de 600 rien qu'à Paris, et la liste grandit à New York et ailleurs. Tu gardes tes envies, tu notes ce que tu as testé, et tu découvres les adresses préférées de tes amis.</p>
 
 <div class="card">
   <ol>
@@ -62,6 +69,24 @@
     $("titre").textContent = "@" + qui + " t'invite sur Cozy Spots";
     document.title = "@" + qui + " t'invite sur Cozy Spots";
   }
+  // Adresse partagée depuis l'appli (?lieu=identifiant) : on la présente en haut de la page.
+  const lieu = new URLSearchParams(location.search).get("lieu");
+  if (lieu) fetch("data/places.json").then((r) => r.json()).then((L) => {
+    const p = L.find((x) => x.id === lieu);
+    if (!p) return;
+    const box = $("lieu"), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+    const ph = el("div", "ph");
+    const libre = /^https:\/\/upload\.wikimedia\.org\//.test(p.photo || ""); // seules les photos libres de droits
+    if (libre) ph.style.backgroundImage = "url(\"" + p.photo + "\")";
+    const tx = el("div", "tx");
+    const where = p.list !== "villes" && p.arr ? "Paris " + (p.arr === 1 ? "1er" : p.arr + "e") : p.city || "";
+    tx.append(el("div", "k", [p.cuisine || p.cat, where].filter(Boolean).join(" · ")), el("h2", "", p.name), el("p", "muted", p.address || ""));
+    if (p.summary) tx.append(el("p", "", p.summary));
+    if (libre) box.append(ph);
+    box.append(tx); box.hidden = false;
+    $("titre").textContent = qui ? $("titre").textContent : "Une adresse pour toi";
+    document.title = p.name + " · Cozy Spots";
+  }).catch(() => {});
 })();
 </script>
 </body>
