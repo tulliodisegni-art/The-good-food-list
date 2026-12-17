@@ -12,12 +12,21 @@ rmSync(out, { recursive: true, force: true });
 mkdirSync(out);
 
 // Fichiers à la racine : la page, les scripts et les styles de l'appli.
-const skip = new Set(["sw.js", "package.json", "package-lock.json", "capacitor.config.json"]);
+// Pas d'écran d'invitation (gate.js) : l'appli des stores est ouverte à tous, avec un compte (décision du 17/12/2026).
+// Le site, lui, reste sur invitation.
+const skip = new Set(["sw.js", "gate.js", "package.json", "package-lock.json", "capacitor.config.json"]);
 for (const f of readdirSync(root)) {
   if (skip.has(f)) continue;
   if (/\.(html|js|css|webmanifest)$/.test(f)) cpSync(join(root, f), join(out, f));
 }
 for (const d of ["icons", "images", "vendor"]) cpSync(join(root, d), join(out, d), { recursive: true });
+
+{
+  const page = join(out, "index.html"), gate = '<script src="gate.js"></script>';
+  const html = readFileSync(page, "utf8");
+  if (!html.includes(gate)) throw new Error("index.html : écran d'invitation (gate.js) introuvable");
+  writeFileSync(page, html.replace(gate, ""));
+}
 
 // La liste livrée avec l'appli (secours hors connexion ; l'appli prend la version à jour sur le site).
 mkdirSync(join(out, "data"));
