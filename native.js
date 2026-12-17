@@ -46,6 +46,18 @@
       .catch((e) => { const err = new Error(String((e && e.message) || e)); if (/cancel/i.test(err.message)) err.name = "AbortError"; throw err; });
   }
 
+  // Partager une image (la carte d'une adresse) : on l'écrit dans le cache de l'appli, puis on la partage.
+  const Files = plugin("Filesystem");
+  if (Share && Files) {
+    window.GFShareFile = async (blob, name, title, text) => {
+      const data = await new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = ko; r.readAsDataURL(blob); });
+      const w = await Files.writeFile({ path: name, data, directory: "CACHE" });
+      try {
+        await Share.share({ title, text, files: [w.uri], dialogTitle: "Partager" });
+      } catch (e) { const err = new Error(String((e && e.message) || e)); if (/cancel/i.test(err.message)) err.name = "AbortError"; throw err; }
+    };
+  }
+
   /* ---------- bouton retour d'Android : ferme d'abord la fiche ou le panneau ouvert ---------- */
   const App = plugin("App");
   if (App && platform === "android") {

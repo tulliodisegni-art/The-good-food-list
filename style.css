@@ -1012,3 +1012,11 @@ html.note-open, html.note-open body { overflow: hidden; }
 .gf .who-map .ico { width: 18px; height: 18px; }
 /* Fiche : le texte de présentation a son titre, pour ne pas le confondre avec les avis */
 .block.lieu .summary, .block.lieu .note { margin: 6px 0 0; }
+
+/* Partager une adresse : aperçu de la carte */
+.share-card { margin: 6px 0 14px; border-radius: 18px; overflow: hidden; background: var(--surface-2); aspect-ratio: 4 / 5; display: grid; place-items: center; box-shadow: 0 8px 24px rgba(20, 24, 42, .12); }
+.share-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.share-card .spin { color: var(--muted); font-weight: 600; }
+.share-acts { display: grid; gap: 10px; }
+.share-acts .btn { justify-content: center; }
+.share-acts .btn[disabled] { opacity: .5; }

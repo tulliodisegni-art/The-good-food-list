@@ -1,7 +1,7 @@
 {
   "name": "Cozy Spots",
   "short_name": "Cozy Spots",
-  "description": "Mes adresses à Paris, classées par arrondissement et par type.",
+  "description": "Les bonnes adresses, triées par quartier et par envie : déjà plus de 600 rien qu'à Paris, et la liste grandit ailleurs.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
