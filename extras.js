@@ -413,6 +413,14 @@ function openSettings() {
   openPanel(`<h2 class="panel-title">Réglages</h2>
     <div class="stats">${stats.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("")}</div>
 
+    ${window.Account && window.Account.user ? `<section class="block"><h3>Mon compte</h3>
+      <p class="muted small">Connecté : <b>${esc(window.Account.user.email)}</b>. Tes adresses ajoutées, coches et notes sont sauvegardées et se retrouvent sur tes autres appareils.</p>
+      <div class="row-actions"><button class="btn primary" data-compte>Gérer mon compte</button><button class="btn" data-signout>Se déconnecter</button></div>
+      <p class="muted small">Mot de passe, adresse e-mail, changer de compte ou le supprimer : tout est dans « Gérer mon compte ».</p></section>`
+      : window.Account && window.Account.guest ? `<section class="block"><h3>Mon compte</h3>
+      <p class="muted small">Tu utilises Cozy Spots sans compte : tes coches, notes et envies restent sur ce téléphone. Avec un compte gratuit, tu suis tes amis, tu publies tes adresses et tu retrouves tout sur tes autres appareils.</p>
+      <div class="row-actions"><button class="btn primary" data-signin>Me connecter ou créer mon compte</button></div></section>` : ""}
+
     <section class="block"><h3>Apparence</h3>
       <div class="seg">${[["", "Auto"], ["light", "Clair"], ["dark", "Sombre"]].map(([k, l]) => `<button class="${theme === k ? "on" : ""}" data-theme-set="${k}">${l}</button>`).join("")}</div>
     </section>
@@ -427,12 +435,6 @@ function openSettings() {
       <button class="btn" data-home="locate">${S.me ? "Mettre à jour ma position" : "Activer ma position"}</button>
     </section>
 
-    ${window.Account && window.Account.user ? `<section class="block"><h3>Mon compte</h3>
-      <p class="muted small">Connecté : <b>${esc(window.Account.user.email)}</b>. Tes adresses ajoutées, coches et notes sont sauvegardées et se retrouvent sur tes autres appareils.</p>
-      <div class="row-actions"><button class="btn" data-signout>Se déconnecter</button><button class="btn danger" data-delete-account>Supprimer mon compte</button></div></section>`
-      : window.Account && window.Account.guest ? `<section class="block"><h3>Mon compte</h3>
-      <p class="muted small">Tu utilises Cozy Spots sans compte : tes coches, notes et envies restent sur ce téléphone. Avec un compte gratuit, tu suis tes amis, tu publies tes adresses et tu retrouves tout sur tes autres appareils.</p>
-      <div class="row-actions"><button class="btn primary" data-signin>Me connecter ou créer mon compte</button></div></section>` : ""}
     ${window.GFPush && window.GFPush.available && window.Account && window.Account.user ? `<section class="block" data-push-block><h3>Notifications</h3>
       <p class="muted small">Quand quelqu'un veut te suivre, accepte ta demande ou ajoute une adresse.</p>
       <div class="row-actions"><button class="btn" data-push-on>Activer les notifications</button><button class="btn ghost" data-push-test>M'envoyer un essai</button></div></section>` : ""}
@@ -493,6 +495,19 @@ async function deleteAccount() {
   } catch (e) { toast(e.message || "Suppression impossible, réessaie avec du réseau"); }
 }
 
+// Déconnexion : on efface de ce téléphone les notes du compte (elles restent en ligne), puis l'écran de connexion revient.
+function gfSignOut() {
+  return window.Account.signOut(async () => { for (const k of GSYNC) localStorage.removeItem("gfl." + k); for (const k of Object.keys(localStorage)) if (k.startsWith("acct.goodfood")) localStorage.removeItem(k); });
+}
+// « Mon compte » (compte.js, le même écran dans Jobello, Mijonote et Repz)
+function openCompte() {
+  const A = window.Account;
+  if (!A || !A.user) { if (A && A.guest) A.signIn(); return; }
+  const acc = getComputedStyle(document.documentElement).getPropertyValue("--plaque").trim();
+  if (!A.manage({ signOut: gfSignOut, deleteAccount, accent: acc || undefined, onAccent: acc ? "#fff" : undefined })) toast("Recharge l'appli pour ouvrir ton compte");
+}
+window.openCompte = openCompte;
+
 // ---------- Clics ----------
 document.addEventListener("click", (e) => {
   const t = e.target;
@@ -543,7 +558,8 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (t.closest("[data-push-test]")) { window.GFPush.test().then(() => toast("Essai envoyé : il arrive dans la minute")).catch(() => toast("Envoi impossible")); return; }
-  if (t.closest("[data-signout]")) { if (confirm("Te déconnecter ? Tes notes restent sauvegardées sur ton compte.")) window.Account.signOut(async () => { for (const k of GSYNC) localStorage.removeItem("gfl." + k); for (const k of Object.keys(localStorage)) if (k.startsWith("acct.goodfood")) localStorage.removeItem(k); }); return; }
+  if (t.closest("[data-signout]")) { if (confirm("Te déconnecter ? Tes notes restent sauvegardées sur ton compte.")) gfSignOut(); return; }
+  if (t.closest("[data-compte]")) { openCompte(); return; }
   if (t.closest("[data-owner-code]") && window.Gate) { window.Gate.ownerLogin().then((ok) => { if (ok) { toast("Mode propriétaire activé"); openSettings(); } }); return; }
   if (t.closest("[data-owner-code]")) { const c = prompt("Code propriétaire"); if (c) ownerCode(c).then((ok) => { toast(ok ? "Mode propriétaire activé" : "Code incorrect"); if (ok) openSettings(); }); return; }
   const pl = t.closest("[data-pick-list]");
