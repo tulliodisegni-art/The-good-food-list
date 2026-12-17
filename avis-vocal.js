@@ -1,6 +1,6 @@
 // Cozy Spots : dicter son avis à voix haute, puis le faire ranger par l'IA.
-// - Le micro utilise la dictée gratuite du téléphone (Web Speech API de Safari / Chrome). Si elle n'existe pas
-//   (appli des stores, vieux navigateur), on ouvre le clavier : son bouton micro fait la même chose.
+// - Android / ordinateur : la dictée du navigateur (Web Speech API). iPhone : on enregistre la voix et l'IA l'écrit.
+//   Sans IA (membres de l'appli des stores) ou sans micro, on ouvre le clavier : son bouton micro fait la même chose.
 // - Ensuite l'IA de l'appli (fonction « ia » de Supabase, gratuite) range l'avis en rubriques :
 //   plats à prendre, ambiance, service, à savoir. Le texte rangé reste un simple commentaire, avec une rubrique
 //   par ligne : il se partage avec les amis comme avant, et s'affiche en carte bien rangée.
@@ -18,6 +18,11 @@
   // (surtout depuis l'écran d'accueil). La dictée du clavier d'Apple, elle, est rapide et fiable : on l'utilise.
   const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   const SR = IOS ? null : (window.SpeechRecognition || window.webkitSpeechRecognition);
+  // Sur iPhone (et partout où la reconnaissance du navigateur manque), le bouton enregistre vraiment la voix :
+  // l'enregistrement part à l'IA de l'appli, qui l'écrit et le range en une fois. Il faut l'IA (pas pour les membres de l'appli des stores).
+  const CAN_REC = !window.GF_NATIVE && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext));
+  const MAX_S = 90;
+  let mr = null, mrStream = null, mrTimer = 0, mrT0 = 0, mrId = null, mrChunks = [], mrCancel = false;
   const canTidy = () => !(window.gfStoreMember && window.gfStoreMember()) && typeof AVIS !== "undefined" && !!AVIS.url && typeof aiAsk === "function";
   const prev = {}; // texte d'avant le rangement, pour « Revenir à mon texte »
   let rec = null, recBase = "", recText = "", recId = null, editing = null;
@@ -82,8 +87,93 @@
     }
     hint(msg || `Touche le micro 🎤 en bas du clavier et parle : le texte s'écrit tout seul.${canTidy() ? " Ensuite, « ✨ Ranger mon avis » le met au propre." : ""}`);
   }
+  // ---------- Enregistrement (iPhone) ----------
+  function stopMr(cancel) { mrCancel = !!cancel; clearInterval(mrTimer); if (mr && mr.state !== "inactive") { try { mr.stop(); } catch (e) { /* rien */ } } }
+  async function startMr() {
+    const id = current.id;
+    let stream;
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { keyboardFallback(e && e.name === "NotAllowedError" ? "Le micro est refusé pour Cozy Spots. Autorise-le (Réglages de l'iPhone › Safari › Micro), ou touche le micro 🎤 du clavier." : ""); return; }
+    if (!current || current.id !== id) { stream.getTracks().forEach((t) => t.stop()); return; }
+    mrStream = stream; mrId = id; mrChunks = []; mrCancel = false;
+    try { mr = new MediaRecorder(stream); } catch (e) { stream.getTracks().forEach((t) => t.stop()); mrStream = null; keyboardFallback(); return; }
+    mr.ondataavailable = (ev) => { if (ev.data && ev.data.size) mrChunks.push(ev.data); };
+    mr.onstop = () => {
+      const type = (mr && mr.mimeType) || (mrChunks[0] && mrChunks[0].type) || "audio/mp4";
+      mr = null; clearInterval(mrTimer); micUi(false);
+      if (mrStream) { mrStream.getTracks().forEach((t) => t.stop()); mrStream = null; }
+      const secs = (Date.now() - mrT0) / 1000;
+      if (mrCancel) { hint(""); return; }
+      if (secs < 1.5 || !mrChunks.length) { hint("C'était trop court : touche « Dicter mon avis » et parle quelques secondes."); return; }
+      transcribe(mrId, new Blob(mrChunks, { type }));
+    };
+    mr.start(1000); mrT0 = Date.now(); micUi(true);
+    const tick = () => { const s = Math.floor((Date.now() - mrT0) / 1000); hint(`🔴 J'enregistre (${s} s)… dis ce que tu as pris, l'ambiance, le service. Touche « Arrêter » quand tu as fini.`); if (s >= MAX_S) stopMr(); };
+    tick(); mrTimer = setInterval(tick, 1000);
+  }
+  // L'enregistrement de l'iPhone (AAC) est converti en WAV 16 kHz mono : un format que l'IA lit à coup sûr, et léger.
+  async function toWav(blob) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ac = new AC();
+    const buf = await new Promise((ok, no) => { blob.arrayBuffer().then((ab) => { const p = ac.decodeAudioData(ab, ok, no); if (p && p.then) p.then(ok, no); }, no); });
+    ac.close && ac.close();
+    const rate = 16000, len = Math.max(1, Math.ceil(buf.duration * rate));
+    const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    const off = new OAC(1, len, rate);
+    const src = off.createBufferSource(); src.buffer = buf; src.connect(off.destination); src.start(0);
+    const out = await new Promise((ok, no) => { off.oncomplete = (e) => ok(e.renderedBuffer); const p = off.startRendering(); if (p && p.then) p.then(ok, no); });
+    const pcm = out.getChannelData(0), n = pcm.length;
+    const dv = new DataView(new ArrayBuffer(44 + n * 2));
+    const str = (o, t) => { for (let i = 0; i < t.length; i++) dv.setUint8(o + i, t.charCodeAt(i)); };
+    str(0, "RIFF"); dv.setUint32(4, 36 + n * 2, true); str(8, "WAVE"); str(12, "fmt "); dv.setUint32(16, 16, true);
+    dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true);
+    dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); str(36, "data"); dv.setUint32(40, n * 2, true);
+    for (let i = 0; i < n; i++) { const v = Math.max(-1, Math.min(1, pcm[i])); dv.setInt16(44 + i * 2, v < 0 ? v * 0x8000 : v * 0x7fff, true); }
+    const bytes = new Uint8Array(dv.buffer);
+    let bin = ""; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return "data:audio/wav;base64," + btoa(bin);
+  }
+  function audioPrompt() {
+    return `Voici un message vocal : une personne donne son avis sur un restaurant ou un lieu, en français.
+1. Écris fidèlement ce qu'elle dit dans "texte" (ponctué, sans les hésitations).
+2. Range-le en un résumé propre, à la première personne, fidèle : n'invente rien, ne rajoute aucun plat ni aucune opinion.
+Réponds UNIQUEMENT avec ce JSON, sans texte autour :
+{"texte": "ce qu'elle a dit", "plats": "les plats à prendre (ou à éviter), en une ou deux phrases courtes", "ambiance": "l'ambiance, le cadre, avec qui y aller", "service": "le service, l'accueil, l'attente", "autre": "le reste utile : prix, réservation, conseils ; sinon vide", "commander": "liste très courte des plats recommandés, séparés par des virgules, sinon vide"}
+Laisse une rubrique vide ("") si la personne n'en parle pas. Chaque rubrique fait au plus 200 caractères. Si on n'entend aucune parole, renvoie {"texte": ""}.`;
+  }
+  async function transcribe(id, blob) {
+    if (typeof aiConsent === "function" && !aiConsent()) { keyboardFallback(); return; }
+    hint("✨ J'écris et je range ton avis…");
+    document.querySelectorAll("[data-av-tidy],[data-av-mic]").forEach((b) => (b.disabled = true));
+    const done = () => document.querySelectorAll("[data-av-tidy],[data-av-mic]").forEach((b) => (b.disabled = false));
+    try {
+      const audio = await toWav(blob);
+      const out = await Promise.race([aiAsk(audioPrompt(), [], false, { audio }), new Promise((_, no) => setTimeout(() => no(Object.assign(new Error("lent"), { slow: true })), 45000))]);
+      const m = String(out).match(/\{[\s\S]*\}/);
+      const j = m ? JSON.parse(m[0]) : null;
+      const clean = (x) => String(x || "").replace(/\s+/g, " ").trim().slice(0, 300);
+      const said = j ? String(j.texte || "").trim().slice(0, 2000) : "";
+      if (!said) { done(); hint("Je n'ai rien entendu : réessaie en parlant près du téléphone."); return; }
+      const p = S.places.find((x) => x.id === id) || {};
+      const base = (p.comment || "").trim();
+      const raw = ((base && !parse(base) ? base + "\n" : "") + said).slice(0, 2000);
+      const lines = RUBS.map(([k, l]) => (clean(j[k]) ? `${l} : ${clean(j[k])}` : "")).filter(Boolean);
+      const patch = { comment: lines.length >= 2 && !(base && !parse(base)) ? lines.join("\n").slice(0, 1000) : raw };
+      if (patch.comment !== raw) prev[id] = raw;
+      if (!p.toOrder && clean(j.commander)) patch.toOrder = clean(j.commander).slice(0, 120);
+      editing = null; saveNow(id, patch); reopen(id);
+      toast(patch.comment === raw ? "Avis écrit ✨" : "Avis écrit et rangé ✨");
+      if (patch.comment === raw && base && canTidy()) hint("Touche « ✨ Ranger mon avis » pour tout remettre au propre.");
+    } catch (e) {
+      done();
+      hint(e && e.slow ? "L'IA met trop de temps à répondre. Réessaie, ou touche le micro 🎤 du clavier."
+        : "Je n'ai pas réussi à écrire ton avis (" + (typeof aiError === "function" ? aiError(e) : (e && e.message) || "erreur") + "). Tu peux aussi toucher le micro 🎤 du clavier.");
+    }
+  }
+
   function startRec() {
     if (!current) return;
+    if (!SR && CAN_REC && canTidy()) { startMr(); return; }
     if (!SR) { keyboardFallback(); return; }
     const id = current.id, f = field();
     if (f) f.hidden = false;
@@ -161,14 +251,17 @@ Avis :
     const t = e.target.closest("[data-av-mic],[data-av-tidy],[data-av-edit],[data-av-undo]");
     if (!t || !current) return;
     const id = current.id;
-    if (t.hasAttribute("data-av-mic")) { if (rec) stopRec(); else startRec(); return; }
+    if (t.hasAttribute("data-av-mic")) { if (mr) stopMr(); else if (rec) stopRec(); else startRec(); return; }
     if (t.hasAttribute("data-av-tidy")) { const f = field(); tidy(id, (f ? f.value : current.comment || "").trim()); return; }
     if (t.hasAttribute("data-av-edit")) { editing = id; reopen(id); setTimeout(() => { const f = field(); if (f) f.focus(); }, 50); return; }
     if (t.hasAttribute("data-av-undo")) { const old = prev[id]; delete prev[id]; editing = null; saveNow(id, { comment: old }); reopen(id); }
   });
   // Fermer la fiche ou en ouvrir une autre arrête la dictée en cours.
   const sheetEl = document.getElementById("sheet");
-  new MutationObserver(() => { if (rec && (!current || current.id !== recId || !field())) { try { rec.abort(); } catch (e) { /* rien */ } rec = null; } })
+  new MutationObserver(() => {
+    if (rec && (!current || current.id !== recId || !field())) { try { rec.abort(); } catch (e) { /* rien */ } rec = null; }
+    if (mr && (!current || current.id !== mrId)) stopMr(true);
+  })
     .observe(sheetEl, { childList: true, subtree: false });
 
   window.AvisVocal = { sheetHtml, hideField, cardHtml, friendHtml, oneLine, parse };
