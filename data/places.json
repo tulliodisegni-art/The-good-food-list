@@ -20729,7 +20729,6 @@
   "instagram": "terraparis",
   "website": "https://www.terraparis.fr",
   "enriched": 5,
-  "photo": "images/restos/terra-1.jpg",
   "phone": "01 45 30 02 58",
   "bookingScan": 1,
   "booking": "https://bookings.zenchef.com/results?rid=349855&lang=fr",
@@ -20754,6 +20753,7 @@
   "ohSrc": "web",
   "ohAt": "2026-12-12",
   "ogTry": 4,
+  "photo": "images/restos/terra-1.jpg",
   "photoSrc": "galerie"
  },
  {
