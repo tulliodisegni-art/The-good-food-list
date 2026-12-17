@@ -33407,8 +33407,6 @@
   "bookingScan": 1,
   "menuSrc": "google",
   "ohTry": "2026-12-17",
-  "photo": "https://media-cdn.tripadvisor.com/media/photo-w/1b/2f/66/9f/photo1jpg.jpg",
-  "photoSrc": "galerie",
   "oh": [
    "08:00-01:00",
    "08:00-01:00",
@@ -33419,7 +33417,9 @@
    "08:00-01:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-17"
+  "ohAt": "2026-12-17",
+  "photo": "https://media-cdn.tripadvisor.com/media/photo-w/1b/2f/66/9f/photo1jpg.jpg",
+  "photoSrc": "galerie"
  },
  {
   "id": "ig-tel-aviv-kirsh",
@@ -33705,8 +33705,6 @@
   "bookingOk": 2,
   "menuSrc": "google",
   "ohTry": "2026-12-17",
-  "photo": "https://www.the50.com/discovery/filestore/jpg/Basta-Tel-Aviv-Israel-03.jpg",
-  "photoSrc": "galerie",
   "oh": [
    "12:00-23:00",
    "12:00-23:00",
@@ -33717,7 +33715,9 @@
    "12:00-17:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-17"
+  "ohAt": "2026-12-17",
+  "photo": "https://www.the50.com/discovery/filestore/jpg/Basta-Tel-Aviv-Israel-03.jpg",
+  "photoSrc": "galerie"
  },
  {
   "id": "ig-tel-aviv-pereh",
@@ -34352,8 +34352,6 @@
   "igSearched": 1,
   "menuSrc": "google",
   "ohTry": "2026-12-17",
-  "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9Sn2Rj_VCd1txWtUdpXSYBv21IIcq8_15F8BrSsMOuUC4C1vfZkMuduNA0H8Rr9QBP9Or65Nhl1XHr_Cb5_YEDWHUkip0RAfCgOYiJ8Sg2d66NJ2RgGnFP3Qw-VLDsXo1hZEkS8rQ=w1200-h900-k-no",
-  "photoSrc": "galerie",
   "oh": [
    "20:00-02:00",
    "20:00-02:00",
@@ -34364,7 +34362,9 @@
    "20:00-02:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-17"
+  "ohAt": "2026-12-17",
+  "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9Sn2Rj_VCd1txWtUdpXSYBv21IIcq8_15F8BrSsMOuUC4C1vfZkMuduNA0H8Rr9QBP9Or65Nhl1XHr_Cb5_YEDWHUkip0RAfCgOYiJ8Sg2d66NJ2RgGnFP3Qw-VLDsXo1hZEkS8rQ=w1200-h900-k-no",
+  "photoSrc": "galerie"
  },
  {
   "id": "ig-tel-aviv-emesh",
@@ -34508,8 +34508,6 @@
   "searched": 1,
   "menuSrc": "google",
   "ohTry": "2026-12-17",
-  "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TUPuwCFs8Nu9EK5Uh63TefJlRQzgqeWueDvlrAGYpUdAfjUGnLF7Fp46dpWGksIg2eChI73kGUZHjbjGiNY3TbCG9HHFao02SbGHXowd-YqLGaspXoXan8n2NW5BX923mvgoEn=w1200-h900-k-no",
-  "photoSrc": "galerie",
   "oh": [
    "19:00-02:00",
    "19:00-02:00",
@@ -34520,7 +34518,9 @@
    "12:00-02:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-17"
+  "ohAt": "2026-12-17",
+  "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TUPuwCFs8Nu9EK5Uh63TefJlRQzgqeWueDvlrAGYpUdAfjUGnLF7Fp46dpWGksIg2eChI73kGUZHjbjGiNY3TbCG9HHFao02SbGHXowd-YqLGaspXoXan8n2NW5BX923mvgoEn=w1200-h900-k-no",
+  "photoSrc": "galerie"
  },
  {
   "id": "ig-tel-aviv-the-prince",
@@ -34547,8 +34547,6 @@
   "searched": 1,
   "menuSrc": "google",
   "ohTry": "2026-12-17",
-  "photo": "https://media-cdn.tripadvisor.com/media/photo-o/12/8e/89/eb/from-our-menu.jpg",
-  "photoSrc": "galerie",
   "oh": [
    "17:00-01:00",
    "17:00-01:00",
@@ -34559,7 +34557,9 @@
    "17:00-01:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-17"
+  "ohAt": "2026-12-17",
+  "photo": "https://media-cdn.tripadvisor.com/media/photo-o/12/8e/89/eb/from-our-menu.jpg",
+  "photoSrc": "galerie"
  },
  {
   "id": "ig-tel-aviv-milgo-milbar",
@@ -34589,8 +34589,6 @@
   "menu": "https://milgomilbar.co.il/menu-english/dinner-menu/",
   "menuSrc": "site",
   "ohTry": "2026-12-17",
-  "photo": "https://media-cdn.tripadvisor.com/media/photo-o/0f/33/bd/ba/restaurant.jpg",
-  "photoSrc": "galerie",
   "oh": [
    "18:00-00:00",
    "18:00-00:00",
@@ -34601,7 +34599,9 @@
    "18:00-00:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-17"
+  "ohAt": "2026-12-17",
+  "photo": "https://media-cdn.tripadvisor.com/media/photo-o/0f/33/bd/ba/restaurant.jpg",
+  "photoSrc": "galerie"
  },
  {
   "id": "ig-tel-aviv-selas",
@@ -34628,8 +34628,6 @@
   "bookingScan": 1,
   "menuSrc": "google",
   "ohTry": "2026-12-17",
-  "photo": "https://media-cdn.tripadvisor.com/media/photo-m/1280/29/8a/e8/a9/silence-midst-the-noise.jpg",
-  "photoSrc": "galerie",
   "oh": [
    "18:00-22:30",
    "18:00-22:30",
@@ -34640,7 +34638,9 @@
    "18:00-22:30"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-17"
+  "ohAt": "2026-12-17",
+  "photo": "https://media-cdn.tripadvisor.com/media/photo-m/1280/29/8a/e8/a9/silence-midst-the-noise.jpg",
+  "photoSrc": "galerie"
  },
  {
   "id": "ig-tel-aviv-naifa",
@@ -34706,10 +34706,10 @@
   "bookingScan": 1,
   "menuSrc": "google",
   "ohTry": "2026-12-17",
-  "photo": "https://media-cdn.tripadvisor.com/media/photo-m/1280/22/bc/8a/bd/animar-view.jpg",
-  "photoSrc": "galerie",
   "closed": 1,
-  "closedSrc": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFZoxJ7JE3Peg5gK35CDQ6MyGB-WAFjK9XWXMHw6d8JFvbEe31qTPgxsQZ7pbnnOTCurFr2vrx7sARJfDzfmA4YRecjIJ3VwS9zpo8QLTcOnjV1gglBIm5w4pY-R1vvP4U75bCVPQ=="
+  "closedSrc": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQFZoxJ7JE3Peg5gK35CDQ6MyGB-WAFjK9XWXMHw6d8JFvbEe31qTPgxsQZ7pbnnOTCurFr2vrx7sARJfDzfmA4YRecjIJ3VwS9zpo8QLTcOnjV1gglBIm5w4pY-R1vvP4U75bCVPQ==",
+  "photo": "https://media-cdn.tripadvisor.com/media/photo-m/1280/22/bc/8a/bd/animar-view.jpg",
+  "photoSrc": "galerie"
  },
  {
   "id": "ig-tel-aviv-george-john",
@@ -34734,8 +34734,6 @@
   "searched": 1,
   "menuSrc": "google",
   "ohTry": "2026-12-17",
-  "photo": "https://media-cdn.tripadvisor.com/media/photo-m/1280/2e/92/8c/ae/george-and-john-restaurant.jpg",
-  "photoSrc": "galerie",
   "oh": [
    "18:00-21:30",
    "18:00-21:30",
@@ -34746,7 +34744,9 @@
    "18:00-21:30"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-17"
+  "ohAt": "2026-12-17",
+  "photo": "https://media-cdn.tripadvisor.com/media/photo-m/1280/2e/92/8c/ae/george-and-john-restaurant.jpg",
+  "photoSrc": "galerie"
  },
  {
   "id": "ig-tel-aviv-mashya",
@@ -35040,8 +35040,6 @@
   "igSearched": 1,
   "menuSrc": "google",
   "ohTry": "2026-12-17",
-  "photo": "https://media-cdn.tripadvisor.com/media/photo-w/13/95/a9/d3/sabich.jpg",
-  "photoSrc": "galerie",
   "oh": [
    "11:30-02:30",
    "11:30-02:30",
@@ -35052,7 +35050,9 @@
    "11:30-02:30"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-17"
+  "ohAt": "2026-12-17",
+  "photo": "https://media-cdn.tripadvisor.com/media/photo-w/13/95/a9/d3/sabich.jpg",
+  "photoSrc": "galerie"
  },
  {
   "id": "ig-tel-aviv-eatmeat",
@@ -35081,8 +35081,6 @@
   "bookingScan": 1,
   "menuSrc": "google",
   "ohTry": "2026-12-17",
-  "photo": "https://media-cdn.tripadvisor.com/media/photo-m/1280/12/c3/be/66/photo0jpg.jpg",
-  "photoSrc": "galerie",
   "oh": [
    "11:30-23:30",
    "11:30-23:30",
@@ -35093,7 +35091,9 @@
    ""
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-17"
+  "ohAt": "2026-12-17",
+  "photo": "https://media-cdn.tripadvisor.com/media/photo-m/1280/12/c3/be/66/photo0jpg.jpg",
+  "photoSrc": "galerie"
  },
  {
   "id": "ig-tel-aviv-sabich-tchernichovsky",
@@ -35122,8 +35122,6 @@
   "bookingScan": 1,
   "menuSrc": "google",
   "ohTry": "2026-12-17",
-  "photo": "https://media.timeout.com/images/105995208/image.jpg",
-  "photoSrc": "galerie",
   "oh": [
    "10:00-22:00",
    "10:00-22:00",
@@ -35134,7 +35132,9 @@
    ""
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-17"
+  "ohAt": "2026-12-17",
+  "photo": "https://media.timeout.com/images/105995208/image.jpg",
+  "photoSrc": "galerie"
  },
  {
   "id": "ig-tel-aviv-yashka-dizengoff-105",
@@ -35491,8 +35491,6 @@
   "bookingScan": 1,
   "menuSrc": "google",
   "ohTry": "2026-12-17",
-  "photo": "https://cdn.eatintlv.com/wp-content/uploads/2017/09/Vitrina-Lili-4-1024x576.jpg",
-  "photoSrc": "galerie",
   "oh": [
    "11:30-23:00",
    "11:30-23:00",
@@ -35503,7 +35501,9 @@
    "11:30-23:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-17"
+  "ohAt": "2026-12-17",
+  "photo": "https://cdn.eatintlv.com/wp-content/uploads/2017/09/Vitrina-Lili-4-1024x576.jpg",
+  "photoSrc": "galerie"
  },
  {
   "id": "ig-tel-aviv-vitrina-ibn-gabirol",
@@ -35531,9 +35531,20 @@
   "enriched": 5,
   "bookingScan": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16",
+  "ohTry": "2026-12-17",
   "photo": "https://imageproxy.wolt.com/assets/67332f82f89eb96f4520c0f7",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "11:30-23:00",
+   "11:30-23:00",
+   "11:30-23:00",
+   "11:30-24:00",
+   "",
+   "11:30-23:00",
+   "11:30-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-prozdor",
@@ -35561,7 +35572,18 @@
   "bookingScan": 1,
   "menu": "https://www.prozdor.co.il/#menu",
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "12:00-00:00",
+   "12:00-00:00",
+   "12:00-00:00",
+   "12:00-00:00",
+   "12:00-00:00",
+   "12:00-00:00",
+   "12:00-00:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-pizza-har-sinai",
@@ -35588,7 +35610,18 @@
   "searched": 1,
   "igSearched": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "12:00-02:00",
+   "12:00-02:00",
+   "12:00-02:00",
+   "12:00-03:00",
+   "12:00-04:00",
+   "12:00-04:00",
+   "12:00-03:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-mifgash-rambam",
@@ -35614,9 +35647,20 @@
   "lng": 34.806425,
   "searched": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16",
+  "ohTry": "2026-12-17",
   "photo": "https://media-cdn.tripadvisor.com/media/photo-w/34/23/ac/03/caption.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "11:00-16:00,17:00-23:00",
+   "11:00-16:00,17:00-23:00",
+   "11:00-16:00,17:00-23:00",
+   "11:00-16:00,17:00-23:00",
+   "11:00-16:00",
+   "17:00-23:00",
+   "11:00-16:00,17:00-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-aria",
@@ -35644,9 +35688,11 @@
   "enriched": 5,
   "bookingScan": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16",
+  "ohTry": "2026-12-17",
   "photo": "https://media.travelm.de/travelm-bucket/ANXAkqFgcCbNI3C-5AKUhQFxb0DDV1bKVua5iCkAOYJYx0LBonj7UgvPmJh3Tf5coNSd-uLgPWow7mbUxuHrXcsQR9V1fHtkNL_0hWI=s1600-w1600.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "closed": 1,
+  "closedSrc": "https://res.cloudinary.com/ontopo/image/upload/f_auto,q_auto,c_crop,x_0,y_0,w_1600,h_899/w_411/v1719470752/assets/6239a5e4302c8c1fa0a49d98/6239a5ec302c8c1fa0a49d9c/2.jpg"
  },
  {
   "id": "ig-tel-aviv-delicatessen-yehuda-halevi-79",
@@ -35676,7 +35722,18 @@
   "bookingScan": 1,
   "menu": "https://www.delitlv.co.il/deli-food.html",
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "07:30-19:00",
+   "07:30-19:00",
+   "07:30-19:00",
+   "07:30-19:00",
+   "07:30-19:00",
+   "07:30-16:00",
+   "08:00-14:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-delicatessen-ibn-gabirol-70",
@@ -35706,7 +35763,18 @@
   "bookingScan": 1,
   "menu": "https://www.delitlv.co.il/deli-food.html",
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "07:30-20:00",
+   "07:30-20:00",
+   "07:30-20:00",
+   "07:30-20:00",
+   "07:30-20:00",
+   "07:30-16:00",
+   "08:00-14:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-delicatessen-meir-yaari-19",
@@ -35734,7 +35802,18 @@
   "bookingScan": 1,
   "menu": "https://www.delitlv.co.il/deli-food.html",
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "07:30-20:00",
+   "07:30-20:00",
+   "07:30-20:00",
+   "07:30-20:00",
+   "07:30-20:00",
+   "07:30-16:00",
+   "08:00-14:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-delicatessen-oppenheimer-9",
@@ -35762,7 +35841,18 @@
   "searched": 1,
   "menu": "https://www.delitlv.co.il/deli-food.html",
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "07:30-19:00",
+   "07:30-19:00",
+   "07:30-19:00",
+   "07:30-19:00",
+   "07:30-19:00",
+   "07:30-16:00",
+   "08:00-14:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-delicatessen-derech-ben-zvi-84",
@@ -35790,7 +35880,18 @@
   "bookingScan": 1,
   "menu": "https://www.delitlv.co.il/deli-food.html",
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "07:30-17:00",
+   "07:30-17:00",
+   "07:30-17:00",
+   "07:30-17:00",
+   "07:30-18:00",
+   "08:00-15:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-haachim",
@@ -35819,9 +35920,20 @@
   "bookingScan": 1,
   "menu": "https://www.haachim.co.il/%D7%AA%D7%A4%D7%A8%D7%99%D7%98%D7%99%D7%9D",
   "menuSrc": "site",
-  "ohTry": "2026-11-16",
+  "ohTry": "2026-12-17",
   "photo": "https://www.secrettelaviv.com/wp-content/uploads/2016/02/Screenshot-2023-02-04-at-07.23.20-1024x586.png",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "12:00-23:00",
+   "12:00-23:00",
+   "12:00-23:00",
+   "12:00-23:00",
+   "12:00-23:00",
+   "12:00-23:00",
+   "12:00-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-montefiore",
@@ -35850,7 +35962,7 @@
   "booking": "https://tabitisrael.co.il/online-reservations/create-reservation?step=search&orgId=5a6d9ad952ddc02400a507a1&locale=en-US&source=website",
   "bookingOk": 2,
   "menuSrc": "google",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-tyo",
@@ -35879,7 +35991,18 @@
   "bookingScan": 1,
   "menu": "https://tyo.co.il/sake-menu/",
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "12:00-00:00",
+   "12:00-00:00",
+   "12:00-00:00",
+   "12:00-00:00",
+   "12:00-01:00",
+   "12:00-00:00",
+   "12:00-01:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-cantina",
@@ -35907,7 +36030,7 @@
   "enriched": 5,
   "bookingScan": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16",
+  "ohTry": "2026-12-17",
   "photo": "https://media-cdn.tripadvisor.com/media/photo-w/10/ad/d3/26/photo2jpg.jpg",
   "photoSrc": "galerie"
  },
@@ -35938,7 +36061,18 @@
   "bookingScan": 1,
   "menu": "https://www.popina.co.il/menus-1",
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "18:00-23:00",
+   "18:00-23:00",
+   "18:00-23:00",
+   "18:00-23:00",
+   "18:00-23:00",
+   "18:00-23:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-cafe-popular",
@@ -35967,7 +36101,18 @@
   "bookingScan": 1,
   "menu": "https://cafepopular.co.il/%d7%aa%d7%a4%d7%a8%d7%99%d7%98/",
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "18:00-24:00",
+   "18:00-24:00",
+   "18:00-24:00",
+   "18:00-24:00",
+   "18:00-24:00",
+   "09:30-24:00",
+   "09:30-24:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-bucke-ahad-ha-am",
@@ -35996,7 +36141,18 @@
   "photo": "https://static.wixstatic.com/media/8c96e6_3e0241dcf2994f32b04dc9efdd2c700d~mv2.jpg/v1/fill/w_1920,h_710,fp_0.49_0.78,q_90,enc_avif,quality_auto/8c96e6_3e0241dcf2994f32b04dc9efdd2c700d~mv2.jpg",
   "bookingScan": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "07:00-19:00",
+   "07:00-19:00",
+   "07:00-19:00",
+   "07:00-19:00",
+   "07:00-19:00",
+   "07:00-16:00",
+   "08:00-15:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-bucke-yehuda-hamaccabi",
@@ -36025,7 +36181,18 @@
   "photo": "https://static.wixstatic.com/media/8c96e6_3e0241dcf2994f32b04dc9efdd2c700d~mv2.jpg/v1/fill/w_1920,h_710,fp_0.49_0.78,q_90,enc_avif,quality_auto/8c96e6_3e0241dcf2994f32b04dc9efdd2c700d~mv2.jpg",
   "bookingScan": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "07:30-20:00",
+   "07:30-20:00",
+   "07:30-20:00",
+   "07:30-20:00",
+   "07:30-20:00",
+   "07:30-15:30",
+   "07:30-15:30"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-cafe-xoho",
@@ -36054,7 +36221,18 @@
   "bookingScan": 1,
   "menu": "https://ef123ad8-a8e4-4b18-9e97-5bdffc50c544.filesusr.com/ugd/10fbea_0c37aecee59f4b4e9f93603ccadfe5b5.pdf",
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "08:00-16:00",
+   "08:00-16:00",
+   "08:00-16:00",
+   "08:00-16:00",
+   "08:00-16:00",
+   "08:00-15:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-rustico-rothschild",
@@ -36082,9 +36260,20 @@
   "enriched": 5,
   "bookingScan": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16",
+  "ohTry": "2026-12-17",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SFtCFGf4qHfiiFUKznFuB63vRCJRiBfu_E6aGnF6chBfrLya-NopP9bfsh3H-lAzwoIT97DoKOJYOELEQSjVax5_VvItVJOjFel5igZEjakgEGYl_pMdpZYyW1kUR9pGjG2A8JKw=w1200-h900-k-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "18:00-22:30",
+   "18:00-22:30",
+   "18:00-22:30",
+   "18:00-22:30",
+   "18:00-22:30",
+   "17:00-22:30",
+   "12:30-21:30"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-rustico-basel",
@@ -36113,7 +36302,18 @@
   "bookingScan": 1,
   "menu": "https://www.rustico.co.il/wp-content/uploads/2025/06/RUS_MENU_BAZEL_ENG.pdf",
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "18:00-22:30",
+   "12:00-22:30",
+   "12:00-22:30",
+   "12:00-22:30",
+   "12:00-22:30",
+   "12:00-22:30",
+   "12:00-22:30"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-ab-cd",
@@ -36141,7 +36341,9 @@
   "igSearched": 1,
   "instagram": "abcd",
   "menuSrc": "google",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "closed": 1,
+  "closedSrc": "https://www.ontopo.co.il/abcd"
  },
  {
   "id": "ig-tel-aviv-azura",
@@ -36169,9 +36371,20 @@
   "igSearched": 1,
   "instagram": "azura_tlv",
   "menuSrc": "google",
-  "ohTry": "2026-11-16",
+  "ohTry": "2026-12-17",
   "photo": "https://media-cdn.tripadvisor.com/media/photo-m/1280/1a/db/41/37/beef-sofrito.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "10:30-15:30",
+   "10:30-15:30",
+   "10:30-15:30",
+   "10:30-15:30",
+   "10:30-15:30",
+   "10:30-15:30",
+   "10:30-15:30"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-kab-kem",
@@ -36199,7 +36412,18 @@
   "enriched": 5,
   "bookingScan": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "17:00-00:00",
+   "12:00-15:00,17:00-00:00",
+   "12:00-15:00,17:00-00:00",
+   "12:00-15:00,17:00-00:00",
+   "12:00-15:00,17:00-00:00",
+   "12:00-15:00,17:00-00:00",
+   "12:00-15:30,17:00-00:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-north-abraxas",
@@ -36227,7 +36451,18 @@
   "searched": 1,
   "bookingOk": 2,
   "menuSrc": "google",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "12:30-16:00,17:30-23:00",
+   "12:30-16:00,17:30-23:00",
+   "12:30-16:00,17:30-23:00",
+   "12:30-16:00,17:30-23:00",
+   "12:30-16:00,18:00-23:00",
+   "12:30-16:00,18:00-23:00",
+   "12:30-16:00,18:00-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-moon-pinsker",
@@ -36255,7 +36490,18 @@
   "enriched": 5,
   "bookingScan": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "12:00-23:00",
+   "",
+   "12:00-23:00",
+   "12:00-23:00",
+   "12:00-23:00",
+   "12:00-23:00",
+   "12:00-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-moon-bograshov",
@@ -36283,7 +36529,18 @@
   "enriched": 5,
   "bookingScan": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "12:00-24:00",
+   "12:00-24:00",
+   "12:00-24:00",
+   "12:00-24:00",
+   "12:00-24:00",
+   "12:00-24:00",
+   "12:00-24:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-ca-phe-hanoi",
@@ -36309,9 +36566,11 @@
   "lng": 34.779914,
   "searched": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16",
+  "ohTry": "2026-12-17",
   "photo": "https://img3.digsty.com/nDUXhoejHsU3w6--g0D3Q4hPz3U7XiPtivYFmJYOc6g/rs:fill:1500:1500:1/g:fp:0.5:0.5/czM6Ly9hcm91bmR1cy82Mi8xNzE0NTc5ODQtY2QyYzMyYjcuanBn.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "closed": 1,
+  "closedSrc": "https://www.secrettelaviv.com/wp-content/uploads/2017/09/44446_17626210_1165361283593389_3657039867278623075_n.jpg"
  },
  {
   "id": "ig-tel-aviv-thai-house",
@@ -36340,7 +36599,18 @@
   "bookingScan": 1,
   "menu": "https://www.thai-house.co.il/menus/%d7%aa%d7%a4%d7%a8%d7%99%d7%98-%d7%a2%d7%a8%d7%91/",
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "12:00-17:00,18:00-23:00",
+   "12:00-17:00,18:00-23:00",
+   "12:00-17:00,18:00-23:00",
+   "12:00-17:00,18:00-23:00",
+   "12:00-17:00,18:00-23:00",
+   "12:00-17:00,18:00-23:00",
+   "12:00-17:00,18:00-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-suzana",
@@ -36371,7 +36641,18 @@
   "bookingOk": 2,
   "menu": "https://www.suzanatlv.co.il/menu",
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "10:00-24:00",
+   "10:00-24:00",
+   "10:00-24:00",
+   "10:00-24:00",
+   "10:00-24:00",
+   "09:30-01:00",
+   "10:00-24:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-whiskey-bar-museum",
@@ -36401,7 +36682,18 @@
   "bookingScan": 1,
   "menu": "https://www.whiskeybm.co.il/menu",
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "12:00-01:00",
+   "12:00-01:00",
+   "12:00-01:00",
+   "12:00-01:00",
+   "12:00-01:00",
+   "",
+   "19:00-01:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-sarona-market",
@@ -36429,7 +36721,18 @@
   "enriched": 5,
   "bookingScan": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "09:00-23:00",
+   "09:00-23:00",
+   "09:00-23:00",
+   "09:00-23:00",
+   "09:00-23:00",
+   "08:00-18:00",
+   "09:00-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-claro",
@@ -36458,9 +36761,20 @@
   "bookingScan": 1,
   "menu": "https://www.clarotlv.com/",
   "menuSrc": "site",
-  "ohTry": "2026-11-16",
+  "ohTry": "2026-12-17",
   "photo": "https://static.wixstatic.com/media/3a3fc8_0c730ae8451741048eb0f242bd1c4890f000.jpg/v1/fill/w_1200,h_900,al_c,q_80,enc_auto/photo.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "12:00-15:45,18:00-22:15",
+   "12:00-15:45,18:00-22:15",
+   "12:00-15:45,18:00-22:15",
+   "12:00-15:45,18:00-22:15",
+   "12:00-15:45,18:00-22:15",
+   "09:00-14:30,18:00-22:15",
+   "09:00-12:00,13:30-16:00,18:00-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-itzik-hagadol",
@@ -36488,7 +36802,18 @@
   "bookingScan": 1,
   "searched": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "11:30-23:30",
+   "11:30-23:30",
+   "11:30-23:30",
+   "11:30-23:30",
+   "11:30-23:30",
+   "11:30-23:30",
+   "11:30-23:30"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-beit-kandinof",
@@ -36517,9 +36842,20 @@
   "bookingScan": 1,
   "menu": "https://kandinof.co.il/menus/",
   "menuSrc": "site",
-  "ohTry": "2026-11-16",
+  "ohTry": "2026-12-17",
   "photo": "https://media-cdn.tripadvisor.com/media/photo-m/1280/16/d8/dd/81/menu.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "",
+   "18:00-23:00",
+   "18:00-23:00",
+   "18:00-23:00",
+   "18:00-23:00",
+   "12:00-16:00,18:00-23:00",
+   "12:00-17:00,18:00-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-new-york-cote-flatiron",
@@ -36586,7 +36922,18 @@
   "enriched": 5,
   "bookingOk": 2,
   "menuSrc": "google",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "17:00-23:00",
+   "17:00-23:00",
+   "17:00-23:00",
+   "17:00-23:00",
+   "17:00-23:00",
+   "12:00-00:00",
+   "12:00-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-new-york-jongro-bbq",
@@ -36612,7 +36959,18 @@
   "enriched": 5,
   "bookingOk": 2,
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "11:30-00:00",
+   "11:30-00:00",
+   "11:30-00:00",
+   "11:30-00:00",
+   "11:30-01:00",
+   "11:30-01:00",
+   "11:30-00:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-new-york-yeah-shanghai-deluxe",
@@ -36640,7 +36998,7 @@
   "bookingScan": 1,
   "igSearched": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16",
+  "ohTry": "2026-12-17",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RnsvW0H-3algDrTTMMl7lIJPxUbQ8_Xv3pPJa1G8NKvmeou79TVzfi06y-K0TW-irb6GcqHNOmuuOli56Wcv9e4uEk2GHane_8lQ7WUacqC8-ZKgl8Hj5FRLKKTmsym3GDrjJe=w1200-h900-k-no",
   "photoSrc": "galerie"
  },
@@ -37340,9 +37698,18 @@
   "enriched": 5,
   "bookingScan": 1,
   "menuSrc": "site",
-  "ohTry": "2026-11-16",
-  "closed": 1,
-  "closedSrc": "https://www.xianfoods.com/"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00",
+   "11:30-21:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-new-york-xi-an-famous-foods-long-island-city-hunters-point",
@@ -37605,7 +37972,18 @@
   "enriched": 5,
   "bookingScan": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "12:00-22:00",
+   "12:00-22:00",
+   "12:00-22:00",
+   "12:00-22:00",
+   "12:00-23:00",
+   "12:00-23:00",
+   "12:00-22:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-new-york-da-nico",
@@ -37940,7 +38318,18 @@
   "enriched": 5,
   "bookingScan": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "",
+   "11:00-18:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-new-york-smorgasburg-williamsburg",
@@ -37968,7 +38357,18 @@
   "enriched": 5,
   "bookingScan": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "",
+   "",
+   "",
+   "",
+   "",
+   "11:00-18:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-new-york-smorgasburg-world-trade-center",
@@ -37996,7 +38396,18 @@
   "enriched": 5,
   "bookingScan": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "",
+   "",
+   "",
+   "",
+   "11:00-19:00",
+   "",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-new-york-black-tap-soho",
@@ -38024,7 +38435,18 @@
   "enriched": 5,
   "bookingOk": 2,
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "12:00-22:00",
+   "12:00-22:00",
+   "12:00-22:00",
+   "12:00-22:00",
+   "11:00-00:00",
+   "11:00-00:00",
+   "11:00-22:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-new-york-black-tap-35th-st",
@@ -38053,7 +38475,18 @@
   "booking": "https://www.opentable.com/r/black-tap-35th-street-new-york",
   "bookingOk": 2,
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "11:30-23:30",
+   "11:30-23:30",
+   "11:30-23:30",
+   "11:30-23:30",
+   "11:30-00:00",
+   "11:00-01:00",
+   "11:00-22:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-new-york-hometown-bar-b-que",
@@ -38081,7 +38514,18 @@
   "enriched": 5,
   "bookingScan": 1,
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "",
+   "12:00-21:00",
+   "12:00-21:00",
+   "12:00-21:00",
+   "12:00-22:00",
+   "12:00-22:00",
+   "12:00-21:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-new-york-thai-diner",
@@ -38110,7 +38554,18 @@
   "enriched": 5,
   "bookingOk": 2,
   "menuSrc": "site",
-  "ohTry": "2026-11-16"
+  "ohTry": "2026-12-17",
+  "oh": [
+   "08:30-22:30",
+   "08:30-22:30",
+   "08:30-22:30",
+   "08:30-23:30",
+   "08:30-23:30",
+   "10:00-23:30",
+   "10:00-22:30"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-new-york-buvette",
@@ -38219,11 +38674,20 @@
   "enriched": 5,
   "bookingScan": 1,
   "menuSrc": "site",
-  "ohTry": "2026-11-16",
-  "closed": 1,
-  "closedSrc": "https://pjclarkes.com/",
+  "ohTry": "2026-12-17",
   "photo": "https://pjclarkes.com/wp-content/uploads/2024/05/homepage-oysters-1600x900-1600x900-1-1024x576.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "11:30-22:00",
+   "11:30-22:00",
+   "11:30-22:00",
+   "11:30-22:30",
+   "11:30-22:00",
+   "11:30-22:00",
+   "11:30-22:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-new-york-p-j-clarke-s-third-avenue-l-original",
@@ -38647,9 +39111,9 @@
   "enriched": 5,
   "bookingScan": 1,
   "menuSrc": "site",
-  "ohTry": "2026-11-16",
+  "ohTry": "2026-12-17",
   "closed": 1,
-  "closedSrc": "https://ny.eater.com/2023/10/2/23898863/sea-thai-williamsburg-closed",
+  "closedSrc": "https://greenpointers.com/2026/11/23/williamsburgs-sea-thai-closes-after-decades-of-operation/",
   "photo": "https://popmenucloud.com/cdn-cgi/image/width%3D3840%2Cheight%3D3840%2Cfit%3Dscale-down%2Cformat%3Dauto%2Cquality%3D60/gaprukzl/f6906b53-76c5-4d43-ac02-f7c03e07967b.jpg",
   "photoSrc": "galerie"
  },
