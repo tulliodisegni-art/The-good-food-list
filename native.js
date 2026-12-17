@@ -127,6 +127,20 @@
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", afterLogin); else afterLogin();
 
+  /* ---------- mesure d'audience : distinguer l'appli des stores du site ---------- */
+  addEventListener("load", () => {
+    try {
+      if (!window.posthog) return;
+      window.posthog.register({ appli: "store", plateforme: platform });
+      // 1er lancement après installation : compté une seule fois par appareil (suivi « installations » dans QG Business).
+      // Seul un repère « déjà compté » est gardé, aucun identifiant.
+      if (!localStorage.getItem("appli.installee")) {
+        localStorage.setItem("appli.installee", "1");
+        window.mesure && window.mesure("appli_installee", { plateforme: platform });
+      }
+    } catch (e) {}
+  });
+
   /* ---------- nouveau code de l'appli sans repasser par les stores (« mise à jour express ») ----------
      À chaque mise en ligne, le site publie le code web de l'appli (appli/maj.json, fait par scripts/paquet_appli.mjs).
      L'appli le télécharge en silence et le prend au démarrage suivant. Seuls les numéros d'appli listés dans
