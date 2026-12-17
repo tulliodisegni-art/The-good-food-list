@@ -10,7 +10,9 @@
 // Tant qu'un secret manque, les téléphones concernés sont simplement sautés (rien ne casse).
 
 const SB_URL = Deno.env.get("SUPABASE_URL") || "https://vvxkkqcmjrwytagbxdfg.supabase.co";
-const SB_KEY = "sb_publishable_A-kJQIoJXxdXmjHF8iM40g_RP6myhMo"; // clé publique : les fonctions serveur sont protégées par le code secret
+// clé publique du projet où tourne la fonction : les fonctions serveur sont protégées par le code secret
+// (projet « Good Food » pour l'appli Cozy Spots des stores, projet « Jobello » pour le site et les autres applis)
+const SB_KEY = SB_URL.includes("lgccirvrgrghlczdabch") ? "sb_publishable_3Kki5YC0p_5aShv3ISVG3Q_EYlGiD-0" : "sb_publishable_A-kJQIoJXxdXmjHF8iM40g_RP6myhMo";
 const CONTACT = "https://tulliodisegni-art.github.io/Jobello/";
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, x-cron", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
 

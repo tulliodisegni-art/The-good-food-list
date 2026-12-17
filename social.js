@@ -365,7 +365,9 @@
     } catch (x) { toast(x.message || "Pas de connexion"); }
   });
 
-  const myLink = () => { const base = window.GF_NATIVE && window.GATE_CFG ? window.GATE_CFG.link : location.origin + location.pathname; return SO.me ? `${base}?suivre=${encodeURIComponent(SO.me.handle)}` : ""; }; // l'appli installée n'a pas d'adresse web
+  // L'appli des stores n'a pas d'adresse web, et le site est sur invitation : elle envoie la page « Rejoindre » du site
+  // (installer l'appli, créer son compte, chercher le pseudo).
+  const myLink = () => { if (!SO.me) return ""; const who = encodeURIComponent(SO.me.handle); return window.GF_NATIVE && window.GATE_CFG ? `${window.GATE_CFG.link}rejoindre.html?suivre=${who}` : `${location.origin + location.pathname}?suivre=${who}`; };
   const countOf = (uid) => SO.rows.filter((r) => r.owner === uid).length;
   const initial = (uid) => h((nameOf(uid).replace(/^@/, "")[0] || "?").toUpperCase());
   const avatar = (uid) => `<span class="fr-ava" style="background:${["#1d3b78", "#2c7a4b", "#c23b3b", "#d0782a", "#7a4ea3", "#0f7c8a"][[...String(uid)].reduce((a, c) => a + c.charCodeAt(0), 0) % 6]}">${initial(uid)}</span>`;
@@ -519,7 +521,7 @@
       if (t.dataset.socialUnfollow) { await unfollow(t.dataset.socialUnfollow); return; }
       if (t.dataset.socialFollowback) { const pr = SO.profiles.get(t.dataset.socialFollowback); if (!pr) return; instant("Demande envoyée ✓"); await follow(pr.handle); toast(SO.follows.some((g) => g.follower === meId() && g.followee === pr.user_id && g.status === "accepted") ? `Vous êtes amis avec ${pr.name || "@" + pr.handle}` : `Demande envoyée à ${pr.name || "@" + pr.handle}`); return; }
       if (t.dataset.socialRemove) { await removeFollower(t.dataset.socialRemove); return; }
-      if (t.dataset.socialLink) { const url = t.dataset.socialLink, text = "Suis-moi sur Cozy Spots pour voir mes adresses :"; try { if (navigator.share) { await navigator.share({ title: "Mon profil", text, url }); return; } } catch (x) { if (x && x.name === "AbortError") return; } try { await navigator.clipboard.writeText(text + " " + url); toast("Lien copié"); } catch (x) { prompt("Lien de ton profil", url); } return; }
+      if (t.dataset.socialLink) { const url = t.dataset.socialLink, text = window.GF_NATIVE && SO.me ? `Rejoins-moi sur Cozy Spots : installe l'appli, puis cherche @${SO.me.handle} dans Mes amis.` : "Suis-moi sur Cozy Spots pour voir mes adresses :"; try { if (navigator.share) { await navigator.share({ title: "Mon profil", text, url }); return; } } catch (x) { if (x && x.name === "AbortError") return; } try { await navigator.clipboard.writeText(text + " " + url); toast("Lien copié"); } catch (x) { prompt("Lien de ton profil", url); } return; }
     } catch (x) { if (undo) undo(); if (quick) quick.hidden = false; toast(x.message || "Pas de connexion"); }
   });
 

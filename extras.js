@@ -485,7 +485,15 @@ async function ownerCode(code) {
 }
 { const q = new URLSearchParams(location.search).get("proprio"); if (q) ownerCode(q).finally(() => { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} }); }
 async function shareApp() {
-  if (!isOwner()) return;
+  if (window.GF_NATIVE) {
+    // appli des stores, ouverte à tous : chacun peut la faire connaître (page « Rejoindre » du site, avec les liens des stores)
+    const url = ((window.GATE_CFG && window.GATE_CFG.link) || "https://tulliodisegni-art.github.io/The-good-food-list/") + "rejoindre.html";
+    const text = "Cozy Spots : les bonnes adresses de Paris et d'ailleurs, avec celles de tes amis.";
+    try { if (navigator.share) { await navigator.share({ title: "Cozy Spots", text, url }); return; } } catch (e) { return; }
+    try { await navigator.clipboard.writeText(text + " " + url); toast("Lien copié"); } catch { prompt("Lien de l'appli", url); }
+    return;
+  }
+  if (!isOwner()) { toast("Le site est sur invitation : demande à la personne qui t'a invité."); return; }
   if (window.Gate) { window.Gate.invite(); return; } // une invitation à usage unique par personne
   const url = location.origin + location.pathname;
   const text = "Ma liste de bonnes adresses : ouvre le lien, puis Partager › Sur l'écran d'accueil.";

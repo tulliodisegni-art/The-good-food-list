@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejoindre Cozy Spots</title>
+<meta name="description" content="Cozy Spots : les bonnes adresses de Paris et d'ailleurs, triées par quartier et par envie, avec celles de tes amis. Gratuit sur iPhone et Android.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rejoins-moi sur Cozy Spots">
+<meta property="og:description" content="Les bonnes adresses de Paris et d'ailleurs, avec celles de tes amis.">
+<meta property="og:image" content="https://tulliodisegni-art.github.io/The-good-food-list/icons/icon-512.png">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="legal.css">
+<style>
+  .hero { display: flex; align-items: center; gap: 16px; margin: 8px 0 18px; }
+  .hero img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 8px 24px rgba(20, 24, 42, .18); }
+  .hero h1 { margin: 0; }
+  ol { margin: 0; padding-left: 1.3em; }
+  ol li { margin: 10px 0; }
+  .stores { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .stores a { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
+  .bientot { display: inline-block; margin-top: 8px; padding: 6px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); font-size: .92rem; }
+  .pseudo { font-weight: 700; color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+<div class="hero"><img src="icons/icon-192.png" alt=""><div><h1 id="titre">Rejoins Cozy Spots</h1><p class="muted" style="margin:4px 0 0">Gratuit, sans publicité, sur iPhone et Android.</p></div></div>
+<p>Plus de 1 200 restos, cafés et bars choisis un par un, à Paris et ailleurs, triés par quartier et par envie. Tu gardes tes envies, tu notes ce que tu as testé, et tu découvres les adresses préférées de tes amis.</p>
+
+<div class="card">
+  <ol>
+    <li>Installe l'appli Cozy Spots :
+      <div class="stores" id="stores"></div>
+    </li>
+    <li>Ouvre-la et crée ton compte avec ton e-mail.</li>
+    <li id="ami" hidden>Va dans <b>Mes amis</b>, cherche <span class="pseudo" id="pseudo"></span> et appuie sur <b>Suivre</b>.</li>
+  </ol>
+</div>
+
+<footer><a href="confidentialite.html">Confidentialité</a><a href="cgu.html">Conditions d'utilisation</a><a href="mentions-legales.html">Mentions légales</a><a href="mailto:contact@officinadisegni.fr">Contact</a></footer>
+</main>
+<script>
+(function () {
+  // Liens des stores : à remplir le jour de la sortie (vides = « bientôt »). Voir APPLI-MOBILE.md.
+  const STORES = { apple: "", google: "" };
+  const $ = (id) => document.getElementById(id);
+  const box = $("stores");
+  const lien = (url, texte) => { const a = document.createElement("a"); a.href = url; a.textContent = texte; a.rel = "noopener"; return a; };
+  if (STORES.apple) box.appendChild(lien(STORES.apple, "App Store (iPhone)"));
+  if (STORES.google) box.appendChild(lien(STORES.google, "Google Play (Android)"));
+  if (!STORES.apple || !STORES.google) {
+    const s = document.createElement("span"); s.className = "bientot";
+    s.textContent = STORES.apple || STORES.google ? "Bientôt sur l'autre store aussi" : "Bientôt sur l'App Store et Google Play";
+    box.appendChild(s);
+  }
+  // pseudo de l'ami qui invite : lettres, chiffres et points seulement
+  const qui = (new URLSearchParams(location.search).get("suivre") || "").replace(/^@/, "").replace(/[^\p{L}\p{N}._-]/gu, "").slice(0, 40);
+  if (qui) {
+    $("pseudo").textContent = "@" + qui;
+    $("ami").hidden = false;
+    $("titre").textContent = "@" + qui + " t'invite sur Cozy Spots";
+    document.title = "@" + qui + " t'invite sur Cozy Spots";
+  }
+})();
+</script>
+</body>
+</html>
