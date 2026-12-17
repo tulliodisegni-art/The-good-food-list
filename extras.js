@@ -322,7 +322,10 @@ function openSettings() {
 
     ${window.Account && window.Account.user ? `<section class="block"><h3>Mon compte</h3>
       <p class="muted small">Connecté : <b>${esc(window.Account.user.email)}</b>. Tes adresses ajoutées, coches et notes sont sauvegardées et se retrouvent sur tes autres appareils.</p>
-      <div class="row-actions"><button class="btn" data-signout>Se déconnecter</button><button class="btn danger" data-delete-account>Supprimer mon compte</button></div></section>` : ""}
+      <div class="row-actions"><button class="btn" data-signout>Se déconnecter</button><button class="btn danger" data-delete-account>Supprimer mon compte</button></div></section>`
+      : window.Account && window.Account.guest ? `<section class="block"><h3>Mon compte</h3>
+      <p class="muted small">Tu utilises Cozy Spots sans compte : tes coches, notes et envies restent sur ce téléphone. Avec un compte gratuit, tu suis tes amis, tu publies tes adresses et tu retrouves tout sur tes autres appareils.</p>
+      <div class="row-actions"><button class="btn primary" data-signin>Me connecter ou créer mon compte</button></div></section>` : ""}
     ${window.GFPush && window.GFPush.available && window.Account && window.Account.user ? `<section class="block" data-push-block><h3>Notifications</h3>
       <p class="muted small">Quand quelqu'un veut te suivre, accepte ta demande ou ajoute une adresse.</p>
       <div class="row-actions"><button class="btn" data-push-on>Activer les notifications</button><button class="btn ghost" data-push-test>M'envoyer un essai</button></div></section>` : ""}
@@ -537,6 +540,7 @@ const PERSONAL = ["tested", "rating", "comment", "want", "published", "createdAt
 async function publierConnecte(table, row) {
   const A = window.Account;
   const ses = A && A.sb ? (await A.sb.auth.getSession()).data.session : null;
+  if (!ses && A && A.guest) { A.signIn(); throw new Error("Crée ton compte pour publier"); }
   if (!ses) throw new Error("Connecte-toi à ton compte pour publier");
   const r = await fetch(`${SB().url}/functions/v1/publier`, { method: "POST", headers: { apikey: SB().key, authorization: `Bearer ${ses.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ table, row }) });
   const j = await r.json().catch(() => ({}));
@@ -984,7 +988,8 @@ let gfSyncing = null;
 function gfSync() {
   const Acc = window.Account; if (!Acc || gfSyncing) return gfSyncing;
   gfSyncing = (async () => {
-    await Acc.ready; await Acc.flush();
+    if (!(await Acc.ready)) return; // sans compte : rien à récupérer
+    await Acc.flush();
     const remote = await Acc.pullAll(), rmap = new Map(remote.map((r) => [r.key, r.data])), pend = new Set(Acc.pending());
     if (Acc.isFirstSync()) { for (const k of GSYNC) { const v = localStorage.getItem("gfl." + k); if (v != null && !rmap.has("ls/" + k)) try { Acc.push("ls/" + k, JSON.parse(v)); } catch (e) {} } await Acc.flush(); }
     let changed = false, lists = false;
