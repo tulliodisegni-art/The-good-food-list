@@ -1,1 +1,2 @@
 port 25 : ouvert (aspmx.l.google.com ok)
+FIN {"accepte_tout":87,"ok":221,"inconnu":78,"mauvais":10}
