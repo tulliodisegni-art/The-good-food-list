@@ -195,7 +195,8 @@ const gfDark = () => { const t = store.get("theme", ""); return t ? t === "dark"
 function gfHero() {
   const c = gfCity();
   const img = GF.prec ? "images/cities/nuit.jpg" : `images/cities/${c.other ? "nuit" : GF.city}.jpg`;
-  const n = (id) => S.places.filter((p) => gfCityOf(p) === id && (GF.prec ? gfIsPrec(p) : p.list !== "precieuses" && p.list !== "sorties")).length;
+  // Même compte que « Choisir vite » : toutes les adresses de la ville (restos, Précieuses, sorties), sans doublon.
+  const n = (id) => GF.prec ? S.places.filter((p) => gfCityOf(p) === id && gfIsPrec(p)).length : gfQuickPool(id).length;
   return `<header class="gf-hero" style="background-image:url('${img}')">
     <div class="gtop"><div class="brand"><small>${GF.prec ? "Les Précieuses" : esc(c.kick)}</small><h1>Cozy Spots</h1></div>
     <div class="acts"><button class="ibtn fr-btn" data-open-friends aria-label="Mes amis"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>${window.Social && window.Social.badgeHtml ? window.Social.badgeHtml() : ""}</button><button class="ibtn" data-share-app aria-label="Envoyer l'appli"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
@@ -228,7 +229,7 @@ function gfOpenNear() {
 }
 
 /* ---------- Choisir vite : filtres rapides (combinables) ----------
-   Avec plus de 600 adresses rien qu'à Paris, on aide à trancher en un geste : ouvert maintenant, ce soir, près de moi,
+   Avec plus de 800 adresses rien qu'à Paris, on aide à trancher en un geste : ouvert maintenant, ce soir, près de moi,
    en amoureux, pas cher, en terrasse. Plusieurs filtres s'additionnent (ex. « Ce soir » + « Pas cher »). */
 // Heure de « ce soir » : 20h, ou dans un quart d'heure s'il est déjà plus tard.
 const gfTonight = () => { const d = new Date(), t = new Date(d); t.setHours(20, 0, 0, 0); return d > t ? new Date(d.getTime() + 15 * 60000) : t; };
@@ -243,9 +244,9 @@ const GF_QUICK = [
   { id: "out", label: "En terrasse", test: (p) => /Rooftop/.test(p.cat) || /terrasse|rooftop|jardin|peniche|en plein air|bord de l.eau|patio/.test(gfTxt(p)) },
 ];
 // Toutes les adresses de la ville (restos, Précieuses, sorties), sans doublon d'une liste à l'autre.
-function gfQuickPool() {
+function gfQuickPool(city = GF.city) {
   const seen = new Set();
-  return S.places.filter((p) => gfCityOf(p) === GF.city && gfVisible(p) && !p.closed && p.list !== "pending").filter((p) => {
+  return S.places.filter((p) => gfCityOf(p) === city && gfVisible(p) && !p.closed && p.list !== "pending").filter((p) => {
     const k = norm(p.name).replace(/[^a-z0-9]/g, "") + "|" + (p.arr || "");
     if (seen.has(k)) return false; seen.add(k); return true;
   });
