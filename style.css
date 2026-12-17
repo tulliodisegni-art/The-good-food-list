@@ -1048,3 +1048,5 @@ html.note-open, html.note-open body { overflow: hidden; }
 .mon-avis .to-order-fold { border-top: 1px dashed color-mix(in srgb, var(--gold) 35%, var(--line)); }
 .mon-avis .to-order-fold > summary { font: 600 13.5px/1.2 system-ui, sans-serif; color: var(--muted); padding: 10px 2px 4px; }
 .mon-avis .to-order { margin-top: 6px; }
+.av-btn[hidden] { display: none; }
+.av-rewrite { border-color: var(--gold); color: var(--gold); }

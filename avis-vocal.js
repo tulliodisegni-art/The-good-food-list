@@ -56,7 +56,7 @@
     return `${rows && editing !== p.id ? `${cardHtml(p.comment)}` : ""}
       <div class="av-tools">
         <button type="button" class="av-btn av-mic" data-av-mic><span class="av-dot" aria-hidden="true"></span><span class="av-lbl">🎙️ Dicter mon avis</span></button>
-        ${tidy && p.comment && !rows ? `<button type="button" class="av-btn" data-av-tidy>✨ Ranger mon avis</button>` : ""}
+        ${tidy ? `<button type="button" class="av-btn av-rewrite" data-av-tidy${(p.comment || "").trim().length >= 8 ? "" : " hidden"}>✨ Réécrire</button>` : ""}
         ${rows && editing !== p.id ? `<button type="button" class="av-btn" data-av-edit>Modifier</button>` : ""}
         ${prev[p.id] != null ? `<button type="button" class="av-btn ghost" data-av-undo>Revenir à mon texte</button>` : ""}
       </div>
@@ -85,7 +85,7 @@
       f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) { /* rien */ }
       f.scrollIntoView({ block: "center", behavior: "smooth" });
     }
-    hint(msg || `Touche le micro 🎤 en bas du clavier et parle : le texte s'écrit tout seul.${canTidy() ? " Ensuite, « ✨ Ranger mon avis » le met au propre." : ""}`);
+    hint(msg || `Touche le micro 🎤 en bas du clavier et parle : le texte s'écrit tout seul.${canTidy() ? " Ensuite, « ✨ Réécrire » le met au propre." : ""}`);
   }
   // ---------- Enregistrement (iPhone) ----------
   function stopMr(cancel) { mrCancel = !!cancel; clearInterval(mrTimer); if (mr && mr.state !== "inactive") { try { mr.stop(); } catch (e) { /* rien */ } } }
@@ -163,7 +163,7 @@ Laisse une rubrique vide ("") si la personne n'en parle pas. Chaque rubrique fai
       if (!p.toOrder && clean(j.commander)) patch.toOrder = clean(j.commander).slice(0, 120);
       editing = null; saveNow(id, patch); reopen(id);
       toast(patch.comment === raw ? "Avis écrit ✨" : "Avis écrit et rangé ✨");
-      if (patch.comment === raw && base && canTidy()) hint("Touche « ✨ Ranger mon avis » pour tout remettre au propre.");
+      if (patch.comment === raw && base && canTidy()) hint("Touche « ✨ Réécrire » pour tout remettre au propre.");
     } catch (e) {
       done();
       hint(e && e.slow ? "L'IA met trop de temps à répondre. Réessaie, ou touche le micro 🎤 du clavier."
@@ -210,9 +210,9 @@ Laisse une rubrique vide ("") si la personne n'en parle pas. Chaque rubrique fai
 
   function prompt(text) {
     return `Voici l'avis d'une personne sur un restaurant ou un lieu, dicté à voix haute (transcription automatique, il peut y avoir des fautes de reconnaissance vocale).
-Range-le en un résumé propre, en français, à la première personne, fidèle à ce qu'elle dit : n'invente rien, ne rajoute aucun plat ni aucune opinion. Corrige les mots mal reconnus seulement si c'est évident (noms de plats).
+Réécris-le plus joliment : un texte propre et agréable à lire, en français, à la première personne, fidèle à ce qu'elle dit : n'invente rien, ne rajoute aucun plat ni aucune opinion. Corrige l'orthographe, la ponctuation et les mots mal reconnus quand c'est évident (noms de plats).
 Réponds UNIQUEMENT avec ce JSON, sans texte autour :
-{"plats": "les plats à prendre (ou à éviter), en une ou deux phrases courtes", "ambiance": "l'ambiance, le cadre, avec qui y aller", "service": "le service, l'accueil, l'attente", "autre": "le reste utile : prix, réservation, conseils ; sinon vide", "commander": "liste très courte des plats recommandés, séparés par des virgules, sinon vide"}
+{"propre": "tout l'avis réécrit en un petit texte soigné (au plus 400 caractères)", "plats": "les plats à prendre (ou à éviter), en une ou deux phrases courtes", "ambiance": "l'ambiance, le cadre, avec qui y aller", "service": "le service, l'accueil, l'attente", "autre": "le reste utile : prix, réservation, conseils ; sinon vide", "commander": "liste très courte des plats recommandés, séparés par des virgules, sinon vide"}
 Laisse une rubrique vide ("") si la personne n'en parle pas. Chaque rubrique fait au plus 200 caractères.
 
 Avis :
@@ -221,7 +221,7 @@ Avis :
   async function tidy(id, text) {
     if (!canTidy() || !text) return;
     if (typeof aiConsent === "function" && !aiConsent()) { reopen(id); return; }
-    hint("✨ Je range ton avis… (ton texte est déjà enregistré)");
+    hint("✨ Je réécris ton avis… (ton texte est déjà enregistré)");
     document.querySelectorAll("[data-av-tidy],[data-av-mic]").forEach((b) => (b.disabled = true));
     try {
       // L'IA gratuite répond parfois lentement : au-delà de 20 s, on garde le texte tel quel.
@@ -231,18 +231,19 @@ Avis :
       if (!j) throw new Error("réponse illisible");
       const clean = (s) => String(s || "").replace(/\s+/g, " ").trim().slice(0, 300);
       const lines = RUBS.map(([k, l]) => (clean(j[k]) ? `${l} : ${clean(j[k])}` : "")).filter(Boolean);
-      if (lines.length < 2) { hint("Ton avis est déjà court : je le laisse tel quel."); reopen(id); return; }
+      const propre = String(j.propre || "").replace(/\s+/g, " ").trim().slice(0, 600);
+      if (lines.length < 2 && !propre) throw new Error("réponse illisible");
       prev[id] = text;
       const p = S.places.find((x) => x.id === id) || {};
-      const patch = { comment: lines.join("\n").slice(0, 1000) };
+      const patch = { comment: (lines.length >= 2 ? lines.join("\n") : propre).slice(0, 1000) };
       if (!p.toOrder && clean(j.commander)) patch.toOrder = clean(j.commander).slice(0, 120);
       editing = null;
       saveNow(id, patch);
       reopen(id);
-      toast("Avis rangé ✨");
+      toast("Avis réécrit ✨");
     } catch (e) {
-      hint(e && e.slow ? "Le rangement prend trop de temps : ton avis est enregistré tel quel. Tu pourras réessayer plus tard."
-        : typeof aiError === "function" ? aiError(e).replace("La lecture", "Le rangement") : "Le rangement a échoué, réessaie.");
+      hint(e && e.slow ? "La réécriture prend trop de temps : ton avis est enregistré tel quel. Tu pourras réessayer plus tard."
+        : typeof aiError === "function" ? aiError(e).replace("La lecture", "La réécriture") : "La réécriture a échoué, réessaie.");
       document.querySelectorAll("[data-av-tidy],[data-av-mic]").forEach((b) => (b.disabled = false));
     }
   }
@@ -252,7 +253,11 @@ Avis :
     if (!t || !current) return;
     const id = current.id;
     if (t.hasAttribute("data-av-mic")) { if (mr) stopMr(); else if (rec) stopRec(); else startRec(); return; }
-    if (t.hasAttribute("data-av-tidy")) { const f = field(); tidy(id, (f ? f.value : current.comment || "").trim()); return; }
+    if (t.hasAttribute("data-av-tidy")) { const f = field(); const cur = (f && !f.hidden ? f.value : current.comment || "").trim();
+      // le texte tapé juste avant est enregistré tout de suite (sinon l'enregistrement différé écraserait la réécriture)
+      if (typeof commentTimer !== "undefined") clearTimeout(commentTimer);
+      if (f && !f.hidden && cur !== (current.comment || "").trim()) saveNow(id, { comment: cur });
+      tidy(id, parse(cur) && prev[id] ? prev[id] : cur); return; }
     if (t.hasAttribute("data-av-edit")) { editing = id; reopen(id); setTimeout(() => { const f = field(); if (f) f.focus(); }, 50); return; }
     if (t.hasAttribute("data-av-undo")) { const old = prev[id]; delete prev[id]; editing = null; saveNow(id, { comment: old }); reopen(id); }
   });
@@ -264,5 +269,10 @@ Avis :
   })
     .observe(sheetEl, { childList: true, subtree: false });
 
+  // Le bouton « Réécrire » apparaît dès qu'on a écrit quelques mots (tapés ou dictés).
+  document.getElementById("sheet").addEventListener("input", (e) => {
+    if (e.target.id !== "comment") return;
+    const b = document.querySelector("[data-av-tidy]"); if (b) b.hidden = e.target.value.trim().length < 8;
+  });
   window.AvisVocal = { sheetHtml, hideField, cardHtml, friendHtml, oneLine, parse };
 })();
