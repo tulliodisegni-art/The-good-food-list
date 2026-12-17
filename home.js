@@ -281,6 +281,77 @@ function gfQuickBody(L, head) {
   return head(esc(title), `${gfQuickBar(on)}<p class="qnote">${note}</p>`) + list;
 }
 
+/* ---------- Bons plans : offres des restos et bons plans, au même endroit ----------
+   Les offres des restos (Espace resto) se lisent sans compte (fonction gf_public_offers, supabase/bons-plans-public.sql).
+   Les bons plans des membres restent entre amis : on voit ceux de ses amis et les siens. */
+const GF_OFF = { list: (() => { try { return JSON.parse(localStorage.getItem("gfl.publicOffers") || "[]"); } catch (e) { return []; } })(), at: 0 };
+async function gfLoadOffers(force) {
+  const acc = window.Account;
+  if (!acc || !acc.sb || (!force && Date.now() - GF_OFF.at < 5 * 60000)) return;
+  GF_OFF.at = Date.now();
+  try {
+    const { data, error } = await acc.sb.rpc("gf_public_offers");
+    if (error || !Array.isArray(data)) return;
+    const before = JSON.stringify(GF_OFF.list);
+    GF_OFF.list = data;
+    try { localStorage.setItem("gfl.publicOffers", JSON.stringify(data)); } catch (e) {}
+    if (JSON.stringify(data) !== before && S.view === "accueil") renderHome();
+  } catch (e) {}
+}
+const gfOfferPhoto = (path) => {
+  if (typeof path !== "string" || !/^[0-9a-f-]{36}\/[\w.-]{6,80}\.(jpe?g|webp|png)$/i.test(path)) return "";
+  try { return window.Account.sb.storage.from("gf-photos").getPublicUrl(path).data.publicUrl; } catch (e) { return ""; }
+};
+const gfLive = (until) => !until || String(until) >= new Date().toISOString().slice(0, 10);
+const gfFrDate = (d) => { try { return new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" }); } catch (e) { return d; } };
+function gfDeals() {
+  const byId = new Map(S.places.map((p) => [p.id, p]));
+  const hidden = (kind, id) => !!(window.Moderation && window.Moderation.isHidden(kind, id));
+  const out = [];
+  for (const o of GF_OFF.list) {
+    const p = byId.get(o.place_id);
+    if (!p || !gfLive(o.until) || hidden("offre", o.id)) continue;
+    out.push({ p, kind: "resto", text: o.text, until: o.until, photo: gfOfferPhoto(o.photo), at: o.created_at || "" });
+  }
+  const me = window.Account && window.Account.user ? window.Account.user.id : null;
+  for (const p of S.places) {
+    if (p.deal && p.deal.t && gfLive(p.deal.until) && !p.fromFriend) out.push({ p, kind: "moi", text: p.deal.t, until: p.deal.until });
+    for (const f of p.friends || []) {
+      if (f.uid === me || !f.deal || !f.deal.t || !gfLive(f.deal.until) || hidden("bonplan", f.uid + ":" + p.id)) continue;
+      out.push({ p, kind: "ami", who: window.Social && window.Social.nameOf ? window.Social.nameOf(f.uid) : "", text: f.deal.t, until: f.deal.until });
+    }
+  }
+  return out.filter((d) => gfVisible(d.p) && !d.p.closed);
+}
+function gfDealCard(d) {
+  const p = d.p, z = gfZone(p), where = /^\d+$/.test(z) ? `Paris ${+z === 1 ? "1er" : z + "e"}` : z;
+  const badge = d.kind === "resto" ? "Offre du resto" : d.kind === "moi" ? "Mon bon plan" : `Bon plan de ${esc(d.who || "un ami")}`;
+  return `<button class="deal-card ${d.kind}" data-gf-id="${esc(p.id)}">
+    ${d.photo ? `<span class="dph" style="background-image:url('${esc(d.photo)}')"></span>` : ""}
+    <span class="dtx"><span class="dbadge">${badge}</span><b>${esc(p.name)}</b><small>${esc([gfCuis(p) || p.cat, where].filter(Boolean).join(" · "))}</small>
+    <span class="dtext">${esc(d.text)}</span>${d.until ? `<small class="duntil">Jusqu'au ${esc(gfFrDate(d.until))}</small>` : ""}</span></button>`;
+}
+function gfDealsSec() {
+  const n = gfDeals().filter((d) => gfCityOf(d.p) === GF.city).length;
+  return `<section class="sec"><button class="deals-cta" data-gf-deals><span class="ic">%</span><span><b>Bons plans</b><small>${n ? `${n} offre${n > 1 ? "s" : ""} et bon${n > 1 ? "s" : ""} plan${n > 1 ? "s" : ""} en ce moment` : "Offres des restos, happy hours, menus du midi"}</small></span><i>›</i></button></section>`;
+}
+function gfDealsBody(L, head) {
+  gfLoadOffers();
+  const all = gfDeals().filter((d) => gfCityOf(d.p) === GF.city);
+  const zs = [...new Set(all.map((d) => gfZone(d.p)).filter(Boolean))].sort((a, b) => (/^\d+$/.test(a) && /^\d+$/.test(b) ? +a - +b : a.localeCompare(b, "fr")));
+  const items = L.z ? all.filter((d) => gfZone(d.p) === L.z) : all;
+  const label = (z) => (/^\d+$/.test(z) ? (+z === 1 ? "1er" : z + "e") : z);
+  const bar = zs.length > 1 ? `<div class="qf" aria-label="Quartier"><button class="${!L.z ? "on" : ""}" data-gf-dz="">Partout</button>${zs.map((z) => `<button class="${L.z === z ? "on" : ""}" data-gf-dz="${esc(z)}">${esc(label(z))}</button>`).join("")}</div>` : "";
+  const resto = items.filter((d) => d.kind === "resto"), autres = items.filter((d) => d.kind !== "resto");
+  const signedIn = !!(window.Account && window.Account.user);
+  const pro = `<div class="deal-pro"><b>Tu as un resto, un bar, un café ?</b><p>Mets ton offre en avant ici, gratuitement : ouvre la fiche de ton établissement et touche « C'est ton restaurant ? Publie tes offres ici ». Pour un partenariat : <a href="mailto:contact@officinadisegni.fr?subject=Partenariat%20Cozy%20Spots">contact@officinadisegni.fr</a>.</p></div>`;
+  return head("Bons plans", `${bar}<p class="qnote">${items.length ? `<b>${items.length}</b> en ce moment` : "Rien pour l'instant ici."}</p>`)
+    + (resto.length ? `<div class="subhead" style="--sc:var(--accent)"><h3>Offres des restos</h3><i></i><span>${resto.length}</span></div><div class="deal-list">${resto.map(gfDealCard).join("")}</div>` : "")
+    + (autres.length ? `<div class="subhead" style="--sc:#2c7a4b"><h3>Bons plans de tes amis</h3><i></i><span>${autres.length}</span></div><div class="deal-list">${autres.map(gfDealCard).join("")}</div>` : "")
+    + (!signedIn ? `<p class="none">Connecte-toi pour voir aussi les bons plans de tes amis (menu du midi, happy hour, offre TheFork…).</p>` : !autres.length ? `<p class="none">Ajoute un bon plan depuis la fiche d'une adresse : tes amis le verront ici.</p>` : "")
+    + pro;
+}
+
 function gfHomeBody() {
   const c = gfCity(), P = gfPool();
   const { Z, ks } = gfZkeys(P);
@@ -293,6 +364,7 @@ function gfHomeBody() {
   const INS = gfInst().sort((a, b) => (gfGoodPhoto(b.photo) ? 1 : 0) - (gfGoodPhoto(a.photo) ? 1 : 0));
   return `<div style="height:34px"></div>
   ${GF.prec ? "" : gfQuickSec()}
+  ${GF.prec ? "" : gfDealsSec()}
   ${gfNearSec()}
   ${!GF.prec && window.Social && window.Social.homeHtml ? window.Social.homeHtml() : ""}
   <section class="sec"><div class="sec-h"><h2>${esc(c.zoneTitle)}</h2>${GF.city === "paris" && !GF.prec ? `<button class="all" data-note-open>Tout voir ›</button>` : `<span>${gfCount(P.length)}</span>`}</div>
@@ -319,6 +391,7 @@ function gfListBody() {
   const head = (t, extra = "") => `<div style="height:30px"></div><div class="list-h"><button class="back" data-gf-back aria-label="Retour">‹</button><h2>${t}</h2></div>${extra}`;
   if (L.coll || L.sharedColl) return collBody(L, head);
   if (L.quick) return gfQuickBody(L, head);
+  if (L.deals) return gfDealsBody(L, head);
   if (L.allcats) {
     const cats = Object.entries(P.reduce((a, p) => { const k = gfCuis(p); if (k) a[k] = (a[k] || 0) + 1; return a; }, {})).sort((a, b) => gfCord(a[0]) - gfCord(b[0]));
     return head("Toutes les cuisines") + `<div class="grid2">${cats.map(([n, v], i) => `<button class="tile" data-gf-cat="${esc(n)}" ${gfBg(gfPhoto(P.filter((p) => gfCuis(p) === n), i), i + 2, n)}><div class="t"><h3>${esc(n)}</h3><p>${v}</p></div></button>`).join("")}</div>`;
@@ -380,6 +453,7 @@ function gfWhoBody(L, head) {
 renderHome = function () {
   const home = $("#home");
   if (!home) return;
+  setTimeout(() => gfLoadOffers(), 0);
   GF_CORD = null;
   const res = $("#homeResults"); if (res) res.hidden = true;
   home.hidden = false;
@@ -449,6 +523,8 @@ document.addEventListener("click", (e) => {
     if (id === "near" && on.includes("near") && !(S.me && Date.now() - S.me.t < 2 * 60000)) { toast("Je te localise…"); locateMe(true).then(go).catch(go); return; }
     go(); return;
   }
+  if (t.closest("[data-gf-deals]")) { window.mesure && mesure("bons_plans_ouverts"); gfLoadOffers(true); gfOpen({ deals: 1 }); return; }
+  if ((b = t.closest("[data-gf-dz]")) && GF.list?.deals) { gfOpen({ deals: 1, z: b.dataset.gfDz }, true); return; }
   if (t.closest("[data-gf-quick-pos]")) { locateMe(true).then(() => gfOpen(GF.list, true)).catch(() => toast("Position refusée : active-la dans les réglages du téléphone")); return; }
   if (t.closest("[data-gf-near]")) { gfOpenNear(); return; }
   if (t.closest("[data-gf-open]")) { GF.openOnly = !GF.openOnly; gfOpen(GF.list, true); return; }
