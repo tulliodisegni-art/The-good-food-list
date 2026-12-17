@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "304949426243",
+    "project_id": "officina-disegni",
+    "storage_bucket": "officina-disegni.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:304949426243:android:8c4db9945d356f43873cf6",
+        "android_client_info": {
+          "package_name": "fr.officinadisegni.goodfood"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "304949426243-off635el3c394jvrdsfc73l1bbiou8dj.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAXmo_N6oBHuCk4SlQFgjY0MMhErgz1pzM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "304949426243-off635el3c394jvrdsfc73l1bbiou8dj.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
