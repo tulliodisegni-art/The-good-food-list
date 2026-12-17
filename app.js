@@ -595,6 +595,8 @@ function openSheet(id, keepScroll) {
   const custom = store.get("custom", []).some((c) => c.id === id);
   const sheet = $("#sheet");
   const prevScroll = sheet.scrollTop;
+  // Les parties dépliées restent dépliées quand la fiche se redessine (note, envie…).
+  const openFolds = keepScroll ? [...sheet.querySelectorAll("details[data-fold][open]")].map((d) => d.dataset.fold) : [];
   const plaque = p.list === "paris" && p.arr
     ? `<span class="plaque"><span class="p-kick">Arrondt</span><span class="p-num">${arrHtml(p.arr)}</span></span>`
     : `<span class="plaque"><span class="p-kick">${p.list === "precieuses" ? "Précieuses" : p.list === "sorties" ? "Sortie" : esc(p.city || "Ville")}</span><span class="p-num" style="font-size:17px">${esc(p.cat || "")}</span></span>`;
@@ -615,8 +617,7 @@ function openSheet(id, keepScroll) {
         ${window.Social ? window.Social.sheetHtml(p) : ""}
         <div class="class-line">${p.list === "precieuses" || p.prec ? `<span class="prec-badge">${icon("gem")}Précieuse</span>` : ""}
           ${p.kasher ? `<span class="prec-badge diet">Kasher</span>` : ""}${p.halal ? `<span class="prec-badge diet">Halal</span>` : ""}
-          <button class="link-btn" data-classify>${icon("pencil")}Changer le classement</button></div>
-        ${classifyForm(p)}
+</div>
         ${S.me && p.lat ? `<div class="dist-line">${icon("walk")}<span>À ${fmtDist(distM(S.me, p))} de toi · ${walkMin(distM(S.me, p))} min à pied</span></div>` : ""}
       </div>
 
@@ -635,34 +636,39 @@ function openSheet(id, keepScroll) {
           : `<button class="q missing" data-need="instagram">${icon("insta")}<span>Instagram</span><i>+ compte</i></button>`}
       </div>
 
-      <div class="status-row">
-        <button class="tested-btn ${p.tested ? "on" : ""}" data-tested aria-pressed="${p.tested}">
-          <span class="check big ${p.tested ? "on" : ""}">${CHECK_SVG}</span>
-          <span class="tb-text"><strong>${p.tested ? "Déjà testé" : "Pas encore testé"}</strong>
-          <small>${p.tested ? "Touche pour annuler" : "Touche quand tu y es allé"}</small></span>
-        </button>
-        <button class="want-btn ${p.want ? "on" : ""}" data-want aria-pressed="${!!p.want}">${HEART}<span>${p.want ? "Envie notée" : "Envie"}</span></button>
-      </div>
       ${collLine(p)}
       ${closedBanner(p)}
 
-      <section class="block">
-        <div class="block-head"><h3>Mon avis</h3><span class="rating-label">${r ? RATING_LABELS[r] : "Pas encore noté"}</span></div>
-        <div class="stars" role="radiogroup" aria-label="Ma note">
-          ${[1, 2, 3, 4, 5].map((n) => `<button class="star ${n <= r ? "on" : ""}" data-rate="${n}" role="radio" aria-checked="${n === r}" aria-label="${n} sur 5, ${RATING_LABELS[n]}">${STAR}</button>`).join("")}
+      ${p.summary || p.note ? `<section class="block lieu"><h3>Le lieu</h3>${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ""}${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}</section>` : ""}
+
+      <section class="mon-avis" id="monAvis">
+        <div class="block-head"><h3>Ton avis</h3><span class="rating-label">${r ? RATING_LABELS[r] : ""}</span></div>
+        <div class="status-row">
+          <button class="tested-btn ${p.tested ? "on" : ""}" data-tested aria-pressed="${p.tested}">
+            <span class="check big ${p.tested ? "on" : ""}">${CHECK_SVG}</span>
+            <span class="tb-text"><strong>${p.tested ? "J'y suis allé" : "Tu y es allé ?"}</strong>
+            <small>${p.tested ? "Touche pour annuler" : "Touche ici, puis donne ta note"}</small></span>
+          </button>
+          <button class="want-btn ${p.want ? "on" : ""}" data-want aria-pressed="${!!p.want}">${HEART}<span>${p.want ? "Envie notée" : "Envie"}</span></button>
         </div>
-        <label class="to-order"><span>À commander</span><input id="toOrder" value="${esc(p.toOrder || "")}" placeholder="la burrata, le tiramisu…" autocomplete="off" enterkeyhint="done"></label>
-        <label class="sr" for="comment">Mon commentaire</label>
-        <textarea id="comment" rows="3" placeholder="Mon commentaire : plats à reprendre, ambiance, avec qui y aller… ou touche « Dicter mon avis »"${window.AvisVocal && window.AvisVocal.hideField(p) ? " hidden" : ""}>${esc(p.comment || "")}</textarea>
-        ${window.AvisVocal ? window.AvisVocal.sheetHtml(p) : ""}
-        ${window.Social && window.Social.shareBox ? window.Social.shareBox(p) : ""}
-        <span class="saved" id="savedHint" hidden>Enregistré</span>
+        <div class="avis-step"${p.tested || r || p.comment ? "" : " hidden"}>
+          <p class="avis-q">Ta note</p>
+          <div class="stars" role="radiogroup" aria-label="Ma note">
+            ${[1, 2, 3, 4, 5].map((n) => `<button class="star ${n <= r ? "on" : ""}" data-rate="${n}" role="radio" aria-checked="${n === r}" aria-label="${n} sur 5, ${RATING_LABELS[n]}">${STAR}</button>`).join("")}
+          </div>
+          <p class="avis-q">Ton commentaire <span class="muted small">(facultatif)</span></p>
+          <label class="sr" for="comment">Ton commentaire</label>
+          <textarea id="comment" rows="3" placeholder="Ce que tu as aimé, les plats à prendre, l'ambiance…"${window.AvisVocal && window.AvisVocal.hideField(p) ? " hidden" : ""}>${esc(p.comment || "")}</textarea>
+          ${window.AvisVocal ? window.AvisVocal.sheetHtml(p) : ""}
+          ${window.Social && window.Social.shareBox ? window.Social.shareBox(p) : ""}
+          <button class="btn primary wide" data-avis-save>Enregistrer mon avis</button>
+          ${avisStatus(p)}
+        </div>
+        <details class="fold to-order-fold" data-fold="order"${p.toOrder ? " open" : ""}><summary>Pense-bête : ce que je veux commander</summary>
+          <label class="to-order"><span class="sr">À commander</span><input id="toOrder" value="${esc(p.toOrder || "")}" placeholder="la burrata, le tiramisu…" autocomplete="off" enterkeyhint="done"></label></details>
       </section>
 
       ${typeof avisBlock === "function" ? avisBlock(p) : ""}
-      ${window.Social && window.Social.sheetMore ? window.Social.sheetMore(p) : ""}
-
-      ${p.summary || p.note ? `<section class="block lieu"><h3>Le lieu</h3>${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ""}${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}</section>` : ""}
 
       <section class="block">
         <h3>Y aller</h3>
@@ -677,8 +683,11 @@ function openSheet(id, keepScroll) {
         </div>
       </section>
 
+      ${window.Social && window.Social.sheetMore && window.Account && window.Account.user ? `<details class="fold" data-fold="social"><summary>Bons plans et photos</summary>${window.Social.sheetMore(p)}</details>` : ""}
+
+      <details class="fold" data-fold="infos"><summary>Infos pratiques</summary>
       <section class="block infos">
-        <div class="block-head"><h3>Infos</h3><button class="link-btn" data-editinfo>${icon("pencil")}Compléter</button></div>
+        <div class="block-head"><h3 class="sr">Infos</h3><button class="link-btn" data-editinfo>${icon("pencil")}Compléter ou corriger</button></div>
         ${infoRow("phone", "Téléphone", p.phone || (p.noPhone ? "Pas de numéro trouvé" : ""), p.phone ? L.call : "")}
         ${ohRow(p)}
         ${p.booking ? infoRow("book", "Réservation", "Réserver en ligne", bookUrl(p.booking))
@@ -702,9 +711,13 @@ function openSheet(id, keepScroll) {
           <div class="row-actions"><button class="btn primary" type="submit">Enregistrer</button><button class="btn ghost" type="button" data-canceledit>Annuler</button></div>
         </form>
       </section>
+      </details>
 
       ${nearbyHtml(p)}
 
+      <details class="fold" data-fold="more"><summary>Autres options</summary><div class="fold-body">
+      <button class="link-btn" data-classify>${icon("pencil")}Changer le classement (liste, type, quartier)</button>
+      ${classifyForm(p)}
       ${p.mark && window.Gate && window.Gate.isOwner() ? `<p class="note">Marque de ta note d'origine : ${esc(p.mark)}</p>` : ""}
       ${custom && p.list !== "pending" && canPublish() ? (p.published
         ? `<p class="note">Publiée pour tous, elle apparaît chez chacun dans quelques minutes.</p>`
@@ -713,9 +726,22 @@ function openSheet(id, keepScroll) {
       <div class="row-actions remove-row">${custom ? `<button class="btn" data-edit>Modifier</button>` : ""}
         <button class="btn danger" data-remove>${store.get("ghToken", "") ? "Supprimer de la liste" : custom ? "Supprimer" : "Masquer sur ce téléphone"}</button></div>
       ${window.Moderation && !custom ? `<p class="sheet-report muted small">Une erreur ou un contenu choquant ? ${window.Moderation.reportBtn("adresse", p.id, p.name, p.fromFriend || "", !!p.fromFriend)}</p>` : ""}
+      </div></details>
     </div>`;
+  openFolds.forEach((f) => { const d = sheet.querySelector(`details[data-fold="${f}"]`); if (d) d.open = true; });
   sheet.hidden = false; $("#backdrop").hidden = false;
   sheet.scrollTop = keepScroll ? prevScroll : 0;
+}
+// Sous « Enregistrer mon avis » : ce qui est gardé, et qui le voit. Toujours visible, pour ne pas se demander si c'est parti.
+function avisStatus(p) {
+  if (!p.tested && !p.rating && !p.comment) return `<p class="avis-status off" id="avisStatus">Rien d'enregistré pour l'instant.</p>`;
+  const acc = window.Account && window.Account.user;
+  const e = store.get("custom", []).find((c) => c.id === p.id) || store.get("edits", {})[p.id] || {};
+  const who = !acc ? "gardé sur ce téléphone (connecte-toi pour le montrer à tes amis)"
+    : p.hidden ? "visible par toi seul (adresse masquée pour tes amis)"
+    : p.comment && !e.shareComment ? "tes amis voient ta note, ton commentaire reste privé"
+    : "tes amis le voient";
+  return `<p class="avis-status" id="avisStatus"><span aria-hidden="true">✓</span> Avis enregistré · ${who}</p>`;
 }
 // Les adresses les plus proches de ce lieu, toutes listes confondues.
 function nearbyHtml(p) {
@@ -805,7 +831,7 @@ $("#sheet").addEventListener("input", (e) => {
   clearTimeout(commentTimer);
   commentTimer = setTimeout(() => {
     setEdit(id, { comment: text }); current = S.places.find((x) => x.id === id);
-    const h = $("#savedHint"); if (h) { h.hidden = false; setTimeout(() => (h.hidden = true), 1500); }
+    const st = $("#avisStatus"); if (st && current) st.outerHTML = avisStatus(current);
   }, 400);
 });
 $("#sheet").addEventListener("submit", (e) => {
@@ -853,10 +879,25 @@ $("#sheet").addEventListener("click", async (e) => {
     try { await navigator.clipboard.writeText(current.address); toast("Adresse copiée"); } catch { toast("Copie impossible, garde le doigt appuyé sur l'adresse"); }
     return;
   }
+  if (t.hasAttribute("data-avis-save")) {
+    // Tout s'enregistre déjà en écrivant ; le bouton le fait tout de suite et le confirme.
+    const id = current.id, c = $("#comment");
+    clearTimeout(commentTimer);
+    if (c && c.value !== (current.comment || "")) setEdit(id, { comment: c.value });
+    if (!current.tested && (current.rating || (c && c.value.trim()))) setEdit(id, { tested: true });
+    current = S.places.find((x) => x.id === id);
+    if (!current.tested && !current.rating && !current.comment) { toast("Donne une note ou écris un petit mot"); return; }
+    if (window.Social && window.Social.publish) window.Social.publish();
+    renderAll(); openSheet(id, true);
+    const acc = window.Account && window.Account.user;
+    toast(acc ? "Avis enregistré, tes amis le voient" : "Avis enregistré sur ce téléphone");
+    return;
+  }
   if (t.dataset.rate) {
     const n = +t.dataset.rate;
     const next = current.rating === n ? 0 : n;
-    setEdit(current.id, { rating: next }); renderAll(); openSheet(current.id, true);
+    // Une note veut dire qu'on y est allé.
+    setEdit(current.id, next && !current.tested ? { rating: next, tested: true } : { rating: next }); renderAll(); openSheet(current.id, true);
     $$("#sheet .star.on").forEach((st, i) => { st.style.animationDelay = `${i * 40}ms`; st.classList.add("pop"); });
     return;
   }
@@ -869,6 +910,7 @@ $("#sheet").addEventListener("click", async (e) => {
     toggleTested(id, null);
     renderAll(); openSheet(id, true);
     $("#sheet .check.big")?.classList.add("pop");
+    if (current && current.tested && !current.rating) $("#sheet .avis-step .stars")?.scrollIntoView({ behavior: "smooth", block: "center" });
     return;
   }
   if (t.hasAttribute("data-publish")) { publishPlace(current.id); return; }

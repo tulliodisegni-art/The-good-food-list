@@ -196,7 +196,7 @@
   function shareBox(p) {
     if (!Acc.user || p.fromFriend) return "";
     const e = edit(p.id), on = e.shareComment !== undefined ? !!e.shareComment : !e.comment;
-    return `<label class="share-comment"><input type="checkbox" data-share-comment ${on ? "checked" : ""}> Mes amis voient mon commentaire</label>`;
+    return `<label class="share-comment"><input type="checkbox" data-share-comment ${on ? "checked" : ""}> Mes amis voient aussi mon commentaire</label>`;
   }
   /* =====================================================================
      Fiches : photos des amis, bons plans des amis, offres des restos (Espace resto)
@@ -332,6 +332,7 @@
     }
     if (!e.target.matches("[data-share-comment]") || !current) return;
     setEdit(current.id, { shareComment: e.target.checked }); publish();
+    { const st = document.getElementById("avisStatus"), p = S.places.find((x) => x.id === current.id) || current; if (st && typeof avisStatus === "function") st.outerHTML = avisStatus(p); }
     toast(e.target.checked ? "Tes amis voient ton commentaire" : "Ton commentaire redevient privé");
   });
   document.addEventListener("submit", async (e) => {
