@@ -536,7 +536,7 @@ function heroHtml(p, plaque) {
     const k = photoKind(u);
     if (k === "membre") return `<span class="gal-credit">Photo d'un membre</span>`;
     if (k === "commons") return `<a class="gal-credit" href="${esc(commonsPage(u))}" target="_blank" rel="noopener" title="Auteur et licence de la photo">Photo : Wikimedia Commons</a>`;
-    if (k === "appli") return "";
+    if (k === "appli" && !/(^|\/)images\/restos\//.test(u)) return ""; // photos envoyées par le resto : créditées à son site
     let src = p.website || u, host = "";
     try { host = new URL(src).hostname.replace(/^www\./, ""); } catch (e) { src = u; }
     try { if (!host) host = new URL(u).hostname.replace(/^www\./, ""); } catch (e) {}
