@@ -151,3 +151,19 @@ body.gf-prec .gf .sign { background: linear-gradient(180deg, #1d1a13, #0f0d09); 
 body.gf-prec .gf .qf button.on { color: #0a0906; }
 .gf .qnote { margin: 8px 0 14px; color: var(--muted); font-size: 13px; }
 .gf .qnote b { color: var(--ink); }
+
+/* Bons plans */
+.gf .deals-cta { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; border: 1.5px solid var(--line); border-radius: 18px; padding: 12px 14px; background: var(--card); color: var(--ink); box-shadow: var(--gshadow); }
+.gf .deals-cta .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: #d0782a; color: #fff; font-weight: 800; font-size: 19px; flex: none; }
+.gf .deals-cta b { display: block; font-size: 16px; } .gf .deals-cta small { color: var(--muted); font-size: 12.5px; }
+.gf .deals-cta span:not(.ic) { flex: 1; min-width: 0; } .gf .deals-cta i { font-style: normal; color: var(--accent); font-size: 22px; }
+.gf .deal-list { display: grid; gap: 10px; margin-bottom: 18px; }
+.gf .deal-card { display: flex; gap: 12px; text-align: left; border: 1px solid var(--line); border-radius: 16px; padding: 12px; background: var(--card); color: var(--ink); box-shadow: var(--gshadow); }
+.gf .deal-card .dph { width: 76px; height: 76px; border-radius: 12px; flex: none; background: var(--chip) center/cover; }
+.gf .deal-card .dtx { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gf .deal-card .dbadge { align-self: flex-start; font-size: 11px; font-weight: 800; letter-spacing: .02em; color: #fff; background: #d0782a; border-radius: 999px; padding: 2px 8px; margin-bottom: 2px; }
+.gf .deal-card.ami .dbadge, .gf .deal-card.moi .dbadge { background: #2c7a4b; }
+.gf .deal-card b { font-size: 15.5px; } .gf .deal-card small { color: var(--muted); font-size: 12px; }
+.gf .deal-card .dtext { font-size: 14px; font-weight: 600; margin-top: 2px; } .gf .deal-card .duntil { color: #b55a12; font-weight: 600; }
+.gf .deal-pro { margin: 8px 0 18px; padding: 14px 16px; border-radius: 16px; background: var(--chip); border: 1px dashed var(--line); font-size: 13.5px; }
+.gf .deal-pro p { margin: 4px 0 0; color: var(--muted); } .gf .deal-pro a { color: var(--accent); font-weight: 600; }
