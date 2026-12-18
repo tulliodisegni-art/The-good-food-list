@@ -1,0 +1,70 @@
+{
+ "bundleId": "fr.officinadisegni.goodfood",
+ "version": "1.0",
+ "langue": "fr-FR",
+ "droitsContenu": "USES_THIRD_PARTY_CONTENT",
+ "fiche": {
+  "subtitle": "Restos, cafés, bars et sorties",
+  "privacyPolicyUrl": "https://tulliodisegni-art.github.io/The-good-food-list/confidentialite.html",
+  "primaryCategory": "FOOD_AND_DRINK",
+  "secondaryCategory": "TRAVEL"
+ },
+ "age": {
+  "alcoholTobaccoOrDrugUseOrReferences": "INFREQUENT_OR_MILD",
+  "contests": "NONE",
+  "gamblingSimulated": "NONE",
+  "gunsOrOtherWeapons": "NONE",
+  "horrorOrFearThemes": "NONE",
+  "matureOrSuggestiveThemes": "NONE",
+  "medicalOrTreatmentInformation": "NONE",
+  "profanityOrCrudeHumor": "NONE",
+  "sexualContentGraphicAndNudity": "NONE",
+  "sexualContentOrNudity": "NONE",
+  "violenceCartoonOrFantasy": "NONE",
+  "violenceRealistic": "NONE",
+  "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+  "advertising": false,
+  "ageAssurance": false,
+  "datingAndRelationships": false,
+  "gambling": false,
+  "healthOrWellnessTopics": false,
+  "lootBox": false,
+  "messagingAndChat": false,
+  "parentalControls": false,
+  "sharedLocation": false,
+  "socialMedia": false,
+  "socialMediaAgeRestricted": false,
+  "unrestrictedWebAccess": false,
+  "userGeneratedContent": true
+ },
+ "versionApp": {
+  "copyright": "2026 OFFICINA DISEGNI",
+  "releaseType": "MANUAL"
+ },
+ "textes": {
+  "promotionalText": "Déjà plus de 800 adresses rien qu'à Paris, et la liste grandit ailleurs. Trie par quartier et par envie, garde tes coups de cœur, partage-les avec tes amis.",
+  "description": "Cozy Spots, c'est un carnet de bonnes adresses déjà rempli, choisies une par une : plus de 800 restos, cafés, bars et sorties rien qu'à Paris, plus de 170 à New York, et la liste grandit ailleurs.\n\nTROUVE OÙ ALLER\n• « Choisir vite » : ouvert maintenant, ce soir, près de moi, en amoureux, pas cher, en terrasse.\n• Paris rangé par arrondissement et par type de cuisine, les autres villes par quartier.\n• La carte, avec l'itinéraire et le temps de trajet jusqu'à l'adresse.\n• Une recherche qui comprend un nom, une rue ou une envie : « romantique avec une belle vue ».\n• Pour chaque adresse : horaires, téléphone, site, réservation, menu et Instagram.\n\nGARDE TES ADRESSES\n• Marque ce que tu as testé, note en étoiles, garde tes envies pour plus tard.\n• Ajoute tes propres adresses, avec tes photos et ton avis.\n• Partage une adresse ou une sélection par un simple lien.\n\nAVEC TES AMIS\n• Suis tes amis et découvre leurs adresses préférées.\n• Tes commentaires et tes envies restent privés : tu choisis ce que tes amis voient.\n• Une notification quand un ami ajoute une adresse.\n\nPas besoin de compte pour découvrir les adresses. Le compte gratuit sert à suivre tes amis et à retrouver tes adresses sur un autre appareil.\n\nGratuit, sans publicité. Une appli d'Officina Disegni, faite à Paris.",
+  "keywords": "restaurant,brunch,bistrot,carte,sortir,quartier,terrasse,amis,food,dîner,déjeuner,pâtisserie,vin",
+  "supportUrl": "https://tulliodisegni-art.github.io/The-good-food-list/mentions-legales.html"
+ },
+ "relecture": {
+  "contactFirstName": "Tullio",
+  "contactLastName": "Disegni",
+  "contactPhone": "+33 6 51 75 37 77",
+  "contactEmail": "contact@officinadisegni.fr",
+  "notes": "Cozy Spots is a curated guide of restaurants, cafés, bars and outings (Paris, New York).\n\n- No account is needed: on the first screen, tap « Découvrir sans compte » to browse everything.\n- A free account is optional. It lets users follow friends, share their ratings with them and find their places on another device. An account can be created in the app with any email address (a 6-digit code is sent by email).\n- User content is only shared with friends. Users can report a place, a rating or a friend's place (« Signaler ») and block a user (Mes amis › Bloquer).\n- Location is only used to show nearby places and the walking time. It is not stored.\n- Account deletion: Réglages › Mon compte › Supprimer mon compte.\n- No in-app purchases, no ads, no tracking. Place photos come from Wikimedia Commons under free licenses (credited on each photo), or from users who confirm they took them."
+ },
+ "testflight": {
+  "groupe": "Testeurs",
+  "limite": 100,
+  "connexion": false,
+  "aTester": "Merci de tester Cozy Spots ! À essayer : « Découvrir sans compte » sur le premier écran, « Choisir vite » (ouvert maintenant, ce soir, près de moi…), une fiche (horaires, itinéraire, réservation), « Ton avis » sur une adresse testée, puis la création d'un compte avec le code reçu par e-mail.\nPour un retour : fais une capture d'écran dans l'appli, TestFlight te propose de l'envoyer avec un commentaire."
+ },
+ "prix": {
+  "gratuit": true,
+  "pays": "tous sauf la Chine continentale",
+  "exclure": [
+   "CHN"
+  ]
+ }
+}
