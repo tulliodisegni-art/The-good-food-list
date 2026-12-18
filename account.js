@@ -272,8 +272,19 @@
       if (rmErr) return;
     }
   }
+  /* Compte créé avec « Continuer avec Apple » : avant de le supprimer, Apple demande de couper le lien (règle 5.1.1(v)).
+     L'iPhone redemande un code à Apple (une touche) et la fonction « apple-revoque » le fait révoquer. Si ça échoue, la suppression continue. */
+  async function appleRevoque() {
+    try {
+      const prov = (user && user.app_metadata && user.app_metadata.providers) || [];
+      if (prov.indexOf("apple") < 0 || !(appleNatif())) return;
+      const a = await window.Capacitor.Plugins.AppleConnexion.connecter({});
+      if (a && a.authorizationCode) await sb.functions.invoke("apple-revoque", { body: { code: a.authorizationCode } });
+    } catch (e) {}
+  }
   async function deleteAccount(clearLocal) {
     if (!user) throw new Error("Pas connecté");
+    await appleRevoque();
     // tous les fichiers, y compris ceux rangés directement à la racine (documents Jobello) et les partages Mijonote
     await wipeDir("fichiers", user.id);
     await wipeDir("mj-public", user.id);
