@@ -564,7 +564,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .rating-label { font-size: 13px; font-weight: 600; color: var(--muted); }
 .stars { display: flex; gap: 4px; }
 .star { border: 0; background: transparent; padding: 4px; cursor: pointer; border-radius: 8px; }
-.star svg { width: 34px; height: 34px; fill: transparent; stroke: var(--line); stroke-width: 1.6; stroke-linejoin: round; transition: fill .18s ease, stroke .18s ease, transform .12s ease; }
+.star svg { width: 34px; height: 34px; fill: color-mix(in srgb, var(--gold) 10%, transparent); stroke: color-mix(in srgb, var(--gold) 75%, var(--ink)); stroke-width: 2; stroke-linejoin: round; transition: fill .18s ease, stroke .18s ease, transform .12s ease; }
 .star:active svg { transform: scale(.85); }
 .star.on svg { fill: var(--gold); stroke: var(--gold); }
 .star.pop svg { animation: pop .35s cubic-bezier(.22, 1, .36, 1) both; animation-delay: inherit; }
