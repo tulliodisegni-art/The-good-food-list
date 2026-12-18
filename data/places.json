@@ -39499,7 +39499,18 @@
   "booking": "https://www.opentable.com/r/robertas-culver-city-2",
   "bookingOk": 2,
   "menuSrc": "google",
-  "ohTry": "2026-11-18"
+  "ohTry": "2026-12-18",
+  "oh": [
+   "11:30-22:00",
+   "11:30-22:00",
+   "11:30-22:00",
+   "11:30-22:00",
+   "11:30-22:00",
+   "11:30-22:00",
+   "11:30-22:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-18"
  },
  {
   "id": "ig-new-york-ellen-s-stardust-diner",
@@ -39843,9 +39854,18 @@
   "photo": "https://images.getbento.com/accounts/47f1cb52587bad0f5447bd03679d84a0/media/images/920925Napkin-103.jpg?w=5400&fit=max&auto=compress,format&cs=origin",
   "bookingOk": 2,
   "menuSrc": "site",
-  "ohTry": "2026-11-18",
-  "closed": 1,
-  "closedSrc": "https://www.5napkinburger.com/"
+  "ohTry": "2026-12-18",
+  "oh": [
+   "11:30-23:00",
+   "11:30-23:00",
+   "11:30-23:00",
+   "11:30-23:00",
+   "11:30-23:00",
+   "11:00-23:00",
+   "11:00-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-18"
  },
  {
   "id": "ig-new-york-bar-pitti",
@@ -41240,9 +41260,20 @@
   "bookingScan": 1,
   "noPhone": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-18",
+  "ohTry": "2026-12-18",
   "valide": true,
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-22:00",
+   "11:00-00:00",
+   "11:00-00:00",
+   "11:00-22:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-18"
  },
  {
   "id": "u-mw9ekjd4z01m",
@@ -41306,10 +41337,21 @@
   "pressTry": 1,
   "commonsTry": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-18",
+  "ohTry": "2026-12-18",
   "valide": true,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TVcchr989PoCaAHafW2jb0GXxqmgvjjneC1iQlel8z838awUTJmKuLQevsB7BTE1kA_xH5ExXoAED-n5i7Wo3Tuzl-YS1FPakD1novy-NFDh1ZBdseNqicjL7bn5jJo0hGSW78=w1200-h900-k-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "09:00-16:00",
+   "09:00-16:00",
+   "09:00-16:00",
+   "09:00-16:00",
+   "09:00-16:00",
+   "10:00-16:00",
+   "10:00-16:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-18"
  },
  {
   "id": "u-mw9x8q9c2mv6",
@@ -41449,7 +41491,7 @@
   "lng": 34.800995,
   "searched": 1,
   "menuSrc": "google",
-  "ohTry": "2026-11-18",
+  "ohTry": "2026-12-18",
   "valide": true,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TxZKuSvBoNe8PXWoFsAOPvSgt-LctCcpVQ0ujZmTraRI2dXZleLWrDUz_5g2-u6EQNOqaZ6ERiujEaUApkCSBPCadiuFjSrdRy2ceuDkZCq5re1Owz1PIBiaovj_aTTYKE70fNr2VlTZ30=w1200-h900-k-no",
   "photoSrc": "galerie"
