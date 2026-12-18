@@ -41339,8 +41339,6 @@
   "menuSrc": "google",
   "ohTry": "2026-12-18",
   "valide": true,
-  "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TVcchr989PoCaAHafW2jb0GXxqmgvjjneC1iQlel8z838awUTJmKuLQevsB7BTE1kA_xH5ExXoAED-n5i7Wo3Tuzl-YS1FPakD1novy-NFDh1ZBdseNqicjL7bn5jJo0hGSW78=w1200-h900-k-no",
-  "photoSrc": "galerie",
   "oh": [
    "09:00-16:00",
    "09:00-16:00",
@@ -41351,7 +41349,9 @@
    "10:00-16:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-18"
+  "ohAt": "2026-12-18",
+  "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TVcchr989PoCaAHafW2jb0GXxqmgvjjneC1iQlel8z838awUTJmKuLQevsB7BTE1kA_xH5ExXoAED-n5i7Wo3Tuzl-YS1FPakD1novy-NFDh1ZBdseNqicjL7bn5jJo0hGSW78=w1200-h900-k-no",
+  "photoSrc": "galerie"
  },
  {
   "id": "u-mw9x8q9c2mv6",
