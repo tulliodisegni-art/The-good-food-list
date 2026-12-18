@@ -4,8 +4,8 @@
 //
 // Trois façons d'envoyer, selon le téléphone enregistré dans push_subs.sub :
 // - navigateur (Web Push, VAPID) : comme avant ;
-// - { type: "apns", token } : iPhone avec l'appli de l'App Store. Secrets Supabase : APNS_KEY (contenu du fichier .p8),
-//   APNS_KEY_ID, APNS_TEAM_ID, APNS_TOPIC (identifiant de l'appli, ex. fr.officinadisegni.goodfood) ;
+// - { type: "apns", token } : iPhone avec l'appli de l'App Store. Secret Supabase : APNS_KEY (contenu du fichier .p8).
+//   APNS_KEY_ID, APNS_TEAM_ID et APNS_TOPIC ont une valeur par défaut plus bas (pas secrets) ; un secret du même nom la remplace ;
 // - { type: "fcm", token } : Android avec l'appli de Google Play. Secret Supabase : FCM_SERVICE_ACCOUNT (le fichier JSON du compte de service Firebase).
 // Tant qu'un secret manque, les téléphones concernés sont simplement sautés (rien ne casse).
 
@@ -98,18 +98,23 @@ const jwt = async (header: unknown, claims: unknown, key: CryptoKey, algo: Algor
 };
 
 /* ---------- iPhone : Apple Push Notification service (HTTP/2, jeton ES256 valable 1 h) ---------- */
+// Identifiants Apple (pas secrets) : équipe OFFICINA DISEGNI et clé APNs « Notifications Cozy Spots » (18/12/2026,
+// Sandbox & Production, valable pour toutes les applis de l'équipe). Le sujet par défaut n'existe que dans le projet Good Food.
+const APNS_KEY_ID = Deno.env.get("APNS_KEY_ID") || "DB5F4WFZY8";
+const APNS_TEAM_ID = Deno.env.get("APNS_TEAM_ID") || "P5NW5SQ9Q9";
+const APNS_TOPIC = Deno.env.get("APNS_TOPIC") || (SB_URL.includes("lgccirvrgrghlczdabch") ? "fr.officinadisegni.goodfood" : "");
 let apnsJwt: { v: string; at: number } | null = null;
 async function apnsToken() {
   if (apnsJwt && Date.now() - apnsJwt.at < 45 * 60e3) return apnsJwt.v;
   const key = await crypto.subtle.importKey("pkcs8", pemToDer(Deno.env.get("APNS_KEY")!), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
-  const v = await jwt({ alg: "ES256", kid: Deno.env.get("APNS_KEY_ID") }, { iss: Deno.env.get("APNS_TEAM_ID"), iat: Math.floor(Date.now() / 1000) }, key, { name: "ECDSA", hash: "SHA-256" });
+  const v = await jwt({ alg: "ES256", kid: APNS_KEY_ID }, { iss: APNS_TEAM_ID, iat: Math.floor(Date.now() / 1000) }, key, { name: "ECDSA", hash: "SHA-256" });
   apnsJwt = { v, at: Date.now() }; return v;
 }
 async function sendApns(token: string, it: Item, host = Deno.env.get("APNS_HOST") || "api.push.apple.com"): Promise<number> {
-  if (!Deno.env.get("APNS_KEY") || !Deno.env.get("APNS_KEY_ID") || !Deno.env.get("APNS_TEAM_ID") || !Deno.env.get("APNS_TOPIC")) return 0;
+  if (!Deno.env.get("APNS_KEY") || !APNS_TOPIC) return 0;
   const r = await fetch(`https://${host}/3/device/${token}`, {
     method: "POST",
-    headers: { authorization: "bearer " + await apnsToken(), "apns-topic": Deno.env.get("APNS_TOPIC")!, "apns-push-type": "alert", "apns-priority": "10", "apns-collapse-id": it.key.slice(0, 64) },
+    headers: { authorization: "bearer " + await apnsToken(), "apns-topic": APNS_TOPIC, "apns-push-type": "alert", "apns-priority": "10", "apns-collapse-id": it.key.slice(0, 64) },
     body: JSON.stringify({ aps: { alert: { title: it.title, body: it.body || "" }, sound: "default" }, url: it.url || "", kind: it.kind }),
   });
   const reason = r.ok ? "" : ((await r.json().catch(() => ({}))) as { reason?: string }).reason || "";
