@@ -37,6 +37,10 @@ const page = join(out, "index.html");
 const html = readFileSync(page, "utf8");
 const tag = '<script src="native.js"></script>';
 if (!html.includes(tag)) throw new Error("index.html doit charger native.js");
-writeFileSync(page, html.replace(tag, `<script>window.GF_NATIVE_CFG=${JSON.stringify({ fcm })};</script>${tag}`));
+// iPhone : pas de zoom automatique quand on touche un champ (texte < 16 px). Sinon l'appli restait zoomée,
+// car Capacitor bloque le pincement : on ne pouvait plus dézoomer (signalé le 18/12/2026).
+const VIEWPORT = '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">';
+const sansZoom = (h) => { const re = /<meta name="?viewport"? content="[^"]*">/; if (!re.test(h)) throw new Error("index.html : balise viewport introuvable"); return h.replace(re, VIEWPORT); };
+writeFileSync(page, sansZoom(html).replace(tag, `<script>window.GF_NATIVE_CFG=${JSON.stringify({ fcm })};</script>${tag}`));
 
 console.log(`www/ prêt (notifications Android : ${fcm ? "oui" : "non, pas de google-services.json"})`);
