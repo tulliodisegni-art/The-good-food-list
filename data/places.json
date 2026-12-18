@@ -17097,10 +17097,10 @@
  {
   "id": "precieuses-0-activite-gate-vr",
   "list": "sorties",
-  "arr": null,
+  "arr": 8,
   "cat": "Activité",
   "name": "Gate VR",
-  "address": "",
+  "address": "93 rue d'Amsterdam, 75008 Paris",
   "mark": "✅",
   "price": 2,
   "priceSrc": "estim",
@@ -17115,7 +17115,10 @@
   "ohTry": "2026-12-12",
   "menuSrc": "google",
   "ogTry": 4,
-  "photo": ""
+  "photo": "images/restos/gate-vr-1.jpg",
+  "photoSrc": "galerie",
+  "lat": 48.882634,
+  "lng": 2.327042
  },
  {
   "id": "precieuses-0-activite-pixel-game",
