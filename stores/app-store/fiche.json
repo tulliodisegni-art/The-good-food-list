@@ -52,6 +52,7 @@
   "contactLastName": "Disegni",
   "contactPhone": "+33 6 51 75 37 77",
   "contactEmail": "contact@officinadisegni.fr",
+  "compteDemo": false,
   "notes": "Cozy Spots is a curated guide of restaurants, cafés, bars and outings (Paris, New York).\n\n- No account is needed: on the first screen, tap « Découvrir sans compte » to browse everything.\n- A free account is optional. It lets users follow friends, share their ratings with them and find their places on another device. An account can be created in the app with any email address (a 6-digit code is sent by email).\n- User content is only shared with friends. Users can report a place, a rating or a friend's place (« Signaler ») and block a user (Mes amis › Bloquer).\n- Location is only used to show nearby places and the walking time. It is not stored.\n- Account deletion: Réglages › Mon compte › Supprimer mon compte.\n- No in-app purchases, no ads, no tracking. Place photos come from Wikimedia Commons under free licenses (credited on each photo), or from users who confirm they took them."
  },
  "testflight": {
