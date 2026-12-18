@@ -62,9 +62,10 @@ Apple la signe au moment de l'envoi (« signature dans le nuage ») grâce à un
 2. App Store Connect › Utilisateurs et accès › Intégrations › Clés d'API de l'équipe : générer une clé avec l'accès
    **Admin** (exigé pour la signature dans le nuage) et télécharger le fichier `.p8` (une seule fois possible).
    La même clé sert pour Mijonote, Cozy Spots et Jobolino.
-3. Secrets du dépôt (Settings › Secrets and variables › Actions › New repository secret) : `APPLE_TEAM_ID`
-   (identifiant d'équipe, 10 caractères, page Membership du compte développeur), `ASC_KEY_ID` (ID de la clé),
-   `ASC_ISSUER_ID` (ID de l'émetteur, au-dessus de la liste des clés), `ASC_KEY_P8` (tout le contenu du `.p8`).
+3. Secret du dépôt (Settings › Secrets and variables › Actions › New repository secret) : `ASC_KEY_P8` (tout le
+   contenu du `.p8`). Les identifiants, qui ne sont pas secrets, sont déjà écrits dans le workflow : `APPLE_TEAM_ID`
+   `P5NW5SQ9Q9`, `ASC_KEY_ID` `KU6A4954ND` (clé « GitHub envoi », Admin, créée le 18/12/2026), `ASC_ISSUER_ID`
+   `e61306bc-0c51-486f-8c45-6239326e8e3e`. Un secret du même nom les remplace (par exemple avec une nouvelle clé).
 4. Lancer le workflow : la version arrive dans TestFlight après 10 à 30 minutes de traitement par Apple. S'ajouter
    comme testeur interne, puis l'installer avec l'appli TestFlight sur l'iPhone.
 
@@ -101,9 +102,10 @@ URL à donner aux stores une fois `main` publié : https://tulliodisegni-art.git
 
 1. ~~**Nom**~~ : fait le 10/11/2026, l'appli s'appelle **Cozy Spots** (« Good Food » entrait en conflit avec BBC Good Food et The Good Food List existait déjà). Libre sur l'App Store France et US à cette date. L'identifiant `fr.officinadisegni.goodfood` est invisible pour les utilisateurs : on le garde.
 2. ~~Supabase : installer `supabase/app-stores.sql` et déployer `supabase/functions/notifications`~~ : fait le 10/11/2026 (fonction en version 3, testée sur un compte fictif).
-3. **Apple** (compte développeur) : une clé APNs (.p8) dans Certificates, Identifiers & Profiles › Keys › « + » ›
-   Apple Push Notifications service (APNs), puis dans Supabase › projet **Good Food** › Edge Functions › Secrets :
-   `APNS_KEY` (contenu du .p8), `APNS_KEY_ID`, `APNS_TEAM_ID`, `APNS_TOPIC` = `fr.officinadisegni.goodfood`.
+3. **Apple** (compte développeur) : clé APNs « Notifications Cozy Spots » créée le 18/12/2026 (Key ID `DB5F4WFZY8`,
+   Sandbox & Production). Dans Supabase › projet **Good Food** › Edge Functions › Secrets, un seul secret à poser :
+   `APNS_KEY` (contenu du .p8). `APNS_KEY_ID`, `APNS_TEAM_ID` (`P5NW5SQ9Q9`) et `APNS_TOPIC`
+   (`fr.officinadisegni.goodfood`) sont écrits dans la fonction ; un secret du même nom les remplace.
    La fonction d'envoi et son réveil chaque minute sont en place dans ce projet depuis le 17/12/2026
    (`supabase/notifications-cozy.sql`, testés). L'identifiant de l'appli avec « Push Notifications » est créé par
    l'envoi sur TestFlight (signature automatique) ; sinon, le créer à la main. TestFlight : voir « Envoi aux stores ».
