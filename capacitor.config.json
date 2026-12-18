@@ -18,22 +18,7 @@
       "showSpinner": false
     },
     "PushNotifications": {
-      "presentationOptions": [
-        "badge",
-        "sound",
-        "alert"
-      ]
-    },
-    "CapacitorUpdater": {
-      "autoUpdate": false,
-      "statsUrl": "",
-      "updateUrl": "",
-      "channelUrl": "",
-      "httpsOnly": true,
-      "appReadyTimeout": 15000,
-      "autoDeleteFailed": true,
-      "autoDeletePrevious": true,
-      "resetWhenUpdate": true
+      "presentationOptions": ["badge", "sound", "alert"]
     }
   }
 }
