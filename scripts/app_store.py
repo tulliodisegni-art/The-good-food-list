@@ -197,6 +197,10 @@ def verifier(asc, f):
         print("   infos pour la relecture (App Store) :", propre((rd.get("data") or {}).get("attributes"), court=True))
         b = asc.req("GET", f"/appStoreVersions/{v['id']}/relationships/build", ok=(200, 404), fatal=False) or {}
         print("   build choisi pour la version :", (b.get("data") or {}).get("id"))
+    ps = asc.req("GET", f"/apps/{aid}/appPriceSchedule", ok=(200, 404), fatal=False) or {}
+    print("   prix :", "réglé" if (ps.get("data") or {}).get("id") else "pas encore réglé")
+    av = asc.req("GET", f"/apps/{aid}/appAvailabilityV2", ok=(200, 404), fatal=False) or {}
+    print("   pays :", "réglés" if (av.get("data") or {}).get("id") else "pas encore réglés")
     print("   builds :")
     for b in builds(asc, aid):
         print(f"     {b.get('versionAppli')} ({b.get('version')}) {b.get('processingState')}, "
@@ -389,7 +393,46 @@ def fiche_app_store(asc, f):
     if racine.is_dir():
         for d in sorted(x for x in racine.iterdir() if x.is_dir()):
             captures(asc, l["id"], d, d.name)
+    if f.get("prix"):
+        prix_et_pays(asc, aid, f["prix"])
     print("   ✅ fiche à jour (rien n'est envoyé à la relecture d'Apple)")
+
+
+def prix_et_pays(asc, aid, p):
+    """Prix (gratuit) et pays où l'appli est proposée. Une erreur ici n'arrête pas le reste."""
+    if p.get("gratuit"):
+        zero = None
+        for x in asc.tout(f"/apps/{aid}/appPricePoints", **{"filter[territory]": "FRA"}):
+            try:
+                if float(x["attributes"].get("customerPrice") or "1") == 0:
+                    zero = x
+                    break
+            except ValueError:
+                pass
+        if not zero:
+            print("  ! prix : point de prix gratuit introuvable")
+        else:
+            corps = {
+                "data": {"type": "appPriceSchedules", "relationships": {
+                    "app": lien("apps", aid), "baseTerritory": lien("territories", "FRA"),
+                    "manualPrices": {"data": [{"type": "appPrices", "id": "${gratuit}"}]}}},
+                "included": [{"type": "appPrices", "id": "${gratuit}", "attributes": {"startDate": None},
+                              "relationships": {"appPricePoint": lien("appPricePoints", zero["id"])}}],
+            }
+            if asc.req("POST", "/appPriceSchedules", corps, fatal=False) is not None:
+                print("   prix : gratuit (pays de base : France)")
+    exclure = set(p.get("exclure", []))
+    terr = [t["id"] for t in asc.tout("/territories")]
+    corps = {
+        "data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": True}, "relationships": {
+            "app": lien("apps", aid),
+            "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": "${%s}" % t} for t in terr]}}},
+        "included": [{"type": "territoryAvailabilities", "id": "${%s}" % t, "attributes": {"available": t not in exclure},
+                      "relationships": {"territory": lien("territories", t)}} for t in terr],
+    }
+    r = asc.req("POST", "https://api.appstoreconnect.apple.com/v2/appAvailabilities", corps, ok=(200, 201), fatal=False)
+    if r is not None:
+        print(f"   pays : {len(terr) - len(exclure & set(terr))} sur {len(terr)} ({p.get('pays', '')})")
 
 
 def main():

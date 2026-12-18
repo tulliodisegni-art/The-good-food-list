@@ -9,6 +9,34 @@
   "primaryCategory": "FOOD_AND_DRINK",
   "secondaryCategory": "TRAVEL"
  },
+ "age": {
+  "alcoholTobaccoOrDrugUseOrReferences": "INFREQUENT_OR_MILD",
+  "contests": "NONE",
+  "gamblingSimulated": "NONE",
+  "gunsOrOtherWeapons": "NONE",
+  "horrorOrFearThemes": "NONE",
+  "matureOrSuggestiveThemes": "NONE",
+  "medicalOrTreatmentInformation": "NONE",
+  "profanityOrCrudeHumor": "NONE",
+  "sexualContentGraphicAndNudity": "NONE",
+  "sexualContentOrNudity": "NONE",
+  "violenceCartoonOrFantasy": "NONE",
+  "violenceRealistic": "NONE",
+  "violenceRealisticProlongedGraphicOrSadistic": "NONE",
+  "advertising": false,
+  "ageAssurance": false,
+  "datingAndRelationships": false,
+  "gambling": false,
+  "healthOrWellnessTopics": false,
+  "lootBox": false,
+  "messagingAndChat": false,
+  "parentalControls": false,
+  "sharedLocation": false,
+  "socialMedia": false,
+  "socialMediaAgeRestricted": false,
+  "unrestrictedWebAccess": false,
+  "userGeneratedContent": true
+ },
  "versionApp": {
   "copyright": "2026 OFFICINA DISEGNI",
   "releaseType": "MANUAL"
@@ -31,5 +59,12 @@
   "limite": 100,
   "connexion": false,
   "aTester": "Merci de tester Cozy Spots ! À essayer : « Découvrir sans compte » sur le premier écran, « Choisir vite » (ouvert maintenant, ce soir, près de moi…), une fiche (horaires, itinéraire, réservation), « Ton avis » sur une adresse testée, puis la création d'un compte avec le code reçu par e-mail.\nPour un retour : fais une capture d'écran dans l'appli, TestFlight te propose de l'envoyer avec un commentaire."
+ },
+ "prix": {
+  "gratuit": true,
+  "pays": "tous sauf la Chine continentale",
+  "exclure": [
+   "CHN"
+  ]
  }
 }
