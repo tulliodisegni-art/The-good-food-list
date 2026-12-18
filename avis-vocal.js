@@ -23,7 +23,9 @@
   const CAN_REC = !window.GF_NATIVE && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder && (window.AudioContext || window.webkitAudioContext));
   const MAX_S = 90;
   let mr = null, mrStream = null, mrTimer = 0, mrT0 = 0, mrId = null, mrChunks = [], mrCancel = false;
-  const canTidy = () => !(window.gfStoreMember && window.gfStoreMember()) && typeof AVIS !== "undefined" && !!AVIS.url && typeof aiAsk === "function";
+  // « Réécrire » : pour tout le monde, appli des stores comprise (compte Gemini payant depuis le 16/12/2026 :
+  // les textes ne servent pas à entraîner l'IA). La lecture d'une capture, elle, reste réservée au propriétaire dans l'appli.
+  const canTidy = () => typeof AVIS !== "undefined" && !!AVIS.url && typeof aiAsk === "function";
   const prev = {}; // texte d'avant le rangement, pour « Revenir à mon texte »
   let rec = null, recBase = "", recText = "", recId = null, editing = null;
 
@@ -55,7 +57,6 @@
     const tidy = canTidy();
     return `${rows && editing !== p.id ? `${cardHtml(p.comment)}` : ""}
       <div class="av-tools">
-        <button type="button" class="av-btn av-mic" data-av-mic><span class="av-dot" aria-hidden="true"></span><span class="av-lbl">🎙️ Dicter mon avis</span></button>
         ${tidy ? `<button type="button" class="av-btn av-rewrite" data-av-tidy${(p.comment || "").trim().length >= 8 ? "" : " hidden"}>✨ Réécrire</button>` : ""}
         ${rows && editing !== p.id ? `<button type="button" class="av-btn" data-av-edit>Modifier</button>` : ""}
         ${prev[p.id] != null ? `<button type="button" class="av-btn ghost" data-av-undo>Revenir à mon texte</button>` : ""}
@@ -209,11 +210,12 @@ Laisse une rubrique vide ("") si la personne n'en parle pas. Chaque rubrique fai
   }
 
   function prompt(text) {
-    return `Voici l'avis d'une personne sur un restaurant ou un lieu, dicté à voix haute (transcription automatique, il peut y avoir des fautes de reconnaissance vocale).
+    return `Voici l'avis d'une personne sur un restaurant ou un lieu, tapé ou dicté avec le micro du clavier (il peut y avoir des fautes de reconnaissance vocale).
 Réécris-le plus joliment : un texte propre et agréable à lire, en français, à la première personne, fidèle à ce qu'elle dit : n'invente rien, ne rajoute aucun plat ni aucune opinion. Corrige l'orthographe, la ponctuation et les mots mal reconnus quand c'est évident (noms de plats).
 Réponds UNIQUEMENT avec ce JSON, sans texte autour :
 {"propre": "tout l'avis réécrit en un petit texte soigné (au plus 400 caractères)", "plats": "les plats à prendre (ou à éviter), en une ou deux phrases courtes", "ambiance": "l'ambiance, le cadre, avec qui y aller", "service": "le service, l'accueil, l'attente", "autre": "le reste utile : prix, réservation, conseils ; sinon vide", "commander": "liste très courte des plats recommandés, séparés par des virgules, sinon vide"}
 Laisse une rubrique vide ("") si la personne n'en parle pas. Chaque rubrique fait au plus 200 caractères.
+Si l'avis est court (une ou deux phrases), "propre" suffit : une ou deux jolies phrases, et laisse les rubriques vides.
 
 Avis :
 """${text.slice(0, 2000)}"""`;
@@ -222,10 +224,11 @@ Avis :
     if (!canTidy() || !text) return;
     if (typeof aiConsent === "function" && !aiConsent()) { reopen(id); return; }
     hint("✨ Je réécris ton avis… (ton texte est déjà enregistré)");
+    { const tb = document.querySelector("[data-av-tidy]"); if (tb) tb.textContent = "✨ Je réécris…"; }
     document.querySelectorAll("[data-av-tidy],[data-av-mic]").forEach((b) => (b.disabled = true));
     try {
       // L'IA gratuite répond parfois lentement : au-delà de 20 s, on garde le texte tel quel.
-      const out = await Promise.race([aiAsk(prompt(text), [], false), new Promise((_, no) => setTimeout(() => no(Object.assign(new Error("lent"), { slow: true })), 20000))]);
+      const out = await Promise.race([aiAsk(prompt(text), [], false, { reecrire: true }), new Promise((_, no) => setTimeout(() => no(Object.assign(new Error("lent"), { slow: true })), 20000))]);
       const m = String(out).match(/\{[\s\S]*\}/);
       const j = m ? JSON.parse(m[0]) : null;
       if (!j) throw new Error("réponse illisible");
@@ -235,7 +238,9 @@ Avis :
       if (lines.length < 2 && !propre) throw new Error("réponse illisible");
       prev[id] = text;
       const p = S.places.find((x) => x.id === id) || {};
-      const patch = { comment: (lines.length >= 2 ? lines.join("\n") : propre).slice(0, 1000) };
+      // Peu de choses dites : une ou deux jolies phrases. Beaucoup : rangé par rubriques (plats, ambiance, service…).
+      const long = text.length >= 180;
+      const patch = { comment: ((long && lines.length >= 2) || !propre ? lines.join("\n") : propre).slice(0, 1000) };
       if (!p.toOrder && clean(j.commander)) patch.toOrder = clean(j.commander).slice(0, 120);
       editing = null;
       saveNow(id, patch);
