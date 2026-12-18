@@ -658,7 +658,7 @@ function openSheet(id, keepScroll) {
           </div>
           <p class="avis-q">Ton commentaire <span class="muted small">(facultatif)</span></p>
           <label class="sr" for="comment">Ton commentaire</label>
-          <textarea id="comment" rows="3" placeholder="Ce que tu as aimé, les plats à prendre, l'ambiance…"${window.AvisVocal && window.AvisVocal.hideField(p) ? " hidden" : ""}>${esc(p.comment || "")}</textarea>
+          <textarea id="comment" rows="3" placeholder="Ce que tu as aimé, les plats à prendre, l'ambiance… (le micro 🎤 du clavier marche aussi)"${window.AvisVocal && window.AvisVocal.hideField(p) ? " hidden" : ""}>${esc(p.comment || "")}</textarea>
           ${window.AvisVocal ? window.AvisVocal.sheetHtml(p) : ""}
           ${window.Social && window.Social.shareBox ? window.Social.shareBox(p) : ""}
           <button class="btn primary wide" data-avis-save>Enregistrer mon avis</button>
@@ -1399,7 +1399,7 @@ function aiError(e) {
 
 // Sans clé sur le téléphone, la lecture passe par la fonction « ia » de Supabase, qui garde la clé côté serveur.
 // Appli des stores (App Store, Google Play) : règles du lancement public.
-// - l'IA n'y sert qu'au propriétaire (la formule gratuite de Gemini est interdite pour des membres en Europe) ;
+// - la lecture de captures n'y sert qu'au propriétaire ; « Réécrire » un avis sert à tous (Gemini payant depuis le 16/12/2026) ;
 // - « Publier pour tous » y est réservé au propriétaire, et seules les adresses validées par lui y apparaissent.
 // (Les photos suivent la même règle partout, site et appli : voir photoOk.)
 const storeMember = () => !!window.GF_NATIVE && !(typeof isOwner === "function" && isOwner());
@@ -1408,11 +1408,9 @@ const aiServer = () => !storeMember() && !store.get("aiKey", "") && typeof AVIS 
 // Accord avant le premier envoi à l'IA (App Store 5.1.2, RGPD) : rien ne part sans lui. Révocable dans Réglages › Aide et confidentialité.
 function aiConsent() {
   if (store.get("aiOk", false)) return true;
-  const ok = confirm(`Lecture par l'IA
+  const ok = confirm(`Aide de l'IA
 
-Pour remplir la fiche, Cozy Spots envoie tes captures d'écran, le lien et le texte à un service d'intelligence artificielle (Google Gemini ou Anthropic Claude), qui lit le nom et l'adresse du lieu. Cozy Spots ne garde pas tes captures.
-
-Avec la version gratuite de Gemini, Google peut se servir de ces contenus pour améliorer ses services : n'envoie pas de captures avec des informations personnelles.
+Pour lire une capture ou réécrire ton avis, Cozy Spots envoie ce que tu lui confies (captures d'écran, lien, texte de ton avis) à un service d'intelligence artificielle (Google Gemini ou Anthropic Claude). Ce service ne s'en sert pas pour entraîner son IA, et Cozy Spots ne garde pas tes captures.
 
 Tu acceptes ? Tu pourras retirer ton accord dans les Réglages.`);
   store.set("aiOk", ok);
@@ -1420,8 +1418,10 @@ Tu acceptes ? Tu pourras retirer ton accord dans les Réglages.`);
   return ok;
 }
 async function aiAsk(prompt, images = [], web = true, extra = {}) {
-  if (storeMember()) throw new Error("La lecture par l'IA n'est pas disponible dans cette version");
-  const r = await fetch(`${AVIS.url}/functions/v1/ia`, { method: "POST", headers: { ...sbHead(), "content-type": "application/json" }, body: JSON.stringify({ prompt, images, web, ...extra }) });
+  // Appli des stores : seule la réécriture d'un avis (texte seul) passe pour les membres.
+  const { reecrire, ...rest } = extra;
+  if (storeMember() && !reecrire) throw new Error("La lecture par l'IA n'est pas disponible dans cette version");
+  const r = await fetch(`${AVIS.url}/functions/v1/ia`, { method: "POST", headers: { ...sbHead(), "content-type": "application/json" }, body: JSON.stringify({ prompt, images, web, ...rest }) });
   const out = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(out.error || `erreur ${r.status}`); e.status = out.status || r.status; throw e; }
   return out.text || "";
