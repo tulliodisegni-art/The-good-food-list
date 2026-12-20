@@ -75,5 +75,33 @@
   "cuisine": "Italien",
   "summary": "Trattoria du groupe Big Mamma : pizzas et pâtes généreuses, cadre festif et soigné.",
   "chain": "Big Mamma"
+ },
+ {
+  "id": "maison-sauvage-saint-germain",
+  "list": "paris",
+  "name": "Maison Sauvage Saint-Germain",
+  "address": "5 rue de Buci, 75006 Paris",
+  "arr": 6,
+  "cat": "Café",
+  "summary": "Café-restaurant Maison Sauvage : brunch, cuisine de saison et cocktails, ouvert tous les jours de 7h à 2h.",
+  "chain": "Maison Sauvage",
+  "instagram": "maisonsauvageparis",
+  "website": "https://www.maison-sauvage.fr/saint-germain-des-pres-restaurant/",
+  "booking": "https://www.opentable.fr/restref/client/?rid=400287&lang=fr-FR",
+  "menu": "https://www.maison-sauvage.fr/saint-germain-des-pres-restaurant/#menus"
+ },
+ {
+  "id": "maison-sauvage-victor-hugo",
+  "list": "paris",
+  "name": "Maison Sauvage Victor Hugo",
+  "address": "5 place Victor Hugo, 75016 Paris",
+  "arr": 16,
+  "cat": "Café",
+  "summary": "Café-restaurant Maison Sauvage : brunch, cuisine de saison et cocktails, ouvert tous les jours de 7h à 2h.",
+  "chain": "Maison Sauvage",
+  "instagram": "maisonsauvageparis",
+  "website": "https://www.maison-sauvage.fr/victor-hugo-restaurant-brunch/",
+  "booking": "https://www.opentable.fr/restref/client/?rid=400278&lang=fr-FR",
+  "menu": "https://www.maison-sauvage.fr/victor-hugo-restaurant-brunch/#menus"
  }
 ]
