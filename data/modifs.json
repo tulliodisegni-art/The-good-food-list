@@ -903,5 +903,20 @@
  },
  "paris-20-italien-peppe-pizzeria": {
   "photo": ""
+ },
+ "paris-17-cafe-maison-sauvage": {
+  "name": "Maison Sauvage Villiers",
+  "address": "110 rue de Miromesnil, 75008 Paris",
+  "arr": 8,
+  "website": "https://www.maison-sauvage.fr/villiers-restaurant/",
+  "booking": "https://www.opentable.fr/restref/client/?rid=400290&lang=fr-FR",
+  "menu": "https://www.maison-sauvage.fr/villiers-restaurant/#menus",
+  "photo": "https://www.maison-sauvage.fr/wp-content/uploads/2023/06/ILLUSTRATION-MS-VILLIERS.png"
+ },
+ "maison-sauvage-saint-germain": {
+  "valide": true
+ },
+ "maison-sauvage-victor-hugo": {
+  "valide": true
  }
 }
