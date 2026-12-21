@@ -41074,12 +41074,10 @@
   "chain": "Maison Sauvage",
   "instagram": "maisonsauvageparis",
   "website": "https://www.maison-sauvage.fr/saint-germain-des-pres-restaurant/",
-  "booking": "https://www.opentable.fr/restref/client/?rid=400287&lang=fr-FR",
+  "booking": "https://www.opentable.fr/r/maison-sauvage-saint-germain-paris",
   "menu": "https://www.maison-sauvage.fr/saint-germain-des-pres-restaurant/#menus",
   "shared": true,
   "valide": true,
-  "photo": "images/restos/maison-sauvage-buci-1.jpg",
-  "photoSrc": "galerie",
   "ogTry": 4,
   "aiFill": 1,
   "phone": "01 46 34 26 26",
@@ -41098,7 +41096,10 @@
   "ohSrc": "web",
   "ohAt": "2026-12-20",
   "searched": 1,
-  "enriched": 5
+  "enriched": 5,
+  "photo": "images/restos/maison-sauvage-buci-1.jpg",
+  "photoSrc": "galerie",
+  "bookingOk": 2
  },
  {
   "id": "maison-sauvage-victor-hugo",
@@ -41111,12 +41112,10 @@
   "chain": "Maison Sauvage",
   "instagram": "maisonsauvageparis",
   "website": "https://www.maison-sauvage.fr/victor-hugo-restaurant-brunch/",
-  "booking": "https://www.opentable.fr/restref/client/?rid=400278&lang=fr-FR",
+  "booking": "https://www.opentable.fr/r/maison-sauvage-victor-hugo-paris",
   "menu": "https://www.maison-sauvage.fr/victor-hugo-restaurant-brunch/#menus",
   "shared": true,
   "valide": true,
-  "photo": "https://www.maison-sauvage.fr/wp-content/uploads/2023/07/evenement-VH.jpg",
-  "photoSrc": "galerie",
   "ogTry": 4,
   "aiFill": 1,
   "phone": "01 46 34 26 26",
@@ -41135,7 +41134,10 @@
   "ohSrc": "web",
   "ohAt": "2026-12-20",
   "searched": 1,
-  "enriched": 5
+  "enriched": 5,
+  "photo": "https://www.maison-sauvage.fr/wp-content/uploads/2023/07/evenement-VH.jpg",
+  "photoSrc": "galerie",
+  "bookingOk": 2
  },
  {
   "id": "u-mw75y5krckxf",
