@@ -293,7 +293,7 @@ function renderParis() {
       const byCat = groupBy(list, (p) => p.cat);
       return `<section class="group" id="arr-${arr}">
         <div class="group-head"><span class="plaque"><span class="p-kick">Arrondt</span><span class="p-num">${arrHtml(arr)}</span></span>
-          <div><h2>${arr === 1 ? "Premier" : arrLabel(arr) + " arrondissement"}</h2><span class="count">${list.length} adresse${list.length > 1 ? "s" : ""}</span></div></div>
+          <div><h2>${arr === 1 ? "Premier" : arrLabel(arr) + " arrondissement"}</h2><span class="count" data-compteur="arr-${arr}">${list.length} adresse${list.length > 1 ? "s" : ""}</span></div></div>
         ${[...byCat.entries()].map(([cat, ps]) => `<div class="subhead" style="--sc:${catVar(cat)}"><span class="dot" style="background:${catVar(cat)}"></span>${esc(cat)} <span class="sub-n">${ps.length}</span></div>
           <div class="rows">${ps.map((p) => rowHtml(p, esc(street(p.address)) || "Adresse à compléter")).join("")}</div>`).join("")}
       </section>`;
