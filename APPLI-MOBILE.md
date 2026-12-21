@@ -26,6 +26,9 @@ Expo vaudra le coup plus tard si Apple refuse malgré tout, ou si l'appli a beso
 
 Mettre à jour les applis après une modification du site : `npm run sync`. Refaire les icônes : `npm run icones`.
 
+## Partager › Cozy Spots (Instagram, Google Maps, Safari…)
+iPhone : extension `ios/App/Partage` (cible « Partage », `fr.officinadisegni.goodfood.partage`) ; Android : menu Partager (`MainActivity.java`). Les deux ouvrent `cozyspots://partage?texte=…`, que `native.js` passe à la page comme le partage du site (`?texte=…`, lu par `app.js`).
+
 ## Mises à jour de l'appli
 Chaque changement de l'appli passe par une nouvelle version envoyée aux stores (workflow « Envoi aux stores » ci-dessous),
 vérifiée par Apple et Google. La « mise à jour express » (nouveau code téléchargé en silence avec `@capgo/capacitor-updater`)
