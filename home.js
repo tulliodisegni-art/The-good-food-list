@@ -263,7 +263,7 @@ const gfQuickBar = (on = []) => `<div class="qf" role="group" aria-label="Choisi
   `<button class="${on.includes(f.id) ? "on" : ""}" data-gf-quick="${f.id}" aria-pressed="${on.includes(f.id)}">${esc(f.label)}</button>`).join("")}</div>`;
 function gfQuickSec() {
   const n = gfQuickPool().length;
-  return `<section class="sec qsec"><div class="sec-h"><h2>Choisir vite</h2><span>${n > 100 ? `Plus de ${Math.floor(n / 100) * 100} adresses${GF.city === "paris" ? " rien qu'à Paris" : ""}` : gfCount(n)}</span></div>${gfQuickBar()}</section>`;
+  return `<section class="sec qsec"><div class="sec-h"><h2>Choisir vite</h2><span data-compteur="gf-total-${GF.city}">${n > 100 ? `Plus de ${Math.floor(n / 100) * 100} adresses${GF.city === "paris" ? " rien qu'à Paris" : ""}` : gfCount(n)}</span></div>${gfQuickBar()}</section>`;
 }
 function gfQuickBody(L, head) {
   const on = L.quick, R = gfQuickRes(on);
