@@ -516,6 +516,52 @@ function linkFor(p) {
 // data/photos.json : { id: [adresses des photos prises sur le site du lieu, vérifiées à l'œil] }, chargé à part
 // pour ne pas alourdir la liste. Elles ne s'affichent que si le resto a donné son accord (voir photoOk).
 let GAL = {};
+// ---------- Photos Google (en direct, jamais copiées) ----------
+// data/google.json : { id: identifiant Google Maps du lieu }. Seul cet identifiant a le droit d'être gardé ; la photo
+// est affichée par le kit officiel de Google (Places UI Kit), avec son auteur et la mention Google Maps.
+// En Europe, c'est le seul moyen permis de montrer des photos Google dans une appli qui a aussi une carte.
+const GMAPS_KEY = "AIzaSyAHq_vSrcJmWRAdNZ6PB-Q4PfKq4RPK_Qo"; // clé publique, limitée au site et à l'appli
+let GID = {};
+function loadGoogleIds() {
+  return fetch("data/google.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).then((g) => {
+    GID = g || {};
+    if (current && !$("#sheet").hidden && GID[current.id]) openSheet(current.id, true);
+  }).catch(() => {});
+}
+let gmapsReady = null;
+function loadGoogleKit() {
+  if (gmapsReady) return gmapsReady;
+  gmapsReady = new Promise((ok, ko) => {
+    window.__gfMapsOk = ok;
+    const s = document.createElement("script");
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${GMAPS_KEY}&v=weekly&language=fr&region=FR&loading=async&callback=__gfMapsOk`;
+    s.async = true; s.onerror = ko;
+    document.head.appendChild(s);
+  }).then(() => google.maps.importLibrary("places")).catch((e) => { gmapsReady = null; throw e; });
+  return gmapsReady;
+}
+// En-tête de la fiche avec la photo Google du lieu. Si Google ne répond pas, l'en-tête coloré revient.
+function googleHero(p, plaque) {
+  const mono = `<span class="mono" aria-hidden="true">${esc(p.name.replace(/^(le|la|les|l'|the)\s*/i, "").charAt(0).toUpperCase())}</span>`;
+  return `<div class="hero ghero" style="--hc:${catVar(p.cat)}" data-gid="${esc(GID[p.id])}">${mono}${plaque}</div>`;
+}
+function mountGoogleHero(root) {
+  const hero = root.querySelector(".hero.ghero[data-gid]");
+  if (!hero) return;
+  const gid = hero.dataset.gid;
+  loadGoogleKit().then(() => {
+    if (!hero.isConnected) return;
+    const el = document.createElement("gmp-place-details-compact");
+    el.setAttribute("orientation", "vertical");
+    el.innerHTML = `<gmp-place-details-place-request place="${esc(gid)}"></gmp-place-details-place-request>
+      <gmp-place-media lightbox-preferred></gmp-place-media><gmp-place-attribution light-scheme-color="black" dark-scheme-color="white"></gmp-place-attribution>`;
+    el.addEventListener("gmp-error", () => { el.remove(); hero.classList.remove("on"); });
+    el.addEventListener("gmp-load", () => hero.classList.add("on"));
+    hero.appendChild(el);
+    hero.classList.add("on");
+  }).catch(() => {});
+}
+
 function loadGallery() {
   return fetch("data/photos.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : {})).then((g) => {
     GAL = g || {};
@@ -530,7 +576,7 @@ function photosOf(p) {
 function heroHtml(p, plaque) {
   const ph = photosOf(p);
   const mono = `<span class="mono" aria-hidden="true">${esc(p.name.replace(/^(le|la|les|l'|the)\s*/i, "").charAt(0).toUpperCase())}</span>`;
-  if (!ph.length) return `<div class="hero" style="--hc:${catVar(p.cat)}">${mono}${plaque}</div>`;
+  if (!ph.length) return GID[p.id] ? googleHero(p, plaque) : `<div class="hero" style="--hc:${catVar(p.cat)}">${mono}${plaque}</div>`;
   // Crédit de chaque photo : un membre, Wikimedia Commons (lien vers l'auteur et la licence), ou le site du lieu
   // quand le resto a donné son accord.
   const credit = (u) => {
@@ -601,6 +647,9 @@ function openSheet(id, keepScroll) {
     ? `<span class="plaque"><span class="p-kick">Arrondt</span><span class="p-num">${arrHtml(p.arr)}</span></span>`
     : `<span class="plaque"><span class="p-kick">${p.list === "precieuses" ? "Précieuses" : p.list === "sorties" ? "Sortie" : esc(p.city || "Ville")}</span><span class="p-num" style="font-size:17px">${esc(p.cat || "")}</span></span>`;
   const r = p.rating || 0;
+  // La photo Google déjà affichée est gardée quand la fiche se redessine (chaque affichage neuf compte chez Google).
+  const oldHero = sheet.querySelector(".hero.ghero.on"), oldG = oldHero && oldHero.querySelector("gmp-place-details-compact");
+  const oldGid = oldHero && oldHero.dataset.gid;
   sheet.innerHTML = `
     <div class="sheet-top"><span class="grab"></span>
       <button class="top-btn share-btn" data-share aria-label="Partager">${icon("share")}</button>
@@ -729,6 +778,9 @@ function openSheet(id, keepScroll) {
       </div></details>
     </div>`;
   openFolds.forEach((f) => { const d = sheet.querySelector(`details[data-fold="${f}"]`); if (d) d.open = true; });
+  const newHero = sheet.querySelector(".hero.ghero");
+  if (newHero && oldG && oldGid === newHero.dataset.gid) { newHero.appendChild(oldG); newHero.classList.add("on"); }
+  else mountGoogleHero(sheet);
   sheet.hidden = false; $("#backdrop").hidden = false;
   sheet.scrollTop = keepScroll ? prevScroll : 0;
 }
@@ -1753,7 +1805,7 @@ async function freshBase() {
   } catch { return null; }
 }
 async function boot() {
-  loadGallery(); loadConsent();
+  loadGallery(); loadConsent(); loadGoogleIds();
   const cached = store.get("baseCache", []);
   if (cached.length) {
     S.base = cached; mergeShared(store.get("sharedCache", []));
