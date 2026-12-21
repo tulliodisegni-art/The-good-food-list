@@ -20,6 +20,7 @@ import Anthropic from "npm:@anthropic-ai/sdk@1";
 //   des appels sont restés 150 secondes sans réponse (jusqu'à l'arrêt de la fonction) parce qu'un des premiers modèles ne répondait pas.
 //   Sans « rapide », rien ne change pour l'appelant : mêmes modèles, même ordre, pas de délai.
 // Version 15 en ligne (déployée le 2026-12-17).
+// 21/12/2026 (version 19) : plafonds pour tout le monde par jour (IA_PLAFOND_TOTAL 3000, IA_QUALITE_TOTAL 300), en plus de ceux par adresse IP.
 const cors = {
   "access-control-allow-origin": "*",
   "access-control-allow-headers": "apikey, authorization, content-type, x-client-info",
@@ -34,6 +35,8 @@ const json = (body: unknown, status = 200) =>
 const ORIGINES = [/^https:\/\/tulliodisegni-art\.github\.io$/, /^capacitor:\/\/localhost$/, /^https?:\/\/localhost(:\d+)?$/, /^https?:\/\/127\.0\.0\.1(:\d+)?$/];
 const PLAFOND_JOUR = Number(Deno.env.get("IA_PLAFOND_JOUR")) || 300;
 const QUALITE_JOUR = Number(Deno.env.get("IA_QUALITE_JOUR")) || 60;
+const PLAFOND_TOTAL = Number(Deno.env.get("IA_PLAFOND_TOTAL")) || 3000; // toutes les applis, tout le monde, par jour UTC
+const QUALITE_TOTAL = Number(Deno.env.get("IA_QUALITE_TOTAL")) || 300; // Opus (CV et lettres soignés), tout le monde, par jour UTC
 async function garde(req: Request, fn: string, max: number, sansOrigine = false): Promise<"origine" | "quota" | null> {
   const origine = req.headers.get("origin") || "";
   if (!sansOrigine && !ORIGINES.some((r) => r.test(origine))) {
@@ -52,6 +55,18 @@ async function garde(req: Request, fn: string, max: number, sansOrigine = false)
     });
     if (r.ok && (await r.json()) === false) {
       console.log(JSON.stringify({ garde: "plafond du jour atteint", fn }));
+      return "quota";
+    }
+    // Plafond pour TOUT le monde (ajouté le 21/12/2026, contrôle de sécurité) : l'origine se falsifie hors navigateur et les adresses IP
+    // se changent ; ce compteur borne la dépense du jour quoi qu'il arrive (« *tout* » n'est jamais une adresse IP).
+    const total = fn === "ia-qualite" ? QUALITE_TOTAL : PLAFOND_TOTAL;
+    const t = await fetch(`${url}/rest/v1/rpc/fn_quota_hit`, {
+      method: "POST",
+      headers: { apikey: sr, ...(sr.startsWith("eyJ") ? { authorization: `Bearer ${sr}` } : {}), "content-type": "application/json" },
+      body: JSON.stringify({ p_ip: "*tout*", p_fn: fn, p_max: total }),
+    });
+    if (t.ok && (await t.json()) === false) {
+      console.log(JSON.stringify({ garde: "plafond total du jour atteint", fn }));
       return "quota";
     }
   } catch { /* compteur indisponible : on laisse passer */ }
