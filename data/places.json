@@ -41074,7 +41074,7 @@
   "chain": "Maison Sauvage",
   "instagram": "maisonsauvageparis",
   "website": "https://www.maison-sauvage.fr/saint-germain-des-pres-restaurant/",
-  "booking": "https://www.opentable.fr/r/maison-sauvage-saint-germain-paris",
+  "booking": "https://www.opentable.fr/restref/client/?rid=400287&lang=fr-FR",
   "menu": "https://www.maison-sauvage.fr/saint-germain-des-pres-restaurant/#menus",
   "shared": true,
   "valide": true,
@@ -41097,9 +41097,9 @@
   "ohAt": "2026-12-20",
   "searched": 1,
   "enriched": 5,
+  "bookingOk": 2,
   "photo": "images/restos/maison-sauvage-buci-1.jpg",
-  "photoSrc": "galerie",
-  "bookingOk": 2
+  "photoSrc": "galerie"
  },
  {
   "id": "maison-sauvage-victor-hugo",
@@ -41112,7 +41112,7 @@
   "chain": "Maison Sauvage",
   "instagram": "maisonsauvageparis",
   "website": "https://www.maison-sauvage.fr/victor-hugo-restaurant-brunch/",
-  "booking": "https://www.opentable.fr/r/maison-sauvage-victor-hugo-paris",
+  "booking": "https://www.opentable.fr/restref/client/?rid=400278&lang=fr-FR",
   "menu": "https://www.maison-sauvage.fr/victor-hugo-restaurant-brunch/#menus",
   "shared": true,
   "valide": true,
@@ -41135,9 +41135,9 @@
   "ohAt": "2026-12-20",
   "searched": 1,
   "enriched": 5,
+  "bookingOk": 2,
   "photo": "https://www.maison-sauvage.fr/wp-content/uploads/2023/07/evenement-VH.jpg",
-  "photoSrc": "galerie",
-  "bookingOk": 2
+  "photoSrc": "galerie"
  },
  {
   "id": "u-mw75y5krckxf",
