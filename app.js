@@ -982,6 +982,50 @@ function show(view) {
 }
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
 
+/* Onglets du bas : on réagit au doigt nous-mêmes au lieu d'attendre le « clic » du lien.
+   Dans l'appli iPhone, le toucher sur Précieuses / Carte / Mes listes n'arrivait plus jusqu'au lien
+   (signalé le 21/12/2026) : on prend le doigt levé dans la barre et on change d'écran directement.
+   Si quelque chose d'invisible recouvrait la barre, l'élément touché est envoyé à la mesure (« onglet_bloque »)
+   pour trouver la cause. Une fiche ou une fenêtre vraiment ouverte au-dessus garde la priorité. */
+(function () {
+  const nav = $(".tabs");
+  if (!nav) return;
+  let start = null, dernier = 0;
+  const go = (tab) => {
+    if (location.hash.slice(1) === tab) show(tab); else location.hash = tab;
+  };
+  const dedans = (r, x, y) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  const decrit = (el) => el ? (el.tagName || "").toLowerCase() + (el.id ? "#" + el.id : "") + (typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).slice(0, 3).join(".") : "") : "rien";
+  const PAR_DESSUS = ".sheet,.sheet-backdrop,.note-view,.ac-ov,.cpt-ov,.gt-ov,dialog,[role=dialog]";
+  document.addEventListener("touchstart", (e) => {
+    const t = e.touches && e.touches.length === 1 && e.touches[0];
+    start = t && dedans(nav.getBoundingClientRect(), t.clientX, t.clientY) ? { x: t.clientX, y: t.clientY } : null;
+  }, { capture: true, passive: true });
+  document.addEventListener("touchend", (e) => {
+    const s = start; start = null;
+    const t = s && e.changedTouches && e.changedTouches[0];
+    if (!t || Math.abs(t.clientX - s.x) > 12 || Math.abs(t.clientY - s.y) > 12) return;
+    if (!dedans(nav.getBoundingClientRect(), t.clientX, t.clientY)) return;
+    const a = [...nav.querySelectorAll("a[data-tab]")].find((x) => { const r = x.getBoundingClientRect(); return t.clientX >= r.left && t.clientX <= r.right; });
+    if (!a) return;
+    const touche = document.elementFromPoint(t.clientX, t.clientY);
+    if (!nav.contains(touche)) {
+      if (touche && touche.closest && touche.closest(PAR_DESSUS)) return; // une fiche ou une fenêtre est ouverte par-dessus
+      if (window.mesure) window.mesure("onglet_bloque", { onglet: a.dataset.tab, cible: decrit(touche) });
+    }
+    if (e.cancelable) e.preventDefault(); // pas de second « clic » derrière
+    dernier = Date.now();
+    go(a.dataset.tab);
+  }, { capture: true, passive: false });
+  nav.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-tab]");
+    if (!a) return;
+    e.preventDefault();
+    if (Date.now() - dernier < 700) return; // déjà fait au doigt levé
+    go(a.dataset.tab);
+  });
+})();
+
 $("#search").addEventListener("input", (e) => { S.q = e.target.value; renderParis(); renderPrec(); renderVilles(); if (window.renderHome) renderHome(); });
 
 document.addEventListener("click", (e) => {
