@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Photos Google · Cozy Spots</title>
+<!-- Photos Google d'un lieu, pour l'appli iPhone : la WebView de l'iPhone n'envoie pas l'adresse du site à Google,
+     qui refuse alors la clé. Ouverte dans un cadre depuis l'appli, cette page est chez nous (github.io) : la clé passe.
+     Même règles que sur le site : rien n'est copié, crédit Google visible, compteur mensuel avant chaque affichage. -->
+<style>
+  html, body { margin: 0; background: transparent; font-family: -apple-system, system-ui, sans-serif; }
+  gmp-place-details { display: block; width: 100%; color-scheme: light; border: 0; border-radius: 0;
+    --gmp-mat-color-surface: #fffdf8; --gmp-mat-color-on-surface: #1c1b19; --gmp-mat-font-family: inherit; }
+  body.dark gmp-place-details { color-scheme: dark; --gmp-mat-color-surface: #1b1830; --gmp-mat-color-on-surface: #f3f0ff; }
+</style></head>
+<body>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search);
+  const gid = q.get("place") || "";
+  if (q.get("theme") === "dark") document.body.classList.add("dark");
+  const say = (m) => { try { parent.postMessage(Object.assign({ gphoto: 1 }, m), "*"); } catch (e) {} };
+  if (!/^[A-Za-z0-9_-]{10,}$/.test(gid)) return say({ err: 1 });
+  const KEY = "AIzaSyAHq_vSrcJmWRAdNZ6PB-Q4PfKq4RPK_Qo";
+  fetch("https://lgccirvrgrghlczdabch.supabase.co/rest/v1/rpc/gf_gphoto_ok", { method: "POST",
+    headers: { apikey: "sb_publishable_3Kki5YC0p_5aShv3ISVG3Q_EYlGiD-0", "Content-Type": "application/json" }, body: "{}" })
+    .then((r) => (r.ok ? r.json() : false)).then((ok) => {
+      if (ok !== true) return say({ err: 1 });
+      window.__ok = () => google.maps.importLibrary("places").then(show, () => say({ err: 1 }));
+      const s = document.createElement("script");
+      s.src = "https://maps.googleapis.com/maps/api/js?key=" + KEY + "&v=weekly&language=fr&region=FR&loading=async&callback=__ok";
+      s.onerror = () => say({ err: 1 });
+      document.head.appendChild(s);
+    }).catch(() => say({ err: 1 }));
+  function show() {
+    const el = document.createElement("gmp-place-details");
+    el.innerHTML = '<gmp-place-details-place-request place="' + gid + '"></gmp-place-details-place-request>' +
+      '<gmp-place-media lightbox-preferred></gmp-place-media><gmp-place-attribution light-scheme-color="black" dark-scheme-color="white"></gmp-place-attribution>';
+    el.addEventListener("gmp-error", () => say({ err: 1 }));
+    el.addEventListener("gmp-load", () => say({ ok: 1, h: document.body.scrollHeight }));
+    document.body.appendChild(el);
+    // Hauteur du cadre = hauteur du contenu ; un toucher demande le plein écran (pour voir les photos en grand).
+    new ResizeObserver(() => say({ h: document.body.scrollHeight })).observe(document.body);
+    el.addEventListener("click", () => say({ full: 1 }), true);
+  }
+})();
+</script>
+</body></html>
