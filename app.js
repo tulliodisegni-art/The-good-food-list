@@ -625,7 +625,7 @@ const GPHOTO_SITE = "https://tulliodisegni-art.github.io";
 function mountGoogleFrame(hero, gid) {
   const dark = document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
   const f = document.createElement("iframe");
-  f.className = "gframe"; f.title = "Photos du lieu (Google Maps)"; f.loading = "lazy";
+  f.className = "gframe"; f.title = "Photos du lieu (Google Maps)";
   f.src = `${GPHOTO_SITE}/The-good-food-list/gphoto.html?place=${encodeURIComponent(gid)}${dark ? "&theme=dark" : ""}`;
   const close = document.createElement("button");
   close.className = "gframe-close"; close.type = "button"; close.textContent = "Fermer";
