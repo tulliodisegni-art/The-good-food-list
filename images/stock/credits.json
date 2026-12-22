@@ -1,4 +1,11 @@
 {
+ "activite": {
+  "key": "Activité",
+  "title": "Escape Room - \"The Expedition\" (Escape Quest Bethesda).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Escape_Room_-_%22The_Expedition%22_(Escape_Quest_Bethesda).jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Hudson Bloom"
+ },
  "africain": {
   "key": "Africain",
   "title": "Jollof rice with vegetable.jpg",
@@ -48,19 +55,19 @@
   "license": "CC BY-SA 4.0",
   "artist": ""
  },
- "boire-un-verre": {
-  "key": "Boire un verre",
-  "title": "Casa Classic Cocktail Bar & Jazz Club by Roland Barrera.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Casa_Classic_Cocktail_Bar_%26_Jazz_Club_by_Roland_Barrera.jpg",
-  "license": "CC BY-SA 4.0",
-  "artist": ""
- },
  "bistrot": {
   "key": "Bistrot",
   "title": "Bistro 01 (8691077378).jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Bistro_01_(8691077378).jpg",
   "license": "CC BY 2.0",
   "artist": "Edmir Silvestre from Rio de Janeiro-RJ, Brasil"
+ },
+ "boire-un-verre": {
+  "key": "Boire un verre",
+  "title": "Casa Classic Cocktail Bar & Jazz Club by Roland Barrera.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Casa_Classic_Cocktail_Bar_%26_Jazz_Club_by_Roland_Barrera.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": ""
  },
  "boukhare": {
   "key": "Boukhare",
@@ -90,6 +97,55 @@
   "license": "CC BY-SA 4.0",
   "artist": "Mark Miller"
  },
+ "brunch-2": {
+  "key": "Brunch",
+  "title": "File:Eggs Benedict-01-cropped.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Eggs_Benedict-01-cropped.jpg",
+  "license": "CC BY 2.0",
+  "artist": "Jon Mountjoy"
+ },
+ "brunch-3": {
+  "key": "Brunch",
+  "title": "File:Fab brunch pancakes (27122383714).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fab_brunch_pancakes_(27122383714).jpg",
+  "license": "CC BY 2.0",
+  "artist": "Bex Walton from London, England"
+ },
+ "brunch-4": {
+  "key": "Brunch",
+  "title": "File:Avocado toast at the girl & the fig - Sarah Stierch.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Avocado_toast_at_the_girl_%26_the_fig_-_Sarah_Stierch.jpg",
+  "license": "CC BY 4.0",
+  "artist": "Sarah Stierch"
+ },
+ "brunch-5": {
+  "key": "Brunch",
+  "title": "File:Shakshuka by Calliopejen1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Shakshuka_by_Calliopejen1.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Calliopejen1"
+ },
+ "brunch-6": {
+  "key": "Brunch",
+  "title": "File:French toast 001.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:French_toast_001.jpg",
+  "license": "CC0",
+  "artist": "Ocdp"
+ },
+ "brunch-7": {
+  "key": "Brunch",
+  "title": "File:Vegan granola bowl (44302860265).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Vegan_granola_bowl_(44302860265).jpg",
+  "license": "CC BY 2.0",
+  "artist": "Ella Olsson from Stockholm, Sweden"
+ },
+ "brunch-8": {
+  "key": "Brunch",
+  "title": "File:Miniature pancakes on a stick with powdered sugar and strawberries for breakfast or brunch on a white ceramic plate (16479954643).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Miniature_pancakes_on_a_stick_with_powdered_sugar_and_strawberries_for_breakfast_or_brunch_on_a_white_ceramic_plate_(16479954643).jpg",
+  "license": "CC BY 2.0",
+  "artist": "Personal Creations"
+ },
  "burger": {
   "key": "Burger",
   "title": "Cheeseburger on Plate.jpg",
@@ -103,6 +159,48 @@
   "page": "https://commons.wikimedia.org/wiki/File:Cappuccino_latte_art_20260712_-_02.jpg",
   "license": "CC BY-SA 4.0",
   "artist": "Wiki Asmah"
+ },
+ "cafe-2": {
+  "key": "Café",
+  "title": "File:Cappuccino with latte art on Coffee Right in Brno, Brno-City District.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cappuccino_with_latte_art_on_Coffee_Right_in_Brno,_Brno-City_District.jpg",
+  "license": "CC BY 3.0",
+  "artist": "Frettie"
+ },
+ "cafe-3": {
+  "key": "Café",
+  "title": "File:A small cup of coffee.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:A_small_cup_of_coffee.JPG",
+  "license": "CC BY-SA 2.0",
+  "artist": "Julius Schorzman"
+ },
+ "cafe-4": {
+  "key": "Café",
+  "title": "File:Cup of espresso 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cup_of_espresso_02.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Kritzolina"
+ },
+ "cafe-5": {
+  "key": "Café",
+  "title": "File:Cheese and tomato croissant - Coffee at 33 2024-02-23.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cheese_and_tomato_croissant_-_Coffee_at_33_2024-02-23.jpg",
+  "license": "CC0",
+  "artist": "Andy Li"
+ },
+ "cafe-6": {
+  "key": "Café",
+  "title": "File:Iced coffee (Eiskaffee).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Iced_coffee_(Eiskaffee).jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Anke Klitzing"
+ },
+ "cafe-7": {
+  "key": "Café",
+  "title": "File:Coffee Pour Over Setup.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Coffee_Pour_Over_Setup.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Cerebral726"
  },
  "cambodgien": {
   "key": "Cambodgien",
@@ -118,12 +216,159 @@
   "license": "CC0",
   "artist": "Syced"
  },
+ "chinois-2": {
+  "key": "Chinois",
+  "title": "File:Xiaolongbao-breakfast.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Xiaolongbao-breakfast.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Darrylsnow"
+ },
+ "chinois-3": {
+  "key": "Chinois",
+  "title": "File:Dim Sum Breakfast.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dim_Sum_Breakfast.jpg",
+  "license": "CC0",
+  "artist": "afterdog"
+ },
+ "chinois-4": {
+  "key": "Chinois",
+  "title": "File:Peking duck by Mr Wabu in Beijing.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Peking_duck_by_Mr_Wabu_in_Beijing.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "Mr Wabu"
+ },
+ "chinois-5": {
+  "key": "Chinois",
+  "title": "File:Kung Pao Chicken at Yujiayan Restaurant (20230510123120).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kung_Pao_Chicken_at_Yujiayan_Restaurant_(20230510123120).jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "N509FZ"
+ },
+ "chinois-6": {
+  "key": "Chinois",
+  "title": "File:Authentic Mapo Tofu.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Authentic_Mapo_Tofu.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Sichuanfoodlover"
+ },
+ "chinois-7": {
+  "key": "Chinois",
+  "title": "File:Chow mein 2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Chow_mein_2.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Gannu03"
+ },
+ "chinois-8": {
+  "key": "Chinois",
+  "title": "File:Biang Biang Noodles at Qintangyizhan, Tianzhu, Beijing (20200412133323).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Biang_Biang_Noodles_at_Qintangyizhan,_Tianzhu,_Beijing_(20200412133323).jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "N509FZ"
+ },
+ "chinois-9": {
+  "key": "Chinois",
+  "title": "File:Char Siu and Siu Yuk in Tai Po.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Char_Siu_and_Siu_Yuk_in_Tai_Po.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Peachyeung316"
+ },
+ "chinois-10": {
+  "key": "Chinois",
+  "title": "File:FOOD Wonton Soup.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:FOOD_Wonton_Soup.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Grueslayer"
+ },
+ "chinois-11": {
+  "key": "Chinois",
+  "title": "File:Mini abalones fried rice with choi sum.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mini_abalones_fried_rice_with_choi_sum.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Peachyeung316"
+ },
  "colombien": {
   "key": "Colombien",
   "title": "Bandeja Paisa (Bogotá).jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Bandeja_Paisa_(Bogot%C3%A1).jpg",
   "license": "CC BY 2.0",
   "artist": "Edgar Zuniga Jr."
+ },
+ "coreen": {
+  "key": "Coréen",
+  "title": "Stone bowl Bibimbap (29938996780).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Stone_bowl_Bibimbap_(29938996780).jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "pelican from Tokyo, Japan"
+ },
+ "coreen-2": {
+  "key": "Coréen",
+  "title": "File:Korean barbecue-Samgyeopsal-02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean_barbecue-Samgyeopsal-02.jpg",
+  "license": "CC BY 2.0",
+  "artist": "정희 강"
+ },
+ "coreen-3": {
+  "key": "Coréen",
+  "title": "File:Korean fried chicken 240206.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean_fried_chicken_240206.jpg",
+  "license": "CC0",
+  "artist": "Startandstar"
+ },
+ "coreen-4": {
+  "key": "Coréen",
+  "title": "File:Korean.snacks-Tteokbokki-08.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean.snacks-Tteokbokki-08.jpg",
+  "license": "CC BY 2.0",
+  "artist": "by jetalone (flickr)"
+ },
+ "coreen-5": {
+  "key": "Coréen",
+  "title": "File:Kimchi jjigae - Kogi, Brighton 2023-11-15.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kimchi_jjigae_-_Kogi,_Brighton_2023-11-15.jpg",
+  "license": "CC0",
+  "artist": "Andy Li"
+ },
+ "coreen-6": {
+  "key": "Coréen",
+  "title": "File:Korean.cuisine-Bulgogi-01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean.cuisine-Bulgogi-01.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "by ayustety"
+ },
+ "coreen-7": {
+  "key": "Coréen",
+  "title": "File:Homemade Japchae, Dhaka 03.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Homemade_Japchae,_Dhaka_03.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Ibrahim Husain Meraj"
+ },
+ "coreen-8": {
+  "key": "Coréen",
+  "title": "File:Gimbap (pixabay).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gimbap_(pixabay).jpg",
+  "license": "CC0",
+  "artist": "changupn"
+ },
+ "coreen-9": {
+  "key": "Coréen",
+  "title": "File:Banchans.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Banchans.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "stuart spivack (a flickr user)"
+ },
+ "coreen-10": {
+  "key": "Coréen",
+  "title": "File:Korean Barbecue-Samgyeopsal-01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean_Barbecue-Samgyeopsal-01.jpg",
+  "license": "CC BY 2.0",
+  "artist": "moso"
+ },
+ "coreen-11": {
+  "key": "Coréen",
+  "title": "File:Grilled Angus beef bibimbap bowl of Matsuya.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Grilled_Angus_beef_bibimbap_bowl_of_Matsuya.jpg",
+  "license": "CC0",
+  "artist": "毒島みるく"
  },
  "corse": {
   "key": "Corse",
@@ -145,6 +390,13 @@
   "page": "https://commons.wikimedia.org/wiki/File:Cubano_sandwich_(1).jpg",
   "license": "CC BY 2.0",
   "artist": "jeffreyw"
+ },
+ "dejeuner": {
+  "key": "Déjeuner",
+  "title": "Salade niçoise (7545098258).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Salade_ni%C3%A7oise_(7545098258).jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "cyclonebill from Copenhagen, Denmark"
  },
  "deli": {
   "key": "Deli",
@@ -193,6 +445,83 @@
   "title": "Bœuf bourguignon.JPG",
   "page": "https://commons.wikimedia.org/wiki/File:B%C5%93uf_bourguignon.JPG",
   "license": "CC BY-SA 3.0",
+  "artist": "Arnaud 25"
+ },
+ "francais-2": {
+  "key": "Français",
+  "title": "File:Boeuf Bourguignon Paris Beaubourg.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Boeuf_Bourguignon_Paris_Beaubourg.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asamboi"
+ },
+ "francais-3": {
+  "key": "Français",
+  "title": "File:Coq au vin, Linden.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Coq_au_vin,_Linden.jpg",
+  "license": "CC0",
+  "artist": "Gerda Arendt"
+ },
+ "francais-4": {
+  "key": "Français",
+  "title": "File:Reel and Brand - September 2021 - Sarah Stierch 05.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Reel_and_Brand_-_September_2021_-_Sarah_Stierch_05.jpg",
+  "license": "CC BY 4.0",
+  "artist": "Missvain"
+ },
+ "francais-5": {
+  "key": "Français",
+  "title": "File:Blanquette de veau à l'ancienne 06.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Blanquette_de_veau_%C3%A0_l%27ancienne_06.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Arnaud 25"
+ },
+ "francais-6": {
+  "key": "Français",
+  "title": "File:Duck confit - the girl and the fig - 2021-11-10 - Sarah Stierch.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Duck_confit_-_the_girl_and_the_fig_-_2021-11-10_-_Sarah_Stierch.jpg",
+  "license": "CC BY 4.0",
+  "artist": "Missvain"
+ },
+ "francais-7": {
+  "key": "Français",
+  "title": "File:Soupe à l'oignon 01.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Soupe_%C3%A0_l%27oignon_01.JPG",
+  "license": "CC BY-SA 4.0",
+  "artist": "Arnaud 25"
+ },
+ "francais-8": {
+  "key": "Français",
+  "title": "File:Ratatouille.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ratatouille.jpg",
+  "license": "CC BY 2.0",
+  "artist": "Marcus Guimarães"
+ },
+ "francais-9": {
+  "key": "Français",
+  "title": "File:Sole meuniere (4689490702).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sole_meuniere_(4689490702).jpg",
+  "license": "CC BY 2.0",
+  "artist": "Jay Cross from Berkeley, California, US"
+ },
+ "francais-10": {
+  "key": "Français",
+  "title": "File:Crème brûlée at restaurant in Zushi.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cr%C3%A8me_br%C3%BBl%C3%A9e_at_restaurant_in_Zushi.jpg",
+  "license": "CC0",
+  "artist": "Syced"
+ },
+ "francais-11": {
+  "key": "Français",
+  "title": "File:Cambodian Croque Monsieur.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cambodian_Croque_Monsieur.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Photogoddle"
+ },
+ "francais-12": {
+  "key": "Français",
+  "title": "File:Quiche lorraine 01.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Quiche_lorraine_01.JPG",
+  "license": "CC BY-SA 4.0",
   "artist": "Arnaud 25"
  },
  "fusion": {
@@ -265,12 +594,152 @@
   "license": "CC BY 4.0",
   "artist": "ノボホショコロトソ"
  },
+ "italien-2": {
+  "key": "Italien",
+  "title": "File:Espaguetis carbonara.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Espaguetis_carbonara.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Javier Somoza"
+ },
+ "italien-3": {
+  "key": "Italien",
+  "title": "File:Risotto de gambas, restaurant Danieli (Vienne, Autriche).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Risotto_de_gambas,_restaurant_Danieli_(Vienne,_Autriche).jpg",
+  "license": "CC0",
+  "artist": "Benoît Prieur"
+ },
+ "italien-4": {
+  "key": "Italien",
+  "title": "File:Burrata2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Burrata2.jpg",
+  "license": "CC0",
+  "artist": "Popo le Chien"
+ },
+ "italien-5": {
+  "key": "Italien",
+  "title": "File:Dolce Tiramisù monoporzione.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dolce_Tiramis%C3%B9_monoporzione.jpg",
+  "license": "CC BY 4.0",
+  "artist": "Anna.Massini"
+ },
+ "italien-6": {
+  "key": "Italien",
+  "title": "File:Ravioli 3.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ravioli_3.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "3steph14"
+ },
+ "italien-7": {
+  "key": "Italien",
+  "title": "File:Gnocchi Carbonara - Moontone.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gnocchi_Carbonara_-_Moontone.jpg",
+  "license": "CC0",
+  "artist": "Andy Li"
+ },
+ "italien-8": {
+  "key": "Italien",
+  "title": "File:Penne Arrabbiata.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Penne_Arrabbiata.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Petar Milošević"
+ },
+ "italien-9": {
+  "key": "Italien",
+  "title": "File:Osso buco, Breckenheim.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Osso_buco,_Breckenheim.jpg",
+  "license": "CC0",
+  "artist": "Gerda Arendt"
+ },
+ "italien-10": {
+  "key": "Italien",
+  "title": "File:Spaghetti alle vongole.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spaghetti_alle_vongole.jpg",
+  "license": "CC BY 2.0",
+  "artist": "Flickr user: [2], retouched by AM"
+ },
+ "italien-11": {
+  "key": "Italien",
+  "title": "File:Vitello tonnato (6977537544).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Vitello_tonnato_(6977537544).jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "cyclonebill from Copenhagen, Denmark"
+ },
+ "italien-12": {
+  "key": "Italien",
+  "title": "File:Focaccia sucrée à Focaccia (Part-Dieu) à Lyon.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Focaccia_sucr%C3%A9e_%C3%A0_Focaccia_(Part-Dieu)_%C3%A0_Lyon.jpg",
+  "license": "CC0",
+  "artist": "Benoît Prieur"
+ },
  "japonais": {
   "key": "Japonais",
   "title": "Sushi platter, Nikko, Japan.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Sushi_platter,_Nikko,_Japan.jpg",
   "license": "CC BY-SA 4.0",
   "artist": "Joli Rumi"
+ },
+ "japonais-2": {
+  "key": "Japonais",
+  "title": "File:Nigiri Sushi (26505096851).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Nigiri_Sushi_(26505096851).jpg",
+  "license": "CC BY 2.0",
+  "artist": "Tim Reckmann from Hamm, Deutschland"
+ },
+ "japonais-3": {
+  "key": "Japonais",
+  "title": "File:Ramen Bowl 2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ramen_Bowl_2.jpg",
+  "license": "CC BY 4.0",
+  "artist": "Shisma"
+ },
+ "japonais-4": {
+  "key": "Japonais",
+  "title": "File:Tonkotsu Ramen - Goemon Ramen Bar 2023-06-06.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tonkotsu_Ramen_-_Goemon_Ramen_Bar_2023-06-06.jpg",
+  "license": "CC0",
+  "artist": "Andy Li"
+ },
+ "japonais-5": {
+  "key": "Japonais",
+  "title": "File:Sashimi of São Paulo.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sashimi_of_S%C3%A3o_Paulo.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Wilfredo Rodríguez (Wilfredor)"
+ },
+ "japonais-6": {
+  "key": "Japonais",
+  "title": "File:KISU no TEMPURA or Sillaginidae Sand Borer Tempura 2021.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:KISU_no_TEMPURA_or_Sillaginidae_Sand_Borer_Tempura_2021.jpg",
+  "license": "CC0",
+  "artist": "ウィキ太郎(WikiTaro)"
+ },
+ "japonais-7": {
+  "key": "Japonais",
+  "title": "File:Gyoza no Antei - 3.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gyoza_no_Antei_-_3.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Enming Yan / 闫恩铭"
+ },
+ "japonais-8": {
+  "key": "Japonais",
+  "title": "File:Okonomiyaki 001.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Okonomiyaki_001.jpg",
+  "license": "CC BY 2.0",
+  "artist": "ume-y"
+ },
+ "japonais-9": {
+  "key": "Japonais",
+  "title": "File:Various sushi, beautiful October night at midnight.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Various_sushi,_beautiful_October_night_at_midnight.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "Yumi Kimura"
+ },
+ "japonais-10": {
+  "key": "Japonais",
+  "title": "File:Tonkatsu of Kimukatsu.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tonkatsu_of_Kimukatsu.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Minseong Kim"
  },
  "latino": {
   "key": "Latino",
@@ -321,12 +790,26 @@
   "license": "CC BY-SA 4.0",
   "artist": "Houssain tork"
  },
+ "patisserie": {
+  "key": "Pâtisserie",
+  "title": "Colorful Macarons (Unsplash).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Colorful_Macarons_(Unsplash).jpg",
+  "license": "CC0",
+  "artist": "Tatiana Lapina veila"
+ },
  "peruvien": {
   "key": "Péruvien",
   "title": "Ceviche del Perú.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Ceviche_del_Per%C3%BA.jpg",
   "license": "CC BY 3.0",
   "artist": "No machine-readable author provided. Manuel González Olaechea assumed (based on "
+ },
+ "petit-dejeuner": {
+  "key": "Petit-déjeuner",
+  "title": "Coffee-morning-breakfast-croissant (24300690486).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Coffee-morning-breakfast-croissant_(24300690486).jpg",
+  "license": "CC0",
+  "artist": "www.Pixel.la Free Stock Photos"
  },
  "philippin": {
   "key": "Philippin",
@@ -412,12 +895,33 @@
   "license": "CC BY 4.0",
   "artist": "Vyacheslav Argenberg"
  },
+ "soiree": {
+  "key": "Soirée",
+  "title": "Savic Music - Público em pista durante apresentação de música eletrônica.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Savic_Music_-_P%C3%BAblico_em_pista_durante_apresenta%C3%A7%C3%A3o_de_m%C3%BAsica_eletr%C3%B4nica.jpg",
+  "license": "CC0",
+  "artist": "Victor samuel candido"
+ },
+ "stand-up": {
+  "key": "Stand-up",
+  "title": "Comedy Club Starbugs.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Comedy_Club_Starbugs.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "Caro Gammenthaler"
+ },
  "steakhouse": {
   "key": "Steakhouse",
   "title": "Tomahawk steaks on the grill.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Tomahawk_steaks_on_the_grill.jpg",
   "license": "CC0",
   "artist": "StoppedTime"
+ },
+ "street-food": {
+  "key": "Street food",
+  "title": "Taco Truck St Louis MO.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Taco_Truck_St_Louis_MO.jpg",
+  "license": "CC BY 2.0",
+  "artist": "Paul Sableman"
  },
  "taiwanais": {
   "key": "Taïwanais",
@@ -474,62 +978,6 @@
   "page": "https://commons.wikimedia.org/wiki/File:Bowl_of_Meatball_pho.jpg",
   "license": "CC BY 4.0",
   "artist": "SerraKnightz"
- },
- "stand-up": {
-  "key": "Stand-up",
-  "title": "Comedy Club Starbugs.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Comedy_Club_Starbugs.jpg",
-  "license": "CC BY-SA 2.0",
-  "artist": "Caro Gammenthaler"
- },
- "activite": {
-  "key": "Activité",
-  "title": "Escape Room - \"The Expedition\" (Escape Quest Bethesda).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Escape_Room_-_%22The_Expedition%22_(Escape_Quest_Bethesda).jpg",
-  "license": "CC BY-SA 4.0",
-  "artist": "Hudson Bloom"
- },
- "coreen": {
-  "key": "Coréen",
-  "title": "Stone bowl Bibimbap (29938996780).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Stone_bowl_Bibimbap_(29938996780).jpg",
-  "license": "CC BY-SA 2.0",
-  "artist": "pelican from Tokyo, Japan"
- },
- "dejeuner": {
-  "key": "Déjeuner",
-  "title": "Salade niçoise (7545098258).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Salade_ni%C3%A7oise_(7545098258).jpg",
-  "license": "CC BY-SA 2.0",
-  "artist": "cyclonebill from Copenhagen, Denmark"
- },
- "patisserie": {
-  "key": "Pâtisserie",
-  "title": "Colorful Macarons (Unsplash).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Colorful_Macarons_(Unsplash).jpg",
-  "license": "CC0",
-  "artist": "Tatiana Lapina veila"
- },
- "petit-dejeuner": {
-  "key": "Petit-déjeuner",
-  "title": "Coffee-morning-breakfast-croissant (24300690486).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Coffee-morning-breakfast-croissant_(24300690486).jpg",
-  "license": "CC0",
-  "artist": "www.Pixel.la Free Stock Photos"
- },
- "soiree": {
-  "key": "Soirée",
-  "title": "Savic Music - Público em pista durante apresentação de música eletrônica.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Savic_Music_-_P%C3%BAblico_em_pista_durante_apresenta%C3%A7%C3%A3o_de_m%C3%BAsica_eletr%C3%B4nica.jpg",
-  "license": "CC0",
-  "artist": "Victor samuel candido"
- },
- "street-food": {
-  "key": "Street food",
-  "title": "Taco Truck St Louis MO.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Taco_Truck_St_Louis_MO.jpg",
-  "license": "CC BY 2.0",
-  "artist": "Paul Sableman"
  },
  "yemenite": {
   "key": "Yéménite",

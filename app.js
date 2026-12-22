@@ -240,7 +240,7 @@ function checkBtn(p) {
 // les mentions légales), plutôt qu'une lettre.
 // Chaque type a une série de photos (images/stock/<type>.jpg, <type>-2.jpg…, nombre dans STOCK_N) : deux lieux voisins
 // du même type n'ont pas la même. n = rang de la photo voulue pour ce lieu (0 = sa vignette, 1 = la suivante…).
-const STOCK_N = {};
+const STOCK_N = {"brunch":8,"cafe":7,"chinois":11,"coreen":11,"francais":12,"italien":12,"japonais":10};
 function stockOf(p, n = 0) {
   const slug = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const ok = typeof GF_STOCK !== "undefined" ? GF_STOCK : null;
