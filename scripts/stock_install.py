@@ -61,7 +61,7 @@ for k, c in cred.items():
     who = html.escape(c.get("artist") or "auteur inconnu")
     items.append(f'<li>{html.escape(c["key"])} : <a href="{html.escape(c["page"])}">{html.escape(c.get("title") or "photo")}</a> par {who}, licence {lic_link(c.get("license", ""))}</li>')
 ml = open("mentions-legales.html").read()
-a = ml.index("<p>Photos d'illustration des catégories")
+a = ml.index("<p>Photos d'illustration des types de cuisine") if "<p>Photos d'illustration des types de cuisine" in ml else ml.index("<p>Photos d'illustration des catégories")
 b = ml.index("</ul>", a)
 ul = ml.index("<ul", a)
 ml = ml[:a] + "<p>Photos d'illustration des types de cuisine (vignettes et fiches sans photo du lieu), Wikimedia Commons et Openverse, réduites et recadrées :</p>\n" + ml[ul:ml.index(">", ul) + 1] + "\n" + "\n".join(items) + "\n" + ml[b:]
