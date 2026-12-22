@@ -1515,12 +1515,26 @@ function aiError(e) {
 
 // Sans clé sur le téléphone, la lecture passe par la fonction « ia » de Supabase, qui garde la clé côté serveur.
 // Appli des stores (App Store, Google Play) : règles du lancement public.
-// - la lecture de captures n'y sert qu'au propriétaire ; « Réécrire » un avis sert à tous (Gemini payant depuis le 16/12/2026) ;
+// - lecture des captures et des reels : pour tous, propriétaire compris, avec AI_GRATUIT lectures par mois et par téléphone
+//   pendant la bêta (choix de Tullio du 22/12/2026 : l'appli marche entièrement sans IA, la lecture automatique sera le « plus »
+//   payant Cozy+ au lancement public, par l'achat intégré d'Apple / Google). « Réécrire » un avis reste libre pour tous ;
 // - « Publier pour tous » y est réservé au propriétaire, et seules les adresses validées par lui y apparaissent.
 // (Les photos suivent la même règle partout, site et appli : voir photoOk.)
 const storeMember = () => !!window.GF_NATIVE && !(typeof isOwner === "function" && isOwner());
 window.gfStoreMember = storeMember;
-const aiServer = () => !storeMember() && !store.get("aiKey", "") && typeof AVIS !== "undefined" && AVIS.url;
+const aiServer = () => !store.get("aiKey", "") && typeof AVIS !== "undefined" && AVIS.url;
+// Lectures gratuites du mois dans l'appli des stores (le site, lui, n'est pas compté). Les plafonds du serveur restent en place.
+const AI_GRATUIT = 5;
+const aiMois = () => new Date().toISOString().slice(0, 7);
+const aiReste = () => (window.GF_NATIVE ? Math.max(0, AI_GRATUIT - ((store.get("aiLectures", {}) || {})[aiMois()] || 0)) : Infinity);
+function aiCompte() { if (!window.GF_NATIVE) return; const m = aiMois(); store.set("aiLectures", { [m]: (((store.get("aiLectures", {}) || {})[m]) || 0) + 1 }); aiBouton(); }
+function aiBouton() {
+  const go = $("#aiGo"); if (!go) return;
+  const n = aiReste();
+  go.textContent = n === Infinity ? "Lire avec l'IA" : n ? `Lire avec l'IA · ${n} gratuite${n > 1 ? "s" : ""} ce mois-ci` : "Lectures gratuites du mois utilisées";
+  go.disabled = n === 0;
+}
+window.gfAiReste = aiReste;
 // Accord avant le premier envoi à l'IA (App Store 5.1.2, RGPD) : rien ne part sans lui. Révocable dans Réglages › Aide et confidentialité.
 function aiConsent() {
   if (store.get("aiOk", false)) return true;
@@ -1534,9 +1548,8 @@ Tu acceptes ? Tu pourras retirer ton accord dans les Réglages.`);
   return ok;
 }
 async function aiAsk(prompt, images = [], web = true, extra = {}) {
-  // Appli des stores : seule la réécriture d'un avis (texte seul) passe pour les membres.
   const { reecrire, ...rest } = extra;
-  if (storeMember() && !reecrire) throw new Error("La lecture par l'IA n'est pas disponible dans cette version");
+  if (!reecrire && aiReste() <= 0) throw new Error(`tes ${AI_GRATUIT} lectures gratuites du mois sont utilisées. Remplis la fiche à la main, ça marche aussi bien`);
   const r = await fetch(`${AVIS.url}/functions/v1/ia`, { method: "POST", headers: { ...sbHead(), "content-type": "application/json" }, body: JSON.stringify({ prompt, images, web, ...rest }) });
   const out = await r.json().catch(() => ({}));
   if (!r.ok) { const e = new Error(out.error || `erreur ${r.status}`); e.status = out.status || r.status; throw e; }
@@ -1646,6 +1659,7 @@ $("#aiForm").addEventListener("submit", async (e) => {
   const status = $("#aiStatus"), go = $("#aiGo");
   if (!aiImages.length && !text && !(link && aiServer())) { toast(link ? "Ajoute une capture, ou garde juste le lien" : "Colle un lien ou ajoute une capture"); return; }
   if (!store.get("aiKey", "") && !aiServer()) { $("#aiKeyBox").open = true; $("#aiKey").focus(); toast("Ajoute d'abord la clé de l'IA"); return; }
+  if (aiReste() <= 0) { status.hidden = false; status.className = "ai-status err"; status.textContent = `Tes ${AI_GRATUIT} lectures gratuites du mois sont utilisées. Remplis la fiche à la main juste en dessous.`; return; }
   if (!aiConsent()) return;
   go.disabled = true; go.classList.add("busy");
   status.hidden = false; status.className = "ai-status"; status.textContent = "Lecture des captures et recherche de l'adresse…";
@@ -1654,6 +1668,7 @@ $("#aiForm").addEventListener("submit", async (e) => {
     if (!r.name && isFacebook(link) && !$("#aiText").value.trim() && !aiImages.length) throw new Error("FB");
     if (!r.name) throw new Error(`lieu pas trouvé avec certitude${r.doubt ? ` (${r.doubt})` : ""}. Ajoute une capture où on voit le nom du lieu`);
     fillFromAi(r, link);
+    aiCompte();
     status.className = "ai-status ok";
     status.textContent = r.doubt ? `Fiche remplie. À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";
     aiImages = []; renderThumbs(); $("#linkUrl").value = ""; $("#aiText").value = "";
@@ -1665,7 +1680,7 @@ $("#aiForm").addEventListener("submit", async (e) => {
       : aiError(err);
     if (err?.message === "FB") { $("#linkUrl").value = link; $("#aiText").focus(); }
   } finally {
-    go.disabled = false; go.classList.remove("busy");
+    go.disabled = false; go.classList.remove("busy"); aiBouton();
     pendingShare(null);
   }
 });
@@ -1869,13 +1884,12 @@ function start() {
     const url = (shared.match(/https?:\/\/\S+/) || [""])[0];
     const rest = shared.replace(url, "").trim();
     location.hash = "ajouter"; show("ajouter");
-    if (storeMember()) {
-      // Appli des stores : la lecture par l'IA est réservée au propriétaire (voir aiAsk). Le lien partagé va dans
-      // la fiche à la main au lieu de lancer une lecture qui échouerait (« clé de l'IA » invisible dans l'appli).
+    if (aiReste() <= 0) {
+      // Plus de lecture gratuite ce mois-ci : le lien partagé va dans la fiche à la main au lieu d'une lecture refusée.
       pendingShare(null);
       if (url) $("#fSource").value = url;
       setTimeout(() => { $("#placeForm").scrollIntoView({ block: "start" }); $("#fName").focus(); }, 300);
-      toast(url ? "Lien gardé. Ajoute le nom et l'adresse du lieu, puis touche Ajouter." : "Ajoute le nom et l'adresse du lieu, puis touche Ajouter.");
+      toast(`Lectures gratuites du mois utilisées. ${url ? "Lien gardé : ajoute" : "Ajoute"} le nom et l'adresse du lieu, puis touche Ajouter.`);
     } else {
       $("#linkUrl").value = url; $("#aiText").value = rest;
       if (url || rest) setTimeout(() => $("#aiForm").requestSubmit(), 300);
@@ -1884,6 +1898,7 @@ function start() {
     show(["carte", "ajouter", "precieuses", "envies"].includes(h0) ? h0 : "accueil");
     aiResume();
   }
+  aiBouton();
   const setHead = () => document.documentElement.style.setProperty("--head-h", `${Math.round($(".top").offsetHeight)}px`);
   setHead(); addEventListener("resize", setHead);
 }

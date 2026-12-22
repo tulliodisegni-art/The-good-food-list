@@ -629,7 +629,7 @@ function isOwner() { return !!store.get("ghToken", "") || store.get("owner", fal
 // La clé d'IA personnelle ne sert qu'au propriétaire : les membres passent par le serveur, sans rien coller.
 { const kb = document.getElementById("aiKeyBox"); if (kb && !isOwner() && !store.get("aiKey", "")) kb.hidden = true; }
 // Appli des stores : pas de lecture par l'IA pour les membres (carte « Depuis un réseau social » cachée).
-{ const f = document.getElementById("aiForm"); if (f && window.gfStoreMember && window.gfStoreMember()) f.closest(".card").hidden = true; }
+// (La lecture par l'IA est ouverte à tous depuis le 22/12/2026, avec des lectures gratuites par mois : voir aiReste dans app.js.)
 async function ownerCode(code) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("owner:" + String(code || "").trim()));
   const h = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
