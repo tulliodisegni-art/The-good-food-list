@@ -650,13 +650,31 @@ function mountGoogleFrame(slide, gid, drop) {
   f.src = `${GPHOTO_SITE}/The-good-food-list/gphoto.html?place=${encodeURIComponent(gid)}&compact=1${dark ? "&theme=dark" : ""}`;
   const close = document.createElement("button");
   close.className = "gframe-close"; close.type = "button"; close.textContent = "Fermer";
-  close.addEventListener("click", (e) => { e.stopPropagation(); slide.classList.remove("gfull"); });
+  // Plein écran (22/12/2026, vu dans le simulateur iPhone) : dans la galerie, la diapo restait coincée dans l'en-tête
+  // de la fiche, car la galerie et la fiche défilent et rognent leur contenu sur iPhone. Le temps du plein écran,
+  // html.gfull-on les laisse déborder ; on remet ensuite la fiche et la galerie là où elles étaient.
+  let keep = null;
+  const setFull = (on) => {
+    const sheet = slide.closest(".sheet"), track = slide.closest(".gal-track");
+    if (on) {
+      if (keep) return;
+      keep = { st: sheet ? sheet.scrollTop : 0, sl: track ? track.scrollLeft : 0 };
+      document.documentElement.classList.add("gfull-on");
+      slide.classList.add("gfull");
+    } else {
+      slide.classList.remove("gfull");
+      document.documentElement.classList.remove("gfull-on");
+      if (keep) { if (sheet) sheet.scrollTop = keep.st; if (track) track.scrollLeft = keep.sl; }
+      keep = null;
+    }
+  };
+  close.addEventListener("click", (e) => { e.stopPropagation(); setFull(false); });
   const onMsg = (e) => {
     if (e.origin !== GPHOTO_SITE || e.source !== f.contentWindow || !e.data || !e.data.gphoto) return;
     if (!slide.isConnected) return window.removeEventListener("message", onMsg);
     const d = e.data;
     if (d.err) { window.removeEventListener("message", onMsg); return drop(); }
-    if (d.full) slide.classList.add("gfull");
+    if (d.full) setFull(true);
   };
   window.addEventListener("message", onMsg);
   slide.append(f, close);
@@ -954,6 +972,7 @@ function editField(key, label, type, value, ph) {
 function closeSheet() {
   const sheet = $("#sheet");
   sheet.hidden = true; sheet.style.transform = ""; sheet.style.transition = "";
+  document.documentElement.classList.remove("gfull-on");
   $("#backdrop").hidden = true; $("#backdrop").style.opacity = ""; current = null;
 }
 
