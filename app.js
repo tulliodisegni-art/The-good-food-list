@@ -263,6 +263,10 @@ function distM(a, b) {
 }
 const fmtDist = (m) => (m == null ? "" : m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} m` : `${(m / 1000).toFixed(m < 9500 ? 1 : 0).replace(".", ",")} km`);
 const walkMin = (m) => Math.max(1, Math.round((m * 1.3) / 80)); // 80 m/min, rues pas en ligne droite
+// Temps conseillé : à pied si c'est tout près, sinon en transports en commun (même estimation que l'itinéraire).
+const transitMin = (m) => Math.round(8 + ((m * 1.3) / 1000) * 3.2);
+const tripByFoot = (m) => (m * 1.3) / 1000 < 1.2;
+const tripLabel = (m) => (tripByFoot(m) ? `${walkMin(m)} min à pied` : `${transitMin(m)} min en transport`);
 const distLabel = (p) => (S.me && p.lat ? fmtDist(distM(S.me, p)) : "");
 
 function groupBy(items, keyFn) {
@@ -485,6 +489,7 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
   share: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+  transit: '<rect x="5" y="3" width="14" height="15" rx="2"/><path d="M5 11h14M12 3v8M8 18l-2 3M16 18l2 3M8.5 14.5h.01M15.5 14.5h.01"/>',
   walk: '<circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2.2-6.5L15 17v4M8 11l2.5-3.5 3 .5 2 3 2.5 1M12.2 14.5 11 9"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
 };
@@ -687,7 +692,7 @@ function openSheet(id, keepScroll) {
         <div class="class-line">${p.list === "precieuses" || p.prec ? `<span class="prec-badge">${icon("gem")}Précieuse</span>` : ""}
           ${p.kasher ? `<span class="prec-badge diet">Kasher</span>` : ""}${p.halal ? `<span class="prec-badge diet">Halal</span>` : ""}
 </div>
-        ${S.me && p.lat ? `<div class="dist-line">${icon("walk")}<span>À ${fmtDist(distM(S.me, p))} de toi · ${walkMin(distM(S.me, p))} min à pied</span></div>` : ""}
+        ${S.me && p.lat ? `<div class="dist-line">${icon(tripByFoot(distM(S.me, p)) ? "walk" : "transit")}<span>À ${fmtDist(distM(S.me, p))} de toi · ${tripLabel(distM(S.me, p))}</span></div>` : ""}
       </div>
 
       <div class="quick">
