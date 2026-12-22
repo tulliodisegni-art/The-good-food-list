@@ -1,2 +1,1 @@
-[["wait", 8], ["snap", "a08s"], ["wait", 10], ["snap", "b22s"], ["wait", 15], ["snap", "c37s"], ["wait", 25], ["snap", "d62s"],
- ["tapxy", 300, 500], ["wait", 3], ["snap", "e-apres-toucher"]]
+[["wait", 10], ["snap", "a-accueil"], ["wait", 12], ["snap", "b-fiche"], ["wait", 10], ["snap", "c-fiche-plus-tard"], ["tapxy", 120, 330], ["wait", 4], ["snap", "d-apres-toucher-photo"], ["swipe", 330, 400, 60, 400], ["wait", 3], ["snap", "e-apres-glisser"]]
