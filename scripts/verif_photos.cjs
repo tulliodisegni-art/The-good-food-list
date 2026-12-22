@@ -20,6 +20,8 @@ const IDS = (process.env.IDS || "paris-2-italien-pizz-aria,paris-1-italien-cicci
   await pg.goto(BASE + "#paris", { waitUntil: "networkidle" });
   await pg.waitForTimeout(4000);
   fs.mkdirSync("verif", { recursive: true });
+  const unlock = () => pg.evaluate(() => document.querySelectorAll(".gt-ov").forEach((e) => e.remove())); // écran d'invitation
+  await unlock();
   await pg.evaluate(() => { try { S.arr = 2; renderAll(); } catch (e) { console.log(e.message); } });
   await pg.waitForTimeout(2500);
   await pg.screenshot({ path: "verif/liste.png" });
@@ -28,7 +30,7 @@ const IDS = (process.env.IDS || "paris-2-italien-pizz-aria,paris-1-italien-cicci
   let n = 0;
   for (const id of IDS) {
     await pg.evaluate((id) => openSheet(id), id);
-    await pg.waitForTimeout(9000);
+    await pg.waitForTimeout(9000); await unlock();
     await pg.screenshot({ path: `verif/fiche-${n}.png` });
     console.log(id, await pg.evaluate(() => document.querySelector("#sheet .hero")?.outerHTML.slice(0, 1500)));
     await pg.evaluate(() => { const t = document.querySelector("#sheet .gal-track"); if (t) t.scrollLeft = t.clientWidth; });
