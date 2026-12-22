@@ -571,6 +571,7 @@ function mountGoogleHero(root) {
   const hero = root.querySelector(".hero.ghero[data-gid]");
   if (!hero) return;
   const gid = hero.dataset.gid;
+  if (document.documentElement.classList.contains("native-ios")) return mountGoogleFrame(hero, gid);
   // Plafond : un compteur mensuel côté serveur (base Good Food) coupe les photos Google avant la limite gratuite
   // (9 000 affichages par mois, Google en offre 10 000). Si le compteur ne répond pas, pas de photo Google.
   gphotoOk().then((ok) => (ok ? loadGoogleKit() : Promise.reject())).then(() => {
@@ -585,6 +586,31 @@ function mountGoogleHero(root) {
     hero.appendChild(el);
     hero.classList.add("on");
   }).catch(() => {});
+}
+
+// Appli iPhone : la WebView n'envoie pas l'adresse du site à Google, qui refuse la clé. La carte Google est donc
+// affichée dans un cadre qui charge gphoto.html depuis le site (même compteur, même crédit, rien n'est copié).
+// Un toucher sur les photos met le cadre en plein écran pour les voir en grand ; « Fermer » le remet en place.
+const GPHOTO_SITE = "https://tulliodisegni-art.github.io";
+function mountGoogleFrame(hero, gid) {
+  const dark = document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  const f = document.createElement("iframe");
+  f.className = "gframe"; f.title = "Photos du lieu (Google Maps)"; f.loading = "lazy";
+  f.src = `${GPHOTO_SITE}/The-good-food-list/gphoto.html?place=${encodeURIComponent(gid)}${dark ? "&theme=dark" : ""}`;
+  const close = document.createElement("button");
+  close.className = "gframe-close"; close.type = "button"; close.textContent = "Fermer";
+  close.addEventListener("click", (e) => { e.stopPropagation(); hero.classList.remove("gfull"); });
+  const onMsg = (e) => {
+    if (e.origin !== GPHOTO_SITE || e.source !== f.contentWindow || !e.data || !e.data.gphoto) return;
+    if (!hero.isConnected) return window.removeEventListener("message", onMsg);
+    const d = e.data;
+    if (d.err) { f.remove(); close.remove(); hero.classList.remove("on", "gfull"); return window.removeEventListener("message", onMsg); }
+    if (d.ok) hero.classList.add("on");
+    if (d.h) f.style.height = Math.min(Math.max(d.h, 120), 900) + "px";
+    if (d.full) hero.classList.add("gfull");
+  };
+  window.addEventListener("message", onMsg);
+  hero.append(f, close);
 }
 
 function loadGallery() {
