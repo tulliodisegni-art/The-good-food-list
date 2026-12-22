@@ -1037,7 +1037,14 @@ const VIEWS = {
   villes: ["Hors de Paris", "Autres villes"],
   ajouter: ["Nouvelle adresse", "Ajouter"],
 };
+// Sans compte (appli des stores) : sous « Ajouter », on invite à créer son compte pour garder ses adresses partout.
+function addNote() {
+  const n = $("#addNote"), A = window.Account; if (!n) return;
+  if (A && A.guest && !A.user) n.innerHTML = `Tes adresses restent sur ce téléphone. Avec un compte gratuit, tu les retrouves sur tous tes appareils, même si tu changes de téléphone, et tes amis les voient.<span class="row-actions" style="display:flex;justify-content:center;margin-top:8px"><button class="btn" type="button" data-signin>Créer mon compte gratuit</button></span>`;
+  else n.textContent = A && A.user ? "Ce que tu ajoutes ici est gardé sur ton compte." : "Ce que tu ajoutes ici est gardé sur ce téléphone.";
+}
 function show(view) {
+  if (view === "ajouter") addNote();
   // Nouvel accueil : Précieuses et Mes listes s'ouvrent dans l'accueil.
   const gf = typeof gfRoute === "function" && gfRoute(view);
   if (gf || !VIEWS[view]) view = "accueil";
@@ -1755,7 +1762,8 @@ $("#placeForm").addEventListener("submit", (e) => {
   rebuild(); renderAll(); resetForm();
   if (map) geocodeMissing();
   if (!(prev && prev.list !== "pending")) window.mesure && mesure("adresse_ajoutee", { source: "formulaire" });
-  toast(prev && prev.list !== "pending" ? "Adresse modifiée" : extra.length ? `${p.name} ajouté avec ses ${extra.length + 1} adresses` : `${p.name} ajouté`);
+  const sansCompte = window.Account && window.Account.guest && !window.Account.user;
+  toast((prev && prev.list !== "pending" ? "Adresse modifiée" : extra.length ? `${p.name} ajouté avec ses ${extra.length + 1} adresses` : `${p.name} ajouté`) + (sansCompte && !(prev && prev.list !== "pending") ? " sur ce téléphone. Crée ton compte (en bas de la page) pour le garder partout." : ""));
   if (canPublish()) setTimeout(() => { publishPlace(id); extra.forEach((b, i) => setTimeout(() => publishPlace(b.id), 400 * (i + 1))); }, 1200);
   // Nouvelle adresse : on cherche tout seul ce qui manque (numéro, site, Insta, résa, photo…).
   if (!(prev && prev.list !== "pending")) completePlace([id, ...extra.map((b) => b.id)]);
