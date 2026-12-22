@@ -1869,8 +1869,17 @@ function start() {
     const url = (shared.match(/https?:\/\/\S+/) || [""])[0];
     const rest = shared.replace(url, "").trim();
     location.hash = "ajouter"; show("ajouter");
-    $("#linkUrl").value = url; $("#aiText").value = rest;
-    if (url || rest) setTimeout(() => $("#aiForm").requestSubmit(), 300);
+    if (storeMember()) {
+      // Appli des stores : la lecture par l'IA est réservée au propriétaire (voir aiAsk). Le lien partagé va dans
+      // la fiche à la main au lieu de lancer une lecture qui échouerait (« clé de l'IA » invisible dans l'appli).
+      pendingShare(null);
+      if (url) $("#fSource").value = url;
+      setTimeout(() => { $("#placeForm").scrollIntoView({ block: "start" }); $("#fName").focus(); }, 300);
+      toast(url ? "Lien gardé. Ajoute le nom et l'adresse du lieu, puis touche Ajouter." : "Ajoute le nom et l'adresse du lieu, puis touche Ajouter.");
+    } else {
+      $("#linkUrl").value = url; $("#aiText").value = rest;
+      if (url || rest) setTimeout(() => $("#aiForm").requestSubmit(), 300);
+    }
   } else {
     show(["carte", "ajouter", "precieuses", "envies"].includes(h0) ? h0 : "accueil");
     aiResume();
