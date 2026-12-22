@@ -26,9 +26,15 @@
     const rel = url && /^(\.\/)?(data|tiles)\//.test(url) ? url.replace(/^\.\//, "") : null;
     if (!rel) return realFetch(input, init);
     const opts = Object.assign({}, init); delete opts.cache; // « no-cache » gêne certaines WebView
+    // La liste (data/…) : si le site ne répond pas vite, on prend la copie livrée dans l'appli. Au tout premier lancement
+    // (pas encore de liste gardée sur le téléphone), l'accueil restait sinon vide (écran bleu) le temps de tout télécharger.
+    let stop = null;
+    if (rel.startsWith("data/") && !opts.signal && typeof AbortController === "function") {
+      const ctl = new AbortController(); opts.signal = ctl.signal; stop = setTimeout(() => ctl.abort(), 5000);
+    }
     return realFetch(SITE + rel + (rel.startsWith("data/") ? (rel.includes("?") ? "&" : "?") + "t=" + Date.now() : ""), opts)
-      .then((r) => (r.ok || r.status === 206 ? r : Promise.reject(new Error("HTTP " + r.status))))
-      .catch(() => realFetch(input, init));
+      .then((r) => { clearTimeout(stop); return r.ok || r.status === 206 ? r : Promise.reject(new Error("HTTP " + r.status)); }) // réponse arrivée : on laisse finir le téléchargement
+      .catch(() => { clearTimeout(stop); return realFetch(input, init); });
   };
 
   /* ---------- partage : Android n'a pas navigator.share dans la WebView ---------- */

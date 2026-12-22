@@ -1842,18 +1842,26 @@ async function freshBase() {
 async function boot() {
   loadGallery(); loadConsent(); loadGoogleIds();
   const cached = store.get("baseCache", []);
+  let shown = false;
   if (cached.length) {
     S.base = cached; mergeShared(store.get("sharedCache", []));
-    rebuild(); renderAll(); start();
+    rebuild(); renderAll(); start(); shown = true;
+  } else if (window.GF_NATIVE) {
+    // Tout premier lancement de l'appli : on affiche tout de suite la liste livrée dans l'appli (adresse complète,
+    // que native.js ne détourne pas vers le site), puis la version à jour du site la remplace dès qu'elle arrive.
+    try {
+      const local = await (await fetch(new URL("data/places.json", location.href).href)).json();
+      if (Array.isArray(local) && local.length) { S.base = local; mergeShared([]); rebuild(); renderAll(); start(); shown = true; }
+    } catch { /* pas de copie lisible : on attend le site */ }
   }
   const fresh = await freshBase();
-  if (fresh) S.base = fresh.list; else if (!cached.length) S.base = [];
+  if (fresh) S.base = fresh.list; else if (!shown) S.base = [];
   const before = localStorage.getItem("gfl.sharedCache") + localStorage.getItem("gfl.masques");
   await loadShared();
-  const changed = !cached.length || (fresh && !fresh.same) || before !== localStorage.getItem("gfl.sharedCache") + localStorage.getItem("gfl.masques");
+  const changed = !shown || (fresh && !fresh.same) || before !== localStorage.getItem("gfl.sharedCache") + localStorage.getItem("gfl.masques");
   if (!changed) return;
   rebuild(); renderAll();
-  if (!cached.length) start();
+  if (!shown) start();
   else if (current && !$("#sheet").hidden && S.places.some((p) => p.id === current.id)) openSheet(current.id, true);
 }
 // Partage en attente (lien reçu depuis Instagram, TikTok, Facebook…), valable 3 minutes dans cet onglet.
