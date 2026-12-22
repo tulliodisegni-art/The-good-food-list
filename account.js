@@ -125,7 +125,7 @@
       let lastMail = "";
       function main(msg) {
         d.innerHTML = `<div class="ac-card">${C.logo ? `<img src="${esc(C.logo)}" alt="">` : ""}<h1>${esc(C.name)}</h1>
-        ${C.intro === false ? "" : `<p>${C.guest ? "Avec un compte gratuit, tu suis tes amis, tu publies tes adresses et tu retrouves tout sur tes autres appareils." : "Connecte-toi pour retrouver tes données sur tous tes appareils."}${C.shared === false ? "" : " Le même compte marche pour toutes les applis."}</p>`}
+        <p>${C.guest ? "Avec un compte gratuit, tu suis tes amis, tu publies tes adresses et tu retrouves tout sur tes autres appareils." : "Connecte-toi pour retrouver tes données sur tous tes appareils."}${C.shared === false ? "" : " Le même compte marche pour toutes les applis."}</p>
         <div id="ac-soc" style="display:grid;gap:8px"></div>
         <label>E-mail<input id="ac-mail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" value="${esc(lastMail)}"></label>
         <label>Mot de passe<span class="ac-pw"><input id="ac-pass" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="current-password"><button type="button" class="ac-eye" id="ac-eye" aria-pressed="false" aria-controls="ac-pass">Afficher</button></span></label>
