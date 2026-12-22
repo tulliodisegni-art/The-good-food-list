@@ -540,6 +540,12 @@ function loadGoogleKit() {
   }).then(() => google.maps.importLibrary("places")).catch((e) => { gmapsReady = null; throw e; });
   return gmapsReady;
 }
+const GPHOTO_RPC = "https://lgccirvrgrghlczdabch.supabase.co/rest/v1/rpc/gf_gphoto_ok";
+const GPHOTO_KEY = "sb_publishable_3Kki5YC0p_5aShv3ISVG3Q_EYlGiD-0";
+function gphotoOk() {
+  return fetch(GPHOTO_RPC, { method: "POST", headers: { apikey: GPHOTO_KEY, "Content-Type": "application/json" }, body: "{}" })
+    .then((r) => (r.ok ? r.json() : false)).then((v) => v === true).catch(() => false);
+}
 // En-tête de la fiche avec la photo Google du lieu. Si Google ne répond pas, l'en-tête coloré revient.
 function googleHero(p, plaque) {
   const mono = `<span class="mono" aria-hidden="true">${esc(p.name.replace(/^(le|la|les|l'|the)\s*/i, "").charAt(0).toUpperCase())}</span>`;
@@ -549,7 +555,9 @@ function mountGoogleHero(root) {
   const hero = root.querySelector(".hero.ghero[data-gid]");
   if (!hero) return;
   const gid = hero.dataset.gid;
-  loadGoogleKit().then(() => {
+  // Plafond : un compteur mensuel côté serveur (base Good Food) coupe les photos Google avant la limite gratuite
+  // (9 000 affichages par mois, Google en offre 10 000). Si le compteur ne répond pas, pas de photo Google.
+  gphotoOk().then((ok) => (ok ? loadGoogleKit() : Promise.reject())).then(() => {
     if (!hero.isConnected) return;
     const el = document.createElement("gmp-place-details-compact");
     el.setAttribute("orientation", "vertical");
