@@ -259,6 +259,9 @@ const STOCK_FAM = {
   "salon-de-the": ["salon-de-the", "patisserie", "cafe"],
   fusion: ["fusion", "indonesien", "philippin"],
 };
+// Photos supplémentaires par type (images/stock/<type>-2.jpg, -3.jpg…), trouvées via Openverse le 22/12/2026.
+const STOCK_MORE = { activite: 3, "boire-un-verre": 2, brunch: 3, burger: 3, cafe: 3, chinois: 3, coreen: 5, francais: 6, indien: 2, italien: 6, japonais: 5, mexicain: 4, oriental: 2, resto: 4, soiree: 2, steakhouse: 4, "street-food": 2, thailandais: 3 };
+const withMore = (keys) => keys.flatMap((k) => [k, ...Array.from({ length: STOCK_MORE[k] || 0 }, (_, i) => `${k}-${i + 2}`)]);
 const hashOf = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 function stockOf(p) {
   const slug = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -266,7 +269,7 @@ function stockOf(p) {
   const has = (k) => !ok || ok.has(k);
   let k = slug(p.cat);
   if (!ok || !ok.has(k)) k = { fr: "francais", it: "italien", jp: "japonais", asia: "fusion", burger: "burger", orient: "oriental", cafe: "cafe", bar: "bar", fun: "activite" }[catKey(p.cat)] || "resto";
-  const fam = (STOCK_FAM[k] || [k]).filter(has);
+  const fam = withMore((STOCK_FAM[k] || [k]).filter(has));
   return `images/stock/${fam[hashOf(p.id) % fam.length] || k}.jpg`;
 }
 function thumbHtml(p, cls = "rthumb") {
