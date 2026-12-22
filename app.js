@@ -238,20 +238,56 @@ function checkBtn(p) {
 // Vignette : photo du lieu, sinon son initiale sur la couleur de son type.
 // Sans photo du lieu : la photo d'illustration libre de droits de son type de cuisine (images/stock, crédits dans
 // les mentions légales), plutôt qu'une lettre.
-// Chaque type a une série de photos (images/stock/<type>.jpg, <type>-2.jpg…, nombre dans STOCK_N) : deux lieux voisins
-// du même type n'ont pas la même. n = rang de la photo voulue pour ce lieu (0 = sa vignette, 1 = la suivante…).
+// Plusieurs photos d'illustration par famille de cuisine, pour que les vignettes ne se répètent pas : chaque lieu
+// prend toujours la même (choisie d'après son identifiant). Ce sont des illustrations, pas des photos du lieu.
+const STOCK_FAM = {
+  francais: ["francais", "bistrot", "brasserie", "fancy", "menu-degustation", "diner"],
+  resto: ["resto", "dejeuner", "diner", "bistrot", "brasserie", "fancy"],
+  divers: ["divers", "resto", "dejeuner", "bistrot"],
+  italien: ["italien", "pizza"],
+  burger: ["burger", "americain", "street-food"],
+  americain: ["americain", "burger", "diner"],
+  cafe: ["cafe", "brunch", "petit-dejeuner", "patisserie", "salon-de-the"],
+  brunch: ["brunch", "petit-dejeuner", "cafe"],
+  "petit-dejeuner": ["petit-dejeuner", "brunch", "cafe"],
+  soiree: ["soiree", "bar-a-cocktails", "boire-un-verre", "resto-festif", "rooftop"],
+  "boire-un-verre": ["boire-un-verre", "bar", "bar-a-vin", "bar-a-cocktails", "bar-resto", "rooftop"],
+  bar: ["bar", "bar-a-cocktails", "bar-a-vin", "boire-un-verre"],
+  "bar-a-cocktails": ["bar-a-cocktails", "bar", "rooftop"],
+  rooftop: ["rooftop", "bar-a-cocktails", "boire-un-verre"],
+  "resto-festif": ["resto-festif", "soiree", "bar-resto"],
+  oriental: ["oriental", "libanais", "shawarma", "mediterraneen", "grec"],
+  libanais: ["libanais", "oriental", "shawarma"],
+  israelien: ["israelien", "sabich", "shawarma", "mediterraneen"],
+  "street-food": ["street-food", "sandwichs", "burger", "shawarma", "deli"],
+  steakhouse: ["steakhouse", "viande", "grillades", "viande-grill"],
+  chinois: ["chinois", "taiwanais"],
+  patisserie: ["patisserie", "salon-de-the", "glacier"],
+  "salon-de-the": ["salon-de-the", "patisserie", "cafe"],
+  fusion: ["fusion", "indonesien", "philippin"],
+};
+const hashOf = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+// Types qui ont leur propre série de photos (images/stock/<type>.jpg, <type>-2.jpg…, nombre dans STOCK_N) : chaque
+// lieu d'un même arrondissement et d'un même type prend une photo différente de la série. Les autres types puisent
+// dans leur famille (STOCK_FAM). n = rang de la photo voulue pour ce lieu (0 = sa vignette, 1 = la suivante…).
 const STOCK_N = {"brunch":8,"cafe":7,"chinois":11,"coreen":11,"francais":12,"italien":12,"japonais":10};
-function stockOf(p, n = 0) {
+function stockList(p) {
   const slug = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const ok = typeof GF_STOCK !== "undefined" ? GF_STOCK : null;
+  const has = (k) => !ok || ok.has(k);
   let k = slug(p.cat);
-  if (!(ok && ok.has(k))) k = { fr: "francais", it: "italien", jp: "japonais", asia: "fusion", burger: "burger", orient: "oriental", cafe: "cafe", bar: "bar", fun: "activite" }[catKey(p.cat)] || "resto";
-  const tot = STOCK_N[k] || 1, i = ((p._stk || 0) + n) % tot;
-  return `images/stock/${k}${i ? `-${i + 1}` : ""}.jpg`;
+  if (!ok || !ok.has(k)) k = { fr: "francais", it: "italien", jp: "japonais", asia: "fusion", burger: "burger", orient: "oriental", cafe: "cafe", bar: "bar", fun: "activite" }[catKey(p.cat)] || "resto";
+  if ((STOCK_N[k] || 1) > 1) return Array.from({ length: STOCK_N[k] }, (_, i) => `${k}${i ? `-${i + 1}` : ""}`);
+  const fam = (STOCK_FAM[k] || [k]).filter(has);
+  return fam.length ? fam : [k];
+}
+function stockOf(p, n = 0) {
+  const L = stockList(p);
+  return `images/stock/${L[((p._stk ?? hashOf(p.id)) + n) % L.length]}.jpg`;
 }
 // Photos d'illustration pour compléter la galerie d'un lieu jusqu'à `min` photos (toutes différentes).
 function stockFill(p, have, min = 2) {
-  const out = [], k = stockOf(p, 0).replace(/(-\d+)?\.jpg$/, ""), tot = STOCK_N[k.split("/").pop()] || 1;
+  const out = [], tot = stockList(p).length;
   for (let n = 0; out.length + have < min && n < tot; n++) out.push(stockOf(p, n));
   return out;
 }
@@ -280,6 +316,10 @@ function distM(a, b) {
 }
 const fmtDist = (m) => (m == null ? "" : m < 950 ? `${Math.max(50, Math.round(m / 50) * 50)} m` : `${(m / 1000).toFixed(m < 9500 ? 1 : 0).replace(".", ",")} km`);
 const walkMin = (m) => Math.max(1, Math.round((m * 1.3) / 80)); // 80 m/min, rues pas en ligne droite
+// Temps conseillé : à pied si c'est tout près, sinon en transports en commun (même estimation que l'itinéraire).
+const transitMin = (m) => Math.round(8 + ((m * 1.3) / 1000) * 3.2);
+const tripByFoot = (m) => (m * 1.3) / 1000 < 1.2;
+const tripLabel = (m) => (tripByFoot(m) ? `${walkMin(m)} min à pied` : `${transitMin(m)} min en transport`);
 const distLabel = (p) => (S.me && p.lat ? fmtDist(distM(S.me, p)) : "");
 
 function groupBy(items, keyFn) {
@@ -502,6 +542,7 @@ const ICONS = {
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   pencil: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13 7 4 4"/>',
   share: '<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+  transit: '<rect x="5" y="3" width="14" height="15" rx="2"/><path d="M5 11h14M12 3v8M8 18l-2 3M16 18l2 3M8.5 14.5h.01M15.5 14.5h.01"/>',
   walk: '<circle cx="13" cy="4.5" r="1.8"/><path d="M10 21l2.2-6.5L15 17v4M8 11l2.5-3.5 3 .5 2 3 2.5 1M12.2 14.5 11 9"/>',
   pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
 };
@@ -581,6 +622,7 @@ function mountGoogleHero(root) {
   if (!slide) return;
   const gid = slide.dataset.gid;
   const drop = () => { const t = slide.closest(".gal-track"), h = t && t.closest(".hero"); slide.remove(); if (h) { h.classList.remove("gh"); galFix(h); } };
+  if (document.documentElement.classList.contains("native-ios")) return mountGoogleFrame(slide, gid, drop);
   // Plafond : un compteur mensuel côté serveur (base Good Food) coupe les photos Google avant la limite gratuite
   // (9 000 affichages par mois, Google en offre 10 000). Si le compteur ne répond pas, pas de photo Google.
   gphotoOk().then((ok) => (ok ? loadGoogleKit() : Promise.reject())).then(() => {
@@ -594,6 +636,30 @@ function mountGoogleHero(root) {
     slide.appendChild(el);
     slide.classList.add("on");
   }).catch(drop);
+}
+
+// Appli iPhone : la WebView n'envoie pas l'adresse du site à Google, qui refuse la clé. La carte Google est donc
+// affichée dans un cadre qui charge gphoto.html depuis le site (même compteur, même crédit, rien n'est copié).
+// Un toucher sur les photos met le cadre en plein écran pour les voir en grand ; « Fermer » le remet en place.
+const GPHOTO_SITE = "https://tulliodisegni-art.github.io";
+function mountGoogleFrame(slide, gid, drop) {
+  const dark = document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+  const f = document.createElement("iframe");
+  f.className = "gframe"; f.title = "Photos du lieu (Google Maps)";
+  f.src = `${GPHOTO_SITE}/The-good-food-list/gphoto.html?place=${encodeURIComponent(gid)}&compact=1${dark ? "&theme=dark" : ""}`;
+  const close = document.createElement("button");
+  close.className = "gframe-close"; close.type = "button"; close.textContent = "Fermer";
+  close.addEventListener("click", (e) => { e.stopPropagation(); slide.classList.remove("gfull"); });
+  const onMsg = (e) => {
+    if (e.origin !== GPHOTO_SITE || e.source !== f.contentWindow || !e.data || !e.data.gphoto) return;
+    if (!slide.isConnected) return window.removeEventListener("message", onMsg);
+    const d = e.data;
+    if (d.err) { window.removeEventListener("message", onMsg); return drop(); }
+    if (d.full) slide.classList.add("gfull");
+  };
+  window.addEventListener("message", onMsg);
+  slide.append(f, close);
+  slide.classList.add("on");
 }
 
 function loadGallery() {
@@ -713,7 +779,7 @@ function openSheet(id, keepScroll) {
         <div class="class-line">${p.list === "precieuses" || p.prec ? `<span class="prec-badge">${icon("gem")}Précieuse</span>` : ""}
           ${p.kasher ? `<span class="prec-badge diet">Kasher</span>` : ""}${p.halal ? `<span class="prec-badge diet">Halal</span>` : ""}
 </div>
-        ${S.me && p.lat ? `<div class="dist-line">${icon("walk")}<span>À ${fmtDist(distM(S.me, p))} de toi · ${walkMin(distM(S.me, p))} min à pied</span></div>` : ""}
+        ${S.me && p.lat ? `<div class="dist-line">${icon(tripByFoot(distM(S.me, p)) ? "walk" : "transit")}<span>À ${fmtDist(distM(S.me, p))} de toi · ${tripLabel(distM(S.me, p))}</span></div>` : ""}
       </div>
 
       <div class="quick">

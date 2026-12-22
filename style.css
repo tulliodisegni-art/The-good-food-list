@@ -287,6 +287,13 @@ main { max-width: 760px; margin: 0 auto; padding-bottom: calc(var(--tabs-h) + en
 .hero.gal.gh .plaque, .hero.gal.gh::after { display: none; }
 .gal-slide.gslide gmp-place-details-compact { display: block; position: absolute; left: 0; right: 0; bottom: 0; width: 100%; color-scheme: dark; border: 0; border-radius: 0; padding: 0; margin: 0;
   background: transparent; --gmp-mat-color-surface: transparent; --gmp-mat-color-on-surface: #fff; --gmp-mat-font-family: inherit; }
+/* Appli iPhone : la photo Google dans un cadre (gphoto.html), en plein écran au toucher. */
+.gal-slide.gslide .gframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+.gal-slide.gslide .gframe-close { display: none; }
+.gal-slide.gslide.gfull { position: fixed; inset: 0; z-index: 200; background: #000; padding-top: env(safe-area-inset-top, 0px); }
+.gal-slide.gslide.gfull .gframe { top: env(safe-area-inset-top, 0px); height: auto; bottom: 0; }
+.gal-slide.gslide.gfull .gframe-close { display: block; position: fixed; z-index: 201; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 14px;
+  border: 0; border-radius: 999px; padding: 9px 16px; font: 600 15px/1 inherit; background: rgba(0,0,0,.72); color: #fff; }
 .hero.photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgba(0,0,0,.55)); }
 .hero .mono {
   position: absolute; right: -10px; top: -34px; font: 400 200px/1 var(--display); color: rgba(255,255,255,.13);
