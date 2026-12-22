@@ -282,10 +282,10 @@ main { max-width: 760px; margin: 0 auto; padding-bottom: calc(var(--tabs-h) + en
 /* Photo Google (Places UI Kit) : la carte de Google prend tout l'en-tête, avec son crédit « Google Maps ». */
 .hero.ghero.on { height: auto; padding: 0; display: block; background: var(--surface, #fff); }
 .hero.ghero.on > .mono, .hero.ghero.on > .plaque { display: none; }
-.hero.ghero gmp-place-details-compact { display: block; width: 100%; color-scheme: light; border: 0; border-radius: 0;
+.hero.ghero gmp-place-details, .hero.ghero gmp-place-details-compact { display: block; width: 100%; color-scheme: light; border: 0; border-radius: 0;
   --gmp-mat-color-surface: var(--surface, #fff); --gmp-mat-color-on-surface: var(--ink, #1c1b19); --gmp-mat-font-family: inherit; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero.ghero gmp-place-details-compact { color-scheme: dark; } }
-:root[data-theme="dark"] .hero.ghero gmp-place-details-compact { color-scheme: dark; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero.ghero gmp-place-details { color-scheme: dark; } }
+:root[data-theme="dark"] .hero.ghero gmp-place-details { color-scheme: dark; }
 .hero.photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgba(0,0,0,.55)); }
 .hero .mono {
   position: absolute; right: -10px; top: -34px; font: 400 200px/1 var(--display); color: rgba(255,255,255,.13);
