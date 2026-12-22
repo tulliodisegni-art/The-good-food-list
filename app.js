@@ -231,13 +231,43 @@ function checkBtn(p) {
 // Vignette : photo du lieu, sinon son initiale sur la couleur de son type.
 // Sans photo du lieu : la photo d'illustration libre de droits de son type de cuisine (images/stock, crédits dans
 // les mentions légales), plutôt qu'une lettre.
+// Plusieurs photos d'illustration par famille de cuisine, pour que les vignettes ne se répètent pas : chaque lieu
+// prend toujours la même (choisie d'après son identifiant). Ce sont des illustrations, pas des photos du lieu.
+const STOCK_FAM = {
+  francais: ["francais", "bistrot", "brasserie", "fancy", "menu-degustation", "diner"],
+  resto: ["resto", "dejeuner", "diner", "bistrot", "brasserie", "fancy"],
+  divers: ["divers", "resto", "dejeuner", "bistrot"],
+  italien: ["italien", "pizza"],
+  burger: ["burger", "americain", "street-food"],
+  americain: ["americain", "burger", "diner"],
+  cafe: ["cafe", "brunch", "petit-dejeuner", "patisserie", "salon-de-the"],
+  brunch: ["brunch", "petit-dejeuner", "cafe"],
+  "petit-dejeuner": ["petit-dejeuner", "brunch", "cafe"],
+  soiree: ["soiree", "bar-a-cocktails", "boire-un-verre", "resto-festif", "rooftop"],
+  "boire-un-verre": ["boire-un-verre", "bar", "bar-a-vin", "bar-a-cocktails", "bar-resto", "rooftop"],
+  bar: ["bar", "bar-a-cocktails", "bar-a-vin", "boire-un-verre"],
+  "bar-a-cocktails": ["bar-a-cocktails", "bar", "rooftop"],
+  rooftop: ["rooftop", "bar-a-cocktails", "boire-un-verre"],
+  "resto-festif": ["resto-festif", "soiree", "bar-resto"],
+  oriental: ["oriental", "libanais", "shawarma", "mediterraneen", "grec"],
+  libanais: ["libanais", "oriental", "shawarma"],
+  israelien: ["israelien", "sabich", "shawarma", "mediterraneen"],
+  "street-food": ["street-food", "sandwichs", "burger", "shawarma", "deli"],
+  steakhouse: ["steakhouse", "viande", "grillades", "viande-grill"],
+  chinois: ["chinois", "taiwanais"],
+  patisserie: ["patisserie", "salon-de-the", "glacier"],
+  "salon-de-the": ["salon-de-the", "patisserie", "cafe"],
+  fusion: ["fusion", "indonesien", "philippin"],
+};
+const hashOf = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
 function stockOf(p) {
   const slug = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const ok = typeof GF_STOCK !== "undefined" ? GF_STOCK : null;
-  const k = slug(p.cat);
-  if (ok && ok.has(k)) return `images/stock/${k}.jpg`;
-  const g = { fr: "francais", it: "italien", jp: "japonais", asia: "fusion", burger: "burger", orient: "oriental", cafe: "cafe", bar: "bar", fun: "activite" }[catKey(p.cat)];
-  return `images/stock/${g || "resto"}.jpg`;
+  const has = (k) => !ok || ok.has(k);
+  let k = slug(p.cat);
+  if (!ok || !ok.has(k)) k = { fr: "francais", it: "italien", jp: "japonais", asia: "fusion", burger: "burger", orient: "oriental", cafe: "cafe", bar: "bar", fun: "activite" }[catKey(p.cat)] || "resto";
+  const fam = (STOCK_FAM[k] || [k]).filter(has);
+  return `images/stock/${fam[hashOf(p.id) % fam.length] || k}.jpg`;
 }
 function thumbHtml(p, cls = "rthumb") {
   const ini = esc(p.name.replace(/^(le|la|les|l'|the)\s*/i, "").charAt(0).toUpperCase());
