@@ -218,6 +218,8 @@ function filtered(list) {
   const q = norm(S.q).trim();
   return S.places.filter((p) => {
     if (p.list !== list && !(list === "precieuses" && p.prec)) return false;
+    // Fermé définitivement : masqué des listes (retour testeuse du 22/12), sauf s'il est dans tes testés ou envies.
+    if (p.closed && !p.tested && !p.want) return false;
     if (window.Social && !window.Social.match(p)) return false;
     if (S.cat[list] && p.cat !== S.cat[list]) return false;
     if (list === "paris" && S.arr && p.arr !== S.arr) return false;
