@@ -230,6 +230,48 @@
   "license": "CC BY-SA 2.0",
   "artist": "Bernard DUPONT"
  },
+ "burger-5": {
+  "key": "Burger",
+  "title": "In-N-Out Burger cheeseburger and fries",
+  "page": "https://commons.wikimedia.org/w/index.php?curid=2081665",
+  "license": "CC BY 2.0",
+  "artist": "Jess Sawrey from Los Angeles, California, USA"
+ },
+ "burger-6": {
+  "key": "Burger",
+  "title": "Steamed cheeseburger",
+  "page": "https://commons.wikimedia.org/w/index.php?curid=58337166",
+  "license": "CC BY-SA 2.0",
+  "artist": "Connie Ma from United States of America"
+ },
+ "burger-7": {
+  "key": "Burger",
+  "title": "Hamburger with Fries in Freiburg Germany by Robbie Conceptuel",
+  "page": "https://commons.wikimedia.org/w/index.php?curid=152429222",
+  "license": "CC0",
+  "artist": "Conceptuel"
+ },
+ "burger-8": {
+  "key": "Burger",
+  "title": "Classic double cheeseburger",
+  "page": "https://commons.wikimedia.org/w/index.php?curid=175219009",
+  "license": "CC BY-SA 4.0",
+  "artist": "Kjoonlee"
+ },
+ "burger-9": {
+  "key": "Burger",
+  "title": "Burger King Double Cheeseburger (21262495578)",
+  "page": "https://commons.wikimedia.org/w/index.php?curid=78712485",
+  "license": "CC BY-SA 2.0",
+  "artist": "Willis Lam"
+ },
+ "burger-10": {
+  "key": "Burger",
+  "title": "Buster's Bacon Burger, Dave & Buster's Clarkson, 2026 (01)",
+  "page": "https://commons.wikimedia.org/w/index.php?curid=196732312",
+  "license": "CC BY-SA 4.0",
+  "artist": "Bahnfrend"
+ },
  "cafe": {
   "key": "Café",
   "title": "Cappuccino latte art 20260712 - 02.jpg",
@@ -299,6 +341,62 @@
   "page": "https://commons.wikimedia.org/wiki/File:Coffee_Pour_Over_Setup.jpg",
   "license": "CC BY-SA 4.0",
   "artist": "Cerebral726"
+ },
+ "cafe-11": {
+  "key": "Café",
+  "title": "Close-up cup cappuccino latte art",
+  "page": "https://www.rawpixel.com/image/3303530/free-photo-image-coffee-cup-beverage",
+  "license": "CC0",
+  "artist": ""
+ },
+ "cafe-12": {
+  "key": "Café",
+  "title": "Espressomachine Coffee",
+  "page": "https://stocksnap.io/photo/espressomachine-coffee-C3MZGAMOKQ",
+  "license": "CC0",
+  "artist": "Jordan Whitt"
+ },
+ "cafe-13": {
+  "key": "Café",
+  "title": "Barista Latte",
+  "page": "https://stocksnap.io/photo/barista-latte-V7HJ1MBGUP",
+  "license": "CC0",
+  "artist": "Burst"
+ },
+ "cafe-14": {
+  "key": "Café",
+  "title": "Espresso cup",
+  "page": "https://commons.wikimedia.org/w/index.php?curid=118353677",
+  "license": "CC BY-SA 4.0",
+  "artist": "Balise42"
+ },
+ "cafe-15": {
+  "key": "Café",
+  "title": "Flat white coffee at Sainsbury's, Chingford, London, England 2",
+  "page": "https://commons.wikimedia.org/w/index.php?curid=81194491",
+  "license": "CC BY-SA 4.0",
+  "artist": "Acabashi"
+ },
+ "cafe-16": {
+  "key": "Café",
+  "title": "File:Terrace cafe, Rue de Buci, Paris July 2010.jpg",
+  "page": "https://commons.wikimedia.org/w/index.php?curid=19069041",
+  "license": "CC BY 2.0",
+  "artist": "zoetnet"
+ },
+ "cafe-17": {
+  "key": "Café",
+  "title": "Two men at coffee shop counter (Unsplash)",
+  "page": "https://commons.wikimedia.org/w/index.php?curid=61713768",
+  "license": "CC0",
+  "artist": "Jazmin Quaynor jazminantoinette"
+ },
+ "cafe-18": {
+  "key": "Café",
+  "title": "Business Establishments",
+  "page": "https://stocksnap.io/photo/business-establishments-3QX7WQCK52",
+  "license": "CC0",
+  "artist": "Rob Bye"
  },
  "cambodgien": {
   "key": "Cambodgien",

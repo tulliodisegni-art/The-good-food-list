@@ -270,7 +270,7 @@ const hashOf = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.ch
 // Types qui ont leur propre série de photos (images/stock/<type>.jpg, <type>-2.jpg…, nombre dans STOCK_N) : chaque
 // lieu d'un même arrondissement et d'un même type prend une photo différente de la série. Les autres types puisent
 // dans leur famille (STOCK_FAM). n = rang de la photo voulue pour ce lieu (0 = sa vignette, 1 = la suivante…).
-const STOCK_N = {"activite":4,"boire-un-verre":3,"brunch":11,"burger":4,"cafe":10,"chinois":14,"coreen":16,"francais":18,"indien":3,"italien":18,"japonais":15,"mexicain":5,"oriental":3,"resto":5,"soiree":3,"steakhouse":5,"street-food":3,"thailandais":4};
+const STOCK_N = {"activite":4,"boire-un-verre":3,"brunch":11,"burger":10,"cafe":18,"chinois":14,"coreen":16,"francais":18,"indien":3,"italien":18,"japonais":15,"mexicain":5,"oriental":3,"resto":5,"soiree":3,"steakhouse":5,"street-food":3,"thailandais":4};
 const series = (k) => Array.from({ length: STOCK_N[k] || 1 }, (_, i) => `${k}${i ? `-${i + 1}` : ""}`);
 function stockList(p) {
   const slug = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
