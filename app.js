@@ -271,15 +271,16 @@ const hashOf = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.ch
 // lieu d'un même arrondissement et d'un même type prend une photo différente de la série. Les autres types puisent
 // dans leur famille (STOCK_FAM). n = rang de la photo voulue pour ce lieu (0 = sa vignette, 1 = la suivante…).
 const STOCK_N = {"brunch":8,"cafe":7,"chinois":11,"coreen":11,"francais":12,"italien":12,"japonais":10};
+const series = (k) => Array.from({ length: STOCK_N[k] || 1 }, (_, i) => `${k}${i ? `-${i + 1}` : ""}`);
 function stockList(p) {
   const slug = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const ok = typeof GF_STOCK !== "undefined" ? GF_STOCK : null;
   const has = (k) => !ok || ok.has(k);
   let k = slug(p.cat);
   if (!ok || !ok.has(k)) k = { fr: "francais", it: "italien", jp: "japonais", asia: "fusion", burger: "burger", orient: "oriental", cafe: "cafe", bar: "bar", fun: "activite" }[catKey(p.cat)] || "resto";
-  if ((STOCK_N[k] || 1) > 1) return Array.from({ length: STOCK_N[k] }, (_, i) => `${k}${i ? `-${i + 1}` : ""}`);
-  const fam = (STOCK_FAM[k] || [k]).filter(has);
-  return fam.length ? fam : [k];
+  const own = (STOCK_N[k] || 1) >= 6; // série assez longue : seulement ses photos ; sinon toute la famille
+  const L = own ? series(k) : (STOCK_FAM[k] || [k]).filter(has).flatMap(series);
+  return L.length ? L : [k];
 }
 function stockOf(p, n = 0) {
   const L = stockList(p);
