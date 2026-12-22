@@ -50,6 +50,69 @@
     };
   }
 
+  /* ---------- position : celle du téléphone, demandée UNE seule fois ----------
+     Dans la WebView, navigator.geolocation repose sur la page (capacitor://localhost) : l'iPhone affichait
+     « Autoriser la localisation ? » à chaque ouverture de l'appli, même après « Autoriser » (signalé le 21/12/2026).
+     On passe par le plugin Geolocation : c'est l'iPhone (ou Android) qui demande une fois pour toutes,
+     et le choix se change dans les Réglages du téléphone ou dans Réglages › Ma position de l'appli.
+     extras.js garde les mêmes appels (watchPosition, clearWatch, permissions.query). */
+  const Geo = plugin("Geolocation");
+  if (Geo) {
+    const geoErr = (e) => {
+      const m = String(((e && e.code) || "") + " " + ((e && e.message) || e || ""));
+      const code = /0003|0007|0008|denied|restricted|not enabled/i.test(m) ? 1 : /0010|timeout|in time/i.test(m) ? 3 : 2;
+      return { code, message: m, PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 };
+    };
+    const geoState = (s) => (s && s.location === "granted" ? "granted" : s && s.location === "denied" ? "denied" : "prompt");
+    // Pas encore de réponse : on pose la question du téléphone (une seule fois, il retient la réponse).
+    const geoReady = () => Geo.checkPermissions().then((s) => (geoState(s) === "prompt" ? Geo.requestPermissions({ permissions: ["location"] }) : s)).then(geoState);
+    const opts = (o) => ({ enableHighAccuracy: !!(o && o.enableHighAccuracy), timeout: (o && o.timeout) || 60000, maximumAge: (o && o.maximumAge) || 0 });
+    const toPos = (p) => ({ coords: p.coords, timestamp: p.timestamp });
+    const watches = {}; let n = 0;
+    const geo = {
+      watchPosition(ok, ko, o) {
+        const id = ++n; watches[id] = null;
+        geoReady().then((st) => {
+          if (!(id in watches)) return;
+          if (st === "denied") { if (ko) ko(geoErr("denied")); return; }
+          return Geo.watchPosition(opts(o), (p, e) => {
+            if (!(id in watches)) return;
+            if (e) { if (ko) ko(geoErr(e)); } else if (p) ok(toPos(p));
+          }).then((cid) => { if (id in watches) watches[id] = cid; else Geo.clearWatch({ id: cid }).catch(() => {}); });
+        }).catch((e) => { if (id in watches && ko) ko(geoErr(e)); });
+        return id;
+      },
+      clearWatch(id) {
+        const cid = watches[id]; delete watches[id];
+        if (cid) Geo.clearWatch({ id: cid }).catch(() => {});
+      },
+      getCurrentPosition(ok, ko, o) {
+        geoReady().then((st) => (st === "denied" ? Promise.reject(geoErr("denied")) : Geo.getCurrentPosition(opts(o))))
+          .then((p) => ok(toPos(p)), (e) => { if (ko) ko(e && e.PERMISSION_DENIED ? e : geoErr(e)); });
+      },
+    };
+    try { Object.defineProperty(navigator, "geolocation", { value: geo, configurable: true }); } catch (e) {}
+    // permissions.query({ name: "geolocation" }) : l'état du téléphone, mis à jour au retour dans l'appli
+    // (si on a changé l'autorisation dans les Réglages de l'iPhone entre-temps).
+    const perms = navigator.permissions || {};
+    const realQuery = perms.query ? perms.query.bind(perms) : null;
+    const statuses = [];
+    const query = (d) => {
+      if (!d || d.name !== "geolocation") return realQuery ? realQuery(d) : Promise.reject(new Error("indisponible"));
+      return Geo.checkPermissions().then((s) => { const st = { state: geoState(s), onchange: null }; statuses.push(st); return st; });
+    };
+    try { Object.defineProperty(perms, "query", { value: query, configurable: true }); } catch (e) {}
+    if (!navigator.permissions) { try { Object.defineProperty(navigator, "permissions", { value: perms, configurable: true }); } catch (e) {} }
+    const AppGeo = plugin("App");
+    if (AppGeo) AppGeo.addListener("resume", () => {
+      if (!statuses.length) return;
+      Geo.checkPermissions().then((s) => {
+        const now = geoState(s);
+        statuses.forEach((st) => { if (st.state !== now) { st.state = now; if (typeof st.onchange === "function") st.onchange(); } });
+      }).catch(() => {});
+    });
+  }
+
   /* ---------- bouton retour d'Android : ferme d'abord la fiche ou le panneau ouvert ---------- */
   const App = plugin("App");
   if (App && platform === "android") {

@@ -23,6 +23,12 @@ let locating = null, watching = null, geoDenied = false, geoGranted = false;
 // Position autorisée une fois → on s'en souvient (geoOk) : ensuite on la suit en continu (watchPosition)
 // dès l'ouverture de la carte, sans attendre un bouton, et on ne la redemande jamais pendant que l'appli est ouverte.
 const geoOk = () => !!store.get("geoOk", 0);
+// Interrupteur « Utiliser ma position » (Réglages › Ma position) : coupé, l'appli ne demande ni ne suit plus la position.
+const geoOff = () => !!store.get("geoOff", 0);
+// Où réautoriser la position quand elle a été refusée : dans l'appli des stores, ce sont les réglages du téléphone.
+const geoFix = () => (window.GF_NATIVE
+  ? (document.documentElement.classList.contains("native-android") ? "Paramètres du téléphone › Applis › Cozy Spots › Autorisations › Position" : "Réglages de l'iPhone › Cozy Spots › Position")
+  : "Réglages › Safari › Position › Autoriser");
 const savePos = (pos) => {
   const c = pos.coords, acc = c.accuracy || 9999;
   // Un point approximatif (Wi-Fi, antenne) ne remplace jamais un point GPS précis obtenu il y a moins de 2 min.
@@ -35,7 +41,7 @@ const savePos = (pos) => {
   return S.me;
 };
 function startWatch() {
-  if (watching != null || geoDenied || !navigator.geolocation) return;
+  if (watching != null || geoDenied || geoOff() || !navigator.geolocation) return;
   watching = navigator.geolocation.watchPosition(savePos, (err) => {
     if (err.code === 1) { geoDenied = true; store.set("geoOk", 0); navigator.geolocation.clearWatch(watching); watching = null; }
   }, { enableHighAccuracy: true, maximumAge: 0 });
@@ -70,20 +76,27 @@ function locateMe(force) {
   if (!force && isFresh(S.me, 120000) && (S.me.acc || 9999) <= GOOD_ACC) { if (geoGranted) startWatch(); return Promise.resolve(S.me); }
   // Position suivie en continu et précise : elle est déjà à jour.
   if (watching != null && isFresh(S.me, 30000) && (S.me.acc || 9999) <= GOOD_ACC) return Promise.resolve(S.me);
-  if (geoDenied) { toast("Position refusée : Réglages › Safari › Position › Autoriser"); return Promise.reject(new Error("refusé")); }
+  if (geoOff()) { toast("Position coupée : réactive-la dans Réglages › Ma position"); return Promise.reject(new Error("coupée")); }
+  if (geoDenied) { toast("Position refusée : " + geoFix()); return Promise.reject(new Error("refusé")); }
   if (locating) return locating;
   locating = freshFix().then((me) => { startWatch(); return me; }, (err) => {
     if (err && err.code === 1) { geoDenied = true; store.set("geoOk", 0); }
-    toast(err && err.code === 1 ? "Position refusée : Réglages › Safari › Position › Autoriser" : "Position introuvable pour l'instant, réessaie dehors ou près d'une fenêtre");
+    toast(err && err.code === 1 ? "Position refusée : " + geoFix() : "Position introuvable pour l'instant, réessaie dehors ou près d'une fenêtre");
     throw err;
   }).finally(() => { locating = null; });
   return locating;
+}
+// Couper la position (interrupteur des Réglages) : on arrête de la suivre et on oublie la dernière.
+function stopGeo() {
+  if (watching != null) { navigator.geolocation.clearWatch(watching); watching = null; }
+  S.me = null; store.set("me", null); mapCentered = false;
+  if (meMarker) { meMarker.remove(); meMarker = null; }
 }
 // Carte ouverte : si la position a déjà été autorisée une fois, on se localise tout seul.
 // Une position vieille de plus de 5 min n'est pas affichée : on en redemande une neuve.
 let mapCentered = false;
 function autoLocateOnMap() {
-  if (!geoOk() || geoDenied) return;
+  if (!geoOk() || geoDenied || geoOff()) return;
   if (S.me && !isFresh(S.me)) { S.me = null; if (meMarker) { meMarker.remove(); meMarker = null; } }
   if (typeof showMe === "function") showMe();
   const center = (me) => { if (!mapCentered && typeof map !== "undefined" && map && me) { mapCentered = true; map.setView([me.lat, me.lng], 15); } };
@@ -93,9 +106,9 @@ function autoLocateOnMap() {
 // Si la position est déjà autorisée, on la suit sans rien demander.
 navigator.permissions?.query({ name: "geolocation" }).then((st) => {
   geoGranted = st.state === "granted";
-  if (st.state === "granted") { store.set("geoOk", 1); startWatch(); locateMe(true).then(() => renderAll()).catch(() => {}); }
+  if (st.state === "granted" && !geoOff()) { store.set("geoOk", 1); startWatch(); locateMe(true).then(() => renderAll()).catch(() => {}); }
   if (st.state === "denied") { geoDenied = true; store.set("geoOk", 0); }
-  st.onchange = () => { geoDenied = st.state === "denied"; geoGranted = st.state === "granted"; if (st.state === "granted") { store.set("geoOk", 1); startWatch(); } };
+  st.onchange = () => { geoDenied = st.state === "denied"; geoGranted = st.state === "granted"; if (st.state === "granted" && !geoOff()) { store.set("geoOk", 1); startWatch(); } };
 }).catch(() => {});
 
 // ---------- Partager ----------
@@ -431,8 +444,11 @@ function openSettings() {
     </section>
 
     <section class="block"><h3>Ma position</h3>
-      <p class="muted small">Sert aux distances, aux adresses proches et au tri « Près de moi ». Elle reste sur ce téléphone.</p>
-      <button class="btn" data-home="locate">${S.me ? "Mettre à jour ma position" : "Activer ma position"}</button>
+      <p class="muted small">Sert aux distances, aux adresses proches et au tri « Près de moi ». Elle reste sur ce téléphone.
+        Autorisée une fois, elle n'est plus redemandée. Décoche pour que l'appli ne s'en serve plus.</p>
+      <div class="row-actions"><button class="pill-toggle" data-geo-set aria-pressed="${!geoOff()}">${geoOff() ? "Utiliser ma position : non" : "✓ Utiliser ma position"}</button>
+        ${geoOff() ? "" : `<button class="btn ghost" data-home="locate">${S.me ? "Mettre à jour" : "Me localiser"}</button>`}</div>
+      ${geoDenied && !geoOff() ? `<p class="muted small">Le téléphone la refuse pour l'instant : ${esc(geoFix())}.</p>` : ""}
     </section>
 
     ${window.GFPush && window.GFPush.available && window.Account && window.Account.user ? `<section class="block" data-push-block><h3>Notifications</h3>
@@ -513,6 +529,16 @@ document.addEventListener("click", (e) => {
   const t = e.target;
   const place = t.closest("[data-open-place]");
   if (place) { openSheet(place.dataset.openPlace); return; }
+  if (t.closest("[data-geo-set]")) {
+    if (geoOff()) {
+      store.set("geoOff", 0);
+      locateMe(true).then(() => { renderAll(); toast("Position activée"); }).catch(() => {}).finally(() => { if (!$("#sheet").hidden && !current) openSettings(); });
+    } else {
+      store.set("geoOff", 1); stopGeo(); renderAll(); toast("Position coupée : l'appli ne la demandera plus");
+    }
+    openSettings();
+    return;
+  }
   const h = t.closest("[data-home]");
   if (h) {
     const k = h.dataset.home;
