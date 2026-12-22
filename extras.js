@@ -64,24 +64,32 @@ function freshFix() {
       if (pos.coords.accuracy <= GOOD_ACC) finish();
       else if (!S.me || !isFresh(S.me)) { savePos(pos); setTimeout(finish, 6000); } // affiche déjà l'approximatif, affine ensuite
     }, (err) => {
-      if (done) return; done = true; clearTimeout(timer);
+      if (done) return;
+      // Raté passager (GPS qui démarre, signal faible) : on continue d'attendre un point jusqu'au délai.
+      // Seul un refus arrête tout de suite.
+      if (!err || err.code !== 1) return;
+      done = true; clearTimeout(timer);
       if (id != null) navigator.geolocation.clearWatch(id);
       if (best) { resolve(savePos(best)); return; }
       reject(err);
     }, { enableHighAccuracy: true, maximumAge: 0, timeout: 12000 });
   });
 }
-function locateMe(force) {
+// quiet : appel automatique (ouverture de l'appli, de la carte) → aucun message en bas de l'écran.
+// Les messages ne s'affichent que quand on a touché un bouton de position.
+function locateMe(force, quiet) {
   // Position GPS récente et précise : pas de nouvelle demande.
   if (!force && isFresh(S.me, 120000) && (S.me.acc || 9999) <= GOOD_ACC) { if (geoGranted) startWatch(); return Promise.resolve(S.me); }
   // Position suivie en continu et précise : elle est déjà à jour.
   if (watching != null && isFresh(S.me, 30000) && (S.me.acc || 9999) <= GOOD_ACC) return Promise.resolve(S.me);
-  if (geoOff()) { toast("Position coupée : réactive-la dans Réglages › Ma position"); return Promise.reject(new Error("coupée")); }
-  if (geoDenied) { toast("Position refusée : " + geoFix()); return Promise.reject(new Error("refusé")); }
+  if (geoOff()) { if (!quiet) toast("Position coupée : réactive-la dans Réglages › Ma position"); return Promise.reject(new Error("coupée")); }
+  if (geoDenied) { if (!quiet) toast("Position refusée : " + geoFix()); return Promise.reject(new Error("refusé")); }
   if (locating) return locating;
   locating = freshFix().then((me) => { startWatch(); return me; }, (err) => {
     if (err && err.code === 1) { geoDenied = true; store.set("geoOk", 0); }
-    toast(err && err.code === 1 ? "Position refusée : " + geoFix() : "Position introuvable pour l'instant, réessaie dehors ou près d'une fenêtre");
+    // Le suivi continu a déjà une position récente : la position marche, pas de message.
+    if (err && err.code !== 1 && isFresh(S.me, 60000)) return S.me;
+    if (!quiet) toast(err && err.code === 1 ? "Position refusée : " + geoFix() : "Position introuvable pour l'instant, réessaie dehors ou près d'une fenêtre");
     throw err;
   }).finally(() => { locating = null; });
   return locating;
@@ -101,12 +109,12 @@ function autoLocateOnMap() {
   if (typeof showMe === "function") showMe();
   const center = (me) => { if (!mapCentered && typeof map !== "undefined" && map && me) { mapCentered = true; map.setView([me.lat, me.lng], 15); } };
   if (watching != null && isFresh(S.me, 30000)) { center(S.me); return; }
-  locateMe(true).then(center).catch(() => {});
+  locateMe(true, true).then(center).catch(() => {});
 }
 // Si la position est déjà autorisée, on la suit sans rien demander.
 navigator.permissions?.query({ name: "geolocation" }).then((st) => {
   geoGranted = st.state === "granted";
-  if (st.state === "granted" && !geoOff()) { store.set("geoOk", 1); startWatch(); locateMe(true).then(() => renderAll()).catch(() => {}); }
+  if (st.state === "granted" && !geoOff()) { store.set("geoOk", 1); startWatch(); locateMe(true, true).then(() => renderAll()).catch(() => {}); }
   if (st.state === "denied") { geoDenied = true; store.set("geoOk", 0); }
   st.onchange = () => { geoDenied = st.state === "denied"; geoGranted = st.state === "granted"; if (st.state === "granted" && !geoOff()) { store.set("geoOk", 1); startWatch(); } };
 }).catch(() => {});
