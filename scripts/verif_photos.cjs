@@ -32,7 +32,7 @@ const IDS = (process.env.IDS || "paris-2-italien-pizz-aria,paris-1-italien-cicci
     await pg.evaluate((id) => openSheet(id), id);
     await pg.waitForTimeout(9000); await unlock();
     await pg.screenshot({ path: `verif/fiche-${n}.png` });
-    console.log(id, await pg.evaluate(() => document.querySelector("#sheet .hero")?.outerHTML.slice(0, 1500)));
+    console.log(id, await pg.evaluate(() => { const g = document.querySelector("#sheet gmp-place-details-compact"), s = g && g.parentElement; return JSON.stringify({ g: g && g.getBoundingClientRect(), sh: g && g.scrollHeight, s: s && s.getBoundingClientRect() }); }));
     await pg.evaluate(() => { const t = document.querySelector("#sheet .gal-track"); if (t) t.scrollLeft = t.clientWidth; });
     await pg.waitForTimeout(1500);
     await pg.screenshot({ path: `verif/fiche-${n}-b.png` });
