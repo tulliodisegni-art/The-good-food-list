@@ -1,4 +1,32 @@
 {
+ "activite": {
+  "key": "Activité",
+  "title": "Escape Room - \"The Expedition\" (Escape Quest Bethesda).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Escape_Room_-_%22The_Expedition%22_(Escape_Quest_Bethesda).jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Hudson Bloom"
+ },
+ "activite-2": {
+  "key": "activite",
+  "title": "20250418_Türkiye_5638+7 crop Cappadocia sRGB",
+  "page": "https://www.flickr.com/photos/9508280@N07/54570193537",
+  "license": "CC BY-SA 2.0",
+  "artist": "Dan Lundberg"
+ },
+ "activite-3": {
+  "key": "activite",
+  "title": "GPS board game from Board Game Tables",
+  "page": "https://www.flickr.com/photos/95142644@N00/52218947683",
+  "license": "CC BY 2.0",
+  "artist": "Ruth and Dave"
+ },
+ "activite-4": {
+  "key": "activite",
+  "title": "Playing Game",
+  "page": "https://stocksnap.io/photo/playing-game-TXIMMZTQ7O",
+  "license": "CC0",
+  "artist": "Kristin Hardwick"
+ },
  "africain": {
   "key": "Africain",
   "title": "Jollof rice with vegetable.jpg",
@@ -48,6 +76,13 @@
   "license": "CC BY-SA 4.0",
   "artist": ""
  },
+ "bistrot": {
+  "key": "Bistrot",
+  "title": "Bistro 01 (8691077378).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bistro_01_(8691077378).jpg",
+  "license": "CC BY 2.0",
+  "artist": "Edmir Silvestre from Rio de Janeiro-RJ, Brasil"
+ },
  "boire-un-verre": {
   "key": "Boire un verre",
   "title": "Casa Classic Cocktail Bar & Jazz Club by Roland Barrera.jpg",
@@ -55,12 +90,19 @@
   "license": "CC BY-SA 4.0",
   "artist": ""
  },
- "bistrot": {
-  "key": "Bistrot",
-  "title": "Bistro 01 (8691077378).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Bistro_01_(8691077378).jpg",
+ "boire-un-verre-2": {
+  "key": "boire-un-verre",
+  "title": "Aesthetic clear wine glasses bar",
+  "page": "https://www.rawpixel.com/image/11189226/aesthetic-clear-wine-glasses-bar",
+  "license": "CC0",
+  "artist": ""
+ },
+ "boire-un-verre-3": {
+  "key": "boire-un-verre",
+  "title": "California beers",
+  "page": "https://www.flickr.com/photos/25092924@N08/8075481168",
   "license": "CC BY 2.0",
-  "artist": "Edmir Silvestre from Rio de Janeiro-RJ, Brasil"
+  "artist": "sashimomura"
  },
  "boukhare": {
   "key": "Boukhare",
@@ -90,6 +132,76 @@
   "license": "CC BY-SA 4.0",
   "artist": "Mark Miller"
  },
+ "brunch-2": {
+  "key": "brunch",
+  "title": "Eggs Benedict with Ham Hock and Béarnaise sauce",
+  "page": "https://www.flickr.com/photos/34948727@N00/8076681251",
+  "license": "CC BY 2.0",
+  "artist": "ultrakml"
+ },
+ "brunch-3": {
+  "key": "brunch",
+  "title": "Soft Shell Crab Eggs Benedict at Mills Cafe",
+  "page": "https://www.flickr.com/photos/193353181@N06/52440460777",
+  "license": "CC BY 2.0",
+  "artist": "midnightbreakfastcafe"
+ },
+ "brunch-4": {
+  "key": "brunch",
+  "title": "Pancakes Breakfast",
+  "page": "https://stocksnap.io/photo/pancakes-breakfast-GL0X7W9QLC",
+  "license": "CC0",
+  "artist": "Skitter Photo"
+ },
+ "brunch-5": {
+  "key": "Brunch",
+  "title": "File:Eggs Benedict-01-cropped.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Eggs_Benedict-01-cropped.jpg",
+  "license": "CC BY 2.0",
+  "artist": "Jon Mountjoy"
+ },
+ "brunch-6": {
+  "key": "Brunch",
+  "title": "File:Fab brunch pancakes (27122383714).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fab_brunch_pancakes_(27122383714).jpg",
+  "license": "CC BY 2.0",
+  "artist": "Bex Walton from London, England"
+ },
+ "brunch-7": {
+  "key": "Brunch",
+  "title": "File:Avocado toast at the girl & the fig - Sarah Stierch.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Avocado_toast_at_the_girl_%26_the_fig_-_Sarah_Stierch.jpg",
+  "license": "CC BY 4.0",
+  "artist": "Sarah Stierch"
+ },
+ "brunch-8": {
+  "key": "Brunch",
+  "title": "File:Shakshuka by Calliopejen1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Shakshuka_by_Calliopejen1.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Calliopejen1"
+ },
+ "brunch-9": {
+  "key": "Brunch",
+  "title": "File:French toast 001.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:French_toast_001.jpg",
+  "license": "CC0",
+  "artist": "Ocdp"
+ },
+ "brunch-10": {
+  "key": "Brunch",
+  "title": "File:Vegan granola bowl (44302860265).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Vegan_granola_bowl_(44302860265).jpg",
+  "license": "CC BY 2.0",
+  "artist": "Ella Olsson from Stockholm, Sweden"
+ },
+ "brunch-11": {
+  "key": "Brunch",
+  "title": "File:Miniature pancakes on a stick with powdered sugar and strawberries for breakfast or brunch on a white ceramic plate (16479954643).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Miniature_pancakes_on_a_stick_with_powdered_sugar_and_strawberries_for_breakfast_or_brunch_on_a_white_ceramic_plate_(16479954643).jpg",
+  "license": "CC BY 2.0",
+  "artist": "Personal Creations"
+ },
  "burger": {
   "key": "Burger",
   "title": "Cheeseburger on Plate.jpg",
@@ -97,12 +209,96 @@
   "license": "CC BY-SA 4.0",
   "artist": "Ceeseven"
  },
+ "burger-2": {
+  "key": "burger",
+  "title": "Dining Out - Atlantic Food & Spirits Restaurant In Catonsville, Maryland - Cheeseburger & Fries",
+  "page": "https://www.flickr.com/photos/51764518@N02/51907836118",
+  "license": "CC BY-SA 2.0",
+  "artist": "France1978"
+ },
+ "burger-3": {
+  "key": "burger",
+  "title": "Big Daddy Gourmet Burger with chips ...",
+  "page": "https://www.flickr.com/photos/65695019@N07/53711371764",
+  "license": "CC BY-SA 2.0",
+  "artist": "Bernard DUPONT"
+ },
+ "burger-4": {
+  "key": "burger",
+  "title": "Buttermilk Chicken Gourmet Burger with chips ...",
+  "page": "https://www.flickr.com/photos/65695019@N07/53625916072",
+  "license": "CC BY-SA 2.0",
+  "artist": "Bernard DUPONT"
+ },
  "cafe": {
   "key": "Café",
   "title": "Cappuccino latte art 20260712 - 02.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Cappuccino_latte_art_20260712_-_02.jpg",
   "license": "CC BY-SA 4.0",
   "artist": "Wiki Asmah"
+ },
+ "cafe-2": {
+  "key": "cafe",
+  "title": "Free latte art cup wooden",
+  "page": "https://www.rawpixel.com/image/5916100/image-public-domain-art-wooden",
+  "license": "CC0",
+  "artist": ""
+ },
+ "cafe-3": {
+  "key": "cafe",
+  "title": "Coffee Latte",
+  "page": "https://stocksnap.io/photo/coffee-latte-WDJES619M1",
+  "license": "CC0",
+  "artist": "David Bares"
+ },
+ "cafe-4": {
+  "key": "cafe",
+  "title": "Croissant Coffee",
+  "page": "https://stocksnap.io/photo/croissant-coffee-QJJJN8RWGX",
+  "license": "CC0",
+  "artist": "PICSELI"
+ },
+ "cafe-5": {
+  "key": "Café",
+  "title": "File:Cappuccino with latte art on Coffee Right in Brno, Brno-City District.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cappuccino_with_latte_art_on_Coffee_Right_in_Brno,_Brno-City_District.jpg",
+  "license": "CC BY 3.0",
+  "artist": "Frettie"
+ },
+ "cafe-6": {
+  "key": "Café",
+  "title": "File:A small cup of coffee.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:A_small_cup_of_coffee.JPG",
+  "license": "CC BY-SA 2.0",
+  "artist": "Julius Schorzman"
+ },
+ "cafe-7": {
+  "key": "Café",
+  "title": "File:Cup of espresso 02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cup_of_espresso_02.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Kritzolina"
+ },
+ "cafe-8": {
+  "key": "Café",
+  "title": "File:Cheese and tomato croissant - Coffee at 33 2024-02-23.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cheese_and_tomato_croissant_-_Coffee_at_33_2024-02-23.jpg",
+  "license": "CC0",
+  "artist": "Andy Li"
+ },
+ "cafe-9": {
+  "key": "Café",
+  "title": "File:Iced coffee (Eiskaffee).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Iced_coffee_(Eiskaffee).jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Anke Klitzing"
+ },
+ "cafe-10": {
+  "key": "Café",
+  "title": "File:Coffee Pour Over Setup.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Coffee_Pour_Over_Setup.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Cerebral726"
  },
  "cambodgien": {
   "key": "Cambodgien",
@@ -118,12 +314,215 @@
   "license": "CC0",
   "artist": "Syced"
  },
+ "chinois-2": {
+  "key": "chinois",
+  "title": "Dim Sum Brunch",
+  "page": "https://www.flickr.com/photos/34128007@N04/51533854115",
+  "license": "CC BY 2.0",
+  "artist": "Thank You (23 Millions+) views"
+ },
+ "chinois-3": {
+  "key": "chinois",
+  "title": "DFC_0137: a close up of a plate of food with chopsticks",
+  "page": "https://www.flickr.com/photos/194424926@N05/54562243048",
+  "license": "CC BY-SA 2.0",
+  "artist": "PattayaPatrol"
+ },
+ "chinois-4": {
+  "key": "chinois",
+  "title": "DFC_0113: a bowl filled with meat and vegetables next to rice",
+  "page": "https://www.flickr.com/photos/194424926@N05/54546185825",
+  "license": "CC BY-SA 2.0",
+  "artist": "PattayaPatrol"
+ },
+ "chinois-5": {
+  "key": "Chinois",
+  "title": "File:Xiaolongbao-breakfast.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Xiaolongbao-breakfast.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Darrylsnow"
+ },
+ "chinois-6": {
+  "key": "Chinois",
+  "title": "File:Dim Sum Breakfast.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dim_Sum_Breakfast.jpg",
+  "license": "CC0",
+  "artist": "afterdog"
+ },
+ "chinois-7": {
+  "key": "Chinois",
+  "title": "File:Peking duck by Mr Wabu in Beijing.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Peking_duck_by_Mr_Wabu_in_Beijing.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "Mr Wabu"
+ },
+ "chinois-8": {
+  "key": "Chinois",
+  "title": "File:Kung Pao Chicken at Yujiayan Restaurant (20230510123120).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kung_Pao_Chicken_at_Yujiayan_Restaurant_(20230510123120).jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "N509FZ"
+ },
+ "chinois-9": {
+  "key": "Chinois",
+  "title": "File:Authentic Mapo Tofu.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Authentic_Mapo_Tofu.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Sichuanfoodlover"
+ },
+ "chinois-10": {
+  "key": "Chinois",
+  "title": "File:Chow mein 2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Chow_mein_2.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Gannu03"
+ },
+ "chinois-11": {
+  "key": "Chinois",
+  "title": "File:Biang Biang Noodles at Qintangyizhan, Tianzhu, Beijing (20200412133323).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Biang_Biang_Noodles_at_Qintangyizhan,_Tianzhu,_Beijing_(20200412133323).jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "N509FZ"
+ },
+ "chinois-12": {
+  "key": "Chinois",
+  "title": "File:Char Siu and Siu Yuk in Tai Po.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Char_Siu_and_Siu_Yuk_in_Tai_Po.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Peachyeung316"
+ },
+ "chinois-13": {
+  "key": "Chinois",
+  "title": "File:FOOD Wonton Soup.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:FOOD_Wonton_Soup.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Grueslayer"
+ },
+ "chinois-14": {
+  "key": "Chinois",
+  "title": "File:Mini abalones fried rice with choi sum.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mini_abalones_fried_rice_with_choi_sum.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Peachyeung316"
+ },
  "colombien": {
   "key": "Colombien",
   "title": "Bandeja Paisa (Bogotá).jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Bandeja_Paisa_(Bogot%C3%A1).jpg",
   "license": "CC BY 2.0",
   "artist": "Edgar Zuniga Jr."
+ },
+ "coreen": {
+  "key": "Coréen",
+  "title": "Stone bowl Bibimbap (29938996780).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Stone_bowl_Bibimbap_(29938996780).jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "pelican from Tokyo, Japan"
+ },
+ "coreen-2": {
+  "key": "coreen",
+  "title": "Paus i julmaten, hemgjord bibimbap. Den där chilimajon som Kalle gör borde ramas in, så god är den.",
+  "page": "https://www.flickr.com/photos/56781442@N00/51774296162",
+  "license": "CC BY 2.0",
+  "artist": "windyjonas"
+ },
+ "coreen-3": {
+  "key": "coreen",
+  "title": "“Life, although it may only be an accumulation of anguish, is dear to me, and I will defend it.” ―Mary Wollstonecraft Shelley 🐖",
+  "page": "https://www.flickr.com/photos/30760976@N04/25933126531",
+  "license": "CC BY-SA 2.0",
+  "artist": "anokarina"
+ },
+ "coreen-4": {
+  "key": "coreen",
+  "title": "“The cost of a thing is the amount of what I will call life which is required to be exchanged for it, immediately or in the long run.” ―Henry David Thoreau 🐖",
+  "page": "https://www.flickr.com/photos/30760976@N04/25727148070",
+  "license": "CC BY-SA 2.0",
+  "artist": "anokarina"
+ },
+ "coreen-5": {
+  "key": "coreen",
+  "title": "Bao Buns with Spicy Korean Fried Chicken - Light Years Restaurant - Newcastle, New South Wales",
+  "page": "https://www.flickr.com/photos/54549113@N00/54000243443",
+  "license": "CC BY-SA 2.0",
+  "artist": "Haydn Blackey"
+ },
+ "coreen-6": {
+  "key": "coreen",
+  "title": "Korean Fried Chicken at Kimchee",
+  "page": "https://www.flickr.com/photos/48524258@N00/53992344125",
+  "license": "CC BY-SA 2.0",
+  "artist": "rjw1"
+ },
+ "coreen-7": {
+  "key": "Coréen",
+  "title": "File:Korean barbecue-Samgyeopsal-02.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean_barbecue-Samgyeopsal-02.jpg",
+  "license": "CC BY 2.0",
+  "artist": "정희 강"
+ },
+ "coreen-8": {
+  "key": "Coréen",
+  "title": "File:Korean fried chicken 240206.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean_fried_chicken_240206.jpg",
+  "license": "CC0",
+  "artist": "Startandstar"
+ },
+ "coreen-9": {
+  "key": "Coréen",
+  "title": "File:Korean.snacks-Tteokbokki-08.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean.snacks-Tteokbokki-08.jpg",
+  "license": "CC BY 2.0",
+  "artist": "by jetalone (flickr)"
+ },
+ "coreen-10": {
+  "key": "Coréen",
+  "title": "File:Kimchi jjigae - Kogi, Brighton 2023-11-15.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kimchi_jjigae_-_Kogi,_Brighton_2023-11-15.jpg",
+  "license": "CC0",
+  "artist": "Andy Li"
+ },
+ "coreen-11": {
+  "key": "Coréen",
+  "title": "File:Korean.cuisine-Bulgogi-01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean.cuisine-Bulgogi-01.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "by ayustety"
+ },
+ "coreen-12": {
+  "key": "Coréen",
+  "title": "File:Homemade Japchae, Dhaka 03.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Homemade_Japchae,_Dhaka_03.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Ibrahim Husain Meraj"
+ },
+ "coreen-13": {
+  "key": "Coréen",
+  "title": "File:Gimbap (pixabay).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gimbap_(pixabay).jpg",
+  "license": "CC0",
+  "artist": "changupn"
+ },
+ "coreen-14": {
+  "key": "Coréen",
+  "title": "File:Banchans.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Banchans.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "stuart spivack (a flickr user)"
+ },
+ "coreen-15": {
+  "key": "Coréen",
+  "title": "File:Korean Barbecue-Samgyeopsal-01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Korean_Barbecue-Samgyeopsal-01.jpg",
+  "license": "CC BY 2.0",
+  "artist": "moso"
+ },
+ "coreen-16": {
+  "key": "Coréen",
+  "title": "File:Grilled Angus beef bibimbap bowl of Matsuya.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Grilled_Angus_beef_bibimbap_bowl_of_Matsuya.jpg",
+  "license": "CC0",
+  "artist": "毒島みるく"
  },
  "corse": {
   "key": "Corse",
@@ -145,6 +544,13 @@
   "page": "https://commons.wikimedia.org/wiki/File:Cubano_sandwich_(1).jpg",
   "license": "CC BY 2.0",
   "artist": "jeffreyw"
+ },
+ "dejeuner": {
+  "key": "Déjeuner",
+  "title": "Salade niçoise (7545098258).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Salade_ni%C3%A7oise_(7545098258).jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "cyclonebill from Copenhagen, Denmark"
  },
  "deli": {
   "key": "Deli",
@@ -195,6 +601,125 @@
   "license": "CC BY-SA 3.0",
   "artist": "Arnaud 25"
  },
+ "francais-2": {
+  "key": "francais",
+  "title": "Steak frites",
+  "page": "https://www.flickr.com/photos/7633518@N08/51528473230",
+  "license": "CC BY 2.0",
+  "artist": "sarahstierch"
+ },
+ "francais-3": {
+  "key": "francais",
+  "title": "Steak frites",
+  "page": "https://www.flickr.com/photos/7633518@N08/52004510459",
+  "license": "CC BY 2.0",
+  "artist": "sarahstierch"
+ },
+ "francais-4": {
+  "key": "francais",
+  "title": "Boeuf Bourguignon",
+  "page": "https://www.flickr.com/photos/26148267@N07/51581921926",
+  "license": "CC BY 2.0",
+  "artist": "Jimmy Benson"
+ },
+ "francais-5": {
+  "key": "francais",
+  "title": "macht #frenchfood : Boeuf Bourguignon mit #Kartoffelstampf #Mahlzeit ! :) ---- #boeufbourguignon",
+  "page": "https://www.flickr.com/photos/65506604@N00/52712670718",
+  "license": "CC BY-SA 2.0",
+  "artist": "der sich den wolf tanzt"
+ },
+ "francais-6": {
+  "key": "francais",
+  "title": "Escargot plate",
+  "page": "https://www.flickr.com/photos/93839835@N04/51787419087",
+  "license": "CC BY 2.0",
+  "artist": "eamathe"
+ },
+ "francais-7": {
+  "key": "francais",
+  "title": "[food] [meat] Markdown Lunch Original",
+  "page": "https://www.flickr.com/photos/58301516@N00/52606048529",
+  "license": "CC BY 2.0",
+  "artist": "David Jackmanson"
+ },
+ "francais-8": {
+  "key": "Français",
+  "title": "File:Boeuf Bourguignon Paris Beaubourg.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Boeuf_Bourguignon_Paris_Beaubourg.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Asamboi"
+ },
+ "francais-9": {
+  "key": "Français",
+  "title": "File:Coq au vin, Linden.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Coq_au_vin,_Linden.jpg",
+  "license": "CC0",
+  "artist": "Gerda Arendt"
+ },
+ "francais-10": {
+  "key": "Français",
+  "title": "File:Reel and Brand - September 2021 - Sarah Stierch 05.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Reel_and_Brand_-_September_2021_-_Sarah_Stierch_05.jpg",
+  "license": "CC BY 4.0",
+  "artist": "Missvain"
+ },
+ "francais-11": {
+  "key": "Français",
+  "title": "File:Blanquette de veau à l'ancienne 06.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Blanquette_de_veau_%C3%A0_l%27ancienne_06.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Arnaud 25"
+ },
+ "francais-12": {
+  "key": "Français",
+  "title": "File:Duck confit - the girl and the fig - 2021-11-10 - Sarah Stierch.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Duck_confit_-_the_girl_and_the_fig_-_2021-11-10_-_Sarah_Stierch.jpg",
+  "license": "CC BY 4.0",
+  "artist": "Missvain"
+ },
+ "francais-13": {
+  "key": "Français",
+  "title": "File:Soupe à l'oignon 01.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Soupe_%C3%A0_l%27oignon_01.JPG",
+  "license": "CC BY-SA 4.0",
+  "artist": "Arnaud 25"
+ },
+ "francais-14": {
+  "key": "Français",
+  "title": "File:Ratatouille.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ratatouille.jpg",
+  "license": "CC BY 2.0",
+  "artist": "Marcus Guimarães"
+ },
+ "francais-15": {
+  "key": "Français",
+  "title": "File:Sole meuniere (4689490702).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sole_meuniere_(4689490702).jpg",
+  "license": "CC BY 2.0",
+  "artist": "Jay Cross from Berkeley, California, US"
+ },
+ "francais-16": {
+  "key": "Français",
+  "title": "File:Crème brûlée at restaurant in Zushi.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cr%C3%A8me_br%C3%BBl%C3%A9e_at_restaurant_in_Zushi.jpg",
+  "license": "CC0",
+  "artist": "Syced"
+ },
+ "francais-17": {
+  "key": "Français",
+  "title": "File:Cambodian Croque Monsieur.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cambodian_Croque_Monsieur.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Photogoddle"
+ },
+ "francais-18": {
+  "key": "Français",
+  "title": "File:Quiche lorraine 01.JPG",
+  "page": "https://commons.wikimedia.org/wiki/File:Quiche_lorraine_01.JPG",
+  "license": "CC BY-SA 4.0",
+  "artist": "Arnaud 25"
+ },
  "fusion": {
   "key": "Fusion",
   "title": "Pan seared scallops with grilled asparagus fine dining appetizer.jpg",
@@ -229,6 +754,20 @@
   "page": "https://commons.wikimedia.org/wiki/File:Fish_curry_thali_Kerala.jpg",
   "license": "CC BY-SA 4.0",
   "artist": "Vis M"
+ },
+ "indien-2": {
+  "key": "indien",
+  "title": "Chicken Curry, Rice, and Naan",
+  "page": "https://www.flickr.com/photos/123529748@N03/19034391230",
+  "license": "Domaine public",
+  "artist": "Cole Kennedy"
+ },
+ "indien-3": {
+  "key": "indien",
+  "title": "Indian feast",
+  "page": "https://www.flickr.com/photos/81269484@N00/54106222045",
+  "license": "CC BY 2.0",
+  "artist": "JuliaC2006"
  },
  "indonesien": {
   "key": "Indonésien",
@@ -265,12 +804,229 @@
   "license": "CC BY 4.0",
   "artist": "ノボホショコロトソ"
  },
+ "italien-2": {
+  "key": "italien",
+  "title": "Jars Tourron pasta plate, Chilewich table mat, Sabre Aquarelle flatware",
+  "page": "https://www.flickr.com/photos/49889671@N03/15389945406",
+  "license": "CC BY 2.0",
+  "artist": "Didriks"
+ },
+ "italien-3": {
+  "key": "italien",
+  "title": "Jars Tourron pasta plate, Chilewich table mat",
+  "page": "https://www.flickr.com/photos/49889671@N03/15226269550",
+  "license": "CC BY 2.0",
+  "artist": "Didriks"
+ },
+ "italien-4": {
+  "key": "italien",
+  "title": "Chicken risotto at Mittz Kitchen",
+  "page": "https://www.flickr.com/photos/95142644@N00/51691324981",
+  "license": "CC BY 2.0",
+  "artist": "Ruth and Dave"
+ },
+ "italien-5": {
+  "key": "italien",
+  "title": "Free Italian anti pasti image",
+  "page": "https://www.rawpixel.com/image/5924771/photo-image-public-domain-fruit-summer",
+  "license": "CC0",
+  "artist": ""
+ },
+ "italien-6": {
+  "key": "italien",
+  "title": "Mango Tiramisu 5",
+  "page": "https://www.flickr.com/photos/58003213@N00/52154674165",
+  "license": "CC BY 2.0",
+  "artist": "Key West Wedding Photography"
+ },
+ "italien-7": {
+  "key": "italien",
+  "title": "Tiramisu",
+  "page": "https://www.flickr.com/photos/7633518@N08/52137045340",
+  "license": "CC BY 2.0",
+  "artist": "sarahstierch"
+ },
+ "italien-8": {
+  "key": "Italien",
+  "title": "File:Espaguetis carbonara.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Espaguetis_carbonara.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Javier Somoza"
+ },
+ "italien-9": {
+  "key": "Italien",
+  "title": "File:Risotto de gambas, restaurant Danieli (Vienne, Autriche).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Risotto_de_gambas,_restaurant_Danieli_(Vienne,_Autriche).jpg",
+  "license": "CC0",
+  "artist": "Benoît Prieur"
+ },
+ "italien-10": {
+  "key": "Italien",
+  "title": "File:Burrata2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Burrata2.jpg",
+  "license": "CC0",
+  "artist": "Popo le Chien"
+ },
+ "italien-11": {
+  "key": "Italien",
+  "title": "File:Dolce Tiramisù monoporzione.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Dolce_Tiramis%C3%B9_monoporzione.jpg",
+  "license": "CC BY 4.0",
+  "artist": "Anna.Massini"
+ },
+ "italien-12": {
+  "key": "Italien",
+  "title": "File:Ravioli 3.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ravioli_3.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "3steph14"
+ },
+ "italien-13": {
+  "key": "Italien",
+  "title": "File:Gnocchi Carbonara - Moontone.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gnocchi_Carbonara_-_Moontone.jpg",
+  "license": "CC0",
+  "artist": "Andy Li"
+ },
+ "italien-14": {
+  "key": "Italien",
+  "title": "File:Penne Arrabbiata.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Penne_Arrabbiata.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Petar Milošević"
+ },
+ "italien-15": {
+  "key": "Italien",
+  "title": "File:Osso buco, Breckenheim.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Osso_buco,_Breckenheim.jpg",
+  "license": "CC0",
+  "artist": "Gerda Arendt"
+ },
+ "italien-16": {
+  "key": "Italien",
+  "title": "File:Spaghetti alle vongole.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spaghetti_alle_vongole.jpg",
+  "license": "CC BY 2.0",
+  "artist": "Flickr user: [2], retouched by AM"
+ },
+ "italien-17": {
+  "key": "Italien",
+  "title": "File:Vitello tonnato (6977537544).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Vitello_tonnato_(6977537544).jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "cyclonebill from Copenhagen, Denmark"
+ },
+ "italien-18": {
+  "key": "Italien",
+  "title": "File:Focaccia sucrée à Focaccia (Part-Dieu) à Lyon.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Focaccia_sucr%C3%A9e_%C3%A0_Focaccia_(Part-Dieu)_%C3%A0_Lyon.jpg",
+  "license": "CC0",
+  "artist": "Benoît Prieur"
+ },
  "japonais": {
   "key": "Japonais",
   "title": "Sushi platter, Nikko, Japan.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Sushi_platter,_Nikko,_Japan.jpg",
   "license": "CC BY-SA 4.0",
   "artist": "Joli Rumi"
+ },
+ "japonais-2": {
+  "key": "japonais",
+  "title": "MUSUBI KILN",
+  "page": "https://www.flickr.com/photos/193997767@N02/51502693165",
+  "license": "CC BY-SA 2.0",
+  "artist": "MUSUBI KILN"
+ },
+ "japonais-3": {
+  "key": "japonais",
+  "title": "Japanese ramen bowl fresh raw",
+  "page": "https://www.rawpixel.com/image/3304018/free-photo-image-bowl-cc0-creative-commons",
+  "license": "CC0",
+  "artist": ""
+ },
+ "japonais-4": {
+  "key": "japonais",
+  "title": "Spicy Beef Ramen",
+  "page": "https://www.flickr.com/photos/34128007@N04/52059627887",
+  "license": "CC BY 2.0",
+  "artist": "Thank You (23 Millions+) views"
+ },
+ "japonais-5": {
+  "key": "japonais",
+  "title": "Tempura green beans",
+  "page": "https://www.flickr.com/photos/7633518@N08/51732631833",
+  "license": "CC BY 2.0",
+  "artist": "sarahstierch"
+ },
+ "japonais-6": {
+  "key": "japonais",
+  "title": "Teriyaki Chicken Bento Box",
+  "page": "https://www.flickr.com/photos/34128007@N04/52009317586",
+  "license": "CC BY 2.0",
+  "artist": "Thank You (23 Millions+) views"
+ },
+ "japonais-7": {
+  "key": "Japonais",
+  "title": "File:Nigiri Sushi (26505096851).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Nigiri_Sushi_(26505096851).jpg",
+  "license": "CC BY 2.0",
+  "artist": "Tim Reckmann from Hamm, Deutschland"
+ },
+ "japonais-8": {
+  "key": "Japonais",
+  "title": "File:Ramen Bowl 2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ramen_Bowl_2.jpg",
+  "license": "CC BY 4.0",
+  "artist": "Shisma"
+ },
+ "japonais-9": {
+  "key": "Japonais",
+  "title": "File:Tonkotsu Ramen - Goemon Ramen Bar 2023-06-06.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tonkotsu_Ramen_-_Goemon_Ramen_Bar_2023-06-06.jpg",
+  "license": "CC0",
+  "artist": "Andy Li"
+ },
+ "japonais-10": {
+  "key": "Japonais",
+  "title": "File:Sashimi of São Paulo.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Sashimi_of_S%C3%A3o_Paulo.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Wilfredo Rodríguez (Wilfredor)"
+ },
+ "japonais-11": {
+  "key": "Japonais",
+  "title": "File:KISU no TEMPURA or Sillaginidae Sand Borer Tempura 2021.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:KISU_no_TEMPURA_or_Sillaginidae_Sand_Borer_Tempura_2021.jpg",
+  "license": "CC0",
+  "artist": "ウィキ太郎(WikiTaro)"
+ },
+ "japonais-12": {
+  "key": "Japonais",
+  "title": "File:Gyoza no Antei - 3.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gyoza_no_Antei_-_3.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Enming Yan / 闫恩铭"
+ },
+ "japonais-13": {
+  "key": "Japonais",
+  "title": "File:Okonomiyaki 001.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Okonomiyaki_001.jpg",
+  "license": "CC BY 2.0",
+  "artist": "ume-y"
+ },
+ "japonais-14": {
+  "key": "Japonais",
+  "title": "File:Various sushi, beautiful October night at midnight.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Various_sushi,_beautiful_October_night_at_midnight.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "Yumi Kimura"
+ },
+ "japonais-15": {
+  "key": "Japonais",
+  "title": "File:Tonkatsu of Kimukatsu.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tonkatsu_of_Kimukatsu.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Minseong Kim"
  },
  "latino": {
   "key": "Latino",
@@ -314,6 +1070,34 @@
   "license": "CC BY 2.0",
   "artist": "City Foodsters"
  },
+ "mexicain-2": {
+  "key": "mexicain",
+  "title": "Tacos Plate",
+  "page": "https://stocksnap.io/photo/tacos-plate-MPCLZSMZJB",
+  "license": "CC0",
+  "artist": "Dan Gold"
+ },
+ "mexicain-3": {
+  "key": "mexicain",
+  "title": "Carnitas taco plate",
+  "page": "https://www.flickr.com/photos/7633518@N08/54249254703",
+  "license": "CC0",
+  "artist": "sarahstierch"
+ },
+ "mexicain-4": {
+  "key": "mexicain",
+  "title": "Steak nachos",
+  "page": "https://www.flickr.com/photos/7633518@N08/51632248617",
+  "license": "CC BY 2.0",
+  "artist": "sarahstierch"
+ },
+ "mexicain-5": {
+  "key": "mexicain",
+  "title": "Queso Dip Al Improvised!",
+  "page": "https://www.flickr.com/photos/37996646802@N01/51822257237",
+  "license": "CC0",
+  "artist": "cogdogblog"
+ },
  "oriental": {
   "key": "Oriental",
   "title": "Tajine Moroccan.jpg",
@@ -321,12 +1105,40 @@
   "license": "CC BY-SA 4.0",
   "artist": "Houssain tork"
  },
+ "oriental-2": {
+  "key": "oriental",
+  "title": "[food] [meat] Grazing Dinner",
+  "page": "https://www.flickr.com/photos/58301516@N00/52356977053",
+  "license": "CC BY 2.0",
+  "artist": "David Jackmanson"
+ },
+ "oriental-3": {
+  "key": "oriental",
+  "title": "Healthy dinner",
+  "page": "https://www.flickr.com/photos/56041749@N02/13627457793",
+  "license": "CC BY 2.0",
+  "artist": "mrsdkrebs"
+ },
+ "patisserie": {
+  "key": "Pâtisserie",
+  "title": "Colorful Macarons (Unsplash).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Colorful_Macarons_(Unsplash).jpg",
+  "license": "CC0",
+  "artist": "Tatiana Lapina veila"
+ },
  "peruvien": {
   "key": "Péruvien",
   "title": "Ceviche del Perú.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Ceviche_del_Per%C3%BA.jpg",
   "license": "CC BY 3.0",
   "artist": "No machine-readable author provided. Manuel González Olaechea assumed (based on "
+ },
+ "petit-dejeuner": {
+  "key": "Petit-déjeuner",
+  "title": "Coffee-morning-breakfast-croissant (24300690486).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Coffee-morning-breakfast-croissant_(24300690486).jpg",
+  "license": "CC0",
+  "artist": "www.Pixel.la Free Stock Photos"
  },
  "philippin": {
   "key": "Philippin",
@@ -362,6 +1174,34 @@
   "page": "https://commons.wikimedia.org/wiki/File:Table_setting_in_a_restaurant.JPG",
   "license": "Public domain",
   "artist": "User:Mattes"
+ },
+ "resto-2": {
+  "key": "resto",
+  "title": "Mmm... breaded meatballs and penne",
+  "page": "https://www.flickr.com/photos/7927684@N03/16947295386",
+  "license": "CC BY 2.0",
+  "artist": "jeffreyw"
+ },
+ "resto-3": {
+  "key": "resto",
+  "title": "Caesar Salad on a white wooden table in the beach cafe, Bali island.",
+  "page": "https://www.flickr.com/photos/157635012@N07/31299830267",
+  "license": "CC0",
+  "artist": "Artem Beliaikin"
+ },
+ "resto-4": {
+  "key": "resto",
+  "title": "Appetizer : Beef Carpaccio",
+  "page": "https://www.flickr.com/photos/34128007@N04/52485583693",
+  "license": "CC BY 2.0",
+  "artist": "Thank You (23 Millions+) views"
+ },
+ "resto-5": {
+  "key": "resto",
+  "title": "Tender Fish Fillet with Rice",
+  "page": "https://www.flickr.com/photos/34128007@N04/52618539280",
+  "license": "CC BY 2.0",
+  "artist": "Thank You (23 Millions+) views"
  },
  "resto-festif": {
   "key": "Resto festif",
@@ -412,12 +1252,89 @@
   "license": "CC BY 4.0",
   "artist": "Vyacheslav Argenberg"
  },
+ "soiree": {
+  "key": "Soirée",
+  "title": "Savic Music - Público em pista durante apresentação de música eletrônica.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Savic_Music_-_P%C3%BAblico_em_pista_durante_apresenta%C3%A7%C3%A3o_de_m%C3%BAsica_eletr%C3%B4nica.jpg",
+  "license": "CC0",
+  "artist": "Victor samuel candido"
+ },
+ "soiree-2": {
+  "key": "soiree",
+  "title": "DSCF0502: a close up of a drink on a table",
+  "page": "https://www.flickr.com/photos/194424926@N05/54549508325",
+  "license": "CC BY-SA 2.0",
+  "artist": "PattayaPatrol"
+ },
+ "soiree-3": {
+  "key": "soiree",
+  "title": "221002183825",
+  "page": "https://www.flickr.com/photos/37779177@N03/52433524511",
+  "license": "CC BY 2.0",
+  "artist": "jjes84"
+ },
+ "stand-up": {
+  "key": "Stand-up",
+  "title": "Comedy Club Starbugs.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Comedy_Club_Starbugs.jpg",
+  "license": "CC BY-SA 2.0",
+  "artist": "Caro Gammenthaler"
+ },
  "steakhouse": {
   "key": "Steakhouse",
   "title": "Tomahawk steaks on the grill.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Tomahawk_steaks_on_the_grill.jpg",
   "license": "CC0",
   "artist": "StoppedTime"
+ },
+ "steakhouse-2": {
+  "key": "steakhouse",
+  "title": "Steak & Fries and Cilantro Rice",
+  "page": "https://www.flickr.com/photos/34128007@N04/51735526161",
+  "license": "CC BY 2.0",
+  "artist": "Thank You (23 Millions+) views"
+ },
+ "steakhouse-3": {
+  "key": "steakhouse",
+  "title": "Steak Asparagus",
+  "page": "https://stocksnap.io/photo/steak-asparagus-JMJZKYXUWD",
+  "license": "CC0",
+  "artist": "Snapwire"
+ },
+ "steakhouse-4": {
+  "key": "steakhouse",
+  "title": "Grilled ribeye steak and okra with roasted Peruvian potatoes",
+  "page": "https://www.flickr.com/photos/43341152@N00/52076245113",
+  "license": "CC BY-SA 2.0",
+  "artist": "slopjop"
+ },
+ "steakhouse-5": {
+  "key": "steakhouse",
+  "title": "Danish matured ribeye Steak with pommes frites and salad - Nimb Brasserie - Copenhagen",
+  "page": "https://www.flickr.com/photos/54549113@N00/52368339849",
+  "license": "CC BY-SA 2.0",
+  "artist": "Haydn Blackey"
+ },
+ "street-food": {
+  "key": "Street food",
+  "title": "Taco Truck St Louis MO.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Taco_Truck_St_Louis_MO.jpg",
+  "license": "CC BY 2.0",
+  "artist": "Paul Sableman"
+ },
+ "street-food-2": {
+  "key": "street-food",
+  "title": "Falafel wraps",
+  "page": "https://www.flickr.com/photos/188077531@N05/52245125525",
+  "license": "CC BY 2.0",
+  "artist": "Cardinator25"
+ },
+ "street-food-3": {
+  "key": "street-food",
+  "title": "Falafel wrap at Hunter Gather",
+  "page": "https://www.flickr.com/photos/95142644@N00/51876608445",
+  "license": "CC BY 2.0",
+  "artist": "Ruth and Dave"
  },
  "taiwanais": {
   "key": "Taïwanais",
@@ -439,6 +1356,27 @@
   "page": "https://commons.wikimedia.org/wiki/File:Pad_Thai_Noodles_-_Little_Thai,_Brighton_2024-03-21.jpg",
   "license": "CC0",
   "artist": "Andy Li"
+ },
+ "thailandais-2": {
+  "key": "thailandais",
+  "title": "Pad thai",
+  "page": "https://www.flickr.com/photos/36749444@N06/52225792749",
+  "license": "CC BY 2.0",
+  "artist": "Kanesue"
+ },
+ "thailandais-3": {
+  "key": "thailandais",
+  "title": "Thai Green Curry Rice with Runny Egg",
+  "page": "https://www.flickr.com/photos/193353181@N06/51865040188",
+  "license": "CC BY 2.0",
+  "artist": "midnightbreakfastcafe"
+ },
+ "thailandais-4": {
+  "key": "thailandais",
+  "title": "Thai Green Curry from 泰獅 泰式料理 in Taipei",
+  "page": "https://www.flickr.com/photos/193353181@N06/51956215924",
+  "license": "CC BY 2.0",
+  "artist": "midnightbreakfastcafe"
  },
  "tibetain": {
   "key": "Tibétain",
@@ -475,501 +1413,11 @@
   "license": "CC BY 4.0",
   "artist": "SerraKnightz"
  },
- "stand-up": {
-  "key": "Stand-up",
-  "title": "Comedy Club Starbugs.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Comedy_Club_Starbugs.jpg",
-  "license": "CC BY-SA 2.0",
-  "artist": "Caro Gammenthaler"
- },
- "activite": {
-  "key": "Activité",
-  "title": "Escape Room - \"The Expedition\" (Escape Quest Bethesda).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Escape_Room_-_%22The_Expedition%22_(Escape_Quest_Bethesda).jpg",
-  "license": "CC BY-SA 4.0",
-  "artist": "Hudson Bloom"
- },
- "coreen": {
-  "key": "Coréen",
-  "title": "Stone bowl Bibimbap (29938996780).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Stone_bowl_Bibimbap_(29938996780).jpg",
-  "license": "CC BY-SA 2.0",
-  "artist": "pelican from Tokyo, Japan"
- },
- "dejeuner": {
-  "key": "Déjeuner",
-  "title": "Salade niçoise (7545098258).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Salade_ni%C3%A7oise_(7545098258).jpg",
-  "license": "CC BY-SA 2.0",
-  "artist": "cyclonebill from Copenhagen, Denmark"
- },
- "patisserie": {
-  "key": "Pâtisserie",
-  "title": "Colorful Macarons (Unsplash).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Colorful_Macarons_(Unsplash).jpg",
-  "license": "CC0",
-  "artist": "Tatiana Lapina veila"
- },
- "petit-dejeuner": {
-  "key": "Petit-déjeuner",
-  "title": "Coffee-morning-breakfast-croissant (24300690486).jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Coffee-morning-breakfast-croissant_(24300690486).jpg",
-  "license": "CC0",
-  "artist": "www.Pixel.la Free Stock Photos"
- },
- "soiree": {
-  "key": "Soirée",
-  "title": "Savic Music - Público em pista durante apresentação de música eletrônica.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Savic_Music_-_P%C3%BAblico_em_pista_durante_apresenta%C3%A7%C3%A3o_de_m%C3%BAsica_eletr%C3%B4nica.jpg",
-  "license": "CC0",
-  "artist": "Victor samuel candido"
- },
- "street-food": {
-  "key": "Street food",
-  "title": "Taco Truck St Louis MO.jpg",
-  "page": "https://commons.wikimedia.org/wiki/File:Taco_Truck_St_Louis_MO.jpg",
-  "license": "CC BY 2.0",
-  "artist": "Paul Sableman"
- },
  "yemenite": {
   "key": "Yéménite",
   "title": "Jachnun, grated tomato, skhug and a boiled egg.jpg",
   "page": "https://commons.wikimedia.org/wiki/File:Jachnun,_grated_tomato,_skhug_and_a_boiled_egg.jpg",
   "license": "CC BY-SA 4.0",
   "artist": "Maor X"
- },
- "activite-2": {
-  "key": "activite",
-  "title": "20250418_Türkiye_5638+7 crop Cappadocia sRGB",
-  "page": "https://www.flickr.com/photos/9508280@N07/54570193537",
-  "license": "CC BY-SA 2.0",
-  "artist": "Dan Lundberg"
- },
- "activite-3": {
-  "key": "activite",
-  "title": "GPS board game from Board Game Tables",
-  "page": "https://www.flickr.com/photos/95142644@N00/52218947683",
-  "license": "CC BY 2.0",
-  "artist": "Ruth and Dave"
- },
- "activite-4": {
-  "key": "activite",
-  "title": "Playing Game",
-  "page": "https://stocksnap.io/photo/playing-game-TXIMMZTQ7O",
-  "license": "CC0",
-  "artist": "Kristin Hardwick"
- },
- "boire-un-verre-2": {
-  "key": "boire-un-verre",
-  "title": "Aesthetic clear wine glasses bar",
-  "page": "https://www.rawpixel.com/image/11189226/aesthetic-clear-wine-glasses-bar",
-  "license": "CC0",
-  "artist": ""
- },
- "boire-un-verre-3": {
-  "key": "boire-un-verre",
-  "title": "California beers",
-  "page": "https://www.flickr.com/photos/25092924@N08/8075481168",
-  "license": "CC BY 2.0",
-  "artist": "sashimomura"
- },
- "brunch-2": {
-  "key": "brunch",
-  "title": "Eggs Benedict with Ham Hock and Béarnaise sauce",
-  "page": "https://www.flickr.com/photos/34948727@N00/8076681251",
-  "license": "CC BY 2.0",
-  "artist": "ultrakml"
- },
- "brunch-3": {
-  "key": "brunch",
-  "title": "Soft Shell Crab Eggs Benedict at Mills Cafe",
-  "page": "https://www.flickr.com/photos/193353181@N06/52440460777",
-  "license": "CC BY 2.0",
-  "artist": "midnightbreakfastcafe"
- },
- "brunch-4": {
-  "key": "brunch",
-  "title": "Pancakes Breakfast",
-  "page": "https://stocksnap.io/photo/pancakes-breakfast-GL0X7W9QLC",
-  "license": "CC0",
-  "artist": "Skitter Photo"
- },
- "burger-2": {
-  "key": "burger",
-  "title": "Dining Out - Atlantic Food & Spirits Restaurant In Catonsville, Maryland - Cheeseburger & Fries",
-  "page": "https://www.flickr.com/photos/51764518@N02/51907836118",
-  "license": "CC BY-SA 2.0",
-  "artist": "France1978"
- },
- "burger-3": {
-  "key": "burger",
-  "title": "Big Daddy Gourmet Burger with chips ...",
-  "page": "https://www.flickr.com/photos/65695019@N07/53711371764",
-  "license": "CC BY-SA 2.0",
-  "artist": "Bernard DUPONT"
- },
- "burger-4": {
-  "key": "burger",
-  "title": "Buttermilk Chicken Gourmet Burger with chips ...",
-  "page": "https://www.flickr.com/photos/65695019@N07/53625916072",
-  "license": "CC BY-SA 2.0",
-  "artist": "Bernard DUPONT"
- },
- "cafe-2": {
-  "key": "cafe",
-  "title": "Free latte art cup wooden",
-  "page": "https://www.rawpixel.com/image/5916100/image-public-domain-art-wooden",
-  "license": "CC0",
-  "artist": ""
- },
- "cafe-3": {
-  "key": "cafe",
-  "title": "Coffee Latte",
-  "page": "https://stocksnap.io/photo/coffee-latte-WDJES619M1",
-  "license": "CC0",
-  "artist": "David Bares"
- },
- "cafe-4": {
-  "key": "cafe",
-  "title": "Croissant Coffee",
-  "page": "https://stocksnap.io/photo/croissant-coffee-QJJJN8RWGX",
-  "license": "CC0",
-  "artist": "PICSELI"
- },
- "chinois-2": {
-  "key": "chinois",
-  "title": "Dim Sum Brunch",
-  "page": "https://www.flickr.com/photos/34128007@N04/51533854115",
-  "license": "CC BY 2.0",
-  "artist": "Thank You (23 Millions+) views"
- },
- "chinois-3": {
-  "key": "chinois",
-  "title": "DFC_0137: a close up of a plate of food with chopsticks",
-  "page": "https://www.flickr.com/photos/194424926@N05/54562243048",
-  "license": "CC BY-SA 2.0",
-  "artist": "PattayaPatrol"
- },
- "chinois-4": {
-  "key": "chinois",
-  "title": "DFC_0113: a bowl filled with meat and vegetables next to rice",
-  "page": "https://www.flickr.com/photos/194424926@N05/54546185825",
-  "license": "CC BY-SA 2.0",
-  "artist": "PattayaPatrol"
- },
- "coreen-2": {
-  "key": "coreen",
-  "title": "Paus i julmaten, hemgjord bibimbap. Den där chilimajon som Kalle gör borde ramas in, så god är den.",
-  "page": "https://www.flickr.com/photos/56781442@N00/51774296162",
-  "license": "CC BY 2.0",
-  "artist": "windyjonas"
- },
- "coreen-3": {
-  "key": "coreen",
-  "title": "“Life, although it may only be an accumulation of anguish, is dear to me, and I will defend it.” ―Mary Wollstonecraft Shelley 🐖",
-  "page": "https://www.flickr.com/photos/30760976@N04/25933126531",
-  "license": "CC BY-SA 2.0",
-  "artist": "anokarina"
- },
- "coreen-4": {
-  "key": "coreen",
-  "title": "“The cost of a thing is the amount of what I will call life which is required to be exchanged for it, immediately or in the long run.” ―Henry David Thoreau 🐖",
-  "page": "https://www.flickr.com/photos/30760976@N04/25727148070",
-  "license": "CC BY-SA 2.0",
-  "artist": "anokarina"
- },
- "coreen-5": {
-  "key": "coreen",
-  "title": "Bao Buns with Spicy Korean Fried Chicken - Light Years Restaurant - Newcastle, New South Wales",
-  "page": "https://www.flickr.com/photos/54549113@N00/54000243443",
-  "license": "CC BY-SA 2.0",
-  "artist": "Haydn Blackey"
- },
- "coreen-6": {
-  "key": "coreen",
-  "title": "Korean Fried Chicken at Kimchee",
-  "page": "https://www.flickr.com/photos/48524258@N00/53992344125",
-  "license": "CC BY-SA 2.0",
-  "artist": "rjw1"
- },
- "francais-2": {
-  "key": "francais",
-  "title": "Steak frites",
-  "page": "https://www.flickr.com/photos/7633518@N08/51528473230",
-  "license": "CC BY 2.0",
-  "artist": "sarahstierch"
- },
- "francais-3": {
-  "key": "francais",
-  "title": "Steak frites",
-  "page": "https://www.flickr.com/photos/7633518@N08/52004510459",
-  "license": "CC BY 2.0",
-  "artist": "sarahstierch"
- },
- "francais-4": {
-  "key": "francais",
-  "title": "Boeuf Bourguignon",
-  "page": "https://www.flickr.com/photos/26148267@N07/51581921926",
-  "license": "CC BY 2.0",
-  "artist": "Jimmy Benson"
- },
- "francais-5": {
-  "key": "francais",
-  "title": "macht #frenchfood : Boeuf Bourguignon mit #Kartoffelstampf #Mahlzeit ! :) ---- #boeufbourguignon",
-  "page": "https://www.flickr.com/photos/65506604@N00/52712670718",
-  "license": "CC BY-SA 2.0",
-  "artist": "der sich den wolf tanzt"
- },
- "francais-6": {
-  "key": "francais",
-  "title": "Escargot plate",
-  "page": "https://www.flickr.com/photos/93839835@N04/51787419087",
-  "license": "CC BY 2.0",
-  "artist": "eamathe"
- },
- "francais-7": {
-  "key": "francais",
-  "title": "[food] [meat] Markdown Lunch Original",
-  "page": "https://www.flickr.com/photos/58301516@N00/52606048529",
-  "license": "CC BY 2.0",
-  "artist": "David Jackmanson"
- },
- "indien-2": {
-  "key": "indien",
-  "title": "Chicken Curry, Rice, and Naan",
-  "page": "https://www.flickr.com/photos/123529748@N03/19034391230",
-  "license": "Domaine public",
-  "artist": "Cole Kennedy"
- },
- "indien-3": {
-  "key": "indien",
-  "title": "Indian feast",
-  "page": "https://www.flickr.com/photos/81269484@N00/54106222045",
-  "license": "CC BY 2.0",
-  "artist": "JuliaC2006"
- },
- "italien-2": {
-  "key": "italien",
-  "title": "Jars Tourron pasta plate, Chilewich table mat, Sabre Aquarelle flatware",
-  "page": "https://www.flickr.com/photos/49889671@N03/15389945406",
-  "license": "CC BY 2.0",
-  "artist": "Didriks"
- },
- "italien-3": {
-  "key": "italien",
-  "title": "Jars Tourron pasta plate, Chilewich table mat",
-  "page": "https://www.flickr.com/photos/49889671@N03/15226269550",
-  "license": "CC BY 2.0",
-  "artist": "Didriks"
- },
- "italien-4": {
-  "key": "italien",
-  "title": "Chicken risotto at Mittz Kitchen",
-  "page": "https://www.flickr.com/photos/95142644@N00/51691324981",
-  "license": "CC BY 2.0",
-  "artist": "Ruth and Dave"
- },
- "italien-5": {
-  "key": "italien",
-  "title": "Free Italian anti pasti image",
-  "page": "https://www.rawpixel.com/image/5924771/photo-image-public-domain-fruit-summer",
-  "license": "CC0",
-  "artist": ""
- },
- "italien-6": {
-  "key": "italien",
-  "title": "Mango Tiramisu 5",
-  "page": "https://www.flickr.com/photos/58003213@N00/52154674165",
-  "license": "CC BY 2.0",
-  "artist": "Key West Wedding Photography"
- },
- "italien-7": {
-  "key": "italien",
-  "title": "Tiramisu",
-  "page": "https://www.flickr.com/photos/7633518@N08/52137045340",
-  "license": "CC BY 2.0",
-  "artist": "sarahstierch"
- },
- "japonais-2": {
-  "key": "japonais",
-  "title": "MUSUBI KILN",
-  "page": "https://www.flickr.com/photos/193997767@N02/51502693165",
-  "license": "CC BY-SA 2.0",
-  "artist": "MUSUBI KILN"
- },
- "japonais-3": {
-  "key": "japonais",
-  "title": "Japanese ramen bowl fresh raw",
-  "page": "https://www.rawpixel.com/image/3304018/free-photo-image-bowl-cc0-creative-commons",
-  "license": "CC0",
-  "artist": ""
- },
- "japonais-4": {
-  "key": "japonais",
-  "title": "Spicy Beef Ramen",
-  "page": "https://www.flickr.com/photos/34128007@N04/52059627887",
-  "license": "CC BY 2.0",
-  "artist": "Thank You (23 Millions+) views"
- },
- "japonais-5": {
-  "key": "japonais",
-  "title": "Tempura green beans",
-  "page": "https://www.flickr.com/photos/7633518@N08/51732631833",
-  "license": "CC BY 2.0",
-  "artist": "sarahstierch"
- },
- "japonais-6": {
-  "key": "japonais",
-  "title": "Teriyaki Chicken Bento Box",
-  "page": "https://www.flickr.com/photos/34128007@N04/52009317586",
-  "license": "CC BY 2.0",
-  "artist": "Thank You (23 Millions+) views"
- },
- "mexicain-2": {
-  "key": "mexicain",
-  "title": "Tacos Plate",
-  "page": "https://stocksnap.io/photo/tacos-plate-MPCLZSMZJB",
-  "license": "CC0",
-  "artist": "Dan Gold"
- },
- "mexicain-3": {
-  "key": "mexicain",
-  "title": "Carnitas taco plate",
-  "page": "https://www.flickr.com/photos/7633518@N08/54249254703",
-  "license": "CC0",
-  "artist": "sarahstierch"
- },
- "mexicain-4": {
-  "key": "mexicain",
-  "title": "Steak nachos",
-  "page": "https://www.flickr.com/photos/7633518@N08/51632248617",
-  "license": "CC BY 2.0",
-  "artist": "sarahstierch"
- },
- "mexicain-5": {
-  "key": "mexicain",
-  "title": "Queso Dip Al Improvised!",
-  "page": "https://www.flickr.com/photos/37996646802@N01/51822257237",
-  "license": "CC0",
-  "artist": "cogdogblog"
- },
- "oriental-2": {
-  "key": "oriental",
-  "title": "[food] [meat] Grazing Dinner",
-  "page": "https://www.flickr.com/photos/58301516@N00/52356977053",
-  "license": "CC BY 2.0",
-  "artist": "David Jackmanson"
- },
- "oriental-3": {
-  "key": "oriental",
-  "title": "Healthy dinner",
-  "page": "https://www.flickr.com/photos/56041749@N02/13627457793",
-  "license": "CC BY 2.0",
-  "artist": "mrsdkrebs"
- },
- "resto-2": {
-  "key": "resto",
-  "title": "Mmm... breaded meatballs and penne",
-  "page": "https://www.flickr.com/photos/7927684@N03/16947295386",
-  "license": "CC BY 2.0",
-  "artist": "jeffreyw"
- },
- "resto-3": {
-  "key": "resto",
-  "title": "Caesar Salad on a white wooden table in the beach cafe, Bali island.",
-  "page": "https://www.flickr.com/photos/157635012@N07/31299830267",
-  "license": "CC0",
-  "artist": "Artem Beliaikin"
- },
- "resto-4": {
-  "key": "resto",
-  "title": "Appetizer : Beef Carpaccio",
-  "page": "https://www.flickr.com/photos/34128007@N04/52485583693",
-  "license": "CC BY 2.0",
-  "artist": "Thank You (23 Millions+) views"
- },
- "resto-5": {
-  "key": "resto",
-  "title": "Tender Fish Fillet with Rice",
-  "page": "https://www.flickr.com/photos/34128007@N04/52618539280",
-  "license": "CC BY 2.0",
-  "artist": "Thank You (23 Millions+) views"
- },
- "soiree-2": {
-  "key": "soiree",
-  "title": "DSCF0502: a close up of a drink on a table",
-  "page": "https://www.flickr.com/photos/194424926@N05/54549508325",
-  "license": "CC BY-SA 2.0",
-  "artist": "PattayaPatrol"
- },
- "soiree-3": {
-  "key": "soiree",
-  "title": "221002183825",
-  "page": "https://www.flickr.com/photos/37779177@N03/52433524511",
-  "license": "CC BY 2.0",
-  "artist": "jjes84"
- },
- "steakhouse-2": {
-  "key": "steakhouse",
-  "title": "Steak & Fries and Cilantro Rice",
-  "page": "https://www.flickr.com/photos/34128007@N04/51735526161",
-  "license": "CC BY 2.0",
-  "artist": "Thank You (23 Millions+) views"
- },
- "steakhouse-3": {
-  "key": "steakhouse",
-  "title": "Steak Asparagus",
-  "page": "https://stocksnap.io/photo/steak-asparagus-JMJZKYXUWD",
-  "license": "CC0",
-  "artist": "Snapwire"
- },
- "steakhouse-4": {
-  "key": "steakhouse",
-  "title": "Grilled ribeye steak and okra with roasted Peruvian potatoes",
-  "page": "https://www.flickr.com/photos/43341152@N00/52076245113",
-  "license": "CC BY-SA 2.0",
-  "artist": "slopjop"
- },
- "steakhouse-5": {
-  "key": "steakhouse",
-  "title": "Danish matured ribeye Steak with pommes frites and salad - Nimb Brasserie - Copenhagen",
-  "page": "https://www.flickr.com/photos/54549113@N00/52368339849",
-  "license": "CC BY-SA 2.0",
-  "artist": "Haydn Blackey"
- },
- "street-food-2": {
-  "key": "street-food",
-  "title": "Falafel wraps",
-  "page": "https://www.flickr.com/photos/188077531@N05/52245125525",
-  "license": "CC BY 2.0",
-  "artist": "Cardinator25"
- },
- "street-food-3": {
-  "key": "street-food",
-  "title": "Falafel wrap at Hunter Gather",
-  "page": "https://www.flickr.com/photos/95142644@N00/51876608445",
-  "license": "CC BY 2.0",
-  "artist": "Ruth and Dave"
- },
- "thailandais-2": {
-  "key": "thailandais",
-  "title": "Pad thai",
-  "page": "https://www.flickr.com/photos/36749444@N06/52225792749",
-  "license": "CC BY 2.0",
-  "artist": "Kanesue"
- },
- "thailandais-3": {
-  "key": "thailandais",
-  "title": "Thai Green Curry Rice with Runny Egg",
-  "page": "https://www.flickr.com/photos/193353181@N06/51865040188",
-  "license": "CC BY 2.0",
-  "artist": "midnightbreakfastcafe"
- },
- "thailandais-4": {
-  "key": "thailandais",
-  "title": "Thai Green Curry from 泰獅 泰式料理 in Taipei",
-  "page": "https://www.flickr.com/photos/193353181@N06/51956215924",
-  "license": "CC BY 2.0",
-  "artist": "midnightbreakfastcafe"
  }
 }

@@ -10,6 +10,10 @@
   gmp-place-details { display: block; width: 100%; color-scheme: light; border: 0; border-radius: 0;
     --gmp-mat-color-surface: #fffdf8; --gmp-mat-color-on-surface: #1c1b19; --gmp-mat-font-family: inherit; }
   body.dark gmp-place-details { color-scheme: dark; --gmp-mat-color-surface: #1b1830; --gmp-mat-color-on-surface: #f3f0ff; }
+  /* compact=1 : une seule grande photo (diapo de la galerie de la fiche), mention Google Maps en bas. */
+  html.compact, html.compact body { height: 100%; background: #15171c; overflow: hidden; }
+  gmp-place-details-compact { display: block; position: absolute; left: 0; right: 0; bottom: 0; width: 100%; color-scheme: dark; border: 0; border-radius: 0;
+    padding: 0; margin: 0; background: transparent; --gmp-mat-color-surface: transparent; --gmp-mat-color-on-surface: #fff; --gmp-mat-font-family: inherit; }
 </style></head>
 <body>
 <script>
@@ -17,6 +21,8 @@
   const q = new URLSearchParams(location.search);
   const gid = q.get("place") || "";
   if (q.get("theme") === "dark") document.body.classList.add("dark");
+  const compact = q.get("compact") === "1";
+  if (compact) document.documentElement.classList.add("compact");
   const say = (m) => { try { parent.postMessage(Object.assign({ gphoto: 1 }, m), "*"); } catch (e) {} };
   if (!/^[A-Za-z0-9_-]{10,}$/.test(gid)) return say({ err: 1 });
   const KEY = "AIzaSyAHq_vSrcJmWRAdNZ6PB-Q4PfKq4RPK_Qo";
@@ -31,9 +37,11 @@
       document.head.appendChild(s);
     }).catch(() => say({ err: 1 }));
   function show() {
-    const el = document.createElement("gmp-place-details");
-    el.innerHTML = '<gmp-place-details-place-request place="' + gid + '"></gmp-place-details-place-request>' +
-      '<gmp-place-media lightbox-preferred></gmp-place-media><gmp-place-attribution light-scheme-color="black" dark-scheme-color="white"></gmp-place-attribution>';
+    const el = document.createElement(compact ? "gmp-place-details-compact" : "gmp-place-details");
+    if (compact) el.setAttribute("orientation", "vertical");
+    el.innerHTML = '<gmp-place-details-place-request place="' + gid + '"></gmp-place-details-place-request>' + (compact
+      ? '<gmp-place-content-config><gmp-place-media lightbox-preferred></gmp-place-media><gmp-place-attribution light-scheme-color="white" dark-scheme-color="white"></gmp-place-attribution></gmp-place-content-config>'
+      : '<gmp-place-media lightbox-preferred></gmp-place-media><gmp-place-attribution light-scheme-color="black" dark-scheme-color="white"></gmp-place-attribution>');
     el.addEventListener("gmp-error", () => say({ err: 1 }));
     el.addEventListener("gmp-load", () => say({ ok: 1, h: document.body.scrollHeight }));
     document.body.appendChild(el);

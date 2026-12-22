@@ -189,6 +189,13 @@ function rebuild() {
     const g = p.address && S.geo[p.address];
     if (!p.lat && g) { p.lat = g[0]; p.lng = g[1]; }
   }
+  // Photos d'illustration : dans chaque arrondissement (ou ville) et chaque type, les lieux sans photo prennent chacun
+  // une photo différente de la série de leur type (voir stockOf).
+  const seen = new Map();
+  for (const p of [...S.places].sort((a, b) => String(a.id).localeCompare(String(b.id)))) {
+    const g = `${p.list}|${p.arr || p.city || ""}|${p.cat || ""}`;
+    p._stk = seen.get(g) || 0; seen.set(g, p._stk + 1);
+  }
   if (window.Social) { window.Social.decorate(S.places); window.Social.publish(); }
 }
 
@@ -259,23 +266,37 @@ const STOCK_FAM = {
   "salon-de-the": ["salon-de-the", "patisserie", "cafe"],
   fusion: ["fusion", "indonesien", "philippin"],
 };
-// Photos supplémentaires par type (images/stock/<type>-2.jpg, -3.jpg…), trouvées via Openverse le 22/12/2026.
-const STOCK_MORE = { activite: 3, "boire-un-verre": 2, brunch: 3, burger: 3, cafe: 3, chinois: 3, coreen: 5, francais: 6, indien: 2, italien: 6, japonais: 5, mexicain: 4, oriental: 2, resto: 4, soiree: 2, steakhouse: 4, "street-food": 2, thailandais: 3 };
-const withMore = (keys) => keys.flatMap((k) => [k, ...Array.from({ length: STOCK_MORE[k] || 0 }, (_, i) => `${k}-${i + 2}`)]);
 const hashOf = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-function stockOf(p) {
+// Types qui ont leur propre série de photos (images/stock/<type>.jpg, <type>-2.jpg…, nombre dans STOCK_N) : chaque
+// lieu d'un même arrondissement et d'un même type prend une photo différente de la série. Les autres types puisent
+// dans leur famille (STOCK_FAM). n = rang de la photo voulue pour ce lieu (0 = sa vignette, 1 = la suivante…).
+const STOCK_N = {"activite":4,"boire-un-verre":3,"brunch":11,"burger":4,"cafe":10,"chinois":14,"coreen":16,"francais":18,"indien":3,"italien":18,"japonais":15,"mexicain":5,"oriental":3,"resto":5,"soiree":3,"steakhouse":5,"street-food":3,"thailandais":4};
+const series = (k) => Array.from({ length: STOCK_N[k] || 1 }, (_, i) => `${k}${i ? `-${i + 1}` : ""}`);
+function stockList(p) {
   const slug = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const ok = typeof GF_STOCK !== "undefined" ? GF_STOCK : null;
   const has = (k) => !ok || ok.has(k);
   let k = slug(p.cat);
   if (!ok || !ok.has(k)) k = { fr: "francais", it: "italien", jp: "japonais", asia: "fusion", burger: "burger", orient: "oriental", cafe: "cafe", bar: "bar", fun: "activite" }[catKey(p.cat)] || "resto";
-  const fam = withMore((STOCK_FAM[k] || [k]).filter(has));
-  return `images/stock/${fam[hashOf(p.id) % fam.length] || k}.jpg`;
+  const own = (STOCK_N[k] || 1) >= 6; // série assez longue : seulement ses photos ; sinon toute la famille
+  const L = own ? series(k) : (STOCK_FAM[k] || [k]).filter(has).flatMap(series);
+  return L.length ? L : [k];
+}
+function stockOf(p, n = 0) {
+  const L = stockList(p);
+  return `images/stock/${L[((p._stk ?? hashOf(p.id)) + n) % L.length]}.jpg`;
+}
+// Photos d'illustration pour compléter la galerie d'un lieu jusqu'à `min` photos (toutes différentes).
+function stockFill(p, have, min = 2) {
+  const out = [], tot = stockList(p).length;
+  for (let n = 0; out.length + have < min && n < tot; n++) out.push(stockOf(p, n));
+  return out;
 }
 function thumbHtml(p, cls = "rthumb") {
   const ini = esc(p.name.replace(/^(le|la|les|l'|the)\s*/i, "").charAt(0).toUpperCase());
-  const src = p.photo || stockOf(p);
-  return `<span class="${cls}" style="--hc:${catVar(p.cat)}"><span>${ini}</span><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span>`;
+  // Photo du lieu qui ne s'affiche plus : la photo d'illustration prend sa place (jamais une simple lettre).
+  const src = p.photo || stockOf(p), fb = p.photo ? stockOf(p) : "";
+  return `<span class="${cls}" style="--hc:${catVar(p.cat)}"><span>${ini}</span><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" ${fb ? `data-fb="${esc(fb)}" ` : ""}onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=''}else this.remove()"></span>`;
 }
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.4 0 5.6 3.3 4.5 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg>';
 function rowHtml(p, meta) {
@@ -595,55 +616,51 @@ function gphotoOk() {
   return fetch(GPHOTO_RPC, { method: "POST", headers: { apikey: GPHOTO_KEY, "Content-Type": "application/json" }, body: "{}" })
     .then((r) => (r.ok ? r.json() : false)).then((v) => v === true).catch(() => false);
 }
-// En-tête de la fiche avec la photo Google du lieu. Si Google ne répond pas, l'en-tête coloré revient.
-function googleHero(p, plaque) {
-  const mono = `<span class="mono" aria-hidden="true">${esc(p.name.replace(/^(le|la|les|l'|the)\s*/i, "").charAt(0).toUpperCase())}</span>`;
-  return `<div class="hero ghero" style="--hc:${catVar(p.cat)}" data-gid="${esc(GID[p.id])}">${mono}${plaque}</div>`;
-}
+// Photo Google du lieu : une diapo de la galerie (kit officiel de Google : sa photo, ouvrable en grand où l'on fait
+// défiler les autres, avec son auteur et la mention Google Maps). Si Google ne répond pas, la diapo s'efface.
 function mountGoogleHero(root) {
-  const hero = root.querySelector(".hero.ghero[data-gid]");
-  if (!hero) return;
-  const gid = hero.dataset.gid;
-  if (document.documentElement.classList.contains("native-ios")) return mountGoogleFrame(hero, gid);
+  const slide = root.querySelector(".gal-slide.gslide[data-gid]:not(.on)");
+  if (!slide) return;
+  const gid = slide.dataset.gid;
+  const drop = () => { const t = slide.closest(".gal-track"), h = t && t.closest(".hero"); slide.remove(); if (h) { h.classList.remove("gh"); galFix(h); } };
+  if (document.documentElement.classList.contains("native-ios")) return mountGoogleFrame(slide, gid, drop);
   // Plafond : un compteur mensuel côté serveur (base Good Food) coupe les photos Google avant la limite gratuite
   // (9 000 affichages par mois, Google en offre 10 000). Si le compteur ne répond pas, pas de photo Google.
   gphotoOk().then((ok) => (ok ? loadGoogleKit() : Promise.reject())).then(() => {
-    if (!hero.isConnected) return;
-    // Fiche complète : Google montre d'un coup plusieurs photos du lieu (en mosaïque), toutes ouvrables en grand.
-    // Même prix que la version simple : Google compte un affichage par lieu, pas par photo.
-    const el = document.createElement("gmp-place-details");
+    if (!slide.isConnected) return;
+    // Version simple : une seule grande photo (pas de mosaïque) ; Google compte un affichage par lieu.
+    const el = document.createElement("gmp-place-details-compact");
+    el.setAttribute("orientation", "vertical");
     el.innerHTML = `<gmp-place-details-place-request place="${esc(gid)}"></gmp-place-details-place-request>
-      <gmp-place-media lightbox-preferred></gmp-place-media><gmp-place-attribution light-scheme-color="black" dark-scheme-color="white"></gmp-place-attribution>`;
-    el.addEventListener("gmp-error", () => { el.remove(); hero.classList.remove("on"); });
-    el.addEventListener("gmp-load", () => hero.classList.add("on"));
-    hero.appendChild(el);
-    hero.classList.add("on");
-  }).catch(() => {});
+      <gmp-place-content-config><gmp-place-media lightbox-preferred></gmp-place-media><gmp-place-attribution light-scheme-color="white" dark-scheme-color="white"></gmp-place-attribution></gmp-place-content-config>`;
+    el.addEventListener("gmp-error", drop);
+    slide.appendChild(el);
+    slide.classList.add("on");
+  }).catch(drop);
 }
 
 // Appli iPhone : la WebView n'envoie pas l'adresse du site à Google, qui refuse la clé. La carte Google est donc
 // affichée dans un cadre qui charge gphoto.html depuis le site (même compteur, même crédit, rien n'est copié).
 // Un toucher sur les photos met le cadre en plein écran pour les voir en grand ; « Fermer » le remet en place.
 const GPHOTO_SITE = "https://tulliodisegni-art.github.io";
-function mountGoogleFrame(hero, gid) {
+function mountGoogleFrame(slide, gid, drop) {
   const dark = document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
   const f = document.createElement("iframe");
   f.className = "gframe"; f.title = "Photos du lieu (Google Maps)";
-  f.src = `${GPHOTO_SITE}/The-good-food-list/gphoto.html?place=${encodeURIComponent(gid)}${dark ? "&theme=dark" : ""}`;
+  f.src = `${GPHOTO_SITE}/The-good-food-list/gphoto.html?place=${encodeURIComponent(gid)}&compact=1${dark ? "&theme=dark" : ""}`;
   const close = document.createElement("button");
   close.className = "gframe-close"; close.type = "button"; close.textContent = "Fermer";
-  close.addEventListener("click", (e) => { e.stopPropagation(); hero.classList.remove("gfull"); });
+  close.addEventListener("click", (e) => { e.stopPropagation(); slide.classList.remove("gfull"); });
   const onMsg = (e) => {
     if (e.origin !== GPHOTO_SITE || e.source !== f.contentWindow || !e.data || !e.data.gphoto) return;
-    if (!hero.isConnected) return window.removeEventListener("message", onMsg);
+    if (!slide.isConnected) return window.removeEventListener("message", onMsg);
     const d = e.data;
-    if (d.err) { f.remove(); close.remove(); hero.classList.remove("on", "gfull"); return window.removeEventListener("message", onMsg); }
-    if (d.ok) hero.classList.add("on");
-    if (d.h) f.style.height = Math.min(Math.max(d.h, 120), 900) + "px";
-    if (d.full) hero.classList.add("gfull");
+    if (d.err) { window.removeEventListener("message", onMsg); return drop(); }
+    if (d.full) slide.classList.add("gfull");
   };
   window.addEventListener("message", onMsg);
-  hero.append(f, close);
+  slide.append(f, close);
+  slide.classList.add("on");
 }
 
 function loadGallery() {
@@ -659,8 +676,10 @@ function photosOf(p) {
 }
 function heroHtml(p, plaque) {
   const ph = photosOf(p);
-  const mono = `<span class="mono" aria-hidden="true">${esc(p.name.replace(/^(le|la|les|l'|the)\s*/i, "").charAt(0).toUpperCase())}</span>`;
-  if (!ph.length) return GID[p.id] ? googleHero(p, plaque) : `<div class="hero photo" style="--hc:${catVar(p.cat)}"><img src="${esc(stockOf(p))}" alt="" onerror="this.remove()">${plaque}</div>`;
+  // Au moins 2 photos par fiche, qu'on fait défiler : celles du lieu, sinon sa photo Google, complétées par des photos
+  // d'illustration de son type (jamais deux fois la même).
+  const gid = ph.length < 2 && GID[p.id];
+  const fill = stockFill(p, ph.length);
   // Crédit de chaque photo : un membre, Wikimedia Commons (lien vers l'auteur et la licence), ou le site du lieu
   // quand le resto a donné son accord.
   const credit = (u) => {
@@ -673,9 +692,14 @@ function heroHtml(p, plaque) {
     try { if (!host) host = new URL(u).hostname.replace(/^www\./, ""); } catch (e) {}
     return host ? `<a class="gal-credit" href="${esc(src)}" target="_blank" rel="noopener">Photo : ${esc(host)}</a>` : "";
   };
-  return `<div class="hero photo gal" style="--hc:${catVar(p.cat)}">
-      <div class="gal-track" data-gal>${ph.map((u, i) => `<div class="gal-slide"><img src="${esc(u)}" alt="Photo de ${esc(p.name)}" ${i ? 'loading="lazy"' : ""} referrerpolicy="no-referrer" decoding="async" onerror="galDrop(this)">${credit(u)}</div>`).join("")}</div>
-      ${ph.length > 1 ? `<div class="gal-dots" aria-hidden="true">${ph.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div><span class="gal-count"><b>1</b>/${ph.length}</span>` : ""}
+  const slide = (u, i, cr) => `<div class="gal-slide"><img src="${esc(u)}" alt="Photo de ${esc(p.name)}" ${i ? 'loading="lazy"' : ""} referrerpolicy="no-referrer" decoding="async" onerror="galDrop(this)">${cr}</div>`;
+  const slides = [...ph.map((u, i) => slide(u, i, credit(u))),
+    ...(gid ? [`<div class="gal-slide gslide" data-gid="${esc(gid)}"></div>`] : []),
+    ...fill.map((u, i) => slide(u, ph.length + i + 1, `<span class="gal-credit">Photo d'illustration</span>`))];
+  const n = slides.length;
+  return `<div class="hero photo gal${gid ? " gh" : ""}" style="--hc:${catVar(p.cat)}">
+      <div class="gal-track" data-gal>${slides.join("")}</div>
+      ${n > 1 ? `<div class="gal-dots" aria-hidden="true">${slides.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div><span class="gal-count"><b>1</b>/${n}</span>` : ""}
       ${plaque}
     </div>`;
 }
@@ -684,11 +708,16 @@ window.galDrop = (img) => {
   const hero = img.closest(".hero"), slide = img.closest(".gal-slide");
   if (!hero || !slide) return;
   slide.remove();
+  galFix(hero);
+};
+// Après le retrait d'une diapo : points et compteur remis à jour ; plus aucune photo : l'en-tête coloré revient.
+function galFix(hero) {
+  if (!hero) return;
   const n = hero.querySelectorAll(".gal-slide").length;
   if (!n) { hero.classList.remove("photo", "gal"); hero.querySelector(".gal-track")?.remove(); hero.querySelector(".gal-dots")?.remove(); hero.querySelector(".gal-count")?.remove(); return; }
   const dots = hero.querySelector(".gal-dots");
-  if (dots) { if (n < 2) { dots.remove(); hero.querySelector(".gal-count")?.remove(); } else { dots.lastElementChild?.remove(); galSync(hero.querySelector(".gal-track")); } }
-};
+  if (dots) { if (n < 2) { dots.remove(); hero.querySelector(".gal-count")?.remove(); } else { while (dots.children.length > n) dots.lastElementChild.remove(); galSync(hero.querySelector(".gal-track")); } }
+}
 function galSync(track) {
   const hero = track.closest(".hero"), i = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
   hero.querySelectorAll(".gal-dots i").forEach((d, k) => d.classList.toggle("on", k === i));
@@ -732,8 +761,8 @@ function openSheet(id, keepScroll) {
     : `<span class="plaque"><span class="p-kick">${p.list === "precieuses" ? "Précieuses" : p.list === "sorties" ? "Sortie" : esc(p.city || "Ville")}</span><span class="p-num" style="font-size:17px">${esc(p.cat || "")}</span></span>`;
   const r = p.rating || 0;
   // La photo Google déjà affichée est gardée quand la fiche se redessine (chaque affichage neuf compte chez Google).
-  const oldHero = sheet.querySelector(".hero.ghero.on"), oldG = oldHero && oldHero.querySelector("gmp-place-details");
-  const oldGid = oldHero && oldHero.dataset.gid;
+  const oldSlide = sheet.querySelector(".gslide.on"), oldG = oldSlide && oldSlide.querySelector("gmp-place-details-compact");
+  const oldGid = oldSlide && oldSlide.dataset.gid;
   sheet.innerHTML = `
     <div class="sheet-top"><span class="grab"></span>
       <button class="top-btn share-btn" data-share aria-label="Partager">${icon("share")}</button>
@@ -862,8 +891,8 @@ function openSheet(id, keepScroll) {
       </div></details>
     </div>`;
   openFolds.forEach((f) => { const d = sheet.querySelector(`details[data-fold="${f}"]`); if (d) d.open = true; });
-  const newHero = sheet.querySelector(".hero.ghero");
-  if (newHero && oldG && oldGid === newHero.dataset.gid) { newHero.appendChild(oldG); newHero.classList.add("on"); }
+  const newSlide = sheet.querySelector(".gslide[data-gid]");
+  if (newSlide && oldG && oldGid === newSlide.dataset.gid) { newSlide.appendChild(oldG); newSlide.classList.add("on"); }
   else mountGoogleHero(sheet);
   sheet.hidden = false; $("#backdrop").hidden = false;
   sheet.scrollTop = keepScroll ? prevScroll : 0;

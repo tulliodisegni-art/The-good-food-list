@@ -1,0 +1,26 @@
+name: Vérifier les photos (branche)
+on:
+  push:
+    paths: [".github/verif-photos.txt"]
+  workflow_dispatch:
+    inputs:
+      ids: { description: "Fiches à ouvrir (ids séparés par des virgules)", required: false, default: "" }
+permissions:
+  contents: write
+jobs:
+  verif:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p /tmp/pw && cd /tmp/pw && npm init -y > /dev/null && npm install playwright@latest > /dev/null && npx playwright install --with-deps webkit > /dev/null
+      - run: NODE_PATH=/tmp/pw/node_modules node scripts/verif_photos.cjs
+        env: { IDS: "${{ inputs.ids }}" }
+        continue-on-error: true
+      - name: Garder les captures
+        if: always()
+        run: |
+          cd verif
+          git init -q -b verif-photos && git add . 
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Captures photos"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" verif-photos

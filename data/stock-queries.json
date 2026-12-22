@@ -7,323 +7,670 @@
  ],
  "Français": [
   "Boeuf bourguignon",
-  "French bistro dish steak frites",
-  "Coq au vin"
+  "Coq au vin",
+  "Steak frites",
+  "Blanquette de veau",
+  "Escargots de Bourgogne",
+  "Confit de canard",
+  "Soupe à l'oignon gratinée",
+  "Ratatouille dish",
+  "Sole meunière",
+  "Crème brûlée",
+  "Magret de canard",
+  "Croque monsieur",
+  "Quiche lorraine",
+  "Gratin dauphinois",
+  "French bistro dish steak frites"
  ],
  "Italien": [
   "Pizza margherita",
   "Spaghetti carbonara",
+  "Lasagne",
+  "Risotto",
+  "Burrata",
+  "Tiramisu",
+  "Ravioli",
+  "Gnocchi",
+  "Penne arrabbiata",
+  "Osso buco",
+  "Spaghetti alle vongole",
+  "Vitello tonnato",
+  "Focaccia",
+  "Cacio e pepe",
+  "Pizza napoletana oven",
   "Pasta dish italian"
  ],
  "Japonais": [
   "Sushi platter",
   "Sushi nigiri",
-  "Ramen bowl"
+  "Ramen bowl",
+  "Tonkotsu ramen",
+  "Sashimi",
+  "Tempura",
+  "Udon noodles",
+  "Gyoza",
+  "Maki rolls",
+  "Donburi",
+  "Yakitori",
+  "Okonomiyaki",
+  "Chirashi",
+  "Tonkatsu"
  ],
  "Chinois": [
   "Chinese dumplings",
   "Xiaolongbao",
-  "Dim sum"
+  "Dim sum",
+  "Peking duck",
+  "Kung pao chicken",
+  "Mapo tofu",
+  "Chow mein",
+  "Biangbiang noodles",
+  "Char siu",
+  "Hot pot Sichuan",
+  "Wonton soup",
+  "Fried rice chinese"
  ],
  "Coréen": [
+  "Bibimbap",
+  "Korean barbecue samgyeopsal",
+  "Korean fried chicken",
+  "Tteokbokki",
+  "Kimchi jjigae",
+  "Bulgogi",
+  "Japchae",
+  "Kimbap",
+  "Banchan",
   "Korean barbecue grill samgyeopsal",
-  "Bibimbap bowl",
-  "Korean fried chicken"
+  "Bibimbap bowl"
  ],
  "Indonésien": [
   "Nasi goreng",
-  "Indonesian food rendang"
+  "Indonesian food rendang",
+  "Satay skewers",
+  "Gado-gado",
+  "Mie goreng",
+  "Nasi campur"
  ],
  "Brunch": [
+  "Eggs Benedict",
+  "Pancakes brunch",
+  "Avocado toast",
+  "Shakshuka",
+  "French toast",
+  "Brunch table",
+  "Granola bowl",
+  "Waffles",
   "Eggs Benedict brunch",
   "Brunch plate pancakes"
  ],
  "Café": [
   "Cappuccino latte art",
-  "Coffee cup cafe"
+  "Coffee cup cafe",
+  "Espresso cup",
+  "Flat white coffee",
+  "Cafe terrace Paris",
+  "Coffee shop counter",
+  "Croissant and coffee",
+  "Iced coffee",
+  "Pour over coffee"
  ],
  "Bar à cocktails": [
+  "Cocktail glass",
+  "Cocktails on bar",
+  "Bartender",
+  "Negroni",
+  "Old fashioned cocktail",
   "Cocktail glass bar",
   "Cocktails on bar counter"
  ],
  "Bar": [
   "Cocktail glass bar",
-  "Bar counter bottles"
+  "Bar counter bottles",
+  "Bartender cocktail",
+  "Cocktail bar interior"
  ],
  "Bar à vin": [
   "Glass of red wine",
-  "Wine glasses bar"
+  "Wine glasses bar",
+  "Wine bar",
+  "Wine bottles shelves",
+  "Cheese and wine",
+  "Charcuterie wine"
  ],
  "Bar-resto": [
   "Cocktails on bar counter",
-  "Bar counter bottles"
+  "Bar counter bottles",
+  "Bar restaurant interior",
+  "Pub food",
+  "Beer and burger"
  ],
  "Burger": [
+  "Cheeseburger",
+  "Hamburger and fries",
+  "Double cheeseburger",
+  "Bacon burger",
+  "Smash burger",
+  "Burger restaurant",
+  "Veggie burger",
+  "Chicken burger",
   "Hamburger cheeseburger",
   "Burger and fries"
  ],
  "Américain": [
   "Burger and fries",
+  "Hot dog",
+  "Buffalo wings",
+  "Pancakes with syrup",
+  "Barbecue ribs",
+  "Mac and cheese",
+  "Milkshake diner",
+  "Fried chicken",
   "American diner food"
  ],
  "Thaïlandais": [
   "Pad thai",
-  "Green curry thai"
+  "Green curry thai",
+  "Tom yum",
+  "Som tam",
+  "Massaman curry"
  ],
  "Libanais": [
   "Mezze lebanese",
-  "Hummus plate"
+  "Hummus plate",
+  "Tabbouleh",
+  "Fattoush",
+  "Manakish",
+  "Shish taouk",
+  "Baba ghanoush"
  ],
  "Israélien": [
   "Hummus plate",
-  "Shakshuka"
+  "Shakshuka",
+  "Falafel",
+  "Sabich",
+  "Israeli salad",
+  "Shawarma"
  ],
  "Argentin": [
   "Argentine asado",
-  "Grilled steak"
+  "Grilled steak",
+  "Empanadas",
+  "Chimichurri steak",
+  "Choripan"
  ],
  "Fusion": [
   "Fine dining plate",
+  "Gastronomy plating",
+  "Poke bowl",
+  "Tuna tartare",
+  "Ceviche",
+  "Modern cuisine dish",
   "Gastronomy dish plating"
  ],
  "Corse": [
   "Corsican charcuterie",
-  "Charcuterie board"
+  "Charcuterie board",
+  "Fiadone",
+  "Figatellu",
+  "Corsican cheese"
  ],
  "Vegan": [
   "Buddha bowl",
-  "Vegan salad bowl"
+  "Vegan salad bowl",
+  "Vegan bowl",
+  "Falafel salad",
+  "Vegetable curry",
+  "Quinoa salad"
  ],
  "Oriental": [
-  "Couscous dish",
-  "Tajine"
+  "Couscous",
+  "Tajine",
+  "Pastilla",
+  "Mezze",
+  "Harira soup",
+  "Merguez couscous",
+  "Moroccan tagine chicken lemon",
+  "Kefta",
+  "Couscous dish"
  ],
  "Polonais": [
   "Pierogi",
-  "Polish dumplings"
+  "Polish dumplings",
+  "Bigos",
+  "Zurek soup",
+  "Kielbasa"
  ],
  "Pâtisserie": [
+  "Macarons",
+  "Pastry shop display",
+  "Mille-feuille",
+  "Eclair au chocolat",
+  "Paris-Brest",
+  "Tarte aux fruits",
+  "Croissants bakery",
   "Macarons colorful",
   "French pastry shop display",
   "Mille-feuille pastry"
  ],
  "Tapas": [
   "Tapas",
-  "Spanish tapas"
+  "Spanish tapas",
+  "Patatas bravas",
+  "Jamon iberico",
+  "Gambas al ajillo",
+  "Croquetas",
+  "Pimientos de padron"
  ],
  "Espagnol": [
   "Paella",
-  "Spanish tapas"
+  "Spanish tapas",
+  "Paella valenciana",
+  "Tortilla de patatas",
+  "Gazpacho",
+  "Churros"
  ],
  "Taïwanais": [
   "Beef noodle soup Taiwan",
-  "Bubble tea"
+  "Bubble tea",
+  "Gua bao",
+  "Lu rou fan",
+  "Taiwanese fried chicken",
+  "Scallion pancake"
  ],
  "Indien": [
   "Indian curry thali",
-  "Butter chicken"
+  "Butter chicken",
+  "Biryani",
+  "Naan bread",
+  "Tandoori chicken",
+  "Masala dosa",
+  "Samosa",
+  "Dal"
  ],
  "Grec": [
   "Greek salad",
-  "Souvlaki"
+  "Souvlaki",
+  "Moussaka",
+  "Gyros",
+  "Tzatziki",
+  "Spanakopita",
+  "Grilled octopus"
  ],
  "Tibétain": [
   "Momo dumplings",
-  "Tibetan momo"
+  "Tibetan momo",
+  "Thukpa",
+  "Momo"
  ],
  "Cubain": [
   "Cuban sandwich",
-  "Ropa vieja"
+  "Ropa vieja",
+  "Cuban food",
+  "Mojito",
+  "Tostones"
  ],
  "Vietnamien": [
   "Pho bowl",
-  "Vietnamese pho"
+  "Vietnamese pho",
+  "Banh mi",
+  "Bun bo Hue",
+  "Spring rolls vietnamese",
+  "Bun cha",
+  "Goi cuon"
  ],
  "Colombien": [
   "Bandeja paisa",
-  "Arepas"
+  "Arepas",
+  "Empanadas colombianas",
+  "Ajiaco"
  ],
  "Poisson & fruits de mer": [
   "Seafood platter",
-  "Oysters platter"
+  "Oysters platter",
+  "Grilled fish",
+  "Lobster",
+  "Mussels",
+  "Shrimp plate",
+  "Oysters"
  ],
  "Cambodgien": [
   "Fish amok",
-  "Cambodian food"
+  "Cambodian food",
+  "Lok lak",
+  "Khmer noodle soup"
  ],
  "Africain": [
   "Thieboudienne",
-  "Jollof rice"
+  "Jollof rice",
+  "Mafe",
+  "Yassa chicken",
+  "Injera",
+  "Attieke"
  ],
  "Mexicain": [
   "Tacos al pastor",
+  "Guacamole",
+  "Burrito",
+  "Enchiladas",
+  "Quesadilla",
+  "Nachos",
   "Tacos mexican food"
  ],
  "Latino": [
   "Tacos mexican food",
-  "Ceviche"
+  "Ceviche",
+  "Arepas",
+  "Empanadas",
+  "Churrasco"
  ],
  "Péruvien": [
   "Ceviche",
-  "Lomo saltado"
+  "Lomo saltado",
+  "Ceviche peruano",
+  "Causa limena",
+  "Anticuchos"
  ],
  "Brésilien": [
   "Feijoada",
-  "Brazilian churrasco"
+  "Brazilian churrasco",
+  "Picanha",
+  "Pao de queijo",
+  "Moqueca"
  ],
  "Crêperie": [
   "Crêpe",
-  "Galette bretonne"
+  "Galette bretonne",
+  "Crepe chocolate",
+  "Galette complete",
+  "Crepe suzette",
+  "Crepes"
  ],
  "Philippin": [
   "Adobo filipino",
-  "Filipino food"
+  "Filipino food",
+  "Sinigang",
+  "Lechon",
+  "Pancit"
  ],
  "Iranien": [
   "Persian kebab rice",
-  "Chelow kabab"
+  "Chelow kabab",
+  "Ghormeh sabzi",
+  "Tahdig",
+  "Joojeh kabab"
  ],
  "Irakien": [
   "Iraqi food kubba",
-  "Persian kebab rice"
+  "Persian kebab rice",
+  "Masgouf",
+  "Dolma",
+  "Iraqi kebab"
  ],
  "Russe": [
   "Blini caviar",
-  "Borscht"
+  "Borscht",
+  "Pelmeni",
+  "Beef stroganoff",
+  "Olivier salad"
  ],
  "Resto": [
   "Restaurant table setting",
-  "Restaurant interior dining"
+  "Restaurant interior dining",
+  "Restaurant dining room",
+  "Restaurant terrace",
+  "Plated dish restaurant",
+  "Restaurant dinner table food",
+  "Bistro table food",
+  "Restaurant kitchen chef"
  ],
  "Bistrot": [
   "Paris bistro interior",
-  "Bistro table"
+  "Bistro table",
+  "Bistro dish",
+  "Bistro Paris terrace",
+  "Steak tartare",
+  "Oeuf mayonnaise"
  ],
  "Brasserie": [
   "Brasserie interior Paris",
-  "Seafood platter"
+  "Seafood platter",
+  "Brasserie Paris",
+  "Choucroute garnie",
+  "Plateau de fruits de mer",
+  "Steak tartare"
  ],
  "Salon de thé": [
   "Afternoon tea",
-  "Tea cup pastries"
+  "Tea cup pastries",
+  "Teapot",
+  "Scones tea"
  ],
  "Street food": [
   "Food truck",
   "Falafel pita",
+  "Street food stall",
+  "Kebab sandwich",
+  "Bao buns",
+  "Tacos street food",
+  "Banh mi",
+  "Hot dog stand",
+  "Arancini",
   "Street food stall night market"
  ],
  "Sandwichs": [
   "Sandwich",
-  "Baguette sandwich"
+  "Baguette sandwich",
+  "Club sandwich",
+  "Panini",
+  "Jambon beurre",
+  "Sub sandwich"
  ],
  "Sabich": [
   "Sabich",
-  "Pita sandwich"
+  "Pita sandwich",
+  "Sabich sandwich",
+  "Pita eggplant egg"
  ],
  "Shawarma": [
   "Shawarma",
-  "Shawarma pita"
+  "Shawarma pita",
+  "Shawarma plate",
+  "Doner kebab",
+  "Shawarma wrap"
  ],
  "Pizza": [
-  "Pizza margherita"
+  "Pizza margherita",
+  "Pizza napoletana",
+  "Pizza oven",
+  "Pizza pepperoni",
+  "Pizza slices",
+  "Pizza quattro formaggi"
  ],
  "Glacier": [
   "Gelato",
-  "Ice cream cones"
+  "Ice cream cones",
+  "Gelato display",
+  "Ice cream scoop",
+  "Sorbet",
+  "Ice cream cone"
  ],
  "Deli": [
   "Pastrami sandwich",
-  "Delicatessen"
+  "Delicatessen",
+  "Bagel lox",
+  "Reuben sandwich",
+  "Deli counter",
+  "Pastrami"
  ],
  "Épicerie": [
   "Delicatessen shelves",
-  "Grocery shop interior"
+  "Grocery shop interior",
+  "Fine food shop",
+  "Grocery shelves",
+  "Cheese shop"
  ],
  "Marché": [
   "Food market stalls",
-  "Mahane Yehuda market"
+  "Mahane Yehuda market",
+  "Market stall vegetables",
+  "Farmers market",
+  "Market Paris"
  ],
  "Steakhouse": [
   "Grilled steak",
-  "Ribeye steak"
+  "Ribeye steak",
+  "T-bone steak",
+  "Steak and fries",
+  "Beef tenderloin",
+  "Tomahawk steak"
  ],
  "Viande": [
   "Grilled steak",
-  "Ribeye steak"
+  "Ribeye steak",
+  "Beef steak",
+  "Grilled meat platter",
+  "Lamb chops"
  ],
  "Viande & grill": [
   "Barbecue grill meat",
-  "Grilled steak"
+  "Grilled steak",
+  "Mixed grill",
+  "Lamb chops",
+  "Kebab grill"
  ],
  "Grillades": [
   "Barbecue grill meat",
-  "Grilled skewers"
+  "Grilled skewers",
+  "Kebab skewers",
+  "Grilled meat platter",
+  "Lamb chops"
  ],
  "Boukhare": [
   "Plov rice",
-  "Bukharan food"
+  "Bukharan food",
+  "Samsa",
+  "Lagman",
+  "Manti"
  ],
  "Yéménite": [
   "Jachnun",
   "Malawach",
-  "Saltah"
+  "Saltah",
+  "Kubaneh",
+  "Yemenite soup",
+  "Lahoh"
  ],
  "Méditerranéen": [
   "Mediterranean mezze",
-  "Grilled fish mediterranean"
+  "Grilled fish mediterranean",
+  "Mediterranean salad",
+  "Grilled sardines",
+  "Greek mezze",
+  "Grilled vegetables"
  ],
  "Menu dégustation": [
   "Fine dining plate",
+  "Gastronomy plating",
+  "Tasting menu",
+  "Amuse-bouche",
   "Gastronomy dish plating"
  ],
  "Activité": [
   "Escape room",
+  "Bowling alley",
+  "Museum gallery visitors",
+  "Ice skating rink",
+  "Karting",
+  "Billiards",
+  "Mini golf",
+  "Climbing gym",
+  "Cinema theater",
   "Bowling alley lanes",
-  "Louvre museum visitors gallery",
-  "Ice skating rink"
+  "Louvre museum visitors gallery"
  ],
  "Stand-up": [
   "Microphone stage spotlight",
   "Microphone on stage",
-  "Comedy club audience"
+  "Comedy club audience",
+  "Stand-up comedy",
+  "Comedian on stage",
+  "Comedy show"
  ],
  "Soirée": [
-  "Nightclub dance floor crowd",
+  "Nightclub dance floor",
   "Concert crowd lights",
+  "Disco ball",
+  "DJ set party",
+  "Party crowd confetti",
+  "Club lights",
+  "Dance party night",
+  "Nightclub dance floor crowd",
   "Disco ball party"
  ],
  "Resto festif": [
   "Restaurant party night",
-  "Dinner party celebration"
+  "Dinner party celebration",
+  "Friends dinner table",
+  "Restaurant crowded night"
  ],
  "Rooftop": [
-  "Rooftop bar view",
-  "Rooftop terrace city view"
+  "Rooftop bar",
+  "Rooftop terrace city view",
+  "Rooftop bar sunset",
+  "Rooftop Paris view",
+  "Rooftop cocktails",
+  "Rooftop bar view"
  ],
  "Boire un verre": [
   "Cocktails on bar counter",
+  "Glasses of beer",
+  "Wine glass bar",
+  "Bar terrace evening",
+  "Pub interior",
+  "Aperitif drinks",
+  "Spritz cocktail",
+  "Beer taps",
   "Glasses of beer bar"
  ],
  "Petit-déjeuner": [
   "Croissant coffee breakfast",
   "Breakfast table spread",
-  "Shakshuka pan"
+  "Shakshuka pan",
+  "Croissant",
+  "Pain au chocolat",
+  "Breakfast eggs toast",
+  "Continental breakfast"
  ],
  "Déjeuner": [
   "Salade niçoise",
   "Plat du jour bistrot",
-  "Croque monsieur"
+  "Croque monsieur",
+  "Lunch plate",
+  "Salad bowl",
+  "Lunch restaurant"
  ],
  "Dîner": [
-  "Dinner table candles restaurant",
-  "Restaurant table setting"
+  "Dinner table candles",
+  "Restaurant table setting",
+  "Dinner plate restaurant",
+  "Candlelit dinner",
+  "Dinner table candles restaurant"
  ],
  "Fancy": [
+  "Fine dining",
+  "Gastronomy plating",
+  "Michelin restaurant dish",
+  "Fine dining dessert",
+  "Fine dining table",
   "Fine dining plate",
   "Gastronomy dish plating"
  ],
  "Divers": [
-  "Restaurant interior dining",
-  "Food market stalls"
+  "Restaurant interior",
+  "Food market stalls",
+  "Restaurant table food",
+  "Dining table friends",
+  "Plates of food table",
+  "Restaurant interior dining"
  ]
 }

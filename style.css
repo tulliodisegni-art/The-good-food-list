@@ -279,20 +279,20 @@ main { max-width: 760px; margin: 0 auto; padding-bottom: calc(var(--tabs-h) + en
   display: flex; align-items: flex-end; padding: 14px 18px;
 }
 .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* Photo Google (Places UI Kit) : la carte de Google prend tout l'en-tête, avec son crédit « Google Maps ». */
-.hero.ghero.on { height: auto; padding: 0; display: block; background: var(--surface, #fff); }
-.hero.ghero.on > .mono, .hero.ghero.on > .plaque { display: none; }
-.hero.ghero gmp-place-details, .hero.ghero gmp-place-details-compact { display: block; width: 100%; color-scheme: light; border: 0; border-radius: 0;
-  --gmp-mat-color-surface: var(--surface, #fff); --gmp-mat-color-on-surface: var(--ink, #1c1b19); --gmp-mat-font-family: inherit; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hero.ghero gmp-place-details { color-scheme: dark; } }
-:root[data-theme="dark"] .hero.ghero gmp-place-details { color-scheme: dark; }
-/* Appli iPhone : la carte Google dans un cadre (gphoto.html), en plein écran au toucher. */
-.hero.ghero .gframe { display: none; width: 100%; height: 320px; border: 0; background: transparent; }
-.hero.ghero.on .gframe { display: block; }
-.hero.ghero .gframe-close { display: none; }
-.hero.ghero.gfull { position: fixed; inset: 0; z-index: 200; background: var(--surface, #fff); padding-top: env(safe-area-inset-top, 0px); }
-.hero.ghero.gfull .gframe { height: 100% !important; }
-.hero.ghero.gfull .gframe-close { display: block; position: fixed; z-index: 201; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 14px;
+/* Photo Google (Places UI Kit) : une diapo de la galerie, sa photo en plein cadre avec le crédit « Google Maps ». */
+.gal-slide.gslide { overflow: hidden; background: #15171c; }
+/* Avec la photo Google, l'en-tête s'agrandit pour montrer son nom et la mention « Google Maps » (obligatoire) ;
+   la plaque, déjà écrite sous le nom du lieu, s'efface pour ne pas la cacher. */
+.hero.gal.gh { height: 385px; }
+.hero.gal.gh .plaque, .hero.gal.gh::after { display: none; }
+.gal-slide.gslide gmp-place-details-compact { display: block; position: absolute; left: 0; right: 0; bottom: 0; width: 100%; color-scheme: dark; border: 0; border-radius: 0; padding: 0; margin: 0;
+  background: transparent; --gmp-mat-color-surface: transparent; --gmp-mat-color-on-surface: #fff; --gmp-mat-font-family: inherit; }
+/* Appli iPhone : la photo Google dans un cadre (gphoto.html), en plein écran au toucher. */
+.gal-slide.gslide .gframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: transparent; }
+.gal-slide.gslide .gframe-close { display: none; }
+.gal-slide.gslide.gfull { position: fixed; inset: 0; z-index: 200; background: #000; padding-top: env(safe-area-inset-top, 0px); }
+.gal-slide.gslide.gfull .gframe { top: env(safe-area-inset-top, 0px); height: auto; bottom: 0; }
+.gal-slide.gslide.gfull .gframe-close { display: block; position: fixed; z-index: 201; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 14px;
   border: 0; border-radius: 999px; padding: 9px 16px; font: 600 15px/1 inherit; background: rgba(0,0,0,.72); color: #fff; }
 .hero.photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 45%, rgba(0,0,0,.55)); }
 .hero .mono {
