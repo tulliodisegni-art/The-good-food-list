@@ -11,7 +11,8 @@ const slug = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().rep
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function get(url, tries = 3) {
   for (let i = 0; i < tries; i++) {
-    const r = await fetch(url, { headers: UA });
+    let r = null;
+    try { r = await fetch(url, { headers: UA, signal: AbortSignal.timeout(30000) }); } catch (e) { console.log("  délai dépassé", url.slice(0, 120)); continue; }
     if (r.ok) return r;
     console.log("  HTTP", r.status, url.slice(0, 120)); await sleep(2000 * (i + 1));
   }
@@ -43,8 +44,9 @@ for (const [key, qs] of Object.entries(Q)) {
       if (!/^(CC BY|CC0|Public domain|PD)/i.test(lic) || /NC|ND/.test(lic)) continue;
       seen.add(p.title);
       const img = await get(ii.thumburl); if (!img) continue;
+      let buf; try { buf = Buffer.from(await img.arrayBuffer()); } catch (e) { continue; }
       n++; const file = `${dir}/${n}.jpg`;
-      await writeFile(file, Buffer.from(await img.arrayBuffer()));
+      await writeFile(file, buf);
       const artist = (ii.extmetadata?.Artist?.value || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
       credits.push({ key, file, title: p.title, page: ii.descriptionurl, license: lic, artist });
       await sleep(300);

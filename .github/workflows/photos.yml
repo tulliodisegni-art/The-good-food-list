@@ -5,18 +5,22 @@ on:
       only: { description: "Catégories (ex. Italien,Japonais), vide = toutes", required: false, default: "" }
       per: { description: "Photos par catégorie", required: false, default: "4" }
       perq: { description: "Photos max par recherche", required: false, default: "99" }
+      branche: { description: "Branche où déposer les photos", required: false, default: "photos" }
 permissions:
   contents: write
 jobs:
   photos:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node scripts/stock_photos.mjs
+        timeout-minutes: 40
         env: { ONLY: "${{ inputs.only }}", PER: "${{ inputs.per }}", PERQ: "${{ inputs.perq }}" }
       - name: Déposer sur la branche photos
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -24,4 +28,4 @@ jobs:
           git rm -rfq --cached . >/dev/null
           git add photos
           git commit -qm "Photos candidates"
-          git push -f origin photos-tmp:photos
+          git push -f origin "photos-tmp:${{ inputs.branche }}"
