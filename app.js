@@ -229,9 +229,20 @@ function checkBtn(p) {
   return `<button class="check ${p.tested ? "on" : ""}" data-check="${esc(p.id)}" aria-pressed="${!!p.tested}" aria-label="${p.tested ? "Déjà testé" : "Marquer comme testé"}">${CHECK_SVG}</button>`;
 }
 // Vignette : photo du lieu, sinon son initiale sur la couleur de son type.
+// Sans photo du lieu : la photo d'illustration libre de droits de son type de cuisine (images/stock, crédits dans
+// les mentions légales), plutôt qu'une lettre.
+function stockOf(p) {
+  const slug = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const ok = typeof GF_STOCK !== "undefined" ? GF_STOCK : null;
+  const k = slug(p.cat);
+  if (ok && ok.has(k)) return `images/stock/${k}.jpg`;
+  const g = { fr: "francais", it: "italien", jp: "japonais", asia: "fusion", burger: "burger", orient: "oriental", cafe: "cafe", bar: "bar", fun: "activite" }[catKey(p.cat)];
+  return `images/stock/${g || "resto"}.jpg`;
+}
 function thumbHtml(p, cls = "rthumb") {
   const ini = esc(p.name.replace(/^(le|la|les|l'|the)\s*/i, "").charAt(0).toUpperCase());
-  return `<span class="${cls}" style="--hc:${catVar(p.cat)}"><span>${ini}</span>${p.photo ? `<img src="${esc(p.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ""}</span>`;
+  const src = p.photo || stockOf(p);
+  return `<span class="${cls}" style="--hc:${catVar(p.cat)}"><span>${ini}</span><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></span>`;
 }
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.7 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.4 0 5.6 3.3 4.5 6.6-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg>';
 function rowHtml(p, meta) {
@@ -559,8 +570,9 @@ function mountGoogleHero(root) {
   // (9 000 affichages par mois, Google en offre 10 000). Si le compteur ne répond pas, pas de photo Google.
   gphotoOk().then((ok) => (ok ? loadGoogleKit() : Promise.reject())).then(() => {
     if (!hero.isConnected) return;
-    const el = document.createElement("gmp-place-details-compact");
-    el.setAttribute("orientation", "vertical");
+    // Fiche complète : Google montre d'un coup plusieurs photos du lieu (en mosaïque), toutes ouvrables en grand.
+    // Même prix que la version simple : Google compte un affichage par lieu, pas par photo.
+    const el = document.createElement("gmp-place-details");
     el.innerHTML = `<gmp-place-details-place-request place="${esc(gid)}"></gmp-place-details-place-request>
       <gmp-place-media lightbox-preferred></gmp-place-media><gmp-place-attribution light-scheme-color="black" dark-scheme-color="white"></gmp-place-attribution>`;
     el.addEventListener("gmp-error", () => { el.remove(); hero.classList.remove("on"); });
@@ -584,7 +596,7 @@ function photosOf(p) {
 function heroHtml(p, plaque) {
   const ph = photosOf(p);
   const mono = `<span class="mono" aria-hidden="true">${esc(p.name.replace(/^(le|la|les|l'|the)\s*/i, "").charAt(0).toUpperCase())}</span>`;
-  if (!ph.length) return GID[p.id] ? googleHero(p, plaque) : `<div class="hero" style="--hc:${catVar(p.cat)}">${mono}${plaque}</div>`;
+  if (!ph.length) return GID[p.id] ? googleHero(p, plaque) : `<div class="hero photo" style="--hc:${catVar(p.cat)}"><img src="${esc(stockOf(p))}" alt="" onerror="this.remove()">${plaque}</div>`;
   // Crédit de chaque photo : un membre, Wikimedia Commons (lien vers l'auteur et la licence), ou le site du lieu
   // quand le resto a donné son accord.
   const credit = (u) => {
@@ -656,7 +668,7 @@ function openSheet(id, keepScroll) {
     : `<span class="plaque"><span class="p-kick">${p.list === "precieuses" ? "Précieuses" : p.list === "sorties" ? "Sortie" : esc(p.city || "Ville")}</span><span class="p-num" style="font-size:17px">${esc(p.cat || "")}</span></span>`;
   const r = p.rating || 0;
   // La photo Google déjà affichée est gardée quand la fiche se redessine (chaque affichage neuf compte chez Google).
-  const oldHero = sheet.querySelector(".hero.ghero.on"), oldG = oldHero && oldHero.querySelector("gmp-place-details-compact");
+  const oldHero = sheet.querySelector(".hero.ghero.on"), oldG = oldHero && oldHero.querySelector("gmp-place-details");
   const oldGid = oldHero && oldHero.dataset.gid;
   sheet.innerHTML = `
     <div class="sheet-top"><span class="grab"></span>
