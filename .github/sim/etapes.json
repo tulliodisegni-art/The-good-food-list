@@ -1,3 +1,5 @@
-[["wait", 25], ["tapxy", 196, 772], ["wait", 6], ["snap", "accueil"],
- ["tapxy", 153, 795], ["wait", 3], ["snap", "precieuses"],
- ["tapxy", 240, 795], ["wait", 5], ["snap", "carte"]]
+[["wait", 30], ["snap", "lancement"],
+ ["tapxy", 153, 795], ["wait", 4], ["snap", "precieuses"],
+ ["tapxy", 240, 795], ["wait", 6], ["snap", "carte"],
+ ["tapxy", 66, 795], ["wait", 4], ["snap", "accueil"],
+ ["swipe", 200, 650, 200, 300], ["wait", 3], ["snap", "accueil-defile"]]
