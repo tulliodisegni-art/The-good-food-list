@@ -37,7 +37,7 @@ body.gf-prec .gf .tag { background: #1a150a; color: #e9c25a; border: 1px solid #
 
 .gf h1, .gf h2, .gf h3 { font-family: var(--display); font-weight: 400; margin: 0; }
 .gf button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.gf-hero { position: relative; height: 360px; color: #fff; background: #2a2a2a center/cover no-repeat; transition: background-image .4s; }
+.gf-hero { position: relative; height: 330px; color: #fff; background: #2a2a2a center/cover no-repeat; transition: background-image .4s; }
 .gf-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .45) 0, rgba(0, 0, 0, .08) 38%, rgba(0, 0, 0, .15) 62%, var(--bg) 100%); }
 .gf-hero > * { position: relative; z-index: 2; }
 .gf .gtop { padding: max(16px, env(safe-area-inset-top)) 16px 0; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
@@ -47,7 +47,9 @@ body.gf-prec .gf .tag { background: #1a150a; color: #e9c25a; border: 1px solid #
 .gf .ibtn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .2); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: grid; place-items: center; color: #fff; text-decoration: none; }
 .gf .ibtn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 .gf .ibtn.add { background: #fff; color: #1d2130; }
-.gf .cities { display: flex; gap: 8px; padding: 16px 16px 0; overflow-x: auto; scrollbar-width: none; }
+.gf .gf-tag { margin: 6px 16px 0; max-width: 300px; font-size: 15px; line-height: 1.3; font-weight: 600; color: #fff; text-shadow: 0 1px 10px rgba(0, 0, 0, .45); }
+body.gf-prec .gf .gf-tag { color: #f3e3b5; }
+.gf .cities { display: flex; gap: 8px; padding: 12px 16px 0; overflow-x: auto; scrollbar-width: none; }
 .gf .cities::-webkit-scrollbar, .gf .rail::-webkit-scrollbar, .gf .zrail::-webkit-scrollbar, .gf .ex::-webkit-scrollbar { display: none; }
 .gf .city { flex: none; border: 1px solid rgba(255, 255, 255, .35); border-radius: 999px; padding: 7px 14px; font-weight: 600; font-size: 13px; background: rgba(0, 0, 0, .18); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .gf .city b { opacity: .7; font-size: 11px; margin-left: 4px; }
