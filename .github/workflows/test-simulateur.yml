@@ -36,7 +36,7 @@ jobs:
           mkdir -p captures
           for REF in $(cat .github/sim/refs.txt); do
             NAME=$(echo $REF | tr '/' '-')
-            rm -rf /tmp/w && git worktree add -f /tmp/w $(git rev-parse origin/$REF 2>/dev/null || git rev-parse $REF)
+            rm -rf /tmp/w && SHA=$(git rev-parse --verify -q "origin/$REF^{commit}" || git rev-parse --verify -q "$REF^{commit}"); echo "== $REF -> $SHA"; git worktree add -f --detach /tmp/w $SHA
             (cd /tmp/w && npm ci --silent && node scripts/build_www.mjs && npx cap sync ios >/dev/null &&
               xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
                 -destination "id=$UDID" -derivedDataPath /tmp/build CODE_SIGNING_ALLOWED=NO build -quiet) || { echo "build $REF ko"; continue; }
@@ -52,6 +52,6 @@ jobs:
       - name: Publier les captures
         if: always()
         run: |
-          cd captures && git init -q && git checkout -q -b sim-captures && git add -A && \
+          mkdir -p captures && touch captures/.keep && cd captures && git init -q && git checkout -q -b sim-captures && git add -A && \
           git -c user.name=ci -c user.email=ci@example.invalid commit -qm "captures $GITHUB_RUN_ID" && \
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" sim-captures
