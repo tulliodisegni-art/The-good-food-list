@@ -580,7 +580,7 @@ function mountGoogleHero(root) {
   const slide = root.querySelector(".gal-slide.gslide[data-gid]:not(.on)");
   if (!slide) return;
   const gid = slide.dataset.gid;
-  const drop = () => { const t = slide.closest(".gal-track"); slide.remove(); if (t) galFix(t.closest(".hero")); };
+  const drop = () => { const t = slide.closest(".gal-track"), h = t && t.closest(".hero"); slide.remove(); if (h) { h.classList.remove("gh"); galFix(h); } };
   // Plafond : un compteur mensuel côté serveur (base Good Food) coupe les photos Google avant la limite gratuite
   // (9 000 affichages par mois, Google en offre 10 000). Si le compteur ne répond pas, pas de photo Google.
   gphotoOk().then((ok) => (ok ? loadGoogleKit() : Promise.reject())).then(() => {
@@ -630,7 +630,7 @@ function heroHtml(p, plaque) {
     ...(gid ? [`<div class="gal-slide gslide" data-gid="${esc(gid)}"></div>`] : []),
     ...fill.map((u, i) => slide(u, ph.length + i + 1, `<span class="gal-credit">Photo d'illustration</span>`))];
   const n = slides.length;
-  return `<div class="hero photo gal" style="--hc:${catVar(p.cat)}">
+  return `<div class="hero photo gal${gid ? " gh" : ""}" style="--hc:${catVar(p.cat)}">
       <div class="gal-track" data-gal>${slides.join("")}</div>
       ${n > 1 ? `<div class="gal-dots" aria-hidden="true">${slides.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div><span class="gal-count"><b>1</b>/${n}</span>` : ""}
       ${plaque}
