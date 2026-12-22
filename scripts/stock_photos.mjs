@@ -28,6 +28,26 @@ for (const [key, qs] of Object.entries(Q)) {
   for (const q of qs) {
     let nq = 0;
     let j = null;
+    if (process.env.SOURCE === "openverse") { // Openverse (Flickr, Wikimedia…) : photos sous licence libre, sans recherche Commons saturée
+      const r = await get(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&license_type=commercial,modification&aspect_ratio=wide&size=large&mature=false&page_size=12`);
+      const x = r ? await r.json().catch(() => null) : null;
+      for (const it of x?.results || []) {
+        if (seen.has(it.url) || !/^(by|by-sa|cc0|pdm)$/.test(it.license)) continue;
+        if ((it.width || 0) < 1000 || (it.width || 0) < (it.height || 0) * 1.15) continue;
+        seen.add(it.url);
+        const img = await get(it.url, 1); if (!img) continue;
+        let buf; try { buf = Buffer.from(await img.arrayBuffer()); } catch (e) { continue; }
+        if (buf.length < 30000) continue;
+        n++; const file = `${dir}/${n}.jpg`;
+        await writeFile(file, buf);
+        const lic = it.license === "cc0" ? "CC0" : it.license === "pdm" ? "Public domain" : `CC ${it.license.toUpperCase()} ${it.license_version || ""}`.trim();
+        credits.push({ key, file, title: it.title || "", page: it.foreign_landing_url, license: lic, artist: (it.creator || "").slice(0, 80), source: it.source });
+        if (n >= PER || ++nq >= PERQ) break;
+      }
+      await sleep(3500); // Openverse sans clé : une recherche toutes les 3 s
+      if (n >= PER) break;
+      continue;
+    }
     for (let t = 0; t < 5 && !j; t++) { // la recherche Commons répond parfois « too busy » : on réessaie
       const r = await get(api(`action=query&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url|size|extmetadata|mime&iiurlwidth=1280`));
       if (!r) break;
