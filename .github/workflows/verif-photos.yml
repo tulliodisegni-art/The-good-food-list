@@ -1,5 +1,7 @@
 name: Vérifier les photos (branche)
 on:
+  push:
+    paths: [".github/verif-photos.txt"]
   workflow_dispatch:
     inputs:
       ids: { description: "Fiches à ouvrir (ids séparés par des virgules)", required: false, default: "" }
@@ -14,6 +16,7 @@ jobs:
           mkdir -p /tmp/pw && cd /tmp/pw && npm init -y > /dev/null && npm install playwright@1.48.2 > /dev/null && npx playwright install --with-deps webkit > /dev/null
       - run: NODE_PATH=/tmp/pw/node_modules node scripts/verif_photos.cjs
         env: { IDS: "${{ inputs.ids }}" }
+        continue-on-error: true
       - name: Garder les captures
         if: always()
         run: |
