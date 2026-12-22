@@ -539,7 +539,7 @@ document.addEventListener("click", (e) => {
   if (arr) { S.arr = +arr.dataset.arrGo; S.cat.paris = null; location.hash = "paris"; renderParis(); return; }
   const city = t.closest("[data-city-go]");
   if (city) { S.city = city.dataset.cityGo; location.hash = "villes"; renderVilles(); return; }
-  if (t.closest("#openSettings")) { openSettings(); return; }
+  if (t.closest("#openSettings,[data-open-settings]")) { openSettings(); return; }
   if (t.closest("[data-gf-cities-set]") && window.gfCitiesPanel) { gfCitiesPanel(); return; }
   if (t.closest("[data-close-panel]")) { closeSheet(); return; }
   const th = t.closest("[data-theme-set]");
