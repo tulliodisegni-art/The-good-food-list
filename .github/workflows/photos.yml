@@ -2,7 +2,9 @@ name: Photos d'illustration (candidates)
 on:
   workflow_dispatch:
     inputs:
-      only: { description: "Villes (ex. paris), vide = toutes", required: false, default: "" }
+      only: { description: "Catégories (ex. Italien,Japonais), vide = toutes", required: false, default: "" }
+      per: { description: "Photos par catégorie", required: false, default: "4" }
+      perq: { description: "Photos max par recherche", required: false, default: "99" }
 permissions:
   contents: write
 jobs:
@@ -13,7 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       - run: node scripts/stock_photos.mjs
-        env: { ONLY: "${{ inputs.only }}" }
+        env: { ONLY: "${{ inputs.only }}", PER: "${{ inputs.per }}", PERQ: "${{ inputs.perq }}" }
       - name: Déposer sur la branche photos
         run: |
           git config user.name "github-actions[bot]"

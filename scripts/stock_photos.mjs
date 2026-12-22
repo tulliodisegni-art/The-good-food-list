@@ -19,11 +19,13 @@ async function get(url, tries = 3) {
 }
 const credits = [];
 const PER = +process.env.PER || 4;
+const PERQ = +process.env.PERQ || Infinity; // au plus PERQ photos par recherche : des plats variés plutôt que 10 fois le même
 for (const [key, qs] of Object.entries(Q)) {
   if (ONLY.length && !ONLY.includes(key)) continue;
   const dir = `photos/${slug(key)}`; await mkdir(dir, { recursive: true });
   let n = 0; const seen = new Set();
   for (const q of qs) {
+    let nq = 0;
     let j = null;
     for (let t = 0; t < 5 && !j; t++) { // la recherche Commons répond parfois « too busy » : on réessaie
       const r = await get(api(`action=query&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url|size|extmetadata|mime&iiurlwidth=1280`));
@@ -46,7 +48,7 @@ for (const [key, qs] of Object.entries(Q)) {
       const artist = (ii.extmetadata?.Artist?.value || "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim().slice(0, 80);
       credits.push({ key, file, title: p.title, page: ii.descriptionurl, license: lic, artist });
       await sleep(300);
-      if (n >= PER) break;
+      if (n >= PER || ++nq >= PERQ) break;
     }
     if (n >= PER) break;
   }

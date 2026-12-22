@@ -7,48 +7,123 @@
  ],
  "Français": [
   "Boeuf bourguignon",
-  "French bistro dish steak frites",
-  "Coq au vin"
+  "Coq au vin",
+  "Steak frites",
+  "Blanquette de veau",
+  "Escargots de Bourgogne",
+  "Confit de canard",
+  "Soupe à l'oignon gratinée",
+  "Ratatouille dish",
+  "Sole meunière",
+  "Crème brûlée",
+  "Magret de canard",
+  "Croque monsieur",
+  "Quiche lorraine",
+  "Gratin dauphinois",
+  "French bistro dish steak frites"
  ],
  "Italien": [
   "Pizza margherita",
   "Spaghetti carbonara",
+  "Lasagne",
+  "Risotto",
+  "Burrata",
+  "Tiramisu",
+  "Ravioli",
+  "Gnocchi",
+  "Penne arrabbiata",
+  "Osso buco",
+  "Spaghetti alle vongole",
+  "Vitello tonnato",
+  "Focaccia",
+  "Cacio e pepe",
+  "Pizza napoletana oven",
   "Pasta dish italian"
  ],
  "Japonais": [
   "Sushi platter",
   "Sushi nigiri",
-  "Ramen bowl"
+  "Ramen bowl",
+  "Tonkotsu ramen",
+  "Sashimi",
+  "Tempura",
+  "Udon noodles",
+  "Gyoza",
+  "Maki rolls",
+  "Donburi",
+  "Yakitori",
+  "Okonomiyaki",
+  "Chirashi",
+  "Tonkatsu"
  ],
  "Chinois": [
   "Chinese dumplings",
   "Xiaolongbao",
-  "Dim sum"
+  "Dim sum",
+  "Peking duck",
+  "Kung pao chicken",
+  "Mapo tofu",
+  "Chow mein",
+  "Biangbiang noodles",
+  "Char siu",
+  "Hot pot Sichuan",
+  "Wonton soup",
+  "Fried rice chinese"
  ],
  "Coréen": [
+  "Bibimbap",
+  "Korean barbecue samgyeopsal",
+  "Korean fried chicken",
+  "Tteokbokki",
+  "Kimchi jjigae",
+  "Bulgogi",
+  "Japchae",
+  "Kimbap",
+  "Banchan",
   "Korean barbecue grill samgyeopsal",
-  "Bibimbap bowl",
-  "Korean fried chicken"
+  "Bibimbap bowl"
  ],
  "Indonésien": [
   "Nasi goreng",
   "Indonesian food rendang"
  ],
  "Brunch": [
+  "Eggs Benedict",
+  "Pancakes brunch",
+  "Avocado toast",
+  "Shakshuka",
+  "French toast",
+  "Brunch table",
+  "Granola bowl",
+  "Waffles",
   "Eggs Benedict brunch",
   "Brunch plate pancakes"
  ],
  "Café": [
   "Cappuccino latte art",
-  "Coffee cup cafe"
+  "Coffee cup cafe",
+  "Espresso cup",
+  "Flat white coffee",
+  "Cafe terrace Paris",
+  "Coffee shop counter",
+  "Croissant and coffee",
+  "Iced coffee",
+  "Pour over coffee"
  ],
  "Bar à cocktails": [
+  "Cocktail glass",
+  "Cocktails on bar",
+  "Bartender",
+  "Negroni",
+  "Old fashioned cocktail",
   "Cocktail glass bar",
   "Cocktails on bar counter"
  ],
  "Bar": [
   "Cocktail glass bar",
-  "Bar counter bottles"
+  "Bar counter bottles",
+  "Bartender cocktail",
+  "Cocktail bar interior"
  ],
  "Bar à vin": [
   "Glass of red wine",
@@ -59,16 +134,34 @@
   "Bar counter bottles"
  ],
  "Burger": [
+  "Cheeseburger",
+  "Hamburger and fries",
+  "Double cheeseburger",
+  "Bacon burger",
+  "Smash burger",
+  "Burger restaurant",
+  "Veggie burger",
+  "Chicken burger",
   "Hamburger cheeseburger",
   "Burger and fries"
  ],
  "Américain": [
   "Burger and fries",
+  "Hot dog",
+  "Buffalo wings",
+  "Pancakes with syrup",
+  "Barbecue ribs",
+  "Mac and cheese",
+  "Milkshake diner",
+  "Fried chicken",
   "American diner food"
  ],
  "Thaïlandais": [
   "Pad thai",
-  "Green curry thai"
+  "Green curry thai",
+  "Tom yum",
+  "Som tam",
+  "Massaman curry"
  ],
  "Libanais": [
   "Mezze lebanese",
@@ -76,7 +169,11 @@
  ],
  "Israélien": [
   "Hummus plate",
-  "Shakshuka"
+  "Shakshuka",
+  "Falafel",
+  "Sabich",
+  "Israeli salad",
+  "Shawarma"
  ],
  "Argentin": [
   "Argentine asado",
@@ -84,6 +181,11 @@
  ],
  "Fusion": [
   "Fine dining plate",
+  "Gastronomy plating",
+  "Poke bowl",
+  "Tuna tartare",
+  "Ceviche",
+  "Modern cuisine dish",
   "Gastronomy dish plating"
  ],
  "Corse": [
@@ -95,14 +197,28 @@
   "Vegan salad bowl"
  ],
  "Oriental": [
-  "Couscous dish",
-  "Tajine"
+  "Couscous",
+  "Tajine",
+  "Pastilla",
+  "Mezze",
+  "Harira soup",
+  "Merguez couscous",
+  "Moroccan tagine chicken lemon",
+  "Kefta",
+  "Couscous dish"
  ],
  "Polonais": [
   "Pierogi",
   "Polish dumplings"
  ],
  "Pâtisserie": [
+  "Macarons",
+  "Pastry shop display",
+  "Mille-feuille",
+  "Eclair au chocolat",
+  "Paris-Brest",
+  "Tarte aux fruits",
+  "Croissants bakery",
   "Macarons colorful",
   "French pastry shop display",
   "Mille-feuille pastry"
@@ -157,6 +273,11 @@
  ],
  "Mexicain": [
   "Tacos al pastor",
+  "Guacamole",
+  "Burrito",
+  "Enchiladas",
+  "Quesadilla",
+  "Nachos",
   "Tacos mexican food"
  ],
  "Latino": [
@@ -193,7 +314,13 @@
  ],
  "Resto": [
   "Restaurant table setting",
-  "Restaurant interior dining"
+  "Restaurant interior dining",
+  "Restaurant dining room",
+  "Restaurant terrace",
+  "Plated dish restaurant",
+  "Restaurant dinner table food",
+  "Bistro table food",
+  "Restaurant kitchen chef"
  ],
  "Bistrot": [
   "Paris bistro interior",
@@ -205,11 +332,20 @@
  ],
  "Salon de thé": [
   "Afternoon tea",
-  "Tea cup pastries"
+  "Tea cup pastries",
+  "Teapot",
+  "Scones tea"
  ],
  "Street food": [
   "Food truck",
   "Falafel pita",
+  "Street food stall",
+  "Kebab sandwich",
+  "Bao buns",
+  "Tacos street food",
+  "Banh mi",
+  "Hot dog stand",
+  "Arancini",
   "Street food stall night market"
  ],
  "Sandwichs": [
@@ -245,7 +381,11 @@
  ],
  "Steakhouse": [
   "Grilled steak",
-  "Ribeye steak"
+  "Ribeye steak",
+  "T-bone steak",
+  "Steak and fries",
+  "Beef tenderloin",
+  "Tomahawk steak"
  ],
  "Viande": [
   "Grilled steak",
@@ -274,13 +414,23 @@
  ],
  "Menu dégustation": [
   "Fine dining plate",
+  "Gastronomy plating",
+  "Tasting menu",
+  "Amuse-bouche",
   "Gastronomy dish plating"
  ],
  "Activité": [
   "Escape room",
+  "Bowling alley",
+  "Museum gallery visitors",
+  "Ice skating rink",
+  "Karting",
+  "Billiards",
+  "Mini golf",
+  "Climbing gym",
+  "Cinema theater",
   "Bowling alley lanes",
-  "Louvre museum visitors gallery",
-  "Ice skating rink"
+  "Louvre museum visitors gallery"
  ],
  "Stand-up": [
   "Microphone stage spotlight",
@@ -288,20 +438,39 @@
   "Comedy club audience"
  ],
  "Soirée": [
-  "Nightclub dance floor crowd",
+  "Nightclub dance floor",
   "Concert crowd lights",
+  "Disco ball",
+  "DJ set party",
+  "Party crowd confetti",
+  "Club lights",
+  "Dance party night",
+  "Nightclub dance floor crowd",
   "Disco ball party"
  ],
  "Resto festif": [
   "Restaurant party night",
-  "Dinner party celebration"
+  "Dinner party celebration",
+  "Friends dinner table",
+  "Restaurant crowded night"
  ],
  "Rooftop": [
-  "Rooftop bar view",
-  "Rooftop terrace city view"
+  "Rooftop bar",
+  "Rooftop terrace city view",
+  "Rooftop bar sunset",
+  "Rooftop Paris view",
+  "Rooftop cocktails",
+  "Rooftop bar view"
  ],
  "Boire un verre": [
   "Cocktails on bar counter",
+  "Glasses of beer",
+  "Wine glass bar",
+  "Bar terrace evening",
+  "Pub interior",
+  "Aperitif drinks",
+  "Spritz cocktail",
+  "Beer taps",
   "Glasses of beer bar"
  ],
  "Petit-déjeuner": [
@@ -315,15 +484,27 @@
   "Croque monsieur"
  ],
  "Dîner": [
-  "Dinner table candles restaurant",
-  "Restaurant table setting"
+  "Dinner table candles",
+  "Restaurant table setting",
+  "Dinner plate restaurant",
+  "Candlelit dinner",
+  "Dinner table candles restaurant"
  ],
  "Fancy": [
+  "Fine dining",
+  "Gastronomy plating",
+  "Michelin restaurant dish",
+  "Fine dining dessert",
+  "Fine dining table",
   "Fine dining plate",
   "Gastronomy dish plating"
  ],
  "Divers": [
-  "Restaurant interior dining",
-  "Food market stalls"
+  "Restaurant interior",
+  "Food market stalls",
+  "Restaurant table food",
+  "Dining table friends",
+  "Plates of food table",
+  "Restaurant interior dining"
  ]
 }
