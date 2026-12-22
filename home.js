@@ -188,7 +188,7 @@ function gfGrouped(items) {
   const g = {};
   items.forEach((p) => { const k = gfGroup(p); (g[k] = g[k] || []).push(p); });
   return Object.entries(g).sort((a, b) => gfCord(a[0]) - gfCord(b[0])).map(([cat, arr], i) =>
-    `<div class="subhead pill" style="--sc:${GF_PAL[i % GF_PAL.length]}"><h3>${esc(cat)}</h3><i></i><span>${arr.length}</span></div><div class="cards">${arr.map((p) => gfCard(p)).join("")}</div>`).join("");
+    `<div class="subhead pill" style="--sc:${GF_PAL[i % GF_PAL.length]}"><h3>${esc(cat)}</h3><span>${arr.length}</span><i></i></div><div class="cards">${arr.map((p) => gfCard(p)).join("")}</div>`).join("");
 }
 
 const gfDark = () => { const t = store.get("theme", ""); return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
@@ -407,7 +407,7 @@ function gfListBody() {
     const { Z, ks } = gfZkeys(P), n = ks.reduce((a, z) => a + Z[z], 0);
     return `<div class="zbar" id="gfZone"><div class="list-h" style="margin:0 0 8px"><button class="back" data-gf-back aria-label="Retour">‹</button><h2>${GF.city === "paris" ? "Tout Paris" : "Toute la ville"}</h2><span style="margin-left:auto;color:var(--muted);font-weight:700;font-size:12px">${gfCount(n)}</span></div>
       <div class="zrail" id="gfZbar">${ks.map((z, i) => `<button class="zp ${i ? "" : "on"}" data-gf-jump="${i}">${gfSign(z)}</button>`).join("")}</div></div>`
-      + ks.map((z, i) => `<section class="zsec" id="gfz-${i}"><div class="zsec-h">${gfSign(z)}<span class="zsec-n">${gfCount(Z[z])}</span></div>${gfGrouped(P.filter((p) => gfZone(p) === z))}</section>`).join("");
+      + ks.map((z, i) => `<section class="zsec" id="gfz-${i}"><div class="zsec-h"><h2>${/^\d+$/.test(z) ? `Paris ${gfArr(+z)}` : esc(z)}</h2><span class="zsec-n">${gfCount(Z[z])}</span></div>${gfGrouped(P.filter((p) => gfZone(p) === z))}</section>`).join("");
   }
   if (L.zone) {
     const { ks } = gfZkeys(P), items = P.filter((p) => gfZone(p) === L.zone);
@@ -520,7 +520,7 @@ document.addEventListener("click", (e) => {
   if (t.closest("[data-gf-cities]")) { gfCitiesPanel(); return; }
   if (t.closest("[data-gf-dark]")) { const th = gfDark() ? "light" : "dark"; store.set("theme", th); applyTheme(th); renderHome(); return; }
   if ((b = t.closest("[data-gf-zone]"))) { gfOpenZone(b.dataset.gfZone); return; }
-  if (t.closest("[data-gf-allz]")) { gfOpen({ allz: 1 }, true); gfZspy = -1; gfJump(0, false); return; }
+  if (t.closest("[data-gf-allz]")) { gfOpen({ allz: 1 }, true); gfZspy = 0; gfJump(0, false); requestAnimationFrame(() => requestAnimationFrame(() => gfJump(0, false))); return; }
   if ((b = t.closest("[data-gf-jump]"))) { gfJump(+b.dataset.gfJump, true); return; }
   if ((b = t.closest("[data-gf-cat]"))) { gfOpen({ cat: b.dataset.gfCat }); return; }
   if ((b = t.closest("[data-gf-mom]"))) { gfOpen({ mom: b.dataset.gfMom }); return; }
@@ -581,11 +581,17 @@ document.addEventListener("click", (e) => {
   renderHome();
 });
 
+// Centre une plaque dans sa rangée sans toucher au défilement de la page
+// (scrollIntoView faisait aussi bouger la page sur iPhone : la barre ne restait pas en haut).
+function gfRailCenter(btn, smooth) {
+  const rail = btn && btn.parentElement; if (!rail) return;
+  rail.scrollTo({ left: Math.max(0, btn.offsetLeft - (rail.clientWidth - btn.offsetWidth) / 2), behavior: smooth ? "smooth" : "auto" });
+}
 function gfJump(i, smooth) {
   const sec = $(`#gfz-${i}`), bar = $("#gfZone");
   if (!sec || !bar) return;
-  // Hauteur de la barre une fois collée en haut (sans le titre du haut de page qui défile).
-  const top = sec.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 6;
+  // Le titre du quartier arrive juste sous la barre collée en haut (quartier 0 : la barre est tout en haut de l'écran).
+  const top = sec.getBoundingClientRect().top + window.scrollY - bar.offsetHeight + (i ? 16 : 0);
   window.scrollTo({ top: Math.max(0, top), behavior: smooth ? "smooth" : "auto" });
 }
 // « Tout voir » : en défilant, le quartier affiché s'allume dans la rangée de plaques du haut.
@@ -601,6 +607,6 @@ window.addEventListener("scroll", () => {
   gfZspy = on;
   bar.querySelectorAll("[data-gf-jump]").forEach((b, i) => {
     b.classList.toggle("on", i === on);
-    if (i === on) b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+    if (i === on) gfRailCenter(b, true);
   });
 }, { passive: true });
