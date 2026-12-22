@@ -1,0 +1,11 @@
+[["wait", 25], ["snap", "lancement"],
+ ["tap", "Découvrir sans compte"], ["wait", 6], ["snap", "accueil"],
+ ["tap", "Précieuses", true], ["wait", 3], ["snap", "precieuses"],
+ ["tap", "Carte", true], ["wait", 6], ["snap", "carte"],
+ ["tap", "Mes listes", true], ["wait", 3], ["snap", "mes-listes"],
+ ["tap", "Accueil", true], ["wait", 3], ["snap", "retour-accueil"],
+ ["swipe", 200, 700, 200, 250], ["wait", 2], ["snap", "accueil-defile"],
+ ["tap", "Précieuses", true], ["wait", 3], ["snap", "precieuses-apres-defilement"],
+ ["tap", "Accueil", true], ["wait", 3],
+ ["swipe", 200, 700, 200, 300], ["swipe", 200, 700, 200, 300], ["wait", 2], ["snap", "accueil-bas"]
+]
