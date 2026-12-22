@@ -34,10 +34,11 @@ jobs:
       - name: Fabriquer, installer, tester chaque version
         run: |
           mkdir -p captures
-          for REF in $(cat .github/sim/refs.txt); do
-            NAME=$(echo $REF | tr '/' '-')
+          for LIGNE in $(cat .github/sim/refs.txt); do
+            REF=${LIGNE%%+*}; VARIANTE=""; [ "$LIGNE" != "$REF" ] && VARIANTE=${LIGNE#*+}
+            NAME=$(echo $LIGNE | tr '/+' '--')
             rm -rf /tmp/w && SHA=$(git rev-parse --verify -q "origin/$REF^{commit}" || git rev-parse --verify -q "$REF^{commit}"); echo "== $REF -> $SHA"; git worktree add -f --detach /tmp/w $SHA
-            (cd /tmp/w && npm ci --silent && node scripts/build_www.mjs && npx cap sync ios >/dev/null &&
+            (cd /tmp/w && if [ "$VARIANTE" = "sansviewport" ]; then sed -i '' 's/writeFileSync(page, sansZoom(html)/writeFileSync(page, html/' scripts/build_www.mjs; grep -n "writeFileSync(page" scripts/build_www.mjs; fi && npm ci --silent && node scripts/build_www.mjs && npx cap sync ios >/dev/null &&
               xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator \
                 -destination "id=$UDID" -derivedDataPath /tmp/build CODE_SIGNING_ALLOWED=NO build -quiet) || { echo "build $REF ko"; continue; }
             xcrun simctl uninstall $UDID fr.officinadisegni.goodfood || true
