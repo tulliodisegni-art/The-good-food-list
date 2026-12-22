@@ -35,4 +35,5 @@ for i, s in enumerate(steps):
     elif k == "tapxy": tapxy(s[1], s[2]); time.sleep(2)
     elif k == "type": sh("idb", "ui", "text", s[1]); time.sleep(1)
     elif k == "swipe": sh("idb", "ui", "swipe", *map(str, s[1:])); time.sleep(1.5)
+    elif k == "appearance": subprocess.run(["xcrun", "simctl", "ui", "booted", "appearance", s[1]]); time.sleep(2)
     log.flush()
