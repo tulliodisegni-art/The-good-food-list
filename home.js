@@ -188,7 +188,7 @@ function gfGrouped(items) {
   const g = {};
   items.forEach((p) => { const k = gfGroup(p); (g[k] = g[k] || []).push(p); });
   return Object.entries(g).sort((a, b) => gfCord(a[0]) - gfCord(b[0])).map(([cat, arr], i) =>
-    `<div class="subhead" style="--sc:${GF_PAL[i % GF_PAL.length]}"><h3>${esc(cat)}</h3><i></i><span>${arr.length}</span></div><div class="cards">${arr.map((p) => gfCard(p)).join("")}</div>`).join("");
+    `<div class="subhead pill" style="--sc:${GF_PAL[i % GF_PAL.length]}"><h3>${esc(cat)}</h3><i></i><span>${arr.length}</span></div><div class="cards">${arr.map((p) => gfCard(p)).join("")}</div>`).join("");
 }
 
 const gfDark = () => { const t = store.get("theme", ""); return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
@@ -374,7 +374,7 @@ function gfHomeBody() {
   ${GF.prec ? "" : gfDealsSec()}
   ${gfNearSec()}
   ${!GF.prec && window.Social && window.Social.homeHtml ? window.Social.homeHtml() : ""}
-  <section class="sec"><div class="sec-h"><h2>${esc(c.zoneTitle)}</h2>${GF.city === "paris" && !GF.prec ? `<button class="all" data-note-open>Tout voir ›</button>` : `<span>${gfCount(P.length)}</span>`}</div>
+  <section class="sec"><div class="sec-h"><h2>${esc(c.zoneTitle)}</h2>${GF.city === "paris" && !GF.prec ? `<button class="all" data-gf-allz>Tout voir ›</button>` : `<span>${gfCount(P.length)}</span>`}</div>
     <div class="zrail">${ks.map((z) => `<button class="zp" data-gf-zone="${esc(z)}">${gfSign(z)}<small>${gfCount(Z[z])}</small></button>`).join("")}</div></section>
   <section class="sec"><div class="sec-h"><h2>Une envie ?</h2></div>
     <div class="wish"><textarea id="gfWish" rows="2" placeholder="Décris ce dont tu as envie… ex. un resto chaleureux, cuisine réconfortante et gourmande"></textarea><button data-gf-wish>Trouver</button></div>
@@ -400,6 +400,14 @@ function gfListBody() {
   if (L.allcats) {
     const cats = Object.entries(P.reduce((a, p) => { const k = gfCuis(p); if (k) a[k] = (a[k] || 0) + 1; return a; }, {})).sort((a, b) => gfCord(a[0]) - gfCord(b[0]));
     return head("Toutes les cuisines") + `<div class="grid2">${cats.map(([n, v], i) => `<button class="tile" data-gf-cat="${esc(n)}" ${gfBg(gfPhoto(P.filter((p) => gfCuis(p) === n), i), i + 2, n)}><div class="t"><h3>${esc(n)}</h3><p>${v}</p></div></button>`).join("")}</div>`;
+  }
+  // « Tout voir » (22/12/2026, Tullio) : tous les quartiers à la suite, au même format que la page d'un quartier
+  // (grandes plaques en haut, mêmes cartes avec photo, types de cuisine en grand et contrastés).
+  if (L.allz) {
+    const { Z, ks } = gfZkeys(P), n = ks.reduce((a, z) => a + Z[z], 0);
+    return `<div class="zbar" id="gfZone"><div class="list-h" style="margin:0 0 8px"><button class="back" data-gf-back aria-label="Retour">‹</button><h2>${GF.city === "paris" ? "Tout Paris" : "Toute la ville"}</h2><span style="margin-left:auto;color:var(--muted);font-weight:700;font-size:12px">${gfCount(n)}</span></div>
+      <div class="zrail" id="gfZbar">${ks.map((z, i) => `<button class="zp ${i ? "" : "on"}" data-gf-jump="${i}">${gfSign(z)}</button>`).join("")}</div></div>`
+      + ks.map((z, i) => `<section class="zsec" id="gfz-${i}"><div class="zsec-h">${gfSign(z)}<span class="zsec-n">${gfCount(Z[z])}</span></div>${gfGrouped(P.filter((p) => gfZone(p) === z))}</section>`).join("");
   }
   if (L.zone) {
     const { ks } = gfZkeys(P), items = P.filter((p) => gfZone(p) === L.zone);
@@ -512,6 +520,8 @@ document.addEventListener("click", (e) => {
   if (t.closest("[data-gf-cities]")) { gfCitiesPanel(); return; }
   if (t.closest("[data-gf-dark]")) { const th = gfDark() ? "light" : "dark"; store.set("theme", th); applyTheme(th); renderHome(); return; }
   if ((b = t.closest("[data-gf-zone]"))) { gfOpenZone(b.dataset.gfZone); return; }
+  if (t.closest("[data-gf-allz]")) { gfOpen({ allz: 1 }, true); gfZspy = -1; gfJump(0, false); return; }
+  if ((b = t.closest("[data-gf-jump]"))) { gfJump(+b.dataset.gfJump, true); return; }
   if ((b = t.closest("[data-gf-cat]"))) { gfOpen({ cat: b.dataset.gfCat }); return; }
   if ((b = t.closest("[data-gf-mom]"))) { gfOpen({ mom: b.dataset.gfMom }); return; }
   if ((b = t.closest("[data-gf-out]"))) { gfOpen({ out: b.dataset.gfOut }); return; }
@@ -570,3 +580,27 @@ document.addEventListener("click", (e) => {
   if (hide && GF.city === id) { GF.city = gfShown()[0].id; store.set("gfCity", GF.city); GF.list = null; }
   renderHome();
 });
+
+function gfJump(i, smooth) {
+  const sec = $(`#gfz-${i}`), bar = $("#gfZone");
+  if (!sec || !bar) return;
+  // Hauteur de la barre une fois collée en haut (sans le titre du haut de page qui défile).
+  const top = sec.getBoundingClientRect().top + window.scrollY - bar.offsetHeight - 6;
+  window.scrollTo({ top: Math.max(0, top), behavior: smooth ? "smooth" : "auto" });
+}
+// « Tout voir » : en défilant, le quartier affiché s'allume dans la rangée de plaques du haut.
+let gfZspy = -1;
+window.addEventListener("scroll", () => {
+  if (!GF.list || !GF.list.allz) return;
+  const bar = $("#gfZone"), secs = document.querySelectorAll("#home .zsec");
+  if (!bar || !secs.length) return;
+  const lim = bar.getBoundingClientRect().bottom + 8;
+  let on = 0;
+  secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= lim) on = i; });
+  if (on === gfZspy) return;
+  gfZspy = on;
+  bar.querySelectorAll("[data-gf-jump]").forEach((b, i) => {
+    b.classList.toggle("on", i === on);
+    if (i === on) b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
+  });
+}, { passive: true });
