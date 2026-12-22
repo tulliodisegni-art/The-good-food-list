@@ -32,9 +32,10 @@ for (const [key, qs] of Object.entries(Q)) {
       const r = await get(api(`action=query&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch=${encodeURIComponent(q)}&prop=imageinfo&iiprop=url|size|extmetadata|mime&iiurlwidth=1280`));
       if (!r) break;
       const x = await r.json();
-      if (x.error) { console.log("  API", x.error.code); await sleep(5000 * (t + 1)); continue; }
+      if (x.error) { console.log("  API", x.error.code); await sleep(8000 * (t + 1)); continue; }
       j = x;
     }
+    await sleep(1500); // Wikimedia refuse les recherches trop rapprochées (« too busy »)
     if (!j) continue;
     const pages = Object.values(j.query?.pages || {}).sort((a, b) => a.index - b.index);
     for (const p of pages) {
@@ -55,5 +56,6 @@ for (const [key, qs] of Object.entries(Q)) {
     if (n >= PER) break;
   }
   console.log(key, n);
+  await writeFile("photos/credits.json", JSON.stringify(credits, null, 1)); // à chaque type : rien de perdu si le robot est arrêté
 }
 await writeFile("photos/credits.json", JSON.stringify(credits, null, 1));
