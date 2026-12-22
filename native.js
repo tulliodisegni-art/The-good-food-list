@@ -181,7 +181,7 @@
       const url = d.url || "";
       if (url.startsWith("#")) location.hash = url.slice(1);
       else if (/^\.?\/?\?/.test(url)) location.href = "index.html" + url.replace(/^\.?\/?/, "");
-      if (d.kind === "social" && typeof window.openSettings === "function") setTimeout(() => window.openSettings(), 400);
+      if (d.kind === "social") setTimeout(() => { if (window.Social && window.Social.openFriends) window.Social.openFriends(); else if (typeof window.openSettings === "function") window.openSettings(); }, 400);
     });
   }
 

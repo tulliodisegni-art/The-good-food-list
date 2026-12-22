@@ -496,7 +496,11 @@
 
   /* ---------- clics ---------- */
   document.addEventListener("click", async (e) => {
-    if (e.target.closest("[data-open-friends]")) { openFriends(); return; }
+    if (e.target.closest("[data-open-friends]")) {
+      // Sans compte (appli des stores) : le bouton Amis mène tout droit à la création du compte, puis rouvre Mes amis.
+      if (Acc.guest && !Acc.user && Acc.signIn) { try { sessionStorage.setItem("gfl.ouvrirAmis", "1"); } catch (x) {} const u = await Acc.signIn(); if (!u) { try { sessionStorage.removeItem("gfl.ouvrirAmis"); } catch (x) {} } return; }
+      openFriends(); return;
+    }
     if (e.target.closest("[data-map-clear]")) { SO.mapCity = ""; SO.mapCat = ""; renderMapBar(); refreshMarkers(); fitWho(); return; }
     const t = e.target.closest("[data-social-see],[data-social-followid],[data-map-who],[data-who],[data-share-toggle],[data-social-rename],[data-social-follow],[data-social-ok],[data-social-no],[data-social-unfollow],[data-social-remove],[data-social-followback],[data-social-link]");
     if (!t) return;
@@ -553,6 +557,7 @@
     if (q) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (x) {} const hq = toHandle(q); if (hq && hq !== (SO.me && SO.me.handle)) { try { const p = await follow(hq); toast(`Demande envoyée à ${p.name || "@" + p.handle} : ses adresses apparaîtront dès son accord`); } catch (x) { toast(x.message); } openFriends(); } }
     const n = requests().length; if (n) toast(n === 1 ? `${nameOf(requests()[0].follower)} veut te suivre : touche le bouton Amis en haut` : `${n} demandes d'amis : touche le bouton Amis en haut`);
     refresh(); publish();
+    try { if (sessionStorage.getItem("gfl.ouvrirAmis")) { sessionStorage.removeItem("gfl.ouvrirAmis"); openFriends(); } } catch (x) {}
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load().then(refresh).catch(() => {}); });
   })();
 })();
