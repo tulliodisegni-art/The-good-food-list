@@ -244,7 +244,9 @@
     const { data } = await sb.auth.getSession();
     user = data.session?.user || null;
     // sans compte (appli des stores) : on ne redemande pas à chaque ouverture, le bouton reste dans Réglages et Mes amis
-    if (!user && !(C.guest && LS.get(guestKey(), false))) user = await login();
+    // Appli des stores (compte facultatif) : on ouvre directement sur l'accueil, sans écran de connexion (choix de Tullio du 22/12/2026,
+    // « en 3 secondes on comprend l'appli ») ; le compte se propose quand il sert (Réglages, Mes amis, publier).
+    if (!user && !C.guest) user = await login();
     readyRes(user);
   }
   // Se connecter plus tard, depuis l'appli : on recharge pour tout reprendre avec le compte (coches et notes du téléphone comprises).
