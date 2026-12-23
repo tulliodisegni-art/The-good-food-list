@@ -935,8 +935,11 @@ function avisStatus(p) {
 // Les adresses les plus proches de ce lieu, toutes listes confondues.
 function nearbyHtml(p) {
   if (!p.lat) return "";
-  const near = S.places.filter((o) => o.id !== p.id && o.lat && o.list !== "pending")
-    .map((o) => [o, distM(p, o)]).filter(([, d]) => d < 1500).sort((a, b) => a[1] - b[1]).slice(0, 5);
+  // Sans les lieux fermés définitivement, ni le même lieu rangé dans deux listes (Paris et Précieuses), ni lui-même.
+  const cle = (o) => norm(o.name).replace(/[^a-z0-9]/g, "") + "|" + (o.arr || ""), vus = new Set([cle(p)]);
+  const near = S.places.filter((o) => o.id !== p.id && o.lat && o.list !== "pending" && !o.closed && (typeof gfVisible !== "function" || gfVisible(o)))
+    .map((o) => [o, distM(p, o)]).filter(([, d]) => d < 1500).sort((a, b) => a[1] - b[1])
+    .filter(([o]) => { const k = cle(o); if (vus.has(k)) return false; vus.add(k); return true; }).slice(0, 5);
   if (!near.length) return "";
   return `<section class="block"><h3>Juste à côté</h3><div class="near-list">${near.map(([o, d]) => `
     <button class="near" data-goto="${esc(o.id)}">${thumbHtml(o)}<span class="rtext"><span class="row-name">${esc(o.name)}</span>
