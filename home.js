@@ -243,7 +243,7 @@ function gfNear() {
   const vus = new Set();
   return (GF.prec ? gfPool() : S.places).filter((p) => gfVisible(p) && !p.closed && p.list !== "pending" && (!GF.openOnly || openState(p)?.open))
     .map((p) => ({ p, m: distM(S.me, p) })).filter((x) => x.m != null).sort((a, b) => a.m - b.m)
-    .filter((x) => { const k = norm(x.p.name).replace(/[^a-z0-9]/g, "") + "|" + (x.p.arr || ""); if (vus.has(k)) return false; vus.add(k); return true; });
+    .filter((x) => { const k = norm(x.p.name).replace(/[^a-z0-9]/g, "") + "|" + (x.p.arr || norm(x.p.address).replace(/[^a-z0-9]/g, "").slice(0, 24)); if (vus.has(k)) return false; vus.add(k); return true; });
 }
 function gfNearSec() {
   const N = gfNear().filter((x) => x.m < 1500).slice(0, 8);
@@ -542,7 +542,7 @@ function gfSearchRes(v) {
   // Une même adresse rangée dans deux listes (ex. Lapérouse dans Paris et dans les Précieuses) ne sort qu'une fois.
   const seen = new Set();
   const res = [...score.entries()].sort((a, b) => b[1] - a[1]).map(([p]) => p)
-    .filter((p) => { const k = norm(p.name).replace(/[^a-z0-9]/g, "") + "|" + (p.arr || "") + "|" + gfCityOf(p); if (seen.has(k)) return false; seen.add(k); return true; });
+    .filter((p) => { const k = norm(p.name).replace(/[^a-z0-9]/g, "") + "|" + (p.arr || norm(p.address).replace(/[^a-z0-9]/g, "").slice(0, 24)) + "|" + gfCityOf(p); if (seen.has(k)) return false; seen.add(k); return true; });
   return { res, labels: w.labels };
 }
 function gfSearchBody(v, head) {

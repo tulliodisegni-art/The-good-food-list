@@ -936,7 +936,7 @@ function avisStatus(p) {
 function nearbyHtml(p) {
   if (!p.lat) return "";
   // Sans les lieux fermés définitivement, ni le même lieu rangé dans deux listes (Paris et Précieuses), ni lui-même.
-  const cle = (o) => norm(o.name).replace(/[^a-z0-9]/g, "") + "|" + (o.arr || ""), vus = new Set([cle(p)]);
+  const cle = (o) => norm(o.name).replace(/[^a-z0-9]/g, "") + "|" + (o.arr || norm(o.address).replace(/[^a-z0-9]/g, "").slice(0, 24)), vus = new Set([cle(p)]);
   const near = S.places.filter((o) => o.id !== p.id && o.lat && o.list !== "pending" && !o.closed && (typeof gfVisible !== "function" || gfVisible(o)))
     .map((o) => [o, distM(p, o)]).filter(([, d]) => d < 1500).sort((a, b) => a[1] - b[1])
     .filter(([o]) => { const k = cle(o); if (vus.has(k)) return false; vus.add(k); return true; }).slice(0, 5);
