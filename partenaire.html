@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Espace partenaire · Cozy Spots</title>
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="stylesheet" href="vendor/fonts/fonts.css">
+<style>
+:root{--bg:#fff;--ink:#141824;--muted:#5d6373;--line:#d5d9ce;--bleu:#1d3b78;--rouge:#a3241d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
+header{background:var(--bleu);color:#fff;padding:28px 20px 30px}
+header>div,main{max-width:680px;margin:0 auto}
+header p{margin:0;font-weight:600}
+h1{font:400 34px/1.15 Gloock,Georgia,serif;margin:4px 0 6px;text-wrap:balance}
+#etat{font-size:17px}
+main{padding:6px 20px 60px}
+section{padding:26px 0;border-bottom:1px solid var(--line)}
+h2{font:400 23px/1.2 Gloock,Georgia,serif;margin:0 0 6px}
+section p{margin:0 0 12px;color:var(--muted)}
+label{display:block;font-weight:700;margin:14px 0 6px}
+textarea,input[type=date]{width:100%;font:inherit;color:inherit;background:#fff;border:1.5px solid #8d94a5;border-radius:12px;padding:12px;min-height:48px}
+button{font:inherit;font-weight:700;min-height:48px;border-radius:12px;border:0;padding:0 18px;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #6f8cc8;outline-offset:2px}
+.p{background:var(--bleu);color:#fff;width:100%;margin-top:16px}
+.s{background:#e7ebf3;color:var(--bleu)}
+.stop{background:#fff;color:var(--rouge);border:1.5px solid var(--rouge)}
+.stop.oui{background:var(--rouge);color:#fff}
+button:disabled{opacity:.6;cursor:default}
+.per{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 14px}
+.per button{min-height:44px;padding:0 4px;font-size:14px;background:#e7ebf3;color:var(--bleu)}
+.per button[aria-pressed=true]{background:var(--bleu);color:#fff}
+.ch{margin:0}
+.ch div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:10px 0;border-top:1px solid var(--line)}
+.ch dd{margin:0;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums}
+.ch small{display:block;font-size:14px;color:var(--muted)}
+.msg{margin:12px 0 0;font-weight:700;color:var(--ink)}
+.msg.ko{color:var(--rouge)}
+.deux{display:grid;gap:10px;margin-top:12px}
+.note{font-size:14px;margin:12px 0 0}
+a{color:var(--bleu);font-weight:700}
+@media(min-width:560px){.deux{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div><p>Votre espace partenaire</p><h1 id="nom">Un instant…</h1><span id="etat" hidden></span></div></header>
+<main>
+  <section id="pb" hidden><h2 id="pbT"></h2><p id="pbX" style="margin:0"></p></section>
+
+  <section id="sOffre" hidden><h2>Votre offre</h2>
+    <p>Elle s'affiche en haut de votre fiche, sur l'accueil et dans les Bons plans.</p>
+    <form id="fOffre">
+      <label for="offre">Ce que vous offrez</label>
+      <textarea id="offre" rows="2" maxlength="160" placeholder="Exemple : un café offert avec le menu du midi"></textarea>
+      <label for="jusqu">Jusqu'au (facultatif)</label>
+      <input id="jusqu" type="date">
+      <button class="p">Enregistrer mon offre</button>
+      <p class="msg" id="mOffre" role="status"></p>
+    </form>
+  </section>
+
+  <section id="sVues" hidden><h2>Vos chiffres</h2>
+    <div class="per" role="group" aria-label="Période">
+      <button data-per="jour">Aujourd'hui</button><button data-per="semaine">Semaine</button><button data-per="mois">Mois</button><button data-per="trimestre">Trimestre</button>
+    </div>
+    <dl class="ch" id="ch"></dl>
+    <p class="note" id="chN"></p>
+  </section>
+
+  <section id="sPrix" hidden><h2>Votre formule</h2><p id="prixX"></p>
+    <button class="p" id="bCont" hidden>Continuer avec Cozy Spots</button>
+    <p class="msg" id="mPrix" role="status"></p>
+  </section>
+
+  <section id="sStop" hidden><h2>Arrêter</h2>
+    <p id="stopX">Quand vous voulez, sans frais ni justification. Votre lieu reste dans l'appli, simplement sans badge ni mise en avant.</p>
+    <button class="stop" id="bStop">Arrêter mon partenariat</button>
+    <div class="deux" id="conf" hidden><button class="stop oui" id="bOui">Oui, arrêter</button><button class="s" id="bNon">Non, je reste partenaire</button></div>
+    <p class="msg" id="mStop" role="status"></p>
+  </section>
+
+  <p>Une question ? <a href="mailto:contact@officinadisegni.fr">contact@officinadisegni.fr</a></p>
+</main>
+<script>
+(() => {
+  const U = "https://vvxkkqcmjrwytagbxdfg.supabase.co", K = "sb_publishable_A-kJQIoJXxdXmjHF8iM40g_RP6myhMo";
+  const $ = (id) => document.getElementById(id);
+  const OUVERT = "2027-03-01"; // le choix de continuer s'ouvre un mois avant la fin de la période gratuite
+  const jour = (d = new Date()) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+  const fr = (d) => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  const q = new URLSearchParams(location.search);
+  let code = location.hash.slice(1);
+  // Le lien personnel est gardé sur l'appareil : au retour de la page de paiement, l'adresse ne le contient plus.
+  try { if (code) localStorage.setItem("cozy.partenaire", code); else code = localStorage.getItem("cozy.partenaire") || ""; } catch (e) {}
+  let D = null, per = "semaine";
+
+  const poster = async (chemin, corps) => {
+    const r = await fetch(U + chemin, { method: "POST", headers: { "content-type": "application/json", apikey: K }, body: JSON.stringify(corps) });
+    const d = await r.json().catch(() => null);
+    if (!r.ok) throw Object.assign(new Error("HTTP " + r.status), { code: d && d.error });
+    return d;
+  };
+  const rpc = (fn, c) => poster("/rest/v1/rpc/" + fn, c), action = (a) => poster("/functions/v1/partenaires", { action: a, code });
+  const dire = (id, t, ko) => { $(id).textContent = t; $(id).classList.toggle("ko", !!ko); };
+  const souci = (t, x) => { $("nom").textContent = "Espace partenaire"; $("pbT").textContent = t; $("pbX").textContent = x; $("pb").hidden = false; };
+
+  // Jour, semaine (depuis lundi), mois ou trimestre en cours.
+  function debut(p) {
+    const a = jour().split("-").map(Number), d = new Date(a[0], a[1] - 1, a[2], 12);
+    if (p === "semaine") d.setDate(d.getDate() - (d.getDay() + 6) % 7);
+    if (p === "mois") d.setDate(1);
+    if (p === "trimestre") d.setMonth(Math.floor(d.getMonth() / 3) * 3, 1);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+  const LIGNES = [["fiche", "Fiche vue"], ["offre", "Offre vue"], ["offre_utilisee", "Offre utilisée", "écran montré à la caisse"], ["resa", "Vers la réservation", "départs, pas des réservations confirmées"], ["appel", "Appels lancés"], ["trajet", "Itinéraires"], ["insta", "Vers Instagram"]];
+  function chiffres() {
+    const d0 = debut(per), n = {};
+    for (const v of D.vues) if (v.jour >= d0) { const t = v.type === "offre_reservee" ? "resa" : v.type; n[t] = (n[t] || 0) + v.n; }
+    document.querySelectorAll("[data-per]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.per === per));
+    $("ch").innerHTML = LIGNES.map(([k, l, s]) => `<div><dt>${l}${s ? `<small>${s}</small>` : ""}</dt><dd>${(n[k] || 0).toLocaleString("fr-FR")}</dd></div>`).join("");
+    $("chN").textContent = (per === "jour" ? "Depuis ce matin." : `Depuis le ${fr(d0)}.`) + " Chaque téléphone compte une seule fois par jour, et nous ne savons pas qui c'est.";
+  }
+
+  function afficher() {
+    const abo = ["trialing", "active", "past_due"].includes(D.abo), fini = D.statut === "arrete";
+    $("nom").textContent = D.nom;
+    $("etat").hidden = false;
+    $("etat").textContent = fini ? "Partenariat arrêté" : D.arret_le ? `Partenaire jusqu'au ${fr(D.arret_le)}` : D.actif ? "Partenaire de Cozy Spots" : "Mise en avant terminée";
+    $("sVues").hidden = false;
+    $("sOffre").hidden = fini || !D.actif;
+    $("sPrix").hidden = fini;
+    $("sStop").hidden = fini || !!D.arret_le;
+    if (fini) { $("pbT").textContent = "Votre partenariat est arrêté"; $("pbX").textContent = `Depuis le ${fr(D.arret_le || jour())}, plus aucun prélèvement. Votre lieu reste gratuitement dans Cozy Spots. Pour reprendre un jour, écrivez-nous.`; $("pb").hidden = false; }
+    $("offre").value = D.offre || ""; $("jusqu").value = D.offre_jusqu || ""; $("jusqu").min = jour();
+    const prix = Number(D.prix_mois).toLocaleString("fr-FR") + " € par mois", choix = !abo && !D.arret_le && Number(D.prix_mois) > 0 && jour() >= OUVERT;
+    $("bCont").hidden = !choix;
+    $("prixX").textContent = D.arret_le ? `C'est noté : plus aucun prélèvement. Votre mise en avant reste jusqu'au ${fr(D.arret_le)}.`
+      : D.abo === "past_due" ? "Votre dernier paiement n'est pas passé. La banque sera de nouveau sollicitée dans les prochains jours. En cas de doute, écrivez-nous."
+      : D.abo === "trialing" ? `C'est noté, vous continuez. Gratuit jusqu'au ${fr(D.gratuit_jusqu)}, puis ${prix}. Vous pouvez arrêter avant sans rien payer.`
+      : abo ? `${prix}, sans engagement. TVA non applicable, art. 293 B du CGI.`
+      : !(Number(D.prix_mois) > 0) ? "Votre partenariat est gratuit."
+      : choix ? `${jour() <= D.gratuit_jusqu ? `Gratuit jusqu'au ${fr(D.gratuit_jusqu)}. Ensuite, c'est` : "Votre période gratuite est terminée. Pour revenir en avant, c'est"} ${prix}, sans engagement (TVA non applicable, art. 293 B du CGI). Vous donnez votre carte ou votre RIB sur la page sécurisée de Stripe. Si vous ne faites rien, rien n'est débité.`
+      : `Gratuit jusqu'au ${fr(D.gratuit_jusqu)}. En mars, vous choisirez ici de continuer ou non à ${prix}. Si vous ne faites rien, rien n'est débité.`;
+    chiffres();
+  }
+
+  $("fOffre").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const b = e.submitter || e.target.querySelector("button"); b.disabled = true; dire("mOffre", "");
+    try {
+      const t = $("offre").value.trim(), j = $("jusqu").value || null;
+      if (!(await rpc("gf_offre_partenaire", { p_code: code, p_offre: t, p_jusqu: j }))) throw new Error();
+      D.offre = t; D.offre_jusqu = j;
+      dire("mOffre", t ? "C'est enregistré. Votre offre est visible dans l'appli à sa prochaine ouverture." : "C'est enregistré. Aucune offre n'est affichée.");
+    } catch (x) { dire("mOffre", "L'offre n'a pas été enregistrée. Vérifiez votre connexion et réessayez.", true); }
+    b.disabled = false;
+  });
+  document.querySelector(".per").addEventListener("click", (e) => { const b = e.target.closest("[data-per]"); if (b) { per = b.dataset.per; chiffres(); } });
+  $("bCont").addEventListener("click", async () => {
+    $("bCont").disabled = true; dire("mPrix", "Ouverture de la page de paiement…");
+    try {
+      const r = await action("continuer");
+      if (r.url && r.url.startsWith("https://checkout.stripe.com/")) { location.href = r.url; return; }
+      await charger();
+    } catch (x) { dire("mPrix", "La page de paiement ne s'ouvre pas pour le moment. Rien n'a été débité. Réessayez plus tard ou écrivez-nous.", true); }
+    $("bCont").disabled = false;
+  });
+  $("bStop").addEventListener("click", () => { $("conf").hidden = false; $("bStop").hidden = true; $("bOui").focus(); });
+  $("bNon").addEventListener("click", () => { $("conf").hidden = true; $("bStop").hidden = false; $("bStop").focus(); });
+  $("bOui").addEventListener("click", async () => {
+    $("bOui").disabled = $("bNon").disabled = true; dire("mStop", "Arrêt en cours…");
+    try { await action("arreter"); dire("mStop", ""); await charger(); scrollTo(0, 0); }
+    catch (x) { dire("mStop", "L'arrêt n'a pas pu être enregistré. Réessayez, ou écrivez à contact@officinadisegni.fr : nous le ferons pour vous.", true); }
+    $("bOui").disabled = $("bNon").disabled = false;
+  });
+
+  async function charger() { const d = await rpc("gf_espace_partenaire", { p_code: code }); if (!d) throw Object.assign(new Error(), { code: "inconnu" }); D = d; afficher(); }
+  (async () => {
+    if (!/^[0-9a-f-]{36}$/i.test(code)) return souci("Il manque votre lien personnel", "Ouvrez cette page avec le lien que nous vous avons envoyé. Vous ne le trouvez plus ? Écrivez-nous, nous vous le renvoyons.");
+    try {
+      if (q.get("paiement") === "ok") await action("etat").catch(() => {});
+      await charger();
+      if (q.get("paiement") === "ok" && !["trialing", "active"].includes(D.abo)) dire("mPrix", "Votre choix est bien parti. Il s'affichera ici dans quelques minutes.");
+      if (q.get("paiement") === "annule") dire("mPrix", "Vous avez quitté la page de paiement. Rien n'a été débité.");
+    } catch (e) {
+      e.code === "inconnu" ? souci("Ce lien ne marche plus", "Un nouveau lien vous a peut-être été envoyé. Sinon, écrivez-nous.") : souci("La page ne charge pas", "Vérifiez votre connexion, puis rechargez la page.");
+    }
+  })();
+})();
+</script>
+</body>
+</html>
