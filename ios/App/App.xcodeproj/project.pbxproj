@@ -20,6 +20,9 @@
 		A1C0FFEE0000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE0000000000000002 /* PrivacyInfo.xcprivacy */; };
 		A1C0FFEE0000000000000011 /* AppleConnexion.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0FFEE0000000000000012 /* AppleConnexion.swift */; };
 		D08DA40E2F577DAD027C91BC /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 426D1028D7F0DB80A08A2F32 /* ShareViewController.swift */; };
+		BA9C193E12D4A01AA151ED85 /* WidgetCozy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D897320035BC1F77881957D /* WidgetCozy.swift */; };
+		F43BB81A2A6B8029772F739D /* WidgetAccueil.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8679369C30CC312B0110A1DB /* WidgetAccueil.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F06C4C714D10A79496FF7F16 /* WidgetPont.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D5C5B9FD9EB54A538F4048 /* WidgetPont.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -30,6 +33,13 @@
 			remoteGlobalIDString = D0C6C68B89550CE0305EED94;
 			remoteInfo = Partage;
 		};
+		F2819EE288772C1E24BE9F69 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 504EC2FC1FED79650016851F /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A96483DA59D2A007246B51CE;
+			remoteInfo = WidgetAccueil;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -39,6 +49,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 13;
 			files = (
+				F43BB81A2A6B8029772F739D /* WidgetAccueil.appex in Embed Foundation Extensions */,
 				5905C2AA5AE516309869CCF2 /* Partage.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
@@ -63,6 +74,11 @@
 		A1C0FFEE0000000000000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		A1C0FFEE0000000000000012 /* AppleConnexion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleConnexion.swift; sourceTree = "<group>"; };
 		AE8A94658B09F8547AE81AA5 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		9D897320035BC1F77881957D /* WidgetCozy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetCozy.swift; sourceTree = "<group>"; };
+		1FAE1D0FA35443D5A5E681E7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F2C97AD34E3E2D9B747E3286 /* WidgetAccueil.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WidgetAccueil.entitlements; sourceTree = "<group>"; };
+		8679369C30CC312B0110A1DB /* WidgetAccueil.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WidgetAccueil.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D8D5C5B9FD9EB54A538F4048 /* WidgetPont.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetPont.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -78,6 +94,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1FE5726164A1416523C8BAAE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -99,6 +122,7 @@
 				504EC3051FED79650016851F /* Products */,
 				576FEC441F3DDDF25397A4F4 /* Frameworks */,
 				E2E8BFD44B2207D6D4DB8AFE /* Partage */,
+				7717394EDB52A60ECBA6A895 /* WidgetAccueil */,
 			);
 			sourceTree = "<group>";
 		};
@@ -107,6 +131,7 @@
 			children = (
 				504EC3041FED79650016851F /* App.app */,
 				6CB12B4C5833F9038D7FEE85 /* Partage.appex */,
+				8679369C30CC312B0110A1DB /* WidgetAccueil.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -118,6 +143,7 @@
 				A1C0FFEE0000000000000012 /* AppleConnexion.swift */,
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
+				D8D5C5B9FD9EB54A538F4048 /* WidgetPont.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -147,6 +173,17 @@
 			path = Partage;
 			sourceTree = "<group>";
 		};
+		7717394EDB52A60ECBA6A895 /* WidgetAccueil */ = {
+			isa = PBXGroup;
+			children = (
+				9D897320035BC1F77881957D /* WidgetCozy.swift */,
+				1FAE1D0FA35443D5A5E681E7 /* Info.plist */,
+				F2C97AD34E3E2D9B747E3286 /* WidgetAccueil.entitlements */,
+			);
+			name = WidgetAccueil;
+			path = WidgetAccueil;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -162,6 +199,7 @@
 			buildRules = (
 			);
 			dependencies = (
+				57D88A32FFC67186479C6FFA /* PBXTargetDependency */,
 				E1BDFB18464923C487A90E25 /* PBXTargetDependency */,
 			);
 			name = App;
@@ -187,6 +225,23 @@
 			name = Partage;
 			productName = Partage;
 			productReference = 6CB12B4C5833F9038D7FEE85 /* Partage.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		A96483DA59D2A007246B51CE /* WidgetAccueil */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F6DD3BBDF343C373BFB574D5 /* Build configuration list for PBXNativeTarget "WidgetAccueil" */;
+			buildPhases = (
+				3327B5F432BA843D445C1512 /* Sources */,
+				1FE5726164A1416523C8BAAE /* Frameworks */,
+				8EAC0AB22D260F026788C3CF /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WidgetAccueil;
+			productName = WidgetAccueil;
+			productReference = 8679369C30CC312B0110A1DB /* WidgetAccueil.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -223,6 +278,7 @@
 			targets = (
 				504EC3031FED79650016851F /* App */,
 				D0C6C68B89550CE0305EED94 /* Partage */,
+				A96483DA59D2A007246B51CE /* WidgetAccueil */,
 			);
 		};
 /* End PBXProject section */
@@ -249,6 +305,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		8EAC0AB22D260F026788C3CF /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -257,6 +320,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
+				F06C4C714D10A79496FF7F16 /* WidgetPont.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				A1C0FFEE0000000000000011 /* AppleConnexion.swift in Sources */,
 			);
@@ -270,6 +334,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		3327B5F432BA843D445C1512 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BA9C193E12D4A01AA151ED85 /* WidgetCozy.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -278,6 +350,12 @@
 			name = Partage;
 			target = D0C6C68B89550CE0305EED94 /* Partage */;
 			targetProxy = F8930AF6265E58A72B44A7F0 /* PBXContainerItemProxy */;
+		};
+		57D88A32FFC67186479C6FFA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = WidgetAccueil;
+			target = A96483DA59D2A007246B51CE /* WidgetAccueil */;
+			targetProxy = F2819EE288772C1E24BE9F69 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -507,6 +585,60 @@
 			};
 			name = Release;
 		};
+		75A02F4C9221DF38F9C9D661 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = WidgetAccueil/WidgetAccueil.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WidgetAccueil/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = fr.officinadisegni.goodfood.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+			};
+			name = Debug;
+		};
+		1C1B5D1AA94BEE0B9020E205 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = WidgetAccueil/WidgetAccueil.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WidgetAccueil/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = fr.officinadisegni.goodfood.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -533,6 +665,15 @@
 			buildConfigurations = (
 				EFB0753A828EC3BE7FA1518E /* Release */,
 				1BD98636265E0255945F5194 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F6DD3BBDF343C373BFB574D5 /* Build configuration list for PBXNativeTarget "WidgetAccueil" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1C1B5D1AA94BEE0B9020E205 /* Release */,
+				75A02F4C9221DF38F9C9D661 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

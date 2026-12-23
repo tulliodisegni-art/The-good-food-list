@@ -4,4 +4,6 @@
     <string name="title_activity_main">Cozy Spots</string>
     <string name="package_name">fr.officinadisegni.goodfood</string>
     <string name="custom_url_scheme">fr.officinadisegni.goodfood</string>
+    <string name="widget_nom">Ouvert près de toi</string>
+    <string name="widget_description">Les adresses ouvertes autour de toi, et une de tes envies selon l\'heure.</string>
 </resources>
