@@ -132,12 +132,14 @@ const gfMoment = (p) => (p.list === "villes" && p.cuisine && GF_MOMENTS.includes
 const gfCuis = (p) => (GF.prec && p.list === "precieuses" ? p.cuisine || null : gfMoment(p) ? p.cuisine : p.cat);
 const gfOutOf = (p) => { const c = p.list === "precieuses" || p.list === "sorties" ? p.cat : p.prec; return c && GF_OUT[c] ? c : null; };
 const gfGroup = (p) => gfCuis(p) || GF_OUT[gfOutOf(p)] || "Autres";
-const gfPool = () => S.places.filter((p) => gfCityOf(p) === GF.city && (GF.prec ? gfIsPrec(p) : p.list !== "precieuses" && p.list !== "sorties"));
+// Fermé définitivement : masqué des listes de l'accueil aussi, sauf s'il est dans tes testés ou envies (comme app.js, PR #118).
+const gfOuvert = (p) => !p.closed || p.tested || p.want;
+const gfPool = () => S.places.filter((p) => gfCityOf(p) === GF.city && gfOuvert(p) && (GF.prec ? gfIsPrec(p) : p.list !== "precieuses" && p.list !== "sorties"));
 // Sorties & activités : à part des Précieuses (réservées au haut de gamme) et des restos.
-const gfSorties = () => S.places.filter((p) => gfCityOf(p) === GF.city && p.list === "sorties");
+const gfSorties = () => S.places.filter((p) => gfCityOf(p) === GF.city && gfOuvert(p) && p.list === "sorties");
 // Les institutions : brasseries mythiques et adresses légendaires, toutes listes confondues.
 // Dans les Précieuses, on garde les institutions qui en font partie.
-const gfInst = () => S.places.filter((p) => p.institution && gfCityOf(p) === GF.city && (!GF.prec || gfIsPrec(p)));
+const gfInst = () => S.places.filter((p) => p.institution && gfOuvert(p) && gfCityOf(p) === GF.city && (!GF.prec || gfIsPrec(p)));
 const gfZones = (P) => { const m = {}; P.forEach((p) => { const z = gfZone(p); if (z) m[z] = (m[z] || 0) + 1; }); return m; };
 function gfZkeys(P) {
   const Z = gfZones(P);
@@ -237,8 +239,11 @@ function gfHero() {
 // Autour de moi : les adresses les plus proches, toutes listes confondues (seulement les Précieuses en mode Précieuses).
 function gfNear() {
   if (!S.me) return [];
-  return (GF.prec ? gfPool() : S.places).filter((p) => gfVisible(p) && !p.closed && (!GF.openOnly || openState(p)?.open))
-    .map((p) => ({ p, m: distM(S.me, p) })).filter((x) => x.m != null).sort((a, b) => a.m - b.m);
+  // Un lieu rangé dans deux listes (ex. Le Roof dans Paris et dans les Précieuses) ne sort qu'une fois.
+  const vus = new Set();
+  return (GF.prec ? gfPool() : S.places).filter((p) => gfVisible(p) && !p.closed && p.list !== "pending" && (!GF.openOnly || openState(p)?.open))
+    .map((p) => ({ p, m: distM(S.me, p) })).filter((x) => x.m != null).sort((a, b) => a.m - b.m)
+    .filter((x) => { const k = norm(x.p.name).replace(/[^a-z0-9]/g, "") + "|" + (x.p.arr || norm(x.p.address).replace(/[^a-z0-9]/g, "").slice(0, 24)); if (vus.has(k)) return false; vus.add(k); return true; });
 }
 function gfNearSec() {
   const N = gfNear().filter((x) => x.m < 1500).slice(0, 8);
@@ -537,7 +542,7 @@ function gfSearchRes(v) {
   // Une même adresse rangée dans deux listes (ex. Lapérouse dans Paris et dans les Précieuses) ne sort qu'une fois.
   const seen = new Set();
   const res = [...score.entries()].sort((a, b) => b[1] - a[1]).map(([p]) => p)
-    .filter((p) => { const k = norm(p.name).replace(/[^a-z0-9]/g, "") + "|" + (p.arr || "") + "|" + gfCityOf(p); if (seen.has(k)) return false; seen.add(k); return true; });
+    .filter((p) => { const k = norm(p.name).replace(/[^a-z0-9]/g, "") + "|" + (p.arr || norm(p.address).replace(/[^a-z0-9]/g, "").slice(0, 24)) + "|" + gfCityOf(p); if (seen.has(k)) return false; seen.add(k); return true; });
   return { res, labels: w.labels };
 }
 function gfSearchBody(v, head) {
