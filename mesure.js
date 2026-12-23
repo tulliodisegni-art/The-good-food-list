@@ -21,7 +21,20 @@
     disable_surveys: true,
     capture_pageview: "history_change",
     capture_pageleave: true,
-    autocapture: true,
+    // Pas de capture automatique des clics : elle relevait le texte des boutons (pseudos, noms d'amis).
+    // On ne garde que les étapes nommées (mesure("...")) et les plantages.
+    autocapture: false,
+    // Adresse des pages sans ce qui suit « ? » (lien d'invitation, pseudo à suivre, identifiant d'une adresse),
+    // et sans le « # » quand il porte des valeurs (jeton de connexion d'un lien e-mail : #access_token=…).
+    before_send: function (ev) {
+      try {
+        var p = ev && ev.properties;
+        if (p) ["$current_url", "$referrer", "$initial_referrer", "$prev_pageview_pathname"].forEach(function (k) {
+          if (typeof p[k] === "string") { var u = p[k].split("?")[0], h = u.indexOf("#"); p[k] = h >= 0 && /[=&]/.test(u.slice(h)) ? u.slice(0, h) : u; }
+        });
+      } catch (e) {}
+      return ev;
+    },
     person_profiles: "never",
     capture_exceptions: true,
     loaded: function (ph) { ph.register({ app: APP }); }

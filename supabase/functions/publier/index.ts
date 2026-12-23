@@ -46,20 +46,16 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return out({ error: "format" }, 400); }
   const row = body.row ?? {};
   let table: string, data: Record<string, unknown>;
-  if (body.table === "avis") {
-    const author = txt(row.author, 40), comment = txt(row.comment, 1000), place_id = txt(row.place_id, 100);
-    const rating = row.rating == null ? null : Number(row.rating);
-    if (!author || !place_id) return out({ error: "champs" }, 400);
-    if (rating !== null && !(Number.isInteger(rating) && rating >= 1 && rating <= 5)) return out({ error: "note" }, 400);
-    if (rating === null && !comment) return out({ error: "vide" }, 400);
-    table = "avis";
-    data = { place_id, place_name: txt(row.place_name, 200) || null, author, rating, comment, author_id: uid };
-  } else if (body.table === "ajouts") {
+  // Avis publics fermés (23/12/2026) : l'avis se donne à ses amis (« Mon avis », table gf_shared). Plus personne ne
+  // peut publier sous un nom libre (« Cozy Spots officiel »…) sans modération.
+  if (body.table === "avis") return out({ error: "ferme", message: "Les avis se partagent maintenant avec tes amis, depuis « Mon avis »." }, 410);
+  if (body.table === "ajouts") {
     const place = row.place;
     if (!place || typeof place !== "object" || Array.isArray(place)) return out({ error: "adresse" }, 400);
     if (JSON.stringify(place).length > 20000) return out({ error: "trop long" }, 400);
     table = "ajouts";
-    data = { place, author: txt(row.author, 40) || null, author_id: uid };
+    // Pas de nom d'auteur libre : seul le compte (author_id) dit qui a publié.
+    data = { place, author: null, author_id: uid };
   } else return out({ error: "table" }, 400);
 
   const url = Deno.env.get("SUPABASE_URL")!, service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;

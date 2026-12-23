@@ -275,7 +275,8 @@
       for (const d of data.filter((f) => !f.id)) await wipeDir(bucket, prefix + "/" + d.name);
       if (!files.length) return;
       const { error: rmErr } = await st.remove(files);
-      if (rmErr) return;
+      // Un fichier qui ne s'efface pas : on arrête tout, plutôt que de supprimer le compte en laissant des photos en ligne.
+      if (rmErr) throw new Error("Tes photos n'ont pas pu être effacées. Vérifie ta connexion et réessaie : ton compte n'est pas supprimé.");
     }
   }
   /* Compte créé avec « Continuer avec Apple » : avant de le supprimer, Apple demande de couper le lien (règle 5.1.1(v)).

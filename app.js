@@ -34,11 +34,27 @@ function mergeCustom(local, remote, deleted) {
   return [...out.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 }
 
+// Cœurs, notes, avis sur les adresses de la liste (« edits ») : fusion fiche par fiche entre le téléphone et le compte.
+// Avant, le bloc entier du dernier appareil remplaçait l'autre (deux téléphones, ou connexion après usage sans compte).
+// La fiche modifiée le plus récemment (« at ») gagne ; pour deux anciennes fiches sans date, on garde les deux, le téléphone par-dessus.
+function mergeEdits(local, remote) {
+  const out = { ...(remote || {}) };
+  for (const [id, l] of Object.entries(local || {})) {
+    const r = out[id];
+    if (!r || typeof r !== "object") { out[id] = l; continue; }
+    const la = (l && l.at) || 0, ra = r.at || 0;
+    out[id] = la || ra ? (la >= ra ? l : r) : { ...r, ...l };
+  }
+  return out;
+}
+
 // ---------- Outils ----------
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const arrLabel = (n) => (n === 1 ? "1er" : `${n}e`);
-const arrHtml = (n) => (n === 1 ? "1<sup>er</sup>" : `${n}<sup>e</sup>`);
+// Toujours un nombre (une donnée piégée ne peut pas glisser de HTML ici).
+const arrNum = (n) => { n = Math.round(Number(n)); return n >= 1 && n <= 20 ? n : 0; };
+const arrLabel = (n) => (arrNum(n) === 1 ? "1er" : `${arrNum(n)}e`);
+const arrHtml = (n) => (arrNum(n) === 1 ? "1<sup>er</sup>" : `${arrNum(n)}<sup>e</sup>`);
 const street = (a) => String(a || "").replace(/,?\s*750\d\d\s*Paris\s*$/i, "");
 const enc = encodeURIComponent;
 // Adresses venues d'ailleurs (publiées pour tous, adresses des amis) : n'importe qui peut en écrire.
@@ -209,7 +225,7 @@ function setEdit(id, patch) {
     if (prev.shareComment === undefined && !prev.comment) patch = { ...patch, shareComment: true };
   }
   if (i >= 0) { custom[i] = { ...custom[i], ...patch, updatedAt: Date.now() }; store.set("custom", custom); }
-  else { const edits = store.get("edits", {}); edits[id] = { ...(edits[id] || {}), ...patch }; store.set("edits", edits); }
+  else { const edits = store.get("edits", {}); edits[id] = { ...(edits[id] || {}), ...patch, at: Date.now() }; store.set("edits", edits); }
   rebuild();
 }
 
