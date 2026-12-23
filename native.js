@@ -119,15 +119,45 @@
     });
   }
 
-  /* ---------- bouton retour d'Android : ferme d'abord la fiche ou le panneau ouvert ---------- */
+  /* ---------- retour (bouton d'Android, glissement depuis le bord sur iPhone) : ferme d'abord la fiche ou le panneau ouvert ---------- */
   const App = plugin("App");
+  const retour = () => { // vrai si quelque chose a été fermé
+    const ov = document.querySelector(".gt-ov.light"); // fenêtre du propriétaire (pas l'écran du code d'invitation)
+    if (ov) { ov.remove(); return true; }
+    const sheet = document.getElementById("sheet");
+    if (sheet && !sheet.hidden) { (document.getElementById("backdrop") || sheet).click(); return true; }
+    return false;
+  };
   if (App && platform === "android") {
     App.addListener("backButton", (ev) => {
-      const ov = document.querySelector(".gt-ov.light"); // fenêtre du propriétaire (pas l'écran du code d'invitation)
-      if (ov) { ov.remove(); return; }
-      const sheet = document.getElementById("sheet");
-      if (sheet && !sheet.hidden) { (document.getElementById("backdrop") || sheet).click(); return; }
+      if (retour()) return;
       if (ev && ev.canGoBack) history.back(); else App.exitApp();
+    });
+  }
+
+  /* ---------- iPhone : glisser depuis le bord gauche ferme ce qui est ouvert (comme la croix),
+     et toucher l'heure en haut de l'écran remonte aussi dans une fiche ouverte (l'iPhone ne le fait que pour la page) ---------- */
+  if (platform === "ios") {
+    let bord = null;
+    document.addEventListener("touchstart", (e) => {
+      const t = e.touches.length === 1 && e.touches[0];
+      bord = t && t.clientX <= 24 ? { x: t.clientX, y: t.clientY, t: Date.now() } : null;
+    }, { capture: true, passive: true });
+    document.addEventListener("touchend", (e) => {
+      const s = bord; bord = null;
+      const t = s && e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - s.x, dy = Math.abs(t.clientY - s.y);
+      if (dx > 70 && dy < dx * 0.6 && Date.now() - s.t < 800) retour();
+    }, { capture: true, passive: true });
+    window.addEventListener("statusTap", () => {
+      // la première zone qui défile sous le milieu de l'écran (une petite bulle par-dessus ne compte pas)
+      for (const haut of document.elementsFromPoint(innerWidth / 2, innerHeight / 2)) {
+        for (let el = haut; el && el !== document.body && el !== document.documentElement; el = el.parentElement) {
+          const o = getComputedStyle(el).overflowY;
+          if ((o === "auto" || o === "scroll") && el.scrollTop > 0) { el.scrollTo({ top: 0, behavior: "smooth" }); return; }
+        }
+      }
     });
   }
 
