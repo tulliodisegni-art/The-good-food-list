@@ -34,6 +34,10 @@ body.gf-prec .gf .wish button, body.gf-prec .gf .ibtn.add { background: #e9c25a;
 body.gf-prec .gf .city.on { background: #e9c25a; color: #000; border-color: #e9c25a; }
 body.gf-prec .gf .tag { background: #1a150a; color: #e9c25a; border: 1px solid #5a4718; }
 .tabs a.gem { color: #b8862b; }
+/* Nom « Précieuses » sous l'icône : l'or #b8862b sur blanc ne fait que 3,2:1 ; or foncé 5,5:1 (l'icône garde l'or) */
+.tabs a.gem span { color: #8a6114; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tabs a.gem span { color: inherit; } }
+:root[data-theme="dark"] .tabs a.gem span, body.gf-prec .tabs a.gem span { color: inherit; }
 
 .gf h1, .gf h2, .gf h3 { font-family: var(--display); font-weight: 400; margin: 0; }
 .gf button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
