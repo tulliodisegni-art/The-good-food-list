@@ -1,5 +1,5 @@
--- Cozy Spots : données et sécurité, suite du jugement du 23/12/2026. Appliqué le 23/12 sur Jobello ET Good Food
--- (sauf mention). Relançable sans risque.
+-- Cozy Spots : données et sécurité, suite des jugements du 23/12/2026. À appliquer sur Jobello ET Good Food
+-- (sauf mention), une fois l'accord de Tullio donné. Relançable sans risque.
 
 -- 1. Notification « Nouvelle demande » : une seule par personne et par jour, même si elle s'abonne et se désabonne
 --    en boucle (avant : une notification à chaque fois).
@@ -25,7 +25,7 @@ end $$;
 -- 2. Nom affiché : 30 caractères au plus, et pas de « Cozy Spots » ni « officiel » (sauf le propriétaire).
 alter table public.gf_profiles drop constraint if exists gf_profiles_name_check;
 alter table public.gf_profiles add constraint gf_profiles_name_check
-  check (name is null or (char_length(name) <= 30 and (is_owner or name !~* 'cozy ?spots|officiel')));
+  check (name is null or (char_length(name) <= 30 and (is_owner or name !~* 'cozy ?spots|officiel'))) not valid; -- not valid : les noms déjà en place ne bloquent pas le script
 
 -- 3. (Jobello seulement, là où sont les partenaires) Comptages vus par les partenaires payants : au plus 3 par
 --    appareil (adresse IP, gardée seulement sous forme d'empreinte du jour), par lieu, par type et par jour.
@@ -39,9 +39,11 @@ begin
   if p_type not in ('fiche', 'offre', 'appel', 'resa', 'insta', 'trajet', 'offre_utilisee', 'offre_reservee') then return; end if;
   if not exists (select 1 from gf_partenaires where place_id = p_place and statut <> 'arrete') then return; end if;
   ip := trim(split_part(coalesce(current_setting('request.headers', true)::json ->> 'x-forwarded-for', ''), ',', 1));
-  insert into gf_vues_ip as v (jour, cle, n) values (j, md5(j::text || '|' || ip || '|' || p_place || '|' || p_type), 1)
-  on conflict (jour, cle) do update set n = v.n + 1 returning n into c;
-  if c > 3 then return; end if;
+  if ip <> '' then -- sans adresse IP connue, pas de limite (sinon tous les visiteurs partageraient la même clé)
+    insert into gf_vues_ip as v (jour, cle, n) values (j, md5(j::text || '|' || ip || '|' || p_place || '|' || p_type), 1)
+    on conflict (jour, cle) do update set n = v.n + 1 returning n into c;
+    if c > 3 then return; end if;
+  end if;
   if random() < 0.01 then delete from gf_vues_ip where jour < j - 2; end if;
   insert into gf_vues as v (place_id, jour, type, n) values (p_place, j, p_type, 1)
   on conflict (place_id, jour, type) do update set n = v.n + 1 where v.n < 20000;

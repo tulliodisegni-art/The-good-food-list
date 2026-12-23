@@ -816,7 +816,7 @@ document.addEventListener("submit", async (e) => {
     AVIS.list.unshift(saved || { ...row, created_at: new Date().toISOString() });
     store.set("avisCache", AVIS.list);
     openSheet(current.id, true); toast("Merci pour ton avis !");
-  } catch (x) { toast(/Connecte-toi|Beaucoup/.test(x.message) ? x.message : "Avis non envoyé, vérifie ta connexion"); }
+  } catch (x) { toast(/Connecte-toi|Beaucoup|amis/.test(x.message) ? x.message : "Avis non envoyé, vérifie ta connexion"); }
 });
 loadAvis();
 
