@@ -776,7 +776,7 @@ function avisBlock(p) {
   const acc = window.Account && window.Account.user;
   if (acc && !p.fromFriend && !p.hidden && (p.tested || p.rating)) {
     const e = store.get("custom", []).find((c) => c.id === p.id) || store.get("edits", {})[p.id] || {};
-    fr = [{ author: "Toi", me: true, rating: p.rating, tested: p.tested, comment: e.shareComment ? p.comment : "", collab: e.collab, video: window.Social.videoUrl ? window.Social.videoUrl(e.video) : "" }, ...fr];
+    fr = [{ author: "Toi", me: true, rating: p.rating, tested: p.tested, comment: e.shareComment ? p.comment : "", collab: e.collab, video: window.Social && window.Social.videoUrl ? window.Social.videoUrl(e.video) : "" }, ...fr];
   }
   const old = AVIS.url ? avisFor(p.id) : [];
   if (!fr.length && !old.length && !(window.Social && window.Account && window.Account.user)) return "";

@@ -266,7 +266,7 @@
     for (const p of S.places) {
       if (p.fromFriend || p.hidden) continue;
       const isCustom = custom.has(p.id), e = isCustom ? custom.get(p.id) : (ed[p.id] || {});
-      const ph = (e.myPhotos || []).filter(okPath), deal = e.deal && e.deal.t ? { t: String(e.deal.t).slice(0, 200), until: e.deal.until || null } : null, com = e.shareComment && e.comment ? String(e.comment).slice(0, 1000) : "", vid = videoUrl(e.video);
+      const ph = (e.myPhotos || []).filter(okPath), deal = e.deal && e.deal.t ? { t: String(e.deal.t).slice(0, 200), until: e.deal.until || null } : null, com = e.shareComment && e.comment ? String(e.comment).slice(0, 1000) : "", vid = SO.me.public_status === "oui" ? videoUrl(e.video) : "";
       if (!isCustom && !e.tested && !e.rating && !ph.length && !deal && !com && !vid) continue;
       const d = { tested: !!e.tested, rating: e.rating || 0 };
       if (ph.length) d.photos = ph; if (deal) d.deal = deal; if (com) d.comment = com; if (e.collab) d.collab = true; if (vid) d.video = vid;
