@@ -13,7 +13,7 @@ mkdirSync(out);
 // Fichiers à la racine : la page, les scripts et les styles de l'appli.
 // Pas d'écran d'invitation (gate.js) : l'appli des stores est ouverte à tous, avec un compte (décision du 17/12/2026).
 // Le site, lui, reste sur invitation.
-const skip = new Set(["sw.js", "gate.js", "package.json", "package-lock.json", "capacitor.config.json"]);
+const skip = new Set(["sw.js", "gate.js", "partenaire.html", "package.json", "package-lock.json", "capacitor.config.json"]);
 for (const f of readdirSync(root)) {
   if (skip.has(f)) continue;
   if (/\.(html|js|css|webmanifest)$/.test(f)) cpSync(join(root, f), join(out, f));

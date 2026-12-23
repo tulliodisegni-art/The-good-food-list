@@ -350,7 +350,7 @@ const gfFrDate = (d) => { try { return new Date(d + "T12:00:00").toLocaleDateStr
 function gfDeals() {
   const byId = new Map(S.places.map((p) => [p.id, p]));
   const hidden = (kind, id) => !!(window.Moderation && window.Moderation.isHidden(kind, id));
-  const out = [];
+  const out = window.Partenaires ? window.Partenaires.offres() : [];
   for (const o of GF_OFF.list) {
     const p = byId.get(o.place_id);
     if (!p || !gfLive(o.until) || hidden("offre", o.id)) continue;
@@ -368,8 +368,8 @@ function gfDeals() {
 }
 function gfDealCard(d) {
   const p = d.p, z = gfZone(p), where = /^\d+$/.test(z) ? `Paris ${+z === 1 ? "1er" : z + "e"}` : z;
-  const badge = d.kind === "resto" ? "Offre du resto" : d.kind === "moi" ? "Mon bon plan" : `Bon plan de ${esc(d.who || "un ami")}`;
-  return `<button class="deal-card ${d.kind}" data-gf-id="${esc(p.id)}">
+  const badge = d.kind === "partenaire" ? "Partenaire" : d.kind === "resto" ? "Offre du resto" : d.kind === "moi" ? "Mon bon plan" : `Bon plan de ${esc(d.who || "un ami")}`;
+  return `<button class="deal-card ${d.kind}" data-gf-id="${esc(p.id)}"${d.kind === "partenaire" ? ` data-offre-vue="${esc(p.id)}"` : ""}>
     ${d.photo ? `<span class="dph" style="background-image:url('${esc(d.photo)}')"></span>` : ""}
     <span class="dtx"><span class="dbadge">${badge}</span><b>${esc(p.name)}</b><small>${esc([gfCuis(p) || p.cat, where].filter(Boolean).join(" · "))}</small>
     <span class="dtext">${esc(d.text)}</span>${d.until ? `<small class="duntil">Jusqu'au ${esc(gfFrDate(d.until))}</small>` : ""}</span></button>`;
@@ -385,10 +385,12 @@ function gfDealsBody(L, head) {
   const items = L.z ? all.filter((d) => gfZone(d.p) === L.z) : all;
   const label = (z) => (/^\d+$/.test(z) ? (+z === 1 ? "1er" : z + "e") : z);
   const bar = zs.length > 1 ? `<div class="qf" aria-label="Quartier"><button class="${!L.z ? "on" : ""}" data-gf-dz="">Partout</button>${zs.map((z) => `<button class="${L.z === z ? "on" : ""}" data-gf-dz="${esc(z)}">${esc(label(z))}</button>`).join("")}</div>` : "";
-  const resto = items.filter((d) => d.kind === "resto"), autres = items.filter((d) => d.kind !== "resto");
+  const part = items.filter((d) => d.kind === "partenaire"), resto = items.filter((d) => d.kind === "resto"), autres = items.filter((d) => d.kind === "ami" || d.kind === "moi");
+  if (part.length) window.Partenaires.guetter();
   const signedIn = !!(window.Account && window.Account.user);
   const pro = `<div class="deal-pro"><b>Tu as un resto, un bar, un café ?</b><p>Mets ton offre en avant ici, gratuitement : ouvre la fiche de ton établissement et touche « C'est ton restaurant ? Publie tes offres ici ». Pour un partenariat : <a href="mailto:contact@officinadisegni.fr?subject=Partenariat%20Cozy%20Spots">contact@officinadisegni.fr</a>.</p></div>`;
   return head("Bons plans", `${bar}<p class="qnote">${items.length ? `<b>${items.length}</b> en ce moment` : "Rien pour l'instant ici."}</p>`)
+    + (part.length ? `<div class="subhead" style="--sc:var(--accent)"><h3>Offres des partenaires</h3><i></i><span>${part.length}</span></div>${window.Partenaires.mention}<div class="deal-list">${part.map(gfDealCard).join("")}</div>` : "")
     + (resto.length ? `<div class="subhead" style="--sc:var(--accent)"><h3>Offres des restos</h3><i></i><span>${resto.length}</span></div><div class="deal-list">${resto.map(gfDealCard).join("")}</div>` : "")
     + (autres.length ? `<div class="subhead" style="--sc:#2c7a4b"><h3>Bons plans de tes amis</h3><i></i><span>${autres.length}</span></div><div class="deal-list">${autres.map(gfDealCard).join("")}</div>` : "")
     + (!signedIn ? `<p class="none">Connecte-toi pour voir aussi les bons plans de tes amis (menu du midi, happy hour, offre TheFork…).</p>` : !autres.length ? `<p class="none">Ajoute un bon plan depuis la fiche d'une adresse : tes amis le verront ici.</p>` : "")
@@ -407,6 +409,7 @@ function gfHomeBody() {
   const INS = gfInst().sort((a, b) => (gfGoodPhoto(b.photo) ? 1 : 0) - (gfGoodPhoto(a.photo) ? 1 : 0));
   return `<div style="height:34px"></div>
   ${GF.prec ? "" : gfQuickSec()}
+  ${GF.prec || !window.Partenaires ? "" : window.Partenaires.rangee()}
   ${/* adresses en photo dès l'ouverture (test des 3 secondes, 22/12/2026) */""}
   ${INS.length ? `<section class="sec"><div class="sec-h"><h2>Les institutions</h2><button class="all" data-gf-inst>Tout voir ›</button></div>
     <div class="rail">${INS.slice(0, 12).map((p, i) => `<button class="tile cuis" data-gf-id="${esc(p.id)}" ${gfBg(gfGoodPhoto(p.photo) ? p.photo : stockOf(p), i)}><div class="t"><h3>${esc(p.name)}</h3><p>${esc(p.cat || "")}</p></div></button>`).join("")}</div></section>` : ""}
