@@ -1861,6 +1861,8 @@ $("#placeForm").addEventListener("submit", (e) => {
     summary: $("#fSummary").value.trim(), mark: "", createdAt: Date.now(),
     price: +$("#fPrice").value || undefined,
   };
+  // Arrondissement lu dans le code postal (« 12 rue X, 75011 ») : plus besoin de le choisir à la main.
+  if (list === "paris" && !p.arr) { const z = address.match(/\b750(\d\d)\b/); if (z && +z[1] >= 1 && +z[1] <= 20) p.arr = +z[1]; }
   if (list === "paris" && !p.arr) {
     // Code postal d'Île-de-France hors Paris : l'adresse va dans « Autour de Paris » au lieu d'être bloquée.
     if (/\b(77|78|91|92|93|94|95)\d{3}\b/.test(address)) { p.list = "villes"; p.city = "Autour de Paris"; p.arr = null; }
@@ -1875,6 +1877,15 @@ $("#placeForm").addEventListener("submit", (e) => {
   if (aiExtra) { if (aiExtra.phone) p.phone = aiExtra.phone; if (aiExtra.website) p.website = aiExtra.website; if (aiExtra.booking) p.booking = aiExtra.booking; if (aiExtra.instagram) p.instagram = aiExtra.instagram; }
   const custom = store.get("custom", []).filter((x) => x.id !== id);
   const prev = store.get("custom", []).find((x) => x.id === id);
+  // Adresse déjà dans Cozy Spots : on propose d'ouvrir sa fiche plutôt que d'en créer une 2e (jugement du 23/12/2026).
+  if (!prev) {
+    const nk = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const deja = nk(p.name) && S.places.find((x) => x.list !== "pending" && !x.fromFriend && nk(x.name) === nk(p.name) && (p.arr ? x.arr === p.arr : nk(x.city) === nk(p.city)));
+    if (deja && confirm(`${deja.name} est déjà dans Cozy Spots. Ouvrir sa fiche au lieu d'en créer une autre ?`)) {
+      setEdit(deja.id, { want: true }); resetForm(); openSheet(deja.id); toast("Gardée dans Mes listes"); return;
+    }
+    p.want = true; // une adresse qu'on ajoute soi-même se retrouve dans Mes listes
+  }
   // Modifier une fiche ne garde du formulaire que ses propres champs : la note, le commentaire, le cœur,
   // le téléphone, la position, les photos, le bon plan et la vidéo restent (jugement du 23/12/2026).
   if (prev && prev.list !== "pending") Object.assign(p, { ...prev, ...p, mark: prev.mark || "", tested: !!prev.tested, createdAt: prev.createdAt });
