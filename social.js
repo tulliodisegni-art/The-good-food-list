@@ -396,7 +396,7 @@
     const ids = accepted().filter((u) => u !== meId()); if (!ids.length) return "";
     const chip = (v, label, n) => `<button class="chip ${SO.mapWho === v ? "on" : ""}" data-map-who="${h(v)}">${h(label)}${n != null ? ` <small>${n}</small>` : ""}</button>`;
     return chip("", "Ma carte") + ids.sort((a, b) => nameOf(a).localeCompare(nameOf(b))).map((u) => chip(u, nameOf(u), SO.mapWho === u ? extras(u).length : friendCount(u))).join("")
-      + (SO.mapWho && (SO.mapCity || SO.mapCat) ? `<button class="chip" data-map-clear>${h([SO.mapCity && typeof gfCities === "function" ? (gfCities().find((c) => c.id === SO.mapCity) || {}).name : "", SO.mapCat].filter(Boolean).join(" · "))} ✕</button>` : "");
+      + (SO.mapWho && (SO.mapCity || SO.mapCat) ? `<button class="chip" data-map-clear>${h([SO.mapCity && typeof gfCities === "function" ? (gfCities(true).find((c) => c.id === SO.mapCity) || {}).name : "", SO.mapCat].filter(Boolean).join(" · "))} ✕</button>` : "");
   }
   function renderMapBar() {
     const ui = document.querySelector("#view-carte .map-ui"); if (!ui) return;
