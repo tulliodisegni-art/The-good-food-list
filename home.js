@@ -260,7 +260,7 @@ function gfOpenNear() {
 }
 
 /* ---------- Choisir vite : filtres rapides (combinables) ----------
-   Avec plus de 800 adresses rien qu'à Paris, on aide à trancher en un geste : ouvert maintenant, ce soir, près de moi,
+   Avec près de 800 adresses à Paris, on aide à trancher en un geste : ouvert maintenant, ce soir, près de moi,
    en amoureux, pas cher, en terrasse. Plusieurs filtres s'additionnent (ex. « Ce soir » + « Pas cher »). */
 // Heure de « ce soir » : 20h, ou dans un quart d'heure s'il est déjà plus tard.
 const gfTonight = () => { const d = new Date(), t = new Date(d); t.setHours(20, 0, 0, 0); return d > t ? new Date(d.getTime() + 15 * 60000) : t; };
@@ -335,9 +335,17 @@ const gfChips = (arr, on, label, cls = "") => `<div class="qf ${cls}" role="grou
   `<button class="${on.includes(f.id) ? "on" : ""}" data-gf-quick="${f.id}" aria-pressed="${on.includes(f.id)}">${esc(f.label)}</button>`).join("")}</div>`;
 // Accueil : « Envie de » puis les filtres. Page de résultats : on ajoute « Où ? » (Paris).
 const gfQuickBar = (on = [], full) => `${gfChips(GF_ENVIES, on, "Envie de", "env")}${full && GF.city === "paris" ? `<div class="qrow"><span>Où ?</span>${gfChips(GF_SECTS, on, "Où", "sect")}</div>` : ""}${gfChips(GF_QUICK, on, "Choisir vite")}`;
+// Le nombre affiché doit être vrai (Tullio, 23/12 : « il faut pas mentir aux gens ») : à Paris, on ne compte que les
+// adresses dans Paris même (avec un arrondissement), pas la banlieue ni les soirées sans lieu fixe. « Près de 800 »
+// quand on est à moins de 10 % sous la centaine, sinon « Plus de 700 ».
+function gfCountLabel(city = GF.city) {
+  const P = gfQuickPool(city), n = city === "paris" ? P.filter((p) => /^\d+$/.test(gfZone(p))).length : P.length;
+  if (n <= 100) return gfCount(n);
+  const up = Math.ceil(n / 100) * 100, where = city === "paris" ? " à Paris" : "";
+  return up - n <= up * 0.1 ? `Près de ${up} adresses${where}` : `Plus de ${Math.floor(n / 100) * 100} adresses${where}`;
+}
 function gfQuickSec() {
-  const n = gfQuickPool().length;
-  return `<section class="sec qsec"><div class="sec-h"><h2>Choisir vite</h2><span data-compteur="gf-total-${GF.city}">${n > 100 ? `Plus de ${Math.floor(n / 100) * 100} adresses${GF.city === "paris" ? " rien qu'à Paris" : ""}` : gfCount(n)}</span></div>${gfQuickBar()}</section>`;
+  return `<section class="sec qsec"><div class="sec-h"><h2>Choisir vite</h2><span data-compteur="gf-total-${GF.city}">${gfCountLabel()}</span></div>${gfQuickBar()}</section>`;
 }
 function gfQuickBody(L, head) {
   const on = L.quick, R = gfQuickRes(on);
@@ -597,14 +605,21 @@ function gfBody() {
   }
 }
 // Toucher une plaque : la page glisse vers le haut, les plaques rétrécissent et restent en haut, les restos apparaissent dessous.
+// Position de la barre des arrondissements dans la page, même quand elle est déjà collée en haut
+// (sinon on lit 0 et la page reste trop bas : le début de la liste restait caché sous la barre).
+function gfBarTop(bar) {
+  const pos = bar.style.position; bar.style.position = "static";
+  const top = bar.getBoundingClientRect().top + window.scrollY;
+  bar.style.position = pos; return top;
+}
 function gfOpenZone(z) {
   const from = window.scrollY, first = !GF.list?.zone;
   GF.list = { zone: z }; GF.grow = first; renderHome(); GF.grow = false;
   const bar = $("#gfZone"); if (!bar) return;
-  const top = bar.getBoundingClientRect().top + window.scrollY;
-  if (!first) { window.scrollTo({ top }); return; }
-  window.scrollTo({ top: from });
-  requestAnimationFrame(() => requestAnimationFrame(() => { bar.classList.remove("grow"); window.scrollTo({ top, behavior: "smooth" }); }));
+  if (!first) { window.scrollTo({ top: gfBarTop(bar) }); return; }
+  window.scrollTo({ top: Math.min(from, gfBarTop(bar)) });
+  // La position se recalcule une fois la barre rétrécie.
+  requestAnimationFrame(() => requestAnimationFrame(() => { bar.classList.remove("grow"); window.scrollTo({ top: gfBarTop(bar), behavior: "smooth" }); }));
 }
 function gfOpen(l, keep) {
   GF.list = l; renderHome();

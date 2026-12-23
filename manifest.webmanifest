@@ -1,7 +1,7 @@
 {
   "name": "Cozy Spots",
   "short_name": "Cozy Spots",
-  "description": "Les bonnes adresses, triées par quartier et par envie : déjà plus de 600 rien qu'à Paris, et la liste grandit ailleurs.",
+  "description": "Les bonnes adresses, triées par quartier et par envie : déjà près de 800 à Paris, et la liste grandit ailleurs.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
