@@ -14,11 +14,33 @@ const ohFmt = (m, fin) => { m = ((m % 1440) + 1440) % 1440; if (fin && m === 0) 
 const ohDayTxt = (s) => (s ? ohSpans(s).map(([a, b]) => (a === 0 && b === 1440 ? "24h/24" : `${ohFmt(a)}–${ohFmt(b, 1)}`)).join(", ") : "Fermé");
 const hasOh = (p) => Array.isArray(p.oh) && p.oh.length === 7 && !p.hours;
 
+// Les horaires se lisent à l'heure de la ville du lieu, pas à celle du téléphone (jugement du 23/12/2026 : un téléphone
+// réglé sur New York voyait 345 lieux « ouverts » à Paris au lieu de 115). Villes inconnues : l'heure du téléphone.
+const OH_TZ = { paris: "Europe/Paris", ny: "America/New_York", tlv: "Asia/Jerusalem", jer: "Asia/Jerusalem" };
+const ohTzOf = (p) => (typeof gfCityOf === "function" ? OH_TZ[gfCityOf(p)] : null) || null;
+const OH_WD = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }, ohFmts = {}, ohMemo = new Map();
+// Jour (0 = lundi) et minute de la journée, dans le fuseau tz.
+function ohWall(d, tz) {
+  if (!tz) return { day: (d.getDay() + 6) % 7, m: d.getHours() * 60 + d.getMinutes() };
+  const k = tz + "|" + Math.floor(d.getTime() / 60000);
+  let w = ohMemo.get(k);
+  if (!w) {
+    try {
+      const f = ohFmts[tz] || (ohFmts[tz] = new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }));
+      const o = {}; for (const x of f.formatToParts(d)) o[x.type] = x.value;
+      w = { day: OH_WD[o.weekday], m: (+o.hour % 24) * 60 + +o.minute };
+    } catch (e) { w = { day: (d.getDay() + 6) % 7, m: d.getHours() * 60 + d.getMinutes() }; }
+    if (ohMemo.size > 50) ohMemo.clear();
+    ohMemo.set(k, w);
+  }
+  return w;
+}
 // Ouvert en ce moment ? { open, txt } ou null si on ne connaît pas les horaires.
+// d : une date (lue à l'heure de la ville du lieu) ou directement { day, m } dans cette ville.
 function openState(p, d = new Date()) {
   if (!hasOh(p)) return null;
   if (p.oh.every((x) => x === "00:00-24:00")) return { open: true, txt: "24h/24" };
-  const day = (d.getDay() + 6) % 7, m = d.getHours() * 60 + d.getMinutes();
+  const { day, m } = d instanceof Date ? ohWall(d, ohTzOf(p)) : d;
   // Créneaux du jour, plus ceux de la veille qui finissent après minuit.
   const cur = [...ohSpans(p.oh[day]), ...ohSpans(p.oh[(day + 6) % 7]).filter(([, b]) => b > 1440).map(([a, b]) => [a - 1440, b - 1440])];
   const now = cur.find(([a, b]) => m >= a && m < b);
@@ -41,7 +63,7 @@ function ohLine(p) {
 // Ligne « Horaires » des infos : aujourd'hui, et la semaine en touchant.
 function ohRow(p) {
   if (!hasOh(p)) return infoRow("clock", "Horaires", p.hours, "");
-  const day = (new Date().getDay() + 6) % 7;
+  const day = ohWall(new Date(), ohTzOf(p)).day;
   const src = p.ohSrc === "osm" ? "OpenStreetMap" : "recherche web";
   const when = p.ohAt ? ` le ${new Date(p.ohAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}` : "";
   return `<div class="info-row oh-row">${icon("clock")}<span class="info-label">Horaires</span>

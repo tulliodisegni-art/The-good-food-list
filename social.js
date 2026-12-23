@@ -34,7 +34,7 @@
     SO.ownerId = (profs || []).find((p) => p.is_owner)?.user_id || null;
     const fids = accepted();
     if (fids.length) { const { data: rows } = await sb.from("gf_shared").select("owner,id,data,updated_at").in("owner", fids); SO.rows = rows || []; } else SO.rows = [];
-    try { localStorage.setItem("gfl.socialCache", JSON.stringify({ follows: SO.follows, profiles: [...SO.profiles.values()], rows: SO.rows, ownerId: SO.ownerId, me: SO.me })); } catch (e) {}
+    try { localStorage.setItem("gfl.socialCache", JSON.stringify({ uid: meId(), follows: SO.follows, profiles: [...SO.profiles.values()], rows: SO.rows, ownerId: SO.ownerId, me: SO.me })); } catch (e) {}
     try { await Promise.all([loadExtras(), loadPublics(), loadEchanges()]); } catch (e) {}
     SO.ready = true;
   }
@@ -250,7 +250,11 @@
     } catch (x) { t.disabled = false; toast(x.message || "Pas de connexion"); }
   });
   function fromCache() {
-    try { const c = JSON.parse(localStorage.getItem("gfl.socialCache") || "null"); if (!c) return; SO.follows = c.follows || []; SO.profiles = new Map((c.profiles || []).map((p) => [p.user_id, p])); SO.rows = c.rows || []; SO.ownerId = c.ownerId; SO.me = c.me; } catch (e) {}
+    // Le cache des amis n'est relu que pour le compte encore connecté sur ce téléphone (jugement du 23/12/2026) :
+    // après une déconnexion ou sur un autre compte, rien des amis de l'ancien compte ne s'affiche.
+    try { const c = JSON.parse(localStorage.getItem("gfl.socialCache") || "null"); if (!c) return;
+      const enCours = (() => { for (const k of ["cs.auth", "td.auth"]) { try { const v = JSON.parse(localStorage.getItem(k) || "null"); if (v && v.user && v.user.id) return v.user.id; } catch (e) {} } return null; })();
+      if (!c.uid || c.uid !== enCours) { localStorage.removeItem("gfl.socialCache"); return; } SO.follows = c.follows || []; SO.profiles = new Map((c.profiles || []).map((p) => [p.user_id, p])); SO.rows = c.rows || []; SO.ownerId = c.ownerId; SO.me = c.me; } catch (e) {}
   }
   /* pseudo retenu sur l'appareil (Safari et appli sur l'écran d'accueil ont chacun leur stockage, d'où aussi le compte) */
   const HKEY = () => "gfl.handle." + (meId() || "x");
@@ -416,7 +420,7 @@
     else if (SO.mapWho) toast(`Aucune adresse de ${nameOf(SO.mapWho)} à placer sur la carte ici`);
   }
   function sheetHtml(p) {
-    const mineLine = !p.fromFriend && (p.tested || p.rating || store.get("custom", []).some((c) => c.id === p.id))
+    const mineLine = !p.fromFriend && meId() && (p.tested || p.rating || store.get("custom", []).some((c) => c.id === p.id))
       ? `<button class="btn ghost small" data-share-toggle="${h(p.id)}">${p.hidden ? '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Masquée pour mes abonnés · la montrer' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Mes abonnés la voient · la masquer'}</button>` : "";
     // Les notes et commentaires des amis sont dans « Avis des amis » (avisBlock, extras.js).
     if (!mineLine && !p.fromFriend) return "";
@@ -822,7 +826,7 @@
     }
     // lien de profil reçu : ?suivre=pseudo
     const q = new URLSearchParams(location.search).get("suivre");
-    if (q) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (x) {} const hq = toHandle(q); if (hq && hq !== (SO.me && SO.me.handle)) { try { const p = await follow(hq); toast(accepted().includes(p.user_id) ? followed(p) : `${followed(p)} : ses adresses apparaîtront dès son accord`); } catch (x) { toast(x.message); } openFriends(); } }
+    if (q) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (x) {} const hq = toHandle(q); if (hq && hq !== (SO.me && SO.me.handle) && confirm(`Suivre @${hq} ? Tu verras ses adresses dès son accord. Si cette personne te suit aussi, elle verra les tiennes.`)) { try { const p = await follow(hq); toast(accepted().includes(p.user_id) ? followed(p) : `${followed(p)} : ses adresses apparaîtront dès son accord`); } catch (x) { toast(x.message); } openFriends(); } }
     const n = requests().length; if (n) toast(n === 1 ? `${nameOf(requests()[0].follower)} veut te suivre : touche le bouton Amis en haut` : `${n} demandes d'amis : touche le bouton Amis en haut`);
     refresh(); publish(); ouvrirAvis();
     try { if (sessionStorage.getItem("gfl.ouvrirAmis")) { sessionStorage.removeItem("gfl.ouvrirAmis"); openFriends(); } } catch (x) {}

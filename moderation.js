@@ -27,11 +27,21 @@
   }
 
   /* ---------- bloquer ---------- */
+  // Membres que j'ai bloqués, gardés en mémoire pour les écarter de « Trouver un ami » et des influenceurs (social.js).
+  const bloques = new Set();
+  const isBlocked = (uid) => bloques.has(uid);
+  (async () => {
+    try {
+      if (!window.Account) return; await window.Account.ready; const a = acc(); if (!a) return;
+      const { data } = await a.sb.from("gf_blocks").select("blocked"); (data || []).forEach((r) => bloques.add(r.blocked));
+    } catch (e) {}
+  })();
   async function block(uid, name) {
     const a = acc(); if (!a || !uid) return;
     if (!confirm(`Bloquer ${name} ?\n\nVous ne vous suivrez plus : ${name} ne verra plus tes adresses, tu ne verras plus les siennes, et il ou elle ne pourra plus te demander de te suivre. Tu pourras le débloquer dans les Réglages.`)) return;
     const { error } = await a.sb.rpc("gf_block", { p_user: uid });
     if (error) { say(/liste de base/.test(error.message) ? "La liste de base ne peut pas être bloquée." : "Blocage impossible, réessaie avec du réseau."); return; }
+    bloques.add(uid);
     say(`${name} est bloqué`);
     if (window.Social && window.Social.reload) window.Social.reload();
     if (document.querySelector("[data-help]")) fillBlocked();
@@ -78,10 +88,10 @@
     const b = e.target.closest("[data-mod-block]");
     if (b) { e.preventDefault(); e.stopPropagation(); block(b.dataset.modBlock, b.dataset.name || "ce membre"); return; }
     const u = e.target.closest("[data-mod-unblock]");
-    if (u && acc()) { acc().sb.from("gf_blocks").delete().eq("blocker", acc().user.id).eq("blocked", u.dataset.modUnblock).then(() => { say("Membre débloqué"); fillBlocked(); }); return; }
+    if (u && acc()) { acc().sb.from("gf_blocks").delete().eq("blocker", acc().user.id).eq("blocked", u.dataset.modUnblock).then(() => { bloques.delete(u.dataset.modUnblock); say("Membre débloqué"); fillBlocked(); }); return; }
     const ai = e.target.closest("[data-mod-ai]");
     if (ai) { set("gfl.aiOk", ai.dataset.modAi === "1"); say(ai.dataset.modAi === "1" ? "Lecture par l'IA autorisée" : "Accord retiré : plus rien n'est envoyé à l'IA"); if (typeof openSettings === "function") openSettings(); }
   }, true);
 
-  window.Moderation = { CONTACT, PAGES, isHidden, report, block, reportBtn, blockBtn, helpHtml };
+  window.Moderation = { CONTACT, PAGES, isHidden, isBlocked, report, block, reportBtn, blockBtn, helpHtml };
 })();

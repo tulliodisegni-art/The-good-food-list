@@ -482,7 +482,7 @@ function openSettings() {
 
     ${window.Moderation ? window.Moderation.helpHtml() : ""}
 
-    ${isOwner() ? "" : `<button class="btn ghost small" data-owner-code style="opacity:.6;border:0">Propriétaire ?</button>`}
+    ${isOwner() || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ? "" : `<button class="btn ghost small" data-owner-code style="opacity:.6;border:0">Propriétaire ?</button>`}
     <p class="muted small credits">Cartes © OpenStreetMap, Protomaps, CARTO. Infos complétées depuis les sites des restaurants, OpenStreetMap et Google.</p>`, "settings");
 }
 
@@ -521,7 +521,7 @@ async function deleteAccount() {
 
 // Déconnexion : on efface de ce téléphone les notes du compte (elles restent en ligne), puis l'écran de connexion revient.
 function gfSignOut() {
-  return window.Account.signOut(async () => { for (const k of GSYNC) localStorage.removeItem("gfl." + k); for (const k of Object.keys(localStorage)) if (k.startsWith("acct.goodfood")) localStorage.removeItem(k); });
+  return window.Account.signOut(async () => { for (const k of GSYNC) localStorage.removeItem("gfl." + k); for (const k of Object.keys(localStorage)) if (/^(acct\.goodfood|gfl\.social|gfl\.reponsesVues|gfl\.socialPushed)/.test(k)) localStorage.removeItem(k); });
 }
 // « Mon compte » (compte.js, le même écran dans Jobello, Mijonote et Repz)
 function openCompte() {
@@ -774,8 +774,10 @@ function avisBlock(p) {
   let fr = window.Social && window.Social.friendReviews ? window.Social.friendReviews(p) : [];
   // Mon propre avis apparaît aussi dans la liste (« Toi ») : on voit tout de suite qu'il est bien parti chez les amis.
   const acc = window.Account && window.Account.user;
-  if (acc && !p.fromFriend && !p.hidden && (p.tested || p.rating)) {
-    const e = store.get("custom", []).find((c) => c.id === p.id) || store.get("edits", {})[p.id] || {};
+  const e = store.get("custom", []).find((c) => c.id === p.id) || store.get("edits", {})[p.id] || {};
+  // « Toi » dès que quelque chose est partagé avec les amis (un commentaire seul aussi) : sinon leurs réponses
+  // et leurs cœurs restaient invisibles pour l'auteur (jugement du 23/12/2026).
+  if (acc && !p.fromFriend && !p.hidden && (p.tested || p.rating || (e.shareComment && p.comment))) {
     fr = [{ author: "Toi", me: true, rating: p.rating, tested: p.tested, comment: e.shareComment ? p.comment : "", collab: e.collab, video: window.Social && window.Social.videoUrl ? window.Social.videoUrl(e.video) : "" }, ...fr];
   }
   const old = AVIS.url ? avisFor(p.id) : [];
