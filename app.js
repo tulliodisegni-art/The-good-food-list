@@ -822,6 +822,7 @@ function openSheet(id, keepScroll) {
           : `<button class="q missing" data-need="instagram">${icon("insta")}<span>Instagram</span><i>+ compte</i></button>`}
       </div>
 
+      ${window.Social && window.Social.videoHaut ? window.Social.videoHaut(p) : ""}
       ${collLine(p)}
       ${closedBanner(p)}
 

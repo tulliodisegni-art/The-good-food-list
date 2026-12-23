@@ -114,14 +114,17 @@
     openSheet(id); setTimeout(() => document.querySelector("#sheet .avis")?.scrollIntoView({ block: "start" }), 300);
   }
   /* ---------- influenceurs : profils publics validés, lisibles aussi sans compte ---------- */
-  SO.publics = []; SO.askPublic = [];
-  try { SO.publics = JSON.parse(localStorage.getItem("gfl.publics") || "[]"); } catch (e) {}
+  SO.publics = []; SO.askPublic = []; SO.videos = []; SO.askVideos = [];
+  try { SO.publics = JSON.parse(localStorage.getItem("gfl.publics") || "[]"); SO.videos = JSON.parse(localStorage.getItem("gfl.videos") || "[]"); } catch (e) {}
   const isPublic = (uid) => SO.publics.some((p) => p.user_id === uid);
   async function loadPublics() {
     const { data, error } = await sb.rpc("gf_publics"); if (error) return;
     SO.publics = (data || []).filter((p) => !(window.Moderation && window.Moderation.isBlocked && window.Moderation.isBlocked(p.user_id)));
     for (const p of SO.publics) if (!SO.profiles.has(p.user_id)) SO.profiles.set(p.user_id, p);
     try { localStorage.setItem("gfl.publics", JSON.stringify(SO.publics)); } catch (e) {}
+    const v = await sb.rpc("gf_videos_publiques");
+    if (!v.error) { SO.videos = (v.data || []).filter((x) => isPublic(x.user_id)); try { localStorage.setItem("gfl.videos", JSON.stringify(SO.videos)); } catch (e) {} }
+    if (isOwner()) { const c = await sb.rpc("gf_videos_a_choisir"); if (!c.error) SO.askVideos = c.data || []; }
     if (isOwner()) { const a = await sb.from("gf_profiles").select("user_id,handle,name,bio,insta,photo").eq("public_status", "demande").limit(50); if (!a.error) SO.askPublic = a.data || []; }
   }
   const instaUrl = (x) => (/^[A-Za-z0-9._]{1,30}$/.test(x || "") ? `https://www.instagram.com/${x}/` : "");
@@ -151,6 +154,50 @@
     if (document.querySelector(`[data-inf-panel="${uid}"]`)) draw(error ? [] : data || []);
   }
   const COLLAB = ` <span class="collab">Collaboration commerciale</span>`;
+  /* En haut de la fiche : la vidéo d'un influenceur choisie par le propriétaire, visible aussi sans compte. */
+  const videoChez = (u) => (/instagram/.test(u) ? "Instagram" : /tiktok/.test(u) ? "TikTok" : /youtu/.test(u) ? "YouTube" : "Facebook");
+  function videoHaut(p) {
+    const v = SO.videos.find((x) => x.place_id === p.id), url = v && videoUrl(v.url);
+    if (!url || !okPath(v.photo)) return "";
+    return `<a class="pv" href="${h(url)}" target="_blank" rel="noopener"><span class="pv-img"><img src="${h(photoUrl(v.photo))}" alt=""><span class="pv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5z"/></svg></span></span><b>${h(v.nom)} a testé ce lieu en vidéo</b>${v.collab ? COLLAB : ""}<small>La vidéo s'ouvre dans ${videoChez(url)}</small></a>`;
+  }
+  const videosAVoir = () => SO.askVideos.filter((v) => !v.statut && videoUrl(v.url) && okPath(v.photo));
+  // Dans « Mes amis », pour le propriétaire : quelle vidéo va en haut de quelle fiche.
+  function videosBlock() {
+    const l = isOwner() ? SO.askVideos.map((v, i) => ({ ...v, i })).filter((v) => videoUrl(v.url) && okPath(v.photo)) : [];
+    if (!l.length) return "";
+    return `<section class="block"><h3>Vidéos des influenceurs</h3><p class="muted small">Celle que tu choisis s'affiche en haut de la fiche du lieu, pour tout le monde. Une seule par lieu.</p><ul class="social-list">${l.map((v) => { const pl = (S.places || []).find((x) => x.id === v.place_id);
+      return `<li class="vid-li"><img src="${h(photoUrl(v.photo))}" alt="" loading="lazy"><span class="fr-name">${h(pl ? pl.name : v.lieu || "Lieu")}<small class="muted">${h(v.nom)}<br>${v.collab ? "Mention « Collaboration commerciale » cochée" : "Sans mention « Collaboration commerciale »"}</small><a class="small" href="${h(videoUrl(v.url))}" target="_blank" rel="noopener">Voir la vidéo</a></span><span class="fr-act">${v.statut === "oui" ? `<button class="btn ghost small" data-vid-non="${v.i}">Retirer</button>` : `<button class="btn primary small" data-vid-oui="${v.i}">Mettre en haut</button>${v.statut ? "" : `<button class="btn ghost small" data-vid-non="${v.i}">Refuser</button>`}`}</span></li>`; }).join("")}</ul></section>`;
+  }
+  document.addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-vid-oui],[data-vid-non]"); if (!t) return;
+    const oui = t.dataset.vidOui !== undefined, v = SO.askVideos[Number(oui ? t.dataset.vidOui : t.dataset.vidNon)]; if (!v) return;
+    t.disabled = true;
+    const { error } = await sb.rpc("gf_video_choix", { p_place: v.place_id, p_user: v.user_id, p_url: v.url, p_photo: v.photo, p_oui: oui });
+    if (error && !/a changé/.test(error.message)) { t.disabled = false; toast("Pas de connexion"); return; }
+    await loadPublics().catch(() => {}); refresh();
+    toast(error ? "L'influenceur vient de changer sa vidéo, regarde la nouvelle" : oui ? "La vidéo est en haut de la fiche" : v.statut === "oui" ? "La vidéo n'est plus en haut de la fiche" : "Vidéo refusée");
+  });
+  /* Sous « Lien de ta vidéo » : l'image de couverture (Instagram et TikTok ne la donnent pas aux autres applis). */
+  function videoPhotoHtml(e) {
+    if (!videoUrl(e.video)) return "";
+    const ok = okPath(e.videoPhoto);
+    return `<div class="video-photo">${ok ? `<img src="${h(photoUrl(e.videoPhoto))}" alt="Image de ta vidéo">` : ""}<div><p class="small">${ok ? "Ta vidéo peut maintenant être choisie pour le haut de la fiche, visible par tout le monde." : "Ajoute une image de ta vidéo, une capture d'écran par exemple. Elle pourra alors être choisie pour le haut de la fiche, visible par tout le monde, même sans compte."}</p>
+      <label class="btn small" for="avisVideoPhoto">${ok ? "Changer l'image" : "Ajouter une image"}</label><input class="sr" id="avisVideoPhoto" type="file" accept="image/*" data-video-photo>${ok ? ` <button class="linkish small" type="button" data-video-photo-del>Retirer l'image</button>` : ""}</div></div>`;
+  }
+  function setVideoPhoto(id, path) {
+    const old = edit(id).videoPhoto;
+    setEdit(id, { videoPhoto: path }); publish();
+    if (okPath(old) && old !== path) sb.storage.from(BUCKET).remove([old]).catch(() => {});
+    if (current && current.id === id) openSheet(id, true);
+  }
+  document.addEventListener("change", async (e) => {
+    if (!e.target.matches("[data-video-photo]") || !current) return;
+    const id = current.id, f = e.target.files && e.target.files[0]; if (!f) return;
+    toast("Envoi de l'image…");
+    try { setVideoPhoto(id, await upload(f)); toast("Image ajoutée"); } catch (x) { toast(x.message || "Image non envoyée"); }
+  });
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-video-photo-del]") && current) setVideoPhoto(current.id, ""); });
   /* Dans « Mes amis » : demander un profil public, ou l'arrêter. */
   function publicBlock() {
     const me = SO.me; if (!me || me.public_status === undefined || me.is_owner) return "";
@@ -255,7 +302,7 @@
   }
 
   /* ---------- ce que je partage ---------- */
-  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "deal", "shareComment", "toOrder", "collab", "video"];
+  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "deal", "shareComment", "toOrder", "collab", "video", "videoPhoto"];
   let pubT = null;
   function publish() { clearTimeout(pubT); pubT = setTimeout(doPublish, 1500); }
   async function doPublish() {
@@ -269,7 +316,7 @@
       const ph = (e.myPhotos || []).filter(okPath), deal = e.deal && e.deal.t ? { t: String(e.deal.t).slice(0, 200), until: e.deal.until || null } : null, com = e.shareComment && e.comment ? String(e.comment).slice(0, 1000) : "", vid = SO.me.public_status === "oui" ? videoUrl(e.video) : "";
       if (!isCustom && !e.tested && !e.rating && !ph.length && !deal && !com && !vid) continue;
       const d = { tested: !!e.tested, rating: e.rating || 0 };
-      if (ph.length) d.photos = ph; if (deal) d.deal = deal; if (com) d.comment = com; if (e.collab) d.collab = true; if (vid) d.video = vid;
+      if (ph.length) d.photos = ph; if (deal) d.deal = deal; if (com) d.comment = com; if (e.collab) d.collab = true; if (vid) d.video = vid; if (vid && okPath(e.videoPhoto)) d.videoPhoto = e.videoPhoto;
       if (isCustom) { const c = { ...custom.get(p.id) }; for (const k of STRIP) delete c[k]; d.place = c; }
       out[p.id] = d;
     }
@@ -378,7 +425,7 @@
     if (!Acc.user || p.fromFriend) return "";
     const e = edit(p.id), on = e.shareComment !== undefined ? !!e.shareComment : !e.comment;
     return `<label class="share-comment"><input type="checkbox" data-share-comment ${on ? "checked" : ""}> ${SO.me && SO.me.public_status === "oui" ? "Tous mes abonnés voient" : "Mes amis voient"} aussi mon commentaire</label>${SO.me && SO.me.public_status === "oui" ? `<label class="share-comment"><input type="checkbox" data-collab ${e.collab ? "checked" : ""}> Collaboration commerciale (le lieu m'a invité ou payé)</label>
-      <div class="edit-info video-champ"><label for="avisVideo">Lien de ta vidéo sur ce lieu (facultatif)</label><input id="avisVideo" type="url" inputmode="url" data-avis-video maxlength="600" autocapitalize="off" autocomplete="off" placeholder="https://www.instagram.com/reel/…" value="${h(videoUrl(e.video))}" aria-describedby="avisVideoMsg"><p class="small" id="avisVideoMsg" role="alert" hidden></p></div>` : ""}`;
+      <div class="edit-info video-champ"><label for="avisVideo">Lien de ta vidéo sur ce lieu (facultatif)</label><input id="avisVideo" type="url" inputmode="url" data-avis-video maxlength="600" autocapitalize="off" autocomplete="off" placeholder="https://www.instagram.com/reel/…" value="${h(videoUrl(e.video))}" aria-describedby="avisVideoMsg"><p class="small" id="avisVideoMsg" role="alert" hidden></p>${videoPhotoHtml(e)}</div>` : ""}`;
   }
   /* =====================================================================
      Fiches : photos des amis, bons plans des amis, offres des restos (Espace resto)
@@ -527,6 +574,7 @@
       if (bad) return;
       if (url === videoUrl(edit(current.id).video)) { e.target.value = url; return; }
       e.target.value = url; setEdit(current.id, { video: url }); publish();
+      { const z = e.target.closest(".video-champ"), old = z.querySelector(".video-photo"); if (old) old.remove(); z.insertAdjacentHTML("beforeend", videoPhotoHtml(edit(current.id))); }
       toast(!url ? "Lien de la vidéo retiré" : current.hidden ? "Lien enregistré. Cette adresse est masquée pour tes abonnés." : "Tes abonnés voient ta vidéo sous ton avis"); return;
     }
     if (!e.target.matches("[data-share-comment]") || !current) return;
@@ -588,6 +636,7 @@
       ${ownerClaims().length ? `<section class="block fr-req"><h3>Restos à vérifier</h3><ul class="social-list">${ownerClaims().map((c) => `<li><span class="fr-name">${h(c.place_name)}<small class="muted">${h(nameOf(c.user_id) === "?" ? "" : nameOf(c.user_id) + " · ")}${h(c.role)} · ${h(c.contact)}</small></span><span class="fr-act"><button class="btn primary small" data-claim-ok="${h(c.place_id)}|${h(c.user_id)}">Valider</button><button class="btn ghost small" data-claim-no="${h(c.place_id)}|${h(c.user_id)}">Refuser</button></span></li>`).join("")}</ul>
         <p class="muted small">Appelle ou écris au contact pour vérifier que c'est bien le resto, puis valide : il pourra publier ses offres sur sa fiche.</p></section>` : ""}
       ${askBlock()}
+      ${videosBlock()}
       <section class="block fr-me">
         ${me ? `<div class="fr-card">${qrSvg(myLink()) ? `<div class="fr-qr" aria-label="QR code de ton profil">${qrSvg(myLink())}</div>` : ""}
           <div><p class="fr-handle">@${h(me.handle)}</p><p class="muted small">Ton ami scanne ce code avec l'appareil photo de son téléphone, ou tu lui envoies ton lien.</p></div></div>
@@ -660,7 +709,7 @@
   }
   function updateBadge() {
     ensureButton();
-    const n = Acc.user ? requests().length + ownerClaims().length + SO.askPublic.length : 0;
+    const n = Acc.user ? requests().length + ownerClaims().length + SO.askPublic.length + videosAVoir().length : 0;
     for (const b of document.querySelectorAll(".fr-badge")) { b.hidden = !n; b.textContent = n > 9 ? "9+" : String(n); }
     for (const b of document.querySelectorAll("[data-open-friends].fr-btn")) b.setAttribute("aria-label", n ? `Mes amis, ${n} demande${n > 1 ? "s" : ""}` : "Mes amis");
   }
@@ -687,6 +736,8 @@
 .fil-act{display:flex;gap:16px;align-items:center;margin-top:8px;font-size:.9rem}.fil-act button{min-height:36px}.fil-coeur{display:inline-flex;gap:6px;align-items:center;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}.fil-coeur .ico,.fil-aime .ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}.fil-coeur.on .ico,.fil-aime .ico{fill:#d93636;stroke:#d93636}.avis-list .fil-aime{display:flex;gap:6px;align-items:center;font-size:.9rem;margin:8px 0 0}
 .avis-list .fil{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.avis-list .fil li{background:none;border:0;border-radius:0;padding:0;font-size:.95rem;overflow-wrap:anywhere}.fil .linkish{font-size:.78rem;color:var(--muted,#666);margin-left:4px}.fil-form{display:flex;gap:8px;margin-top:8px}.fil-form[hidden]{display:none}.fil-form input{flex:1;min-width:0;font:inherit;font-size:16px;color:inherit;background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px}.fil-form .btn{flex:none}
 .avis-video{display:block;width:fit-content;margin-top:4px;padding:8px 0;font-weight:700}.video-champ{margin:12px 0}
+.pv{display:block;margin:16px 0 4px;color:inherit;text-decoration:none}.pv-img{position:relative;display:block;height:190px;border-radius:16px;overflow:hidden;background:var(--line,#e5e5e5)}.pv-img img{width:100%;height:100%;object-fit:cover;display:block}.pv-play{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:#fff;display:grid;place-items:center}.pv-play svg{width:26px;height:26px;fill:#1d3a7a;margin-left:4px}.pv b{display:block;margin-top:10px;font-size:1.02rem}.pv small{display:block;font-size:.88rem;color:var(--muted,#666)}
+.edit-info .video-photo input{width:1px;padding:0;border:0}.video-photo{display:flex;gap:12px;align-items:center;margin-top:8px}.video-photo img{flex:none;width:72px;height:96px;object-fit:cover;border-radius:10px}.video-photo p{margin:0 0 8px}.edit-info .video-photo label.btn{display:inline-flex;margin:0;font-size:.88rem;color:inherit}.social-list .vid-li{align-items:flex-start;flex-wrap:wrap}.vid-li img{flex:none;width:60px;height:80px;object-fit:cover;border-radius:8px}.vid-li .fr-name{flex:1;min-width:0}.vid-li .fr-act{flex-basis:100%}
 .collab{display:block;font-size:.82rem;font-weight:700}
 .social-more .offers,.social-more .deals{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
 .offer{border:1.5px solid #e9b949;background:rgba(233,185,73,.1);border-radius:14px;padding:10px 12px}.offer p{margin:6px 0 2px;font-weight:600}.offer img{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:6px;display:block}
@@ -740,10 +791,10 @@
   /* ---------- démarrage ---------- */
   fromCache();
   ensureButton(); updateBadge();
-  window.Social = { videoUrl, echangesHtml, photoConsent: (id) => SO.consent.has(id), sheetMore, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length + SO.askPublic.length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, friendReviews, shareBox, friendCount, showOnMap, renderBars, sheetHtml, settingsHtml, state: SO };
+  window.Social = { videoUrl, videoHaut, echangesHtml, photoConsent: (id) => SO.consent.has(id), sheetMore, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length + SO.askPublic.length + videosAVoir().length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, friendReviews, shareBox, friendCount, showOnMap, renderBars, sheetHtml, settingsHtml, state: SO };
   (async () => {
     await Acc.ready;
-    if (!Acc.user) { const avant = JSON.stringify(SO.publics); await loadPublics().catch(() => {}); if (JSON.stringify(SO.publics) !== avant) refresh(); }
+    if (!Acc.user) { const etat = () => JSON.stringify([SO.publics, SO.videos]), avant = etat(); await loadPublics().catch(() => {}); if (etat() !== avant) refresh(); }
     if (SO.me && SO.me.user_id && SO.me.user_id !== meId()) SO.me = null; // cache d'un autre compte
     let ok = false;
     for (let i = 0; i < 3 && !ok; i++) { try { await load(); ok = true; } catch (e) { await new Promise((r) => setTimeout(r, 1500 * (i + 1))); } }
