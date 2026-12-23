@@ -7,7 +7,7 @@
 (function () {
   const RUBS = [
     ["plats", "Plats à prendre", "🍽️"],
-    ["ambiance", "Ambiance", "✨"],
+    ["ambiance", "Ambiance", "🕯️"],
     ["service", "Service", "🤝"],
     ["autre", "À savoir", "📝"],
   ];
@@ -57,7 +57,7 @@
     const tidy = canTidy();
     return `${rows && editing !== p.id ? `${cardHtml(p.comment)}` : ""}
       <div class="av-tools">
-        ${tidy ? `<button type="button" class="av-btn av-rewrite" data-av-tidy${(p.comment || "").trim().length >= 8 ? "" : " hidden"}>✨ Réécrire</button>` : ""}
+        ${tidy ? `<button type="button" class="av-btn av-rewrite" data-av-tidy${(p.comment || "").trim().length >= 8 ? "" : " hidden"}>Réécrire</button>` : ""}
         ${rows && editing !== p.id ? `<button type="button" class="av-btn" data-av-edit>Modifier</button>` : ""}
         ${prev[p.id] != null ? `<button type="button" class="av-btn ghost" data-av-undo>Revenir à mon texte</button>` : ""}
       </div>
@@ -86,7 +86,7 @@
       f.focus(); try { f.setSelectionRange(f.value.length, f.value.length); } catch (e) { /* rien */ }
       f.scrollIntoView({ block: "center", behavior: "smooth" });
     }
-    hint(msg || `Touche le micro 🎤 en bas du clavier et parle : le texte s'écrit tout seul.${canTidy() ? " Ensuite, « ✨ Réécrire » le met au propre." : ""}`);
+    hint(msg || `Touche le micro 🎤 en bas du clavier et parle : le texte s'écrit tout seul.${canTidy() ? " Ensuite, « Réécrire » le met au propre." : ""}`);
   }
   // ---------- Enregistrement (iPhone) ----------
   function stopMr(cancel) { mrCancel = !!cancel; clearInterval(mrTimer); if (mr && mr.state !== "inactive") { try { mr.stop(); } catch (e) { /* rien */ } } }
@@ -144,7 +144,7 @@ Laisse une rubrique vide ("") si la personne n'en parle pas. Chaque rubrique fai
   }
   async function transcribe(id, blob) {
     if (typeof aiConsent === "function" && !aiConsent()) { keyboardFallback(); return; }
-    hint("✨ J'écris et je range ton avis…");
+    hint("J'écris et je range ton avis…");
     document.querySelectorAll("[data-av-tidy],[data-av-mic]").forEach((b) => (b.disabled = true));
     const done = () => document.querySelectorAll("[data-av-tidy],[data-av-mic]").forEach((b) => (b.disabled = false));
     try {
@@ -163,8 +163,8 @@ Laisse une rubrique vide ("") si la personne n'en parle pas. Chaque rubrique fai
       if (patch.comment !== raw) prev[id] = raw;
       if (!p.toOrder && clean(j.commander)) patch.toOrder = clean(j.commander).slice(0, 120);
       editing = null; saveNow(id, patch); reopen(id);
-      toast(patch.comment === raw ? "Avis écrit ✨" : "Avis écrit et rangé ✨");
-      if (patch.comment === raw && base && canTidy()) hint("Touche « ✨ Réécrire » pour tout remettre au propre.");
+      toast(patch.comment === raw ? "Avis écrit" : "Avis écrit et rangé");
+      if (patch.comment === raw && base && canTidy()) hint("Touche « Réécrire » pour tout remettre au propre.");
     } catch (e) {
       done();
       hint(e && e.slow ? "L'IA met trop de temps à répondre. Réessaie, ou touche le micro 🎤 du clavier."
@@ -223,8 +223,8 @@ Avis :
   async function tidy(id, text) {
     if (!canTidy() || !text) return;
     if (typeof aiConsent === "function" && !aiConsent()) { reopen(id); return; }
-    hint("✨ Je réécris ton avis… (ton texte est déjà enregistré)");
-    { const tb = document.querySelector("[data-av-tidy]"); if (tb) tb.textContent = "✨ Je réécris…"; }
+    hint("Je réécris ton avis… (ton texte est déjà enregistré)");
+    { const tb = document.querySelector("[data-av-tidy]"); if (tb) tb.textContent = "Je réécris…"; }
     document.querySelectorAll("[data-av-tidy],[data-av-mic]").forEach((b) => (b.disabled = true));
     try {
       // L'IA gratuite répond parfois lentement : au-delà de 20 s, on garde le texte tel quel.
@@ -245,7 +245,7 @@ Avis :
       editing = null;
       saveNow(id, patch);
       reopen(id);
-      toast("Avis réécrit ✨");
+      toast("Avis réécrit");
     } catch (e) {
       hint(e && e.slow ? "La réécriture prend trop de temps : ton avis est enregistré tel quel. Tu pourras réessayer plus tard."
         : typeof aiError === "function" ? aiError(e).replace("La lecture", "La réécriture") : "La réécriture a échoué, réessaie.");
