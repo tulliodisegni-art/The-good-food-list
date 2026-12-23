@@ -9,7 +9,7 @@ create table if not exists public.gf_partenaires (
   statut text not null default 'contact' check (statut in ('contact', 'partenaire', 'arrete')),
   contact text not null default '' check (char_length(contact) <= 300),
   debut date,
-  gratuit_jusqu date default '2027-03-31',
+  gratuit_jusqu date, -- vide tant que le lieu n'est pas partenaire, sauf date promise (voir gf_partenaire_debut)
   prix_mois numeric(8,2) not null default 29 check (prix_mois >= 0),
   offre text not null default '' check (char_length(offre) <= 160),
   offre_jusqu date,
@@ -34,7 +34,7 @@ alter table public.gf_partenaires add column if not exists abo_statut text not n
 alter table public.gf_partenaires add column if not exists abo_verif timestamptz;
 alter table public.gf_partenaires add column if not exists arret_le date; -- dernier jour de mise en avant, une fois l'arrêt demandé
 
--- Mis en avant : partenaire, pendant la période gratuite, ou avec un abonnement en cours. Après le 31 mars, un lieu
+-- Mis en avant : partenaire, pendant la période gratuite, ou avec un abonnement en cours. Ensuite, un lieu
 -- qui n'a pas dit oui n'est plus mis en avant (et n'est jamais débité).
 create or replace function public.gf_partenaire_actif(p public.gf_partenaires) returns boolean
 language sql stable set search_path = public as $$
@@ -42,6 +42,23 @@ language sql stable set search_path = public as $$
     or p.gratuit_jusqu >= (now() at time zone 'Europe/Paris')::date);
 $$;
 revoke all on function public.gf_partenaire_actif(public.gf_partenaires) from public, anon, authenticated;
+
+-- Le jour où un lieu devient partenaire : 90 jours gratuits, sauf si une date a déjà été promise
+-- (les lieux contactés le 23/12/2026 ont le 31 mars 2027).
+alter table public.gf_partenaires alter column gratuit_jusqu drop default;
+create or replace function public.gf_partenaire_debut() returns trigger
+language plpgsql set search_path = public as $$
+begin
+  if new.statut = 'partenaire' then
+    new.debut := coalesce(new.debut, (now() at time zone 'Europe/Paris')::date);
+    new.gratuit_jusqu := coalesce(new.gratuit_jusqu, new.debut + 90);
+  end if;
+  return new;
+end $$;
+revoke all on function public.gf_partenaire_debut() from public, anon, authenticated;
+drop trigger if exists gf_partenaire_debut on public.gf_partenaires;
+create trigger gf_partenaire_debut before insert or update on public.gf_partenaires
+  for each row execute function public.gf_partenaire_debut();
 
 -- Compteurs anonymes par lieu et par jour (aucune donnée sur la personne).
 create table if not exists public.gf_vues (

@@ -89,9 +89,10 @@ a{color:var(--bleu);font-weight:700}
 (() => {
   const U = "https://vvxkkqcmjrwytagbxdfg.supabase.co", K = "sb_publishable_A-kJQIoJXxdXmjHF8iM40g_RP6myhMo";
   const $ = (id) => document.getElementById(id);
-  const OUVERT = "2027-03-01"; // le choix de continuer s'ouvre un mois avant la fin de la période gratuite
   const jour = (d = new Date()) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
   const fr = (d) => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  // Le choix de continuer s'ouvre 30 jours avant la fin de la période gratuite.
+  const ouverture = (fin) => { const d = new Date(fin + "T12:00:00"); d.setDate(d.getDate() - 30); return d.toLocaleDateString("sv-SE"); };
   const q = new URLSearchParams(location.search);
   let code = location.hash.slice(1);
   // Le lien personnel est gardé sur l'appareil : au retour de la page de paiement, l'adresse ne le contient plus.
@@ -136,7 +137,7 @@ a{color:var(--bleu);font-weight:700}
     $("sStop").hidden = fini || !!D.arret_le;
     if (fini) { $("pbT").textContent = "Votre partenariat est arrêté"; $("pbX").textContent = `Depuis le ${fr(D.arret_le || jour())}, plus aucun prélèvement. Votre lieu reste gratuitement dans Cozy Spots. Pour reprendre un jour, écrivez-nous.`; $("pb").hidden = false; }
     $("offre").value = D.offre || ""; $("jusqu").value = D.offre_jusqu || ""; $("jusqu").min = jour();
-    const prix = Number(D.prix_mois).toLocaleString("fr-FR") + " € par mois", choix = !abo && !D.arret_le && Number(D.prix_mois) > 0 && jour() >= OUVERT;
+    const prix = Number(D.prix_mois).toLocaleString("fr-FR") + " € par mois", choix = !abo && !D.arret_le && Number(D.prix_mois) > 0 && jour() >= ouverture(D.gratuit_jusqu);
     $("bCont").hidden = !choix;
     $("prixX").textContent = D.arret_le ? `C'est noté : plus aucun prélèvement. Votre mise en avant reste jusqu'au ${fr(D.arret_le)}.`
       : D.abo === "past_due" ? "Votre dernier paiement n'est pas passé. La banque sera de nouveau sollicitée dans les prochains jours. En cas de doute, écrivez-nous."
@@ -144,7 +145,7 @@ a{color:var(--bleu);font-weight:700}
       : abo ? `${prix}, sans engagement. TVA non applicable, art. 293 B du CGI.`
       : !(Number(D.prix_mois) > 0) ? "Votre partenariat est gratuit."
       : choix ? `${jour() <= D.gratuit_jusqu ? `Gratuit jusqu'au ${fr(D.gratuit_jusqu)}. Ensuite, c'est` : "Votre période gratuite est terminée. Pour revenir en avant, c'est"} ${prix}, sans engagement (TVA non applicable, art. 293 B du CGI). Vous donnez votre carte ou votre RIB sur la page sécurisée de Stripe. Si vous ne faites rien, rien n'est débité.`
-      : `Gratuit jusqu'au ${fr(D.gratuit_jusqu)}. En mars, vous choisirez ici de continuer ou non à ${prix}. Si vous ne faites rien, rien n'est débité.`;
+      : `Gratuit jusqu'au ${fr(D.gratuit_jusqu)}. À partir du ${fr(ouverture(D.gratuit_jusqu))}, vous choisirez ici de continuer ou non à ${prix}. Si vous ne faites rien, rien n'est débité.`;
     chiffres();
   }
 
