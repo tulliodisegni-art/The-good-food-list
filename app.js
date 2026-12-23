@@ -1176,7 +1176,7 @@ function show(view) {
   // Nouvel accueil : Précieuses et Mes listes s'ouvrent dans l'accueil.
   const gf = typeof gfRoute === "function" && gfRoute(view);
   if (gf || !VIEWS[view]) view = "accueil";
-  S.view = view;
+  S.view = view; S.shown = true;
   for (const v of $$(".view")) v.hidden = v.dataset.view !== view;
   for (const a of $$(".tabs a")) a.classList.toggle("on", a.dataset.tab === view);
   $("#viewKicker").textContent = view === "accueil" ? greeting() : VIEWS[view][0];

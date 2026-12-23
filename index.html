@@ -27,6 +27,8 @@
 <link rel="stylesheet" href="plus.css">
 </head>
 <body>
+<!-- L'accueil cache le bandeau du haut (body.gf-on) : on le cache dès le début, sinon l'accueil remontait de 130 px une fois chargé (note Google du 23/12/2026). show() corrige ensuite si l'appli s'ouvre ailleurs. -->
+<script>if(!/^#(carte|ajouter)\b/.test(location.hash)&&!/[?&](lien|texte|titre)=/.test(location.search))document.body.classList.add("gf-on")</script>
 <noscript><p>Cozy Spots : les bonnes adresses, triées par quartier et par envie, déjà près de 800 à Paris. <a href="adresses/">Voir toutes les adresses par quartier</a>.</p></noscript>
 <header class="top">
   <div class="top-inner">
