@@ -90,6 +90,7 @@ body.gf-prec .gf .tag.open { color: #7fd8a0; border-color: #24563a; background: 
 /* Appli installée depuis l'App Store / Google Play (classe posée par native.js) :
    pas d'astuces Safari ni de clé d'IA à coller, l'appli passe par le serveur. */
 html.native .web-only, html.native .share-help, html.native #aiKeyBox { display: none !important; }
+html:not(.native) .app-only { display: none !important; }
 
 /* passe « unslop » (d'après Damir Sokolovsky / @heydamir, CC BY 4.0) : icônes au trait à la place des emojis */
 .ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; flex: none; }

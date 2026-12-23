@@ -9,8 +9,9 @@ const OH_DAYS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "d
 const ohMin = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 const ohSpans = (s) => String(s || "").split(",").map((x) => x.trim().split("-")).filter((x) => x.length === 2 && x[0] && x[1])
   .map(([a, b]) => { const s0 = ohMin(a); let e = ohMin(b); if (e <= s0) e += 1440; return [s0, e]; });
-const ohFmt = (m) => { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), mm = m % 60; return `${h}h${mm ? String(mm).padStart(2, "0") : ""}`; };
-const ohDayTxt = (s) => (s ? ohSpans(s).map(([a, b]) => (a === 0 && b === 1440 ? "24h/24" : `${ohFmt(a)}–${ohFmt(b)}`)).join(", ") : "Fermé");
+// fin = heure de fermeture : « minuit » plutôt que « 0h ».
+const ohFmt = (m, fin) => { m = ((m % 1440) + 1440) % 1440; if (fin && m === 0) return "minuit"; const h = Math.floor(m / 60), mm = m % 60; return `${h}h${mm ? String(mm).padStart(2, "0") : ""}`; };
+const ohDayTxt = (s) => (s ? ohSpans(s).map(([a, b]) => (a === 0 && b === 1440 ? "24h/24" : `${ohFmt(a)}–${ohFmt(b, 1)}`)).join(", ") : "Fermé");
 const hasOh = (p) => Array.isArray(p.oh) && p.oh.length === 7 && !p.hours;
 
 // Ouvert en ce moment ? { open, txt } ou null si on ne connaît pas les horaires.
@@ -21,7 +22,7 @@ function openState(p, d = new Date()) {
   // Créneaux du jour, plus ceux de la veille qui finissent après minuit.
   const cur = [...ohSpans(p.oh[day]), ...ohSpans(p.oh[(day + 6) % 7]).filter(([, b]) => b > 1440).map(([a, b]) => [a - 1440, b - 1440])];
   const now = cur.find(([a, b]) => m >= a && m < b);
-  if (now) return { open: true, soon: now[1] - m <= 45, txt: `${now[1] - m <= 45 ? "ferme bientôt" : "ferme"} à ${ohFmt(now[1])}` };
+  if (now) return { open: true, soon: now[1] - m <= 45, txt: `${now[1] - m <= 45 ? "ferme bientôt" : "ferme"} à ${ohFmt(now[1], 1)}` };
   const later = ohSpans(p.oh[day]).filter(([a]) => a > m).sort((x, y) => x[0] - y[0])[0];
   if (later) return { open: false, txt: `ouvre à ${ohFmt(later[0])}` };
   for (let i = 1; i <= 7; i++) {
