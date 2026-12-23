@@ -356,6 +356,7 @@ function renderChips(list, el) {
 }
 
 function renderParis() {
+  if (S.view !== "paris") return; // ancien écran, jamais affiché depuis le nouvel accueil : ne pas le dessiner pour rien
   renderChips("paris", $("#chipsParis"));
   const items = filtered("paris");
   const el = $("#listParis");
@@ -485,6 +486,7 @@ const PREC_CATS = UNIVERSES.flatMap((u) => u.cats.map((c) => [c, `${u.name} · $
 const universeOf = (cat) => UNIVERSES.find((u) => u.cats.includes(cat)) || UNIVERSES[0];
 
 function renderPrec() {
+  if (S.view !== "precieuses") return; // ancien écran, jamais affiché depuis le nouvel accueil : ne pas le dessiner pour rien
   const all = S.places.filter((p) => p.list === "precieuses" || p.prec);
   const cur = UNIVERSES.find((u) => u.id === S.univ) || UNIVERSES[0];
   $("#univPrec").innerHTML = UNIVERSES.map((u) => {
@@ -514,6 +516,7 @@ const villeOf = (p) => {
   return { tlv: "Tel-Aviv", jer: "Jérusalem", ny: "New York", paris: "Autour de Paris" }[id] || (id.startsWith("v:") ? id.slice(2) : p.city);
 };
 function renderVilles() {
+  if (S.view !== "villes") return; // ancien écran, jamais affiché depuis le nouvel accueil : ne pas le dessiner pour rien
   const all = S.places.filter((p) => p.list === "villes");
   const names = [...CITIES.map((c) => c.name), ...new Set(all.map(villeOf).filter((c) => c && !CITIES.some((x) => x.name === c)))];
   if (!names.includes(S.city)) S.city = names[0];
@@ -1199,6 +1202,7 @@ function show(view) {
   $("#viewTitle").textContent = VIEWS[view][1];
   $("#searchWrap").hidden = view === "carte" || view === "ajouter";
   closeSheet();
+  if (view !== "carte" && typeof stopWatch === "function") stopWatch();
   if (view === "carte") initMap();
   if (typeof gfBody === "function") { if (view === "accueil") renderHome(); else gfBody(); }
   window.scrollTo(0, 0);
@@ -2005,7 +2009,7 @@ async function freshBase() {
   } catch { return null; }
 }
 async function boot() {
-  loadGallery(); loadConsent(); loadGoogleIds();
+  loadConsent(); loadGoogleIds();
   const cached = store.get("baseCache", []);
   let shown = false;
   if (cached.length) {
@@ -2020,6 +2024,7 @@ async function boot() {
     } catch { /* pas de copie lisible : on attend le site */ }
   }
   const fresh = await freshBase();
+  loadGallery(); // photos des lieux (~gros fichier) : après la liste, pour qu'elle arrive en premier
   if (fresh) S.base = fresh.list; else if (!shown) S.base = [];
   const before = localStorage.getItem("gfl.sharedCache") + localStorage.getItem("gfl.masques");
   await loadShared();
@@ -2087,10 +2092,14 @@ setTimeout(() => loadMapLibs().then(() => {
 
 // (Pas de service worker dans l'appli iPhone / Android : les fichiers sont déjà dans l'appli.)
 if ("serviceWorker" in navigator && !window.GF_NATIVE) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").then((r) => r.update()).catch(() => {}));
-  // Nouvelle version en ligne : dès qu'elle est installée, on recharge une fois pour l'afficher tout de suite.
+  // Inscrit 3 s après l'ouverture : le premier affichage passe avant la copie des fichiers.
+  window.addEventListener("load", () => setTimeout(() => navigator.serviceWorker.register("sw.js").then((r) => r.update()).catch(() => {}), 3000));
+  // Nouvelle version en ligne : on recharge une fois, mais seulement quand la page n'est plus à l'écran
+  // (jamais en pleine recherche ou en pleine saisie) ; sinon elle sert à l'ouverture suivante.
   if (navigator.serviceWorker.controller) {
-    let reloaded = false;
-    navigator.serviceWorker.addEventListener("controllerchange", () => { if (!reloaded) { reloaded = true; location.reload(); } });
+    let reloaded = false, due = false;
+    const go = () => { if (due && !reloaded && document.hidden) { reloaded = true; location.reload(); } };
+    navigator.serviceWorker.addEventListener("controllerchange", () => { due = true; go(); });
+    document.addEventListener("visibilitychange", go);
   }
 }
