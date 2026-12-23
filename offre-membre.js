@@ -84,7 +84,7 @@
   }
   function reserver(cle, p, o) {
     const r = lienResa(p); if (!r) return;
-    ouvrir(`<h2>Réserver avec l'offre</h2><p>${r.tel ? "Au téléphone, dis simplement :" : "En réservant, ajoute ce message si une case le permet :"}</p>
+    ouvrir(`<h2>Réserver avec l'offre</h2><p>${r.tel ? "Au téléphone, dis :" : "En réservant, ajoute ce message si une case le permet :"}</p>
       <p class="offre-phrase">${h(phrase(o))}</p>
       ${r.tel ? "" : `<button class="btn wide" data-offre-copier="${h(cle)}">Copier le message</button>`}
       <a class="btn primary wide" data-offre-partir="${h(cle)}" href="${h(r.href)}"${r.tel ? "" : ` target="_blank" rel="noopener"`}>${r.tel ? "Appeler" : "Continuer vers la réservation"}</a>
