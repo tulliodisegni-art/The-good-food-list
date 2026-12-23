@@ -865,7 +865,7 @@ function openSheet(id, keepScroll) {
         </div>
       </section>
 
-      ${window.Social && window.Social.sheetMore && window.Account && window.Account.user ? `<details class="fold" data-fold="social"><summary>Bons plans et photos</summary>${window.Social.sheetMore(p)}</details>` : ""}
+      ${window.Social && window.Social.sheetMore && window.Account && window.Account.user ? `<details class="fold" data-fold="social"${!keepScroll && (window.Social.state.offers || []).some((o) => o.place_id === p.id) ? " open" : ""}><summary>Bons plans et photos</summary>${window.Social.sheetMore(p)}</details>` : ""}
 
       <details class="fold" data-fold="infos"><summary>Infos pratiques</summary>
       <section class="block infos">
