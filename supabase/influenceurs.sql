@@ -20,7 +20,10 @@ begin
   if tg_op = 'UPDATE' then new.via_public := old.via_public; return new; end if;
   new.via_public := false;
   if new.status = 'pending' then
-    if exists (select 1 from gf_follows b where b.follower = new.followee and b.followee = new.follower and b.status = 'accepted' and not b.via_public) then
+    -- suivi en retour accepté tout seul, sauf pour le compte propriétaire : chaque membre le suit d'office,
+    -- il ne doit pas voir les adresses d'un membre sans son accord (jugement du 23/12/2026)
+    if exists (select 1 from gf_follows b where b.follower = new.followee and b.followee = new.follower and b.status = 'accepted' and not b.via_public)
+       and not exists (select 1 from gf_profiles o where o.user_id = new.follower and o.is_owner) then
       new.status := 'accepted';
     elsif exists (select 1 from gf_profiles p where p.user_id = new.followee and p.public_status = 'oui') then
       new.status := 'accepted'; new.via_public := true;

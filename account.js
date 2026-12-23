@@ -295,6 +295,7 @@
     await wipeDir("fichiers", user.id);
     await wipeDir("mj-public", user.id);
     await wipeDir("mj-envois", user.id);
+    await wipeDir("gf-photos", user.id); // photos Cozy Spots : lieux, profil d'influenceur, images de vidéo
     try {
       const { data: fams } = await sb.from("mj_membres").select("famille").eq("membre", user.id);
       for (const f of fams || []) await wipeDir("mj-famille", f.famille + "/" + user.id);

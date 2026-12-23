@@ -81,7 +81,7 @@ const gfCity = () => gfShown().find((x) => x.id === GF.city) || (GF.city = gfSho
 function gfCitiesPanel() {
   const h = gfHidden();
   // Même compte que les boutons de l'accueil (sans doublon ni lieu fermé), y compris pour une ville masquée.
-  const n = (id) => { const k = new Set(); for (const p of S.places) if (gfCityOf(p) === id && !p.closed && p.list !== "pending") k.add(norm(p.name).replace(/[^a-z0-9]/g, "") + "|" + (p.arr || "")); return k.size; };
+  const n = (id) => { const k = new Set(); for (const p of S.places) if (gfCityOf(p) === id && !p.closed && p.list !== "pending" && (id !== "paris" || /^\d+$/.test(gfZone(p)))) k.add(norm(p.name).replace(/[^a-z0-9]/g, "") + "|" + (p.arr || "")); return k.size; };
   openPanel(`<h2 class="panel-title">Mes villes</h2>
     <p class="panel-sub">Masque les villes où tu ne comptes pas aller : elles disparaissent de l'accueil et de la recherche. Rien n'est effacé, tu peux les réafficher quand tu veux.</p>
     <div class="gf-cityset">${gfCities().map((x) => `<div class="row"><span><b>${esc(x.name)}</b><small>${n(x.id)} adresse${n(x.id) > 1 ? "s" : ""}</small></span>
@@ -234,7 +234,9 @@ function gfHero() {
   // Photo du haut en WebP (2 fois plus légère, même rendu) : c'est elle que Google mesure pour « le plus gros élément affiché ».
   const img = GF.prec ? "images/cities/nuit.webp" : `images/cities/${c.other ? "nuit" : GF.city}.webp`;
   // Même compte que « Choisir vite » : toutes les adresses de la ville (restos, Précieuses, sorties), sans doublon.
-  const n = (id) => GF.prec ? S.places.filter((p) => gfCityOf(p) === id && gfIsPrec(p)).length : gfQuickPool(id).length;
+  // À Paris, même compte que l'accueil (« Près de 800 ») : les adresses dans Paris même, pas la banlieue ni les soirées
+  // sans lieu fixe. Avant, la pastille disait « Paris 821 » juste au-dessus de « Près de 800 » (jugement du 23/12/2026).
+  const n = (id) => GF.prec ? S.places.filter((p) => gfCityOf(p) === id && gfIsPrec(p)).length : gfQuickPool(id).filter((p) => id !== "paris" || /^\d+$/.test(gfZone(p))).length;
   // Bouton « Amis » écrit en toutes lettres (22/12/2026, Tullio : trop caché en simple icône ; sans compte il mène à la création du compte).
   // Réglages (compte, notifications, thème, supprimer le compte) : bouton engrenage, à la place de l'ancien bouton lune
   // (le mode sombre se choisit dans Réglages). Sans lui, les Réglages n'étaient visibles que sur l'onglet Carte (22/12/2026).
@@ -502,7 +504,7 @@ function gfListBody() {
   // (grandes plaques en haut, mêmes cartes avec photo, types de cuisine en grand et contrastés).
   if (L.allz) {
     const { Z, ks } = gfZkeys(P), n = ks.reduce((a, z) => a + Z[z], 0);
-    return `<div class="zbar" id="gfZone"><div class="list-h" style="margin:0 0 8px"><button class="back" data-gf-back aria-label="Retour">‹</button><h2>${GF.city === "paris" ? "Tout Paris" : "Toute la ville"}</h2><span style="margin-left:auto;color:var(--muted);font-weight:700;font-size:12px">${gfCount(n)}</span></div>
+    return `<div class="zbar" id="gfZone"><div class="list-h" style="margin:0 0 8px"><button class="back" data-gf-back aria-label="Retour">‹</button><h2>${GF.city === "paris" ? "Tout Paris" : "Toute la ville"}</h2><span style="margin-left:auto;color:var(--muted);font-weight:700;font-size:12px">${GF.city === "paris" ? `${n} restos, cafés et bars` : gfCount(n)}</span></div>
       <div class="zrail" id="gfZbar">${ks.map((z, i) => `<button class="zp ${i ? "" : "on"}" data-gf-jump="${i}">${gfSign(z)}</button>`).join("")}</div></div>`
       + ks.map((z, i) => `<section class="zsec" id="gfz-${i}"><div class="zsec-h"><h2>${/^\d+$/.test(z) ? `Paris ${gfArr(+z)}` : esc(z)}</h2><span class="zsec-n">${gfCount(Z[z])}</span></div>${gfGrouped(P.filter((p) => gfZone(p) === z))}</section>`).join("");
   }
