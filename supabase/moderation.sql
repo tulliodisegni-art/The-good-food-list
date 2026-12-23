@@ -1,3 +1,4 @@
+-- ⚠ La liste des signalements (kind) a été élargie ensuite : voir influenceurs.sql et reponses-amis.sql. Relancer ce fichier puis ceux-là.
 -- Cozy Spots : signaler un contenu et bloquer un membre (règle 1.2 de l'App Store, contenus entre membres).
 -- Projet des comptes (celui de Jobello). À coller une fois dans le SQL Editor, puis « Run ».
 

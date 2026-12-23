@@ -1,3 +1,4 @@
+-- ⚠ Une partie de ce fichier a été remplacée par donnees-2026-12-23.sql (suivi en retour, notifications, nom affiché) : relancer ce fichier, puis donnees-2026-12-23.sql en dernier.
 -- Cozy Spots : photos des amis, Espace resto (le resto réclame sa fiche, le propriétaire valide) et offres des restos.
 -- À coller dans les DEUX projets Supabase (SQL Editor, puis « Run ») :
 --   * vvxkkqcmjrwytagbxdfg (comptes de l'appli web)

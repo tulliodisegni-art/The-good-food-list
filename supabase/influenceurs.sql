@@ -1,3 +1,4 @@
+-- ⚠ Une partie de ce fichier a été remplacée par donnees-2026-12-23.sql (suivi en retour, notifications, nom affiché) : relancer ce fichier, puis donnees-2026-12-23.sql en dernier.
 -- Cozy Spots : influenceurs à suivre (profils publics validés par le propriétaire).
 -- À appliquer dans les deux projets de comptes : Jobello (site) et Good Food (applis des stores).
 -- Un profil public se suit sans accord ; la personne, elle, ne voit pas les adresses de ses abonnés pour autant.
@@ -108,4 +109,4 @@ grant execute on function public.gf_publics(), public.gf_public_apercu(uuid) to 
 
 -- signalements : l'appli envoie aussi « offre », « bonplan » et « photo », que la base refusait
 alter table public.gf_reports drop constraint if exists gf_reports_kind_check;
-alter table public.gf_reports add constraint gf_reports_kind_check check (kind in ('membre', 'adresse', 'avis', 'offre', 'bonplan', 'photo'));
+alter table public.gf_reports add constraint gf_reports_kind_check check (kind in ('membre', 'adresse', 'avis', 'offre', 'bonplan', 'photo', 'reponse'));

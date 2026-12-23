@@ -72,7 +72,7 @@ def main():
     # Adresses publiées depuis l'appli (bouton « Publier pour tous »).
     shared = DATA / "ajouts.json"
     if shared.exists():
-        places += [{**p, "shared": True} for p in json.loads(shared.read_text(encoding="utf-8"))]
+        places += [{**c, "shared": True} for c in map(clean_place, json.loads(shared.read_text(encoding="utf-8"))) if c]
     # Adresses publiées depuis l'appli sans clé (base Supabase, table « ajouts »).
     places += [{**p, "shared": True} for p in supabase_ajouts() if p.get("id") not in {x["id"] for x in places}]
     seen = set()
@@ -131,6 +131,53 @@ def main():
     print(f"{len(places)} lieux -> {out}", file=sys.stderr)
 
 
+URL_KEYS = ("menu", "booking", "website", "source", "photo", "closedSrc", "gmaps")
+NUM_KEYS = {"arr": (1, 20, True), "price": (1, 4, True), "gRating": (0, 5, False), "lat": (-90, 90, False), "lng": (-180, 180, False), "rating": (0, 5, True)}
+URL_OK = re.compile(r"^https?://[^\s\"'<>]+$", re.I)
+
+
+def clean_place(p):
+    """Même filtre que cleanPlace (app.js) : n'importe quel compte peut publier dans « ajouts ».
+    Liens web seulement, nombres là où il faut des nombres, texte simple sans balise, sinon le champ est retiré."""
+    if not isinstance(p, dict):
+        return None
+    out = {}
+    for k, v in p.items():
+        if not isinstance(k, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,40}", k):
+            continue
+        if k in URL_KEYS:
+            if isinstance(v, str) and URL_OK.match(v.strip()):
+                out[k] = v.strip()
+            continue
+        if k in NUM_KEYS:
+            lo, hi, whole = NUM_KEYS[k]
+            try:
+                n = float(v)
+            except (TypeError, ValueError):
+                continue
+            if isinstance(v, bool) or not (lo <= n <= hi) or n != n:
+                continue
+            out[k] = int(round(n)) if whole else n
+            continue
+        if k == "phone":
+            if isinstance(v, str):
+                t = re.sub(r"[^\d+ ().-]", "", v)[:30]
+                if t:
+                    out[k] = t
+            continue
+        if k == "oh":
+            if isinstance(v, list) and len(v) == 7:
+                out[k] = [re.sub(r"[^\d:,-]", "", str(x if x is not None else ""))[:60] for x in v]
+            continue
+        if isinstance(v, bool):
+            out[k] = v
+        elif isinstance(v, (int, float)) and v == v and abs(v) != float("inf"):
+            out[k] = v
+        elif isinstance(v, str):
+            out[k] = re.sub(r"[<>]", "", v)[:2000]
+    return out if out.get("id") and out.get("name") else None
+
+
 def supabase_ajouts():
     try:
         cfg = json.loads((DATA / "config.json").read_text(encoding="utf-8")).get("avis", {})
@@ -140,8 +187,8 @@ def supabase_ajouts():
         rows = json.load(urllib.request.urlopen(req, timeout=20))
         out = {}
         for r in rows:
-            p = r.get("place") or {}
-            if p.get("id") and p.get("name"):
+            p = clean_place(r.get("place"))
+            if p:
                 # N'importe qui peut écrire dans cette table : les marques réservées au propriétaire
                 # (validation pour l'appli des stores, « institution ») ne viennent que de modifs.json.
                 for k in ("valide", "institution", "removed"):

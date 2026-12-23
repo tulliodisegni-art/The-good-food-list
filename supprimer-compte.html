@@ -20,7 +20,7 @@
 <li>Vos adresses ajoutées, notes, commentaires, envies, collections et photos.</li>
 <li>Vos abonnés, abonnements, signalements, blocages et appareils enregistrés pour les notifications.</li>
 </ul>
-<p>La suppression est immédiate et définitive. Un compte créé dans l'appli iPhone ou Android ne sert qu'à Cozy Spots. Un compte créé sur le site web est commun aux applis Repz, Mijonote et Jobello : leurs données sont supprimées aussi. Les avis publiés sous un prénom ne sont pas reliés au compte : demandez leur retrait par e-mail.</p>
+<p>La suppression est immédiate et définitive. Un compte créé dans l'appli iPhone ou Android ne sert qu'à Cozy Spots. Un compte créé sur le site web est commun aux applis Repz, Mijonote et Jobello : leurs données sont supprimées aussi. Les avis et adresses publiés depuis votre compte sont supprimés aussi. Pour un ancien avis publié sans compte, sous un simple prénom, demandez son retrait par e-mail.</p>
 
 <h2>Le faire dans l'application</h2>
 <p>Réglages › Mon compte › <b>Supprimer mon compte</b>.</p>
@@ -76,10 +76,10 @@
           for (const d of l.filter((f) => !f.id)) await wipeDir(bucket, prefix + "/" + d.name);
           if (!files.length) return;
           const { error: re } = await st.remove(files);
-          if (re) return;
+          if (re) throw new Error("Vos photos n'ont pas pu être effacées : votre compte n'est pas supprimé. Réessayez, ou écrivez-nous à contact@officinadisegni.fr.");
         }
       };
-      await wipeDir("fichiers", uid); await wipeDir("mj-public", uid); await wipeDir("mj-envois", uid);
+      await wipeDir("fichiers", uid); await wipeDir("mj-public", uid); await wipeDir("mj-envois", uid); await wipeDir("gf-photos", uid);
       try { const { data: fams } = await sb.from("mj_membres").select("famille").eq("membre", uid); for (const f of fams || []) await wipeDir("mj-famille", f.famille + "/" + uid); } catch (x) {}
       say("Suppression du compte…", true);
       const { error: de } = await sb.rpc("delete_my_account");

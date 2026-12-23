@@ -11,8 +11,17 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "content-type": "application/json" } });
 const num = (v: unknown, min: number, max: number) => typeof v === "number" && isFinite(v) && v >= min && v <= max;
 
+// Seulement Cozy Spots (site, appli, essais en local) : un autre site ne peut pas user la clé TomTom gratuite.
+// Une requête sans Origin ni Referer (rare) passe encore : la clé reste protégée par le plafond de TomTom.
+const ORIGINS = [/^https:\/\/tulliodisegni-art\.github\.io$/, /^capacitor:\/\/localhost$/, /^https?:\/\/localhost(:\d+)?$/];
+const allowed = (req: Request) => {
+  const o = req.headers.get("origin") || (() => { try { return new URL(req.headers.get("referer") || "").origin; } catch { return ""; } })();
+  return !o || o === "null" || ORIGINS.some((r) => r.test(o));
+};
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (!allowed(req)) return json({ error: "origine refusée" }, 403);
   const key = Deno.env.get("TOMTOM_API_KEY");
   if (!key) return json({ error: "pas de clé trafic" }, 503);
   try {

@@ -345,7 +345,9 @@
   const toHandle = (x) => String(x || "").trim().toLowerCase().replace(/^@/, "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9._]/g, "");
   async function setHandle(raw, name) {
     const handle = toHandle(raw); if (!handleOk(handle)) throw new Error("Pseudo : 3 à 20 lettres, chiffres, points ou _.");
-    const r = SO.me ? await sb.from("gf_profiles").update({ handle, name: name || SO.me.name }).eq("user_id", meId()) : await sb.from("gf_profiles").insert({ handle, name: name || null });
+    // Nom affiché : 30 caractères au plus, et pas de « Cozy Spots » ni « officiel » (même règle dans la base).
+    name = String(name || "").trim().slice(0, 30); if (/cozy ?spots|officiel/i.test(name) && !(SO.me && SO.me.is_owner)) name = "";
+    const r = SO.me ? await sb.from("gf_profiles").update({ handle, name: name || (SO.me.name || "").slice(0, 30) || null }).eq("user_id", meId()) : await sb.from("gf_profiles").insert({ handle, name: name || null });
     if (r.error) throw new Error(/duplicate|unique/i.test(r.error.message) ? "Ce pseudo est déjà pris." : "Impossible d'enregistrer le pseudo.");
     rememberHandle(handle);
     await load(); publish(); refresh();
@@ -826,7 +828,7 @@
     }
     // lien de profil reçu : ?suivre=pseudo
     const q = new URLSearchParams(location.search).get("suivre");
-    if (q) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (x) {} const hq = toHandle(q); if (hq && hq !== (SO.me && SO.me.handle) && confirm(`Suivre @${hq} ? Tu verras ses adresses dès son accord. Si cette personne te suit aussi, elle verra les tiennes.`)) { try { const p = await follow(hq); toast(accepted().includes(p.user_id) ? followed(p) : `${followed(p)} : ses adresses apparaîtront dès son accord`); } catch (x) { toast(x.message); } openFriends(); } }
+    if (q) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (x) {} const hq = toHandle(q); if (hq && hq !== (SO.me && SO.me.handle) && confirm(`Suivre @${hq} ? Tu verras ses adresses dès son accord. Elle ne verra les tiennes que si tu acceptes à ton tour sa demande.`)) { try { const p = await follow(hq); toast(accepted().includes(p.user_id) ? followed(p) : `${followed(p)} : ses adresses apparaîtront dès son accord`); } catch (x) { toast(x.message); } openFriends(); } }
     const n = requests().length; if (n) toast(n === 1 ? `${nameOf(requests()[0].follower)} veut te suivre : touche le bouton Amis en haut` : `${n} demandes d'amis : touche le bouton Amis en haut`);
     refresh(); publish(); ouvrirAvis();
     try { if (sessionStorage.getItem("gfl.ouvrirAmis")) { sessionStorage.removeItem("gfl.ouvrirAmis"); openFriends(); } } catch (x) {}

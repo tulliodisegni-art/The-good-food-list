@@ -1134,9 +1134,20 @@ async function loadShared() {
   } catch { mergeShared(store.get("sharedCache", [])); }
 }
 function mergeShared(rows) {
-  // Appli des stores : pour les membres, seules les adresses partagées validées par le propriétaire (« valide » dans modifs.json).
+  // Les adresses publiées par les membres arrivent aussi dans data/places.json : on les repasse au même filtre que
+  // les autres (cleanPlace), pour qu'un champ piégé (« arr » avec du HTML…) ne s'affiche jamais. Et un arrondissement
+  // n'est jamais qu'un nombre de 1 à 20, quelle que soit la source.
+  S.base = S.base.map((p) => {
+    if (!p || typeof p !== "object") return null;
+    if (p.shared) { const c = cleanPlace(p); return c && { ...c, shared: true, valide: p.valide === true }; }
+    if (p.arr != null && !(Number.isInteger(p.arr) && p.arr >= 1 && p.arr <= 20)) { const n = Math.round(Number(p.arr)); const q = { ...p }; if (n >= 1 && n <= 20) q.arr = n; else delete q.arr; return q; }
+    return p;
+  }).filter(Boolean);
+  // Adresses publiées par les membres : seulement celles validées par le propriétaire, sauf pour le propriétaire
+  // lui-même (clé GitHub sur le site), qui doit les voir pour les valider. Avant, le site les montrait toutes à tous.
   // (Les photos sont triées partout dans rebuild : voir photoOk.)
-  if (window.gfStoreMember && window.gfStoreMember()) { S.base = S.base.filter((p) => !p.shared || p.valide); rows = []; }
+  const proprio = !window.GF_NATIVE && !!store.get("ghToken", "");
+  if ((window.gfStoreMember && window.gfStoreMember()) || (!window.GF_NATIVE && !proprio)) { S.base = S.base.filter((p) => !p.shared || p.valide); rows = []; }
   const hide = new Set(store.get("masques", []));
   S.base = S.base.filter((p) => !hide.has(p.id));
   const have = new Map(S.base.map((p) => [p.id, p]));
@@ -1168,9 +1179,14 @@ function gfSync() {
       if (JSON.stringify(rmap.get("ls/customDel") || []) !== JSON.stringify(dl)) store.set("customDel", dl); else localStorage.setItem("gfl.customDel", JSON.stringify(dl));
       if (JSON.stringify(local) !== mj) lists = true;
     }
+    if (rmap.has("ls/edits") && !pend.has("ls/edits")) {
+      const local = store.get("edits", {}), remoteE = rmap.get("ls/edits") || {}, merged = mergeEdits(local, remoteE), mj = JSON.stringify(merged);
+      if (JSON.stringify(remoteE) !== mj) store.set("edits", merged); else localStorage.setItem("gfl.edits", mj); // renvoyé au compte s'il a changé
+      if (JSON.stringify(local) !== mj) lists = true;
+    }
     for (const [k, v] of rmap) {
       const n = k.slice(3);
-      if (!k.startsWith("ls/") || !GSYNC.includes(n) || n === "custom" || n === "customDel" || pend.has(k)) continue;
+      if (!k.startsWith("ls/") || !GSYNC.includes(n) || n === "custom" || n === "customDel" || n === "edits" || pend.has(k)) continue;
       const nv = JSON.stringify(v);
       if (localStorage.getItem("gfl." + n) !== nv) { localStorage.setItem("gfl." + n, nv); if (n === "edits") lists = true; else changed = true; }
     }

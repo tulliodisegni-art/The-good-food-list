@@ -1,3 +1,4 @@
+-- ⚠ Une partie de ce fichier a été remplacée par donnees-2026-12-23.sql (suivi en retour, notifications, nom affiché) : relancer ce fichier, puis donnees-2026-12-23.sql en dernier.
 -- Corrections du jugement de Cozy Spots (23/12/2026), à lancer sur les DEUX bases (Jobello pour le site, Good Food pour l'appli).
 -- Peut se relancer sans risque. Les mêmes blocs sont aussi dans amis-offres.sql et influenceurs.sql.
 
