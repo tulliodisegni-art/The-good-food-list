@@ -60,9 +60,13 @@ function gfCityOf(p) {
   if (/jerusal|yerushala/.test(c) || GF_JER_TOWNS.test(c)) return "jer";
   return "v:" + String(p.city).trim();
 }
-// Les quatre villes de base, puis les autres villes où il y a au moins une adresse.
+// Les quatre villes de base, puis les autres villes, seulement à partir de 5 adresses : une adresse isolée
+// (ex. un reel enregistré à Vienne) n'ajoute pas une ville vide à la barre ; elle reste dans la recherche et Mes listes.
+const GF_VILLE_MIN = 5;
 function gfCities() {
-  const extra = [...new Set(S.places.map(gfCityOf).filter((id) => id.startsWith("v:")))].sort((a, b) => a.localeCompare(b, "fr"));
+  const nb = {};
+  for (const p of S.places) { const id = gfCityOf(p); if (id.startsWith("v:") && !p.closed && p.list !== "pending") nb[id] = (nb[id] || 0) + 1; }
+  const extra = Object.keys(nb).filter((id) => nb[id] >= GF_VILLE_MIN).sort((a, b) => a.localeCompare(b, "fr"));
   return [...GF_CITIES.filter((c) => !GF_PAUSE.has(c.id)), ...extra.map((id) => ({ id, name: id.slice(2), kick: `À ${id.slice(2)}`, zoneTitle: "Par quartier", other: true }))];
 }
 // Villes masquées (celles où on ne compte pas aller) : elles disparaissent de l'accueil et de la recherche,
