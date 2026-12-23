@@ -32,7 +32,8 @@
     if (rel.startsWith("data/") && !opts.signal && typeof AbortController === "function") {
       const ctl = new AbortController(); opts.signal = ctl.signal; stop = setTimeout(() => ctl.abort(), 5000);
     }
-    return realFetch(SITE + rel + (rel.startsWith("data/") ? (rel.includes("?") ? "&" : "?") + "t=" + Date.now() : ""), opts)
+    // Sans « ?t= » : le cache HTTP (ETag) évite de retélécharger toute la liste (~430 Ko) à chaque lancement.
+    return realFetch(SITE + rel, opts)
       .then((r) => { clearTimeout(stop); return r.ok || r.status === 206 ? r : Promise.reject(new Error("HTTP " + r.status)); }) // réponse arrivée : on laisse finir le téléchargement
       .catch(() => { clearTimeout(stop); return realFetch(input, init); });
   };
@@ -180,7 +181,8 @@
     } catch (e) { return null; }
   }
   if (Widget) {
-    let dernier = "";
+    // Gardé d'un lancement à l'autre : on ne redessine pas les 18 photos du widget si rien n'a changé.
+    let dernier = ""; try { dernier = localStorage.getItem("gfl.widgetCle") || ""; } catch (e) {}
     const envoyer = async () => {
       let d = null; try { d = donneesWidget(); } catch (e) {}
       if (!d) return;
@@ -195,7 +197,7 @@
       }
       [...d.proches, ...d.envies].forEach((x) => { delete x._p; });
       await Widget.maj({ donnees: JSON.stringify(d), images });
-      dernier = cle;
+      dernier = cle; try { localStorage.setItem("gfl.widgetCle", cle); } catch (e) {}
     };
     const plusTard = () => envoyer().catch(() => {});
     addEventListener("load", () => setTimeout(plusTard, 8000));
