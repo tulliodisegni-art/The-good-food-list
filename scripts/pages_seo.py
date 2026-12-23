@@ -202,9 +202,9 @@ body = f"""<p class="k">Cozy Spots</p>
 faq = [
     ("Qu'est-ce que Cozy Spots ?", "Cozy Spots est une appli de bonnes adresses où sortir : restaurants, cafés, bars et soirées, triés par quartier et par envie. Elle compte aujourd'hui près de 800 adresses choisies à la main à Paris, et la liste grandit ailleurs."),
     ("Comment trouver vite une adresse ?", "Sur l'accueil, « Choisir vite » propose des filtres qui se combinent : Ouvert maintenant, Ce soir, Près de moi, En amoureux, Pas cher, En terrasse. On peut aussi choisir une envie (manger, un café, un verre, faire la fête) et un coin de Paris."),
-    ("Cozy Spots est-elle gratuite ?", "Oui. Pendant la phase de test, rien n'est payant, et l'appli restera utilisable gratuitement après le lancement. Dans l'appli du téléphone, on peut s'en servir sans compte ; le compte, gratuit lui aussi, sert à retrouver ses adresses et à partager ses avis avec ses amis."),
+    ("Cozy Spots est-elle gratuite ?", "Oui, l'appli est gratuite aujourd'hui, et son usage de base le restera. Une option payante pourra s'ajouter plus tard, par exemple pour lire automatiquement une capture ou un reel. Dans l'appli du téléphone, on peut s'en servir sans compte ; le compte, gratuit lui aussi, sert à retrouver ses adresses et à partager ses avis avec ses amis."),
     ("Les adresses sont-elles payées pour être dans l'appli ?", "Non, on ne paie pas pour entrer dans la liste : les adresses sont choisies à la main. Certains lieux pourront payer pour être mis en avant avec une offre pour les membres ; ils porteront alors la mention « Partenaire »."),
-    ("Où télécharger Cozy Spots ?", "L'appli n'est pas encore sur l'App Store ni sur Google Play : elle est en phase de test. Sur iPhone, on l'installe avec TestFlight, l'appli de test d'Apple. Sur le web, elle s'ouvre pour l'instant sur invitation."),
+    ("Où télécharger Cozy Spots ?", "L'appli n'est pas encore sur l'App Store ni sur Google Play : elle est en phase de test. Sur iPhone, on l'installe avec TestFlight, l'appli de test d'Apple ; sur Android, la version de test s'obtient sur demande. Sur le web, elle s'ouvre pour l'instant sur invitation."),
 ]
 body += '<h2>Questions fréquentes</h2>' + "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in faq)
 ld_faq = {"@context": "https://schema.org", "@type": "FAQPage",
