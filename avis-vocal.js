@@ -226,6 +226,9 @@ Avis :
     hint("Je réécris ton avis… (ton texte est déjà enregistré)");
     { const tb = document.querySelector("[data-av-tidy]"); if (tb) tb.textContent = "Je réécris…"; }
     document.querySelectorAll("[data-av-tidy],[data-av-mic]").forEach((b) => (b.disabled = true));
+    // Le champ est bloqué pendant la réécriture : ce qu'on taperait pendant l'attente serait écrasé (jugement du 23/12/2026).
+    const champ = document.getElementById("comment"); if (champ) champ.readOnly = true;
+    const libre = () => { const c = document.getElementById("comment"); if (c) c.readOnly = false; };
     try {
       // L'IA gratuite répond parfois lentement : au-delà de 20 s, on garde le texte tel quel.
       const out = await Promise.race([aiAsk(prompt(text), [], false, { reecrire: true }), new Promise((_, no) => setTimeout(() => no(Object.assign(new Error("lent"), { slow: true })), 20000))]);
@@ -243,12 +246,14 @@ Avis :
       const patch = { comment: ((long && lines.length >= 2) || !propre ? lines.join("\n") : propre).slice(0, 1000) };
       if (!p.toOrder && clean(j.commander)) patch.toOrder = clean(j.commander).slice(0, 120);
       editing = null;
+      libre();
       saveNow(id, patch);
       reopen(id);
       toast("Avis réécrit");
     } catch (e) {
       hint(e && e.slow ? "La réécriture prend trop de temps : ton avis est enregistré tel quel. Tu pourras réessayer plus tard."
         : typeof aiError === "function" ? aiError(e).replace("La lecture", "La réécriture") : "La réécriture a échoué, réessaie.");
+      libre();
       document.querySelectorAll("[data-av-tidy],[data-av-mic]").forEach((b) => (b.disabled = false));
     }
   }
