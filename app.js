@@ -1670,7 +1670,7 @@ function aiCompte() { if (!window.GF_NATIVE) return; const m = aiMois(); store.s
 function aiBouton() {
   const go = $("#aiGo"); if (!go) return;
   const n = aiReste();
-  go.textContent = n === Infinity ? "Lire avec l'IA" : n ? `Lire avec l'IA · ${n} gratuite${n > 1 ? "s" : ""} ce mois-ci` : "Lectures gratuites du mois utilisées";
+  go.textContent = n === Infinity ? "Lire avec l'IA" : n ? `Lire avec l'IA (${n} gratuite${n > 1 ? "s" : ""})` : "Lectures gratuites du mois utilisées";
   go.disabled = n === 0;
 }
 window.gfAiReste = aiReste;
@@ -1929,7 +1929,7 @@ async function completePlace(ids) {
   if (!p) return;
   const want = FILL_KEYS.filter((k) => !p[k] && !(k === "website" && /^https?:/.test(p.menu || "") && !/\.pdf/i.test(p.menu)));
   if (!want.length && (p.booking || p.resa)) return;
-  const lieu = p.list === "villes" ? p.city || "" : p.arr ? `Paris ${p.arr}e` : "Paris / Île-de-France";
+  const lieu = p.list === "villes" ? p.city || "" : p.arr ? `Paris ${+p.arr === 1 ? "1er" : p.arr + "e"}` : "Paris / Île-de-France";
   const prompt = `Tu complètes la fiche d'un lieu (resto, bar, sortie) dans un carnet d'adresses. Cherche sur le web les infos officielles de CE lieu :
 ${JSON.stringify({ nom: p.name, type: p.cat || "", lieu, adresse: p.address || "", site: p.website || (/^https?:/.test(p.menu || "") ? p.menu : ""), instagram: p.instagram || "", a_trouver: want }, null, 1)}
 Règles strictes :
