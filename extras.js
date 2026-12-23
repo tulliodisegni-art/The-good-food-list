@@ -40,8 +40,11 @@ const savePos = (pos) => {
   if (typeof showMe === "function") showMe();
   return S.me;
 };
+// Le GPS précis en continu vide la batterie : on ne le suit que sur la Carte, et jamais appli en arrière-plan.
+// Ailleurs (« Près de moi », distances), un point neuf suffit (freshFix).
 function startWatch() {
   if (watching != null || geoDenied || geoOff() || !navigator.geolocation) return;
+  if (S.view !== "carte" || document.hidden) return;
   watching = navigator.geolocation.watchPosition(savePos, (err) => {
     if (err.code === 1) { geoDenied = true; store.set("geoOk", 0); navigator.geolocation.clearWatch(watching); watching = null; }
   }, { enableHighAccuracy: true, maximumAge: 0 });
@@ -94,6 +97,10 @@ function locateMe(force, quiet) {
   }).finally(() => { locating = null; });
   return locating;
 }
+function stopWatch() {
+  if (watching != null) { navigator.geolocation.clearWatch(watching); watching = null; }
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) stopWatch(); else if (S.view === "carte" && geoOk()) startWatch(); });
 // Couper la position (interrupteur des Réglages) : on arrête de la suivre et on oublie la dernière.
 function stopGeo() {
   if (watching != null) { navigator.geolocation.clearWatch(watching); watching = null; }
