@@ -1,7 +1,7 @@
 // Cozy Spots : paiement et arrêt d'un partenariat (projet Supabase « Jobello »).
 // Le lieu ouvre partenaire.html avec son lien personnel (code). Cette fonction :
 //  - continuer : prépare la page de paiement Stripe. Le lieu y donne lui-même sa carte ou son RIB. Premier débit le
-//    lendemain de la période gratuite (1er avril 2027), jamais avant ;
+//    lendemain de la période gratuite (le 1er avril 2027 pour les premiers), jamais avant ;
 //  - etat      : relit l'abonnement chez Stripe après le paiement ;
 //  - arreter   : arrête le partenariat ET l'abonnement. Si le mois est déjà payé, la mise en avant reste jusqu'à sa fin ;
 //  - verifier  : appelée chaque matin (cron), relit tous les abonnements.
