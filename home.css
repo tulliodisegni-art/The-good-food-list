@@ -196,3 +196,14 @@ body.gf-prec .gf .qf button.on { color: #0a0906; }
 .gf .deal-card .dtext { font-size: 14px; font-weight: 600; margin-top: 2px; } .gf .deal-card .duntil { color: #b55a12; font-weight: 600; }
 .gf .deal-pro { margin: 8px 0 18px; padding: 14px 16px; border-radius: 16px; background: var(--chip); border: 1px dashed var(--line); font-size: 13.5px; }
 .gf .deal-pro p { margin: 4px 0 0; color: var(--muted); } .gf .deal-pro a { color: var(--accent); font-weight: 600; }
+
+/* Lieux partenaires : une étiquette droite, comme les plaques, et du texte. Pas de pastille ni de cadre teinté. */
+.part-badge { position: absolute; left: 12px; top: 40px; z-index: 3; background: #fff; color: #141824; font-size: 12.5px; font-weight: 700; border-radius: 4px; padding: 4px 8px; }
+.part-offre { margin: 14px 0 4px; padding: 14px 0; border-block: 1px solid var(--line); }
+.part-offre .po-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 13px; color: var(--muted); }
+.part-offre .po-h span { font-weight: 700; }
+.part-offre .po-h small { font-size: 13px; }
+.part-offre p { margin: 4px 0 0; font: 400 21px/1.25 var(--display); }
+.gf .deal-card.partenaire .dbadge { background: none; color: var(--muted); padding: 0; font-size: 12px; font-weight: 700; letter-spacing: 0; }
+.gf .rail .deal-card { flex: 0 0 250px; scroll-snap-align: start; }
+.part-mention { margin: 6px 0 10px; font-size: 12.5px; color: var(--muted); }

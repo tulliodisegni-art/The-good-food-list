@@ -720,6 +720,7 @@ function heroHtml(p, plaque) {
   return `<div class="hero photo gal${gid ? " gh" : ""}" style="--hc:${catVar(p.cat)}">
       <div class="gal-track" data-gal>${slides.join("")}</div>
       ${n > 1 ? `<div class="gal-dots" aria-hidden="true">${slides.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</div><span class="gal-count"><b>1</b>/${n}</span>` : ""}
+      ${window.Partenaires ? window.Partenaires.badge(p) : ""}
       ${plaque}
     </div>`;
 }
@@ -769,6 +770,7 @@ function openSheet(id, keepScroll) {
   const p = S.places.find((x) => x.id === id);
   if (!p) return;
   if (!keepScroll) window.mesure && mesure("fiche_ouverte");
+  if (!keepScroll && window.Partenaires) window.Partenaires.fiche(p);
   current = p;
   const L = linkFor(p);
   const custom = store.get("custom", []).some((c) => c.id === id);
@@ -796,6 +798,7 @@ function openSheet(id, keepScroll) {
           ${p.price ? `<span class="price-tag" title="${PRICE_HINT[p.price]}${p.priceSrc === "estim" ? " (estimation)" : ""}">${euros(p.price)}<i>${"€".repeat(4 - p.price)}</i></span>` : ""}
           ${p.gRating ? `<span class="g-rating">${STAR}${esc(p.gRating)} Google</span>` : ""}</div>
         ${ohLine(p)}
+        ${window.Partenaires ? window.Partenaires.bloc(p) : ""}
         ${window.Social ? window.Social.sheetHtml(p) : ""}
         <div class="class-line">${p.list === "precieuses" || p.prec ? `<span class="prec-badge">${icon("gem")}Précieuse</span>` : ""}
           ${p.kasher ? `<span class="prec-badge diet">Kasher</span>` : ""}${p.halal ? `<span class="prec-badge diet">Halal</span>` : ""}
