@@ -63,10 +63,10 @@ function gfCityOf(p) {
 // Les quatre villes de base, puis les autres villes, seulement à partir de 5 adresses : une adresse isolée
 // (ex. un reel enregistré à Vienne) n'ajoute pas une ville vide à la barre ; elle reste dans la recherche et Mes listes.
 const GF_VILLE_MIN = 5;
-function gfCities() {
+function gfCities(toutes) {
   const nb = {};
   for (const p of S.places) { const id = gfCityOf(p); if (id.startsWith("v:") && !p.closed && p.list !== "pending") nb[id] = (nb[id] || 0) + 1; }
-  const extra = Object.keys(nb).filter((id) => nb[id] >= GF_VILLE_MIN).sort((a, b) => a.localeCompare(b, "fr"));
+  const extra = Object.keys(nb).filter((id) => toutes || nb[id] >= GF_VILLE_MIN).sort((a, b) => a.localeCompare(b, "fr"));
   return [...GF_CITIES.filter((c) => !GF_PAUSE.has(c.id)), ...extra.map((id) => ({ id, name: id.slice(2), kick: `À ${id.slice(2)}`, zoneTitle: "Par quartier", other: true }))];
 }
 // Villes masquées (celles où on ne compte pas aller) : elles disparaissent de l'accueil et de la recherche,
@@ -598,7 +598,7 @@ function gfSearchBody(v, head) {
 function gfWhoBody(L, head) {
   const all = S.places.filter((p) => p.list !== "pending" && gfVisible(p) && window.Social.isOf(p, L.who));
   const byCity = all.reduce((a, p) => { const c = gfCityOf(p); a[c] = (a[c] || 0) + 1; return a; }, {});
-  const cities = gfCities().filter((c) => byCity[c.id]);
+  const cities = gfCities(true).filter((c) => byCity[c.id]); // ici toutes les villes, même à 1 adresse
   if (!L.wcity || !byCity[L.wcity]) L.wcity = byCity[GF.city] ? GF.city : (cities.slice().sort((a, b) => byCity[b.id] - byCity[a.id])[0] || {}).id;
   const inCity = all.filter((p) => gfCityOf(p) === L.wcity);
   const cats = Object.entries(inCity.reduce((a, p) => { const k = gfGroup(p); a[k] = (a[k] || 0) + 1; return a; }, {})).sort((a, b) => gfCord(a[0]) - gfCord(b[0]));
