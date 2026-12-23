@@ -156,7 +156,19 @@ const GF_TILE = ["fr", "it", "cafe", "bar", "orient", "asia", "jp", "burger", "f
 const GF_STOCK = new Set(["activite", "africain", "americain", "argentin", "bar", "bar-a-cocktails", "bar-a-vin", "bar-resto", "bistrot", "boire-un-verre", "boukhare", "brasserie", "bresilien", "brunch", "burger", "cafe", "cambodgien", "chinois", "colombien", "coreen", "corse", "creperie", "cubain", "dejeuner", "deli", "diner", "divers", "epicerie", "espagnol", "fancy", "francais", "fusion", "glacier", "grec", "grillades", "indien", "indonesien", "irakien", "iranien", "israelien", "italien", "japonais", "latino", "libanais", "marche", "mediterraneen", "menu-degustation", "mexicain", "oriental", "patisserie", "peruvien", "petit-dejeuner", "philippin", "pizza", "poisson-fruits-de-mer", "polonais", "resto", "resto-festif", "rooftop", "russe", "sabich", "salon-de-the", "sandwichs", "shawarma", "soiree", "stand-up", "steakhouse", "street-food", "taiwanais", "tapas", "thailandais", "tibetain", "vegan", "viande", "viande-grill", "vietnamien", "yemenite"]);
 const gfSlug = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const gfStock = (key) => { const k = gfSlug(key); return k && GF_STOCK.has(k) ? `images/stock/${k}.jpg` : ""; };
-const gfBg = (u, i = 0, key) => { u = u || (key ? gfStock(key) : ""); return u ? `style="background-image:url('${esc(u)}')"` : `style="background-color:var(--c-${GF_TILE[i % GF_TILE.length]})"`; };
+// Photos des tuiles chargées seulement quand la tuile approche de l'écran, et en taille adaptée (note Google du 23/12/2026 :
+// la page d'accueil chargeait 8,7 Mo de photos d'un coup, dont des photos Wikimedia en 1 280 px pour des tuiles de 170 px).
+const gfSmall = (u) => /^https:\/\/(upload|thumb)\.wikimedia\.org\/.*\/thumb\//.test(u) ? u.replace(/\/(\d{3,4})px-/, (m, n) => (+n > 500 ? "/500px-" : m)) : u;
+const gfBg = (u, i = 0, key) => { u = u || (key ? gfStock(key) : ""); return u ? `data-bg="${esc(gfSmall(u))}"` : `style="background-color:var(--c-${GF_TILE[i % GF_TILE.length]})"`; };
+function gfShowBg(el) { const u = el.getAttribute("data-bg"); if (!u) return; el.style.backgroundImage = `url(${JSON.stringify(u)})`; el.removeAttribute("data-bg"); }
+const gfLazy = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting) return;
+  // dans un rail qui défile de côté, on prépare aussi les 2 tuiles suivantes pour qu'elles soient prêtes au glissement
+  let n = e.target; for (let k = 0; k < 3 && n; k++, n = n.nextElementSibling) { if (n.hasAttribute && n.hasAttribute("data-bg")) { gfShowBg(n); gfLazy.unobserve(n); } }
+}), { rootMargin: "400px 300px" }) : null;
+const gfWatch = (el) => { if (gfLazy) gfLazy.observe(el); else gfShowBg(el); };
+new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes) { if (n.nodeType !== 1) continue; if (n.hasAttribute("data-bg")) gfWatch(n); if (n.firstElementChild) n.querySelectorAll("[data-bg]").forEach(gfWatch); } })
+  .observe(document.documentElement, { childList: true, subtree: true });
 const gfCount = (n) => `${n} adresse${n > 1 ? "s" : ""}`;
 
 function gfWish(q, P) {
@@ -219,7 +231,8 @@ function gfKick(c) {
 }
 function gfHero() {
   const c = gfCity();
-  const img = GF.prec ? "images/cities/nuit.jpg" : `images/cities/${c.other ? "nuit" : GF.city}.jpg`;
+  // Photo du haut en WebP (2 fois plus légère, même rendu) : c'est elle que Google mesure pour « le plus gros élément affiché ».
+  const img = GF.prec ? "images/cities/nuit.webp" : `images/cities/${c.other ? "nuit" : GF.city}.webp`;
   // Même compte que « Choisir vite » : toutes les adresses de la ville (restos, Précieuses, sorties), sans doublon.
   const n = (id) => GF.prec ? S.places.filter((p) => gfCityOf(p) === id && gfIsPrec(p)).length : gfQuickPool(id).length;
   // Bouton « Amis » écrit en toutes lettres (22/12/2026, Tullio : trop caché en simple icône ; sans compte il mène à la création du compte).
