@@ -19,6 +19,10 @@ on conflict (id) do update set public = true, file_size_limit = excluded.file_si
 drop policy if exists "gf photos ajout" on storage.objects;
 create policy "gf photos ajout" on storage.objects for insert to authenticated
   with check (bucket_id = 'gf-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+-- Voir ses propres fichiers : Supabase en a besoin pour lister et pour effacer (« Retirer l'image », suppression du compte).
+drop policy if exists "gf photos mes fichiers" on storage.objects;
+create policy "gf photos mes fichiers" on storage.objects for select to authenticated
+  using (bucket_id = 'gf-photos' and ((storage.foldername(name))[1] = auth.uid()::text or public.gf_is_owner()));
 drop policy if exists "gf photos retrait" on storage.objects;
 create policy "gf photos retrait" on storage.objects for delete to authenticated
   using (bucket_id = 'gf-photos' and ((storage.foldername(name))[1] = auth.uid()::text or public.gf_is_owner()));

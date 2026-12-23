@@ -1875,7 +1875,9 @@ $("#placeForm").addEventListener("submit", (e) => {
   if (aiExtra) { if (aiExtra.phone) p.phone = aiExtra.phone; if (aiExtra.website) p.website = aiExtra.website; if (aiExtra.booking) p.booking = aiExtra.booking; if (aiExtra.instagram) p.instagram = aiExtra.instagram; }
   const custom = store.get("custom", []).filter((x) => x.id !== id);
   const prev = store.get("custom", []).find((x) => x.id === id);
-  if (prev && prev.list !== "pending") { p.mark = prev.mark || ""; p.tested = !!prev.tested; p.createdAt = prev.createdAt; }
+  // Modifier une fiche ne garde du formulaire que ses propres champs : la note, le commentaire, le cœur,
+  // le téléphone, la position, les photos, le bon plan et la vidéo restent (jugement du 23/12/2026).
+  if (prev && prev.list !== "pending") Object.assign(p, { ...prev, ...p, mark: prev.mark || "", tested: !!prev.tested, createdAt: prev.createdAt });
   p.updatedAt = Date.now();
   custom.unshift(p);
   // Chaîne : une fiche par adresse, chacune dans son arrondissement.
