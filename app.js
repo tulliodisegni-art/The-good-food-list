@@ -1079,7 +1079,8 @@ $("#sheet").addEventListener("click", async (e) => {
   }
   if (t.hasAttribute("data-avis-save")) {
     // Tout s'enregistre déjà en écrivant ; le bouton le fait tout de suite et le confirme.
-    const id = current.id, c = $("#comment");
+    const id = current.id, c = $("#comment"), badVideo = $('[data-avis-video][aria-invalid="true"]');
+    if (badVideo) { badVideo.focus(); toast("Vérifie le lien de ta vidéo"); return; }
     clearTimeout(commentTimer);
     if (c && c.value !== (current.comment || "")) setEdit(id, { comment: c.value });
     if (!current.tested && (current.rating || (c && c.value.trim()))) setEdit(id, { tested: true });
