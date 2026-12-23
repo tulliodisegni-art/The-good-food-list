@@ -138,12 +138,80 @@
   if (App) {
     const recevoir = (u, auLancement) => {
       let x; try { x = new URL(u); } catch (e) { return; }
-      if (x.protocol !== "cozyspots:" || !x.search) return;
+      if (x.protocol !== "cozyspots:") return;
+      // widget de l'écran d'accueil : cozyspots://lieu?id=… ouvre la fiche, cozyspots://ouvrir ouvre juste l'appli
+      if (x.host === "lieu" || x.host === "ouvrir") { if (x.host === "lieu") ouvrirLieu(x.searchParams.get("id")); return; }
+      if (!x.search) return;
       try { if (auLancement && sessionStorage.getItem("partage.lu") === u) return; sessionStorage.setItem("partage.lu", u); } catch (e) {}
       location.replace(location.pathname + x.search);
     };
     App.getLaunchUrl().then((r) => r && r.url && recevoir(r.url, true)).catch(() => {});
     App.addListener("appUrlOpen", (e) => e && e.url && recevoir(e.url, false));
+  }
+
+  /* ---------- widgets de l'écran d'accueil (ios/App/WidgetAccueil, android …/WidgetAccueil.java) ----------
+     On donne au widget les adresses proches de ta dernière position connue, avec leurs horaires : c'est le widget qui
+     calcule, au fil des heures, lesquelles sont ouvertes. Plus tes envies (le cœur), pour le petit widget.
+     Photos : seulement celles que l'appli a le droit de montrer (photosOf), sinon une photo d'illustration du type. */
+  const Widget = plugin("Widget");
+  const ouvertConnu = (p) => p && p.lat && Array.isArray(p.oh) && p.oh.length === 7 && !p.hours && !p.closed && !p.removed;
+  function donneesWidget() {
+    if (typeof S === "undefined" || !S.places || !S.places.length || typeof distM !== "function") return null;
+    if (S.me && S.me.lat) try { localStorage.setItem("widget.pos", JSON.stringify({ lat: S.me.lat, lng: S.me.lng })); } catch (e) {}
+    let pos = null; try { pos = JSON.parse(localStorage.getItem("widget.pos") || "null"); } catch (e) {}
+    const env = (p) => (typeof GF_ENVIES !== "undefined" ? GF_ENVIES.filter((f) => { try { return f.test(p) > 0; } catch (e) { return false; } }).map((f) => f.id.slice(2)) : []);
+    const fiche = (p) => ({ id: p.id, nom: p.name, genre: p.cat || "", oh: p.oh, env: env(p), dist: pos ? distM(pos, p) : null, photo: null, _p: p });
+    const proches = pos ? S.places.filter(ouvertConnu).map((p) => [p, distM(pos, p)]).filter(([, m]) => m != null && m < 3000)
+      .sort((a, b) => a[1] - b[1]).slice(0, 40).map(([p]) => fiche(p)) : [];
+    const envies = S.places.filter((p) => p.want && !p.removed && !p.closed).slice(0, 16).map(fiche);
+    return { maj: Date.now(), position: !!pos, proches, envies };
+  }
+  async function photoWidget(p) {
+    let u = "";
+    try { u = (typeof photosOf === "function" && photosOf(p)[0]) || (typeof stockFill === "function" && stockFill(p, 0, 1)[0]) || ""; } catch (e) {}
+    if (!u) return null;
+    try {
+      const r = await realFetch(u, { referrerPolicy: "no-referrer" }); if (!r.ok) return null;
+      const img = await createImageBitmap(await r.blob());
+      const k = Math.min(1, 420 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL("image/jpeg", 0.8).split(",")[1];
+    } catch (e) { return null; }
+  }
+  if (Widget) {
+    let dernier = "";
+    const envoyer = async () => {
+      let d = null; try { d = donneesWidget(); } catch (e) {}
+      if (!d) return;
+      const cle = JSON.stringify([d.proches.map((x) => x.id), d.envies.map((x) => x.id), d.position]);
+      if (cle === dernier) return;
+      // photos : les 6 plus proches et les envies (les seules qui peuvent s'afficher en grand)
+      const images = [];
+      for (const x of [...d.proches.slice(0, 6), ...d.envies]) {
+        if (images.length >= 18) break;
+        const b64 = await photoWidget(x._p);
+        if (b64) { x.photo = "l" + images.length + ".jpg"; images.push({ nom: x.photo, b64 }); }
+      }
+      [...d.proches, ...d.envies].forEach((x) => { delete x._p; });
+      await Widget.maj({ donnees: JSON.stringify(d), images });
+      dernier = cle;
+    };
+    const plusTard = () => envoyer().catch(() => {});
+    addEventListener("load", () => setTimeout(plusTard, 8000));
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") plusTard(); });
+    if (App) App.addListener("appStateChange", (e) => { if (e && !e.isActive) plusTard(); });
+  }
+  function ouvrirLieu(id) {
+    if (!id) return;
+    let essais = 0;
+    const t = setInterval(() => {
+      essais++;
+      let ok = false;
+      try { ok = typeof S !== "undefined" && S.places.some((p) => p.id === id); } catch (e) {}
+      if (ok && typeof openSheet === "function") { clearInterval(t); openSheet(id); }
+      else if (essais > 60) clearInterval(t);
+    }, 250);
   }
 
   /* ---------- barre d'état assortie au thème ---------- */

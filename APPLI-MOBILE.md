@@ -136,3 +136,10 @@ Le site web reste tel quel pour Tullio et ses amis. Seule l'appli App Store / Go
 4. La page `supprimer-compte.html` demande où le compte a été créé (appli ou site) : c'est elle qu'on donne à Google Play.
 5. Le jour de la sortie : mettre les liens App Store et Google Play dans `rejoindre.html` (constante `STORES`) ;
    tant qu'ils sont vides, la page dit « Bientôt sur l'App Store et Google Play ».
+
+## Widgets de l'écran d'accueil (décembre 2026)
+
+- **iPhone** : extension `ios/App/WidgetAccueil` (WidgetKit, `WidgetCozy.swift`). Moyen = 3 adresses ouvertes près de toi ; petit = une de tes envies qui va avec l'heure (café le matin, manger midi et soir, un verre la nuit) ; écran verrouillé = rectangle + rond (nombre d'adresses ouvertes). Le widget recalcule « ouvert » toutes les 30 min à partir des horaires.
+- **Android** : `WidgetAccueil.java` (3 adresses ouvertes), recalcul toutes les 30 min.
+- **Données** : `native.js` (`donneesWidget`) envoie au plugin natif `Widget` (`WidgetPont.swift` / `WidgetPlugin.java`) les 40 adresses avec horaires à moins de 3 km de la dernière position, les envies (`want`) et de petites photos. Dossier partagé iPhone : App Group `group.fr.officinadisegni.goodfood`.
+- **Liens** : `cozyspots://lieu?id=…` ouvre la fiche, `cozyspots://ouvrir` l'appli.
