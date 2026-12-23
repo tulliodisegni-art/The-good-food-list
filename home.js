@@ -464,7 +464,7 @@ function gfDealsBody(L, head) {
     + (part.length ? `<div class="subhead" style="--sc:var(--accent)"><h3>Offres des partenaires</h3><i></i><span>${part.length}</span></div>${window.Partenaires.mention}<div class="deal-list">${part.map(gfDealCard).join("")}</div>` : "")
     + (resto.length ? `<div class="subhead" style="--sc:var(--accent)"><h3>Offres des restos</h3><i></i><span>${resto.length}</span></div><div class="deal-list">${resto.map(gfDealCard).join("")}</div>` : "")
     + (autres.length ? `<div class="subhead" style="--sc:#2c7a4b"><h3>${autres.some((d) => d.kind === "ami") ? "Bons plans de tes amis" : "Tes bons plans"}</h3><i></i><span>${autres.length}</span></div><div class="deal-list">${autres.map(gfDealCard).join("")}</div>` : "")
-    + (!signedIn ? `<p class="none">Connecte-toi pour voir aussi les bons plans de tes amis (menu du midi, happy hour, offre TheFork…).</p>` : !autres.length ? `<p class="none">Ajoute un bon plan depuis la fiche d'une adresse : tes amis le verront ici.</p>` : "")
+    + (!signedIn ? `<p class="none">Connecte-toi pour voir aussi les bons plans de tes amis (menu du midi, happy hour, offre TheFork…).</p>${window.Account && window.Account.guest ? `<div class="row-actions" style="justify-content:center"><button class="btn" type="button" data-signin>Me connecter ou créer mon compte</button></div>` : ""}` : !autres.length ? `<p class="none">Ajoute un bon plan depuis la fiche d'une adresse : tes amis le verront ici.</p>` : "")
     + pro;
 }
 
