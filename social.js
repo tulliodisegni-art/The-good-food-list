@@ -185,6 +185,12 @@
     return `<div class="video-photo">${ok ? `<img src="${h(photoUrl(e.videoPhoto))}" alt="Image de ta vidéo">` : ""}<div><p class="small">${ok ? "Ta vidéo peut maintenant être choisie pour le haut de la fiche, visible par tout le monde." : "Ajoute une image de ta vidéo, une capture d'écran par exemple. Elle pourra alors être choisie pour le haut de la fiche, visible par tout le monde, même sans compte."}</p>
       <label class="btn small" for="avisVideoPhoto">${ok ? "Changer l'image" : "Ajouter une image"}</label><input class="sr" id="avisVideoPhoto" type="file" accept="image/*" data-video-photo>${ok ? ` <button class="linkish small" type="button" data-video-photo-del>Retirer l'image</button>` : ""}</div></div>`;
   }
+  // La zone suit le champ pendant la saisie, pour la même raison que le message d'erreur : rien ne bouge en touchant « Enregistrer ».
+  function zonePhoto(champ) {
+    const z = champ.closest(".video-champ"), old = z.querySelector(".video-photo"), url = videoUrl(champ.value);
+    if (!!old === !!url) return;
+    if (old) old.remove(); else z.insertAdjacentHTML("beforeend", videoPhotoHtml({ ...edit(current.id), video: url }));
+  }
   function setVideoPhoto(id, path) {
     const old = edit(id).videoPhoto;
     setEdit(id, { videoPhoto: path }); publish();
@@ -554,6 +560,7 @@
   document.addEventListener("input", (e) => {
     if (!e.target.matches("[data-avis-video]") || (e.target.value.trim() && !videoUrl(e.target.value))) return;
     e.target.setAttribute("aria-invalid", "false"); document.getElementById("avisVideoMsg").hidden = true;
+    zonePhoto(e.target);
   });
   document.addEventListener("change", async (e) => {
     if (e.target.matches("[data-photo-consent]") && current) {
@@ -573,8 +580,10 @@
       msg.textContent = bad ? "Ce lien n'est pas reconnu, il n'est pas enregistré. Colle le lien d'une vidéo Instagram, TikTok, YouTube ou Facebook." : "";
       if (bad) return;
       if (url === videoUrl(edit(current.id).video)) { e.target.value = url; return; }
-      e.target.value = url; setEdit(current.id, { video: url }); publish();
-      { const z = e.target.closest(".video-champ"), old = z.querySelector(".video-photo"); if (old) old.remove(); z.insertAdjacentHTML("beforeend", videoPhotoHtml(edit(current.id))); }
+      const img = edit(current.id).videoPhoto;
+      e.target.value = url; setEdit(current.id, url ? { video: url } : { video: "", videoPhoto: "" }); publish();
+      if (!url && okPath(img)) sb.storage.from(BUCKET).remove([img]).catch(() => {}); // sans lien, l'image ne sert plus
+      zonePhoto(e.target);
       toast(!url ? "Lien de la vidéo retiré" : current.hidden ? "Lien enregistré. Cette adresse est masquée pour tes abonnés." : "Tes abonnés voient ta vidéo sous ton avis"); return;
     }
     if (!e.target.matches("[data-share-comment]") || !current) return;
