@@ -217,7 +217,7 @@
       const fp = r.data.place && window.gfCleanPlace ? window.gfCleanPlace({ ...r.data.place, id: String(r.id) }) : null;
       if (!p && fp) { p = { ...fp, id: r.id, fromFriend: r.owner, tested: false, rating: 0, want: false, mine: false, friends: [] }; places.push(p); by.set(r.id, p); }
       const fr = Math.round(Number(r.data.rating) || 0);
-      if (p) p.friends.push({ uid: r.owner, tested: !!r.data.tested, rating: fr >= 0 && fr <= 5 ? fr : 0, added: !!r.data.place, collab: r.data.collab === true,
+      if (p) p.friends.push({ uid: r.owner, tested: !!r.data.tested, rating: fr >= 0 && fr <= 5 ? fr : 0, added: !!r.data.place, collab: r.data.collab === true, video: videoUrl(r.data.video),
         comment: typeof r.data.comment === "string" ? r.data.comment.slice(0, 1000) : "", deal: r.data.deal && typeof r.data.deal.t === "string" ? { t: r.data.deal.t.slice(0, 200), until: /^\d{4}-\d{2}-\d{2}$/.test(r.data.deal.until || "") ? r.data.deal.until : null } : null,
         photos: Array.isArray(r.data.photos) ? r.data.photos.filter(okPath).slice(0, 6) : [] });
     }
@@ -233,8 +233,29 @@
     return w === SO.ownerId && !p.fromFriend && !p.custom && !p.friendsOnly && SO.baseIds && SO.baseIds.has(p.id);
   }
 
+  /* ---------- lien vidéo d'un influenceur ----------
+     Seulement l'adresse d'une vraie vidéo Instagram, TikTok, YouTube ou Facebook : on la réécrit
+     nous-mêmes à partir du morceau reconnu (ni redirection, ni code de suivi, ni autre site). */
+  function videoUrl(v) {
+    if (typeof v !== "string") return "";
+    let t = v.trim().slice(0, 600); const m = t.match(/https?:\/\/\S+/i); t = m ? m[0] : "https://" + t;
+    let u; try { u = new URL(t); } catch (e) { return ""; }
+    if (u.username || u.password || u.port) return "";
+    const host = u.hostname.toLowerCase().replace(/^(www|m)\./, ""), path = u.pathname;
+    const pick = (re, base) => { const r = path.match(re); return r ? base + r[1] : ""; };
+    const id = (k, re) => { const x = u.searchParams.get(k) || ""; return re.test(x) ? x : ""; };
+    if (host === "instagram.com") return pick(/^(\/(?:[\w.]+\/)?(?:reels?|p|tv)\/[\w-]+)\/?$/, "https://www.instagram.com") || pick(/^(\/share\/(?:(?:reel|p)\/)?[\w-]+)\/?$/, "https://www.instagram.com");
+    if (host === "tiktok.com") return pick(/^(\/@[\w.-]+\/(?:video|photo)\/\d+)\/?$/, "https://www.tiktok.com") || pick(/^(\/t\/\w+)\/?$/, "https://www.tiktok.com");
+    if (host === "vm.tiktok.com" || host === "vt.tiktok.com") return pick(/^(\/\w+)\/?$/, "https://" + host);
+    if (host === "youtu.be") return pick(/^(\/[\w-]{6,20})\/?$/, "https://youtu.be");
+    if (host === "youtube.com") { const y = path === "/watch" && id("v", /^[\w-]{6,20}$/); return y ? "https://www.youtube.com/watch?v=" + y : pick(/^(\/(?:shorts|live)\/[\w-]{6,20})\/?$/, "https://www.youtube.com"); }
+    if (host === "facebook.com") { const f = /^\/watch\/?$/.test(path) && id("v", /^\d+$/); return f ? "https://www.facebook.com/watch/?v=" + f : pick(/^(\/reel\/\d+|\/[\w.-]+\/videos\/(?:[\w.-]+\/)?\d+|\/share\/[vr]\/\w+)\/?$/, "https://www.facebook.com"); }
+    if (host === "fb.watch") return pick(/^(\/[\w-]+)\/?$/, "https://fb.watch");
+    return "";
+  }
+
   /* ---------- ce que je partage ---------- */
-  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "deal", "shareComment", "toOrder", "collab"];
+  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "deal", "shareComment", "toOrder", "collab", "video"];
   let pubT = null;
   function publish() { clearTimeout(pubT); pubT = setTimeout(doPublish, 1500); }
   async function doPublish() {
@@ -245,10 +266,10 @@
     for (const p of S.places) {
       if (p.fromFriend || p.hidden) continue;
       const isCustom = custom.has(p.id), e = isCustom ? custom.get(p.id) : (ed[p.id] || {});
-      const ph = (e.myPhotos || []).filter(okPath), deal = e.deal && e.deal.t ? { t: String(e.deal.t).slice(0, 200), until: e.deal.until || null } : null, com = e.shareComment && e.comment ? String(e.comment).slice(0, 1000) : "";
-      if (!isCustom && !e.tested && !e.rating && !ph.length && !deal && !com) continue;
+      const ph = (e.myPhotos || []).filter(okPath), deal = e.deal && e.deal.t ? { t: String(e.deal.t).slice(0, 200), until: e.deal.until || null } : null, com = e.shareComment && e.comment ? String(e.comment).slice(0, 1000) : "", vid = SO.me.public_status === "oui" ? videoUrl(e.video) : "";
+      if (!isCustom && !e.tested && !e.rating && !ph.length && !deal && !com && !vid) continue;
       const d = { tested: !!e.tested, rating: e.rating || 0 };
-      if (ph.length) d.photos = ph; if (deal) d.deal = deal; if (com) d.comment = com; if (e.collab) d.collab = true;
+      if (ph.length) d.photos = ph; if (deal) d.deal = deal; if (com) d.comment = com; if (e.collab) d.collab = true; if (vid) d.video = vid;
       if (isCustom) { const c = { ...custom.get(p.id) }; for (const k of STRIP) delete c[k]; d.place = c; }
       out[p.id] = d;
     }
@@ -350,13 +371,14 @@
   }
   // Avis des amis : chaque ami qui a noté, testé, ajouté ou commenté l'adresse.
   function friendReviews(p) {
-    return (p.friends || []).filter((f) => f.tested || f.rating || f.added || f.comment).map((f) => ({ uid: f.uid, author: nameOf(f.uid), rating: f.rating, tested: f.tested, added: f.added, comment: f.comment, collab: f.collab, influenceur: isPublic(f.uid) }));
+    return (p.friends || []).filter((f) => f.tested || f.rating || f.added || f.comment || f.video).map((f) => ({ uid: f.uid, author: nameOf(f.uid), rating: f.rating, tested: f.tested, added: f.added, comment: f.comment, collab: f.collab, video: f.video, influenceur: isPublic(f.uid) }));
   }
   // Case sous « Mon avis » : mes amis voient mon commentaire (cochée d'office pour un nouveau commentaire).
   function shareBox(p) {
     if (!Acc.user || p.fromFriend) return "";
     const e = edit(p.id), on = e.shareComment !== undefined ? !!e.shareComment : !e.comment;
-    return `<label class="share-comment"><input type="checkbox" data-share-comment ${on ? "checked" : ""}> ${SO.me && SO.me.public_status === "oui" ? "Tous mes abonnés voient" : "Mes amis voient"} aussi mon commentaire</label>${SO.me && SO.me.public_status === "oui" ? `<label class="share-comment"><input type="checkbox" data-collab ${e.collab ? "checked" : ""}> Collaboration commerciale (le lieu m'a invité ou payé)</label>` : ""}`;
+    return `<label class="share-comment"><input type="checkbox" data-share-comment ${on ? "checked" : ""}> ${SO.me && SO.me.public_status === "oui" ? "Tous mes abonnés voient" : "Mes amis voient"} aussi mon commentaire</label>${SO.me && SO.me.public_status === "oui" ? `<label class="share-comment"><input type="checkbox" data-collab ${e.collab ? "checked" : ""}> Collaboration commerciale (le lieu m'a invité ou payé)</label>
+      <div class="edit-info video-champ"><label for="avisVideo">Lien de ta vidéo sur ce lieu (facultatif)</label><input id="avisVideo" type="url" inputmode="url" data-avis-video maxlength="600" autocapitalize="off" autocomplete="off" placeholder="https://www.instagram.com/reel/…" value="${h(videoUrl(e.video))}" aria-describedby="avisVideoMsg"><p class="small" id="avisVideoMsg" role="alert" hidden></p></div>` : ""}`;
   }
   /* =====================================================================
      Fiches : photos des amis, bons plans des amis, offres des restos (Espace resto)
@@ -481,6 +503,11 @@
     if (error) throw new Error("Offre non publiée, réessaie.");
     await loadExtras(); toast("Offre publiée : tous les membres la voient sur la fiche"); openSheet(p.id, true);
   }
+  // Le message d'erreur part dès que le lien devient bon : sinon le bouton « Enregistrer » bouge sous le doigt.
+  document.addEventListener("input", (e) => {
+    if (!e.target.matches("[data-avis-video]") || (e.target.value.trim() && !videoUrl(e.target.value))) return;
+    e.target.setAttribute("aria-invalid", "false"); document.getElementById("avisVideoMsg").hidden = true;
+  });
   document.addEventListener("change", async (e) => {
     if (e.target.matches("[data-photo-consent]") && current) {
       const pid = current.id, on = e.target.checked;
@@ -493,6 +520,15 @@
       return;
     }
     if (e.target.matches("[data-collab]") && current) { setEdit(current.id, { collab: e.target.checked }); publish(); toast(e.target.checked ? "Mention affichée sur ton avis" : "Mention retirée"); return; }
+    if (e.target.matches("[data-avis-video]") && current) {
+      const raw = e.target.value.trim(), url = videoUrl(raw), msg = document.getElementById("avisVideoMsg"), bad = !!raw && !url;
+      e.target.setAttribute("aria-invalid", bad); msg.hidden = !bad;
+      msg.textContent = bad ? "Ce lien n'est pas reconnu, il n'est pas enregistré. Colle le lien d'une vidéo Instagram, TikTok, YouTube ou Facebook." : "";
+      if (bad) return;
+      if (url === videoUrl(edit(current.id).video)) { e.target.value = url; return; }
+      e.target.value = url; setEdit(current.id, { video: url }); publish();
+      toast(!url ? "Lien de la vidéo retiré" : current.hidden ? "Lien enregistré. Cette adresse est masquée pour tes abonnés." : "Tes abonnés voient ta vidéo sous ton avis"); return;
+    }
     if (!e.target.matches("[data-share-comment]") || !current) return;
     setEdit(current.id, { shareComment: e.target.checked }); publish();
     { const st = document.getElementById("avisStatus"), p = S.places.find((x) => x.id === current.id) || current; if (st && typeof avisStatus === "function") st.outerHTML = avisStatus(p); }
@@ -650,6 +686,7 @@
 .inf-head{display:flex;gap:14px;align-items:center;margin-bottom:8px}.inf-head .fr-ava{width:72px;height:72px;font-size:1.6rem}.inf-head .panel-title{margin:0}.inf-list{list-style:none;margin:0 0 14px;padding:0}.inf-list li{border-bottom:1px solid var(--line,#e5e5e5)}.inf-list button,.inf-list div{display:block;width:100%;box-sizing:border-box;text-align:left;border:0;background:none;color:inherit;padding:12px 0;font:inherit;cursor:pointer}.inf-list div{cursor:default}.inf-list q{display:block;color:var(--muted,#666);font-size:.92rem;margin-top:2px;quotes:"« " " »"}
 .fil-act{display:flex;gap:16px;align-items:center;margin-top:8px;font-size:.9rem}.fil-act button{min-height:36px}.fil-coeur{display:inline-flex;gap:6px;align-items:center;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}.fil-coeur .ico,.fil-aime .ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}.fil-coeur.on .ico,.fil-aime .ico{fill:#d93636;stroke:#d93636}.avis-list .fil-aime{display:flex;gap:6px;align-items:center;font-size:.9rem;margin:8px 0 0}
 .avis-list .fil{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.avis-list .fil li{background:none;border:0;border-radius:0;padding:0;font-size:.95rem;overflow-wrap:anywhere}.fil .linkish{font-size:.78rem;color:var(--muted,#666);margin-left:4px}.fil-form{display:flex;gap:8px;margin-top:8px}.fil-form[hidden]{display:none}.fil-form input{flex:1;min-width:0;font:inherit;font-size:16px;color:inherit;background:var(--surface,#fff);border:1px solid var(--line,#ddd);border-radius:12px;padding:10px 12px}.fil-form .btn{flex:none}
+.avis-video{display:block;width:fit-content;margin-top:4px;padding:8px 0;font-weight:700}.video-champ{margin:12px 0}
 .collab{display:block;font-size:.82rem;font-weight:700}
 .social-more .offers,.social-more .deals{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
 .offer{border:1.5px solid #e9b949;background:rgba(233,185,73,.1);border-radius:14px;padding:10px 12px}.offer p{margin:6px 0 2px;font-weight:600}.offer img{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:6px;display:block}
@@ -703,7 +740,7 @@
   /* ---------- démarrage ---------- */
   fromCache();
   ensureButton(); updateBadge();
-  window.Social = { echangesHtml, photoConsent: (id) => SO.consent.has(id), sheetMore, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length + SO.askPublic.length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, friendReviews, shareBox, friendCount, showOnMap, renderBars, sheetHtml, settingsHtml, state: SO };
+  window.Social = { videoUrl, echangesHtml, photoConsent: (id) => SO.consent.has(id), sheetMore, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length + SO.askPublic.length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, friendReviews, shareBox, friendCount, showOnMap, renderBars, sheetHtml, settingsHtml, state: SO };
   (async () => {
     await Acc.ready;
     if (!Acc.user) { const avant = JSON.stringify(SO.publics); await loadPublics().catch(() => {}); if (JSON.stringify(SO.publics) !== avant) refresh(); }
