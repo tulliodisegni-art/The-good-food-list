@@ -648,7 +648,7 @@ async function shareApp() {
   if (window.GF_NATIVE) {
     // appli des stores, ouverte à tous : chacun peut la faire connaître (page « Rejoindre » du site, avec les liens des stores)
     const url = ((window.GATE_CFG && window.GATE_CFG.link) || "https://tulliodisegni-art.github.io/The-good-food-list/") + "rejoindre.html";
-    const text = "Cozy Spots : les bonnes adresses de Paris et d'ailleurs, avec celles de tes amis.";
+    const text = "Cozy Spots : les bonnes adresses où sortir, par quartier et par envie, avec celles de tes amis.";
     try { if (navigator.share) { await navigator.share({ title: "Cozy Spots", text, url }); return; } } catch (e) { return; }
     try { await navigator.clipboard.writeText(text + " " + url); toast("Lien copié"); } catch { prompt("Lien de l'appli", url); }
     return;

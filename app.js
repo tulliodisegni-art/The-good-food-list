@@ -788,7 +788,8 @@ function openSheet(id, keepScroll) {
   sheet.innerHTML = `
     <div class="sheet-top"><span class="grab"></span>
       <button class="top-btn share-btn" data-share aria-label="Partager">${icon("share")}</button>
-      <button class="close" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <button class="close" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <div class="top-nom" aria-hidden="true">${esc(p.name)}</div></div>
     ${heroHtml(p, plaque)}
     <div class="sheet-body">
       <div>
@@ -986,7 +987,12 @@ function closeSheet() {
   const sheet = $("#sheet"), back = $("#backdrop");
   let y0 = null, dy = 0, t0 = 0;
   const mobile = () => !matchMedia("(min-width: 1000px)").matches;
-  sheet.addEventListener("scroll", () => sheet.classList.toggle("scrolled", sheet.scrollTop > 20), { passive: true });
+  sheet.addEventListener("scroll", () => {
+    sheet.classList.toggle("scrolled", sheet.scrollTop > 20);
+    // Une fois la photo passée, un bandeau avec le nom passe derrière la croix et le partage : ils ne cachent plus le texte.
+    const hero = sheet.querySelector(".hero");
+    sheet.classList.toggle("barre", sheet.scrollTop > (hero ? hero.offsetHeight - 60 : 200));
+  }, { passive: true });
   sheet.addEventListener("touchstart", (e) => {
     if (!mobile() || sheet.scrollTop > 0 || e.target.closest("textarea, input, select")) { y0 = null; return; }
     y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); sheet.style.transition = "none";

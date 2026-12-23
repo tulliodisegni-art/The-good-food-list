@@ -92,7 +92,7 @@
 
   /* ---------- écran de connexion ---------- */
   const css = `.ac-ov{position:fixed;inset:0;z-index:2147482000;background:var(--ac-bg,#0E1838);display:flex;padding:24px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:auto}
-.ac-card{margin:auto;background:#fff;color:#0A1330;border-radius:20px;padding:24px 20px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.ac-card{position:relative;margin:auto;background:#fff;color:#0A1330;border-radius:20px;padding:24px 20px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .ac-card img{width:72px;height:72px;border-radius:18px;align-self:center}
 .ac-card h1{margin:0;text-align:center;font-size:1.5rem;font-weight:600} .ac-card p{margin:0;color:#4A5270;font-size:.9375rem;text-align:center;line-height:1.4}
 .ac-card label{font-size:.8125rem;font-weight:500;color:#626A87;display:grid;gap:4px}
@@ -105,6 +105,8 @@
 .ac-or{display:flex;align-items:center;gap:10px;color:#4A5270;font-size:.8125rem;margin:2px 0}.ac-or::before,.ac-or::after{content:"";flex:1;height:1px;background:rgba(10,19,48,.12)}
 .ac-card button.link{background:none;box-shadow:none;border:0;min-height:0;padding:8px;font-weight:500;font-size:.875rem;color:#4A5270;text-decoration:underline;text-underline-offset:3px}
 .ac-card p.legal{font-size:.76rem;margin-top:4px} .ac-card p.legal a{color:inherit}
+.ac-card button.ac-x{position:absolute;top:10px;right:10px;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:#F4F5F8;box-shadow:none;display:grid;place-items:center}
+.ac-card button.ac-x svg{width:16px;height:16px;fill:none;stroke:#4A5270;stroke-width:2.4;stroke-linecap:round}
 .ac-card .err{min-height:1.2em;font-size:.88rem;text-align:center;color:#C8352B} .ac-card .err.ok{color:#1E9C80}`;
   const st = document.createElement("style"); st.textContent = css; (document.head || document.documentElement).appendChild(st);
 
@@ -124,7 +126,8 @@
       const finish = (u) => { d.remove(); res(u); };
       let lastMail = "";
       function main(msg) {
-        d.innerHTML = `<div class="ac-card">${C.logo ? `<img src="${esc(C.logo)}" alt="">` : ""}<h1>${esc(C.name)}</h1>
+        // Croix en haut : on referme sans avoir à descendre jusqu'à « Plus tard » (sous l'écran sur un petit iPhone).
+        d.innerHTML = `<div class="ac-card">${C.guest && later ? `<button class="ac-x" id="ac-x" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` : ""}${C.logo ? `<img src="${esc(C.logo)}" alt="">` : ""}<h1>${esc(C.name)}</h1>
         <p>${C.guest ? "Avec un compte gratuit, tu suis tes amis, tu publies tes adresses et tu retrouves tout sur tes autres appareils." : "Connecte-toi pour retrouver tes données sur tous tes appareils."}${C.shared === false ? "" : " Le même compte marche pour toutes les applis."}</p>
         <div id="ac-soc" style="display:grid;gap:8px"></div>
         <label>E-mail<input id="ac-mail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" value="${esc(lastMail)}"></label>
@@ -182,6 +185,7 @@
         };
         $("#ac-in").onclick = () => go(false); $("#ac-up").onclick = () => go(true);
         $("#ac-otp").onclick = () => sendCode("connexion"); $("#ac-fg").onclick = () => sendCode("oubli");
+        if ($("#ac-x")) $("#ac-x").onclick = () => $("#ac-skip").click();
         if ($("#ac-skip")) $("#ac-skip").onclick = () => { LS.set(guestKey(), true); try { window.mesure && mesure("sans_compte"); } catch (e) {} finish(null); };
         $("#ac-pass").onkeydown = (e) => { if (e.key === "Enter") go(false); };
         $("#ac-eye").onclick = () => { const p = $("#ac-pass"), show = p.type === "password"; p.type = show ? "text" : "password"; $("#ac-eye").textContent = show ? "Masquer" : "Afficher"; $("#ac-eye").setAttribute("aria-pressed", String(show)); p.focus(); };

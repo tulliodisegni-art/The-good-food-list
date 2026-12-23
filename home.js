@@ -16,14 +16,22 @@ const GF_PAL = ["#1d3b78", "#2c7a4b", "#c23b3b", "#d0782a", "#7a4ea3", "#0f7c8a"
 const GF_OUT = { "Resto festif": "Restos festifs", "Soirée": "Soirées", "Rooftop": "Rooftops", "Boire un verre": "Bars", "Stand-up": "Stand-up", "Activité": "Activités", "Salon de thé": "Salons de thé", "Café": "Cafés", "À tester": "À tester" };
 const GF_CONCEPTS = [
   { w: /chaleur|cosy|cocoon|convivial|reconfort|gourmand|genereu|copieu|comfort|familial|maison/, label: "chaleureux & gourmand", cat: /Français|Italien|Oriental|Burger|Coréen|Africain|Street|Libanais|Grec|Argentin|Polonais|Russe/, txt: /chaleur|famil|genereu|gourmand|reconfort|bistrot|maison|institution|copieu|cantine/ },
-  { w: /leger|healthy|sain|frais|fraich|equilibr|veg/, label: "léger & frais", cat: /Japonais|Vegan|Poisson|Israélien|Brunch|Grec|Vietnam|Libanais/, txt: /frais|leger|vege|vegan|poisson|salade/ },
-  { w: /romanti|date|amoureu|intime|intimiste|en couple|tete a tete/, label: "romantique", price: 3, txt: /date|romanti|intim|cadre|chic|amoureu|cache/ },
+  { w: /leger|healthy|\bsain\b|frais|fraich|equilibr/, label: "léger & frais", cat: /Japonais|Vegan|Poisson|Israélien|Brunch|Grec|Vietnam|Libanais/, txt: /frais|leger|vege|vegan|poisson|salade/ },
+  // Romantique : seulement les lieux dont le résumé le dit (avant, tout lieu un peu cher sortait, même un comedy club).
+  { w: /romanti|\bdate\b|amoureu|intime|intimiste|en couple|tete a tete|saint.valentin/, label: "romantique", no: /Stand-up|Soirée|Activité|Street|Burger|Fast/, txt: /romanti|intimi|tamis|amoureu|tete a tete|bougie|chandelle|\bdate\b|feutre|\bcosy\b/ },
+  { w: /\bvege|vegan|vegetari|veggie/, label: "végétarien", cat: /Vegan|Végé/, txt: /vegan|vegetari|\bvege|veggie/ },
+  { w: /\bglaces?\b|glacier|gelato/, label: "glace", cat: /Glacier/, txt: /\bglaces?\b|gelato|sorbet/ },
+  // Une activité précise (« bowling ») : seulement les lieux qui en parlent ; sinon toutes les activités.
+  { w: /bowling/, label: "bowling", txt: /bowling/ }, { w: /karaoke/, label: "karaoké", txt: /karaoke/ }, { w: /escape/, label: "escape game", txt: /escape/ },
+  { w: /billard/, label: "billard", txt: /billard/ }, { w: /cinema/, label: "cinéma", txt: /cinema/ }, { w: /musee|\bexpo/, label: "musée & expo", txt: /musee|museum|\bexpo/ },
+  { w: /realite virtuelle|\bvr\b/, label: "réalité virtuelle", txt: /realite virtuelle|\bvr\b/ },
+  { w: /activit|\bjeux\b|anniversaire|en groupe|insolite/, label: "activité", cat: /Activité|Stand-up/, txt: /\bjeux?\b|anniversaire|immersi|insolite/ },
   { w: /chic|classe|gastro|etoile|exception|luxe|haut de gamme|occasion/, label: "chic", price: 4, prec: 1 },
   { w: /pas cher|petit prix|budget|econom|bon marche|abordable/, label: "petit prix", maxPrice: 1 },
   { w: /festi|fete|danse|ambiance|soiree|amis|ca bouge|bouge/, label: "festif", cat: /Soirée|festif|Bar|Tapas|Rooftop/, txt: /festi|\bdj\b|\bfete/ },
   { w: /terrasse|dehors|soleil|rooftop|vue|exterieur|jardin|peniche|eau/, label: "terrasse & vue", cat: /Rooftop/, txt: /terrasse|rooftop|vue|peniche|jardin|seine|bord de l.eau|ile/ },
   { w: /rapide|sur le pouce|vite|emporter|street|sandwich/, label: "sur le pouce", cat: /Street|Burger|Sandwich|Deli/ },
-  { w: /sucre|dessert|patiss|gateau|glace|cookie|gouter|donut/, label: "sucré", cat: /Pâtisserie|Glacier|Café|Salon de thé/, txt: /cookie|patiss|glace|dessert|donut|chou/ },
+  { w: /sucre|dessert|patiss|gateau|cookie|gouter|donut/, label: "sucré", cat: /Pâtisserie|Glacier|Café|Salon de thé/, txt: /cookie|patiss|glace|dessert|donut|chou/ },
   { w: /brunch|petit.dej|matin/, label: "brunch", cat: /Brunch|Café/ },
   { w: /epice|spicy|piment|releve/, label: "épicé", cat: /Coréen|Thaï|Indien|Chinois|Mexicain|Sichuan/, txt: /epic|spicy|piment|mala/ },
   { w: /sushi|japon|ramen|udon|onigiri/, label: "japonais", cat: /Japonais/ }, { w: /pizza|pate|italie|burrata/, label: "italien", cat: /Italien/ },
@@ -72,7 +80,8 @@ function gfSetHidden(id, hide) {
 const gfCity = () => gfShown().find((x) => x.id === GF.city) || (GF.city = gfShown()[0].id, gfShown()[0]);
 function gfCitiesPanel() {
   const h = gfHidden();
-  const n = (id) => S.places.filter((p) => gfCityOf(p) === id).length;
+  // Même compte que les boutons de l'accueil (sans doublon ni lieu fermé), y compris pour une ville masquée.
+  const n = (id) => { const k = new Set(); for (const p of S.places) if (gfCityOf(p) === id && !p.closed && p.list !== "pending") k.add(norm(p.name).replace(/[^a-z0-9]/g, "") + "|" + (p.arr || "")); return k.size; };
   openPanel(`<h2 class="panel-title">Mes villes</h2>
     <p class="panel-sub">Masque les villes où tu ne comptes pas aller : elles disparaissent de l'accueil et de la recherche. Rien n'est effacé, tu peux les réafficher quand tu veux.</p>
     <div class="gf-cityset">${gfCities().map((x) => `<div class="row"><span><b>${esc(x.name)}</b><small>${n(x.id)} adresse${n(x.id) > 1 ? "s" : ""}</small></span>
@@ -151,12 +160,13 @@ const gfCount = (n) => `${n} adresse${n > 1 ? "s" : ""}`;
 function gfWish(q, P) {
   const n = norm(q), hit = GF_CONCEPTS.filter((c) => c.w.test(n));
   const arr = (n.match(/\b(\d{1,2})\s*(e|eme|er)\b/) || [])[1];
-  const sect = GF.city === "paris" && !arr ? GF_SECTS.find((s) => s.w.test(n)) : null;
+  const sect = GF.city === "paris" && !arr ? GF_SECTS.find((s) => s.w.test(n)) || GF_QUARTIERS.find((s) => s.w.test(n)) : null;
   const res = P.filter((p) => !p.closed).map((p) => {
     let sc = 0; const why = []; const txt = norm(`${p.summary || ""} ${p.name} ${p.note || ""} ${p.comment || ""}`);
     for (const c of hit) {
       let ok = false;
       if (c.flag) { if (p[c.flag]) ok = true; else sc -= 99; }
+      if (c.no && c.no.test(`${p.cat || ""} ${p.cuisine || ""}`)) continue;
       if (c.env) { const e = GF_ENVIES.find((f) => f.id === c.env).test(p); if (e) { ok = true; sc += e - 1; } }
       if (c.cat && c.cat.test(`${p.cat || ""} ${p.cuisine || ""}`)) ok = true;
       if (c.txt && c.txt.test(txt)) { ok = true; sc += 1; }
@@ -197,6 +207,14 @@ function gfGrouped(items) {
 }
 
 const gfDark = () => { const t = store.get("theme", ""); return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
+// « Ce matin / Ce midi / Cet après-midi / Ce soir à Paris » selon l'heure (avant : « Ce soir » à toute heure).
+function gfKick(c) {
+  if (c.other) return c.kick;
+  const h = new Date().getHours(), en = c.id === "ny";
+  const when = h >= 5 && h < 11 ? (en ? "This morning" : "Ce matin") : h >= 11 && h < 14 ? (en ? "Today" : "Ce midi")
+    : h >= 14 && h < 18 ? (en ? "This afternoon" : "Cet après-midi") : (en ? "Tonight" : "Ce soir");
+  return `${when} ${en ? "in" : "à"} ${c.name}`;
+}
 function gfHero() {
   const c = gfCity();
   const img = GF.prec ? "images/cities/nuit.jpg" : `images/cities/${c.other ? "nuit" : GF.city}.jpg`;
@@ -206,7 +224,7 @@ function gfHero() {
   // Réglages (compte, notifications, thème, supprimer le compte) : bouton engrenage, à la place de l'ancien bouton lune
   // (le mode sombre se choisit dans Réglages). Sans lui, les Réglages n'étaient visibles que sur l'onglet Carte (22/12/2026).
   return `<header class="gf-hero" style="background-image:url('${img}')">
-    <div class="gtop"><div class="brand"><small>${GF.prec ? "Les Précieuses" : esc(c.kick)}</small><h1>Cozy Spots</h1></div>
+    <div class="gtop"><div class="brand"><small>${GF.prec ? "Les Précieuses" : esc(gfKick(c))}</small><h1>Cozy Spots</h1></div>
     <div class="acts"><button class="ibtn fr-btn amis" data-open-friends aria-label="Mes amis"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M16 11h6"/></svg><span>Amis</span>${window.Social && window.Social.badgeHtml ? window.Social.badgeHtml() : ""}</button><button class="ibtn" data-share-app aria-label="Envoyer l'appli"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
     <button class="ibtn" data-open-settings aria-label="Réglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <a class="ibtn add" href="#ajouter" aria-label="Ajouter"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></a></div></div>
@@ -275,6 +293,17 @@ const GF_SECTS = [
   { id: "s:nord", label: "Nord", w: /\bnord\b/, arr: [9, 10, 18, 19], towns: /Saint-Ouen|Clichy|Saint-Denis|Pantin|Aubervilliers/i },
   { id: "s:est", label: "Est", w: /\best\b(?! ce| que| un| une| le| la| il| elle)/, arr: [11, 12, 20], towns: /Montreuil|Vincennes|Bagnolet|Saint-Mandé|Romainville|Nogent/i },
   { id: "s:sud", label: "Sud", w: /\bsud\b/, arr: [13, 14], towns: /Montrouge|Ivry|Malakoff|Vanves|Gentilly|Kremlin|Charenton/i },
+];
+// Quartiers connus : « italien marais », « un verre à Montmartre », « chinois belleville » (arrondissements du quartier).
+const GF_QUARTIERS = [
+  { label: "Marais", w: /\bmarais\b/, arr: [3, 4] }, { label: "Saint-Germain", w: /saint.germain|st.germain/, arr: [6, 7] },
+  { label: "Montmartre", w: /montmartre|abbesses/, arr: [18] }, { label: "Pigalle", w: /pigalle|sopi\b|south pigalle/, arr: [9, 18] },
+  { label: "Bastille", w: /bastille/, arr: [4, 11, 12] }, { label: "Oberkampf", w: /oberkampf/, arr: [11] },
+  { label: "Belleville", w: /belleville/, arr: [10, 11, 19, 20] }, { label: "Canal Saint-Martin", w: /canal|saint.martin/, arr: [10] },
+  { label: "Batignolles", w: /batignolles/, arr: [17] }, { label: "Champs-Élysées", w: /champs|elysee/, arr: [8] },
+  { label: "Opéra", w: /\bopera\b|grands boulevards/, arr: [2, 9] }, { label: "Quartier latin", w: /quartier latin|\blatin\b|mouffetard/, arr: [5] },
+  { label: "Châtelet", w: /chatelet|les halles/, arr: [1, 2] }, { label: "Montparnasse", w: /montparnasse/, arr: [6, 14, 15] },
+  { label: "Butte-aux-Cailles", w: /butte aux cailles/, arr: [13] }, { label: "Trocadéro", w: /trocadero|passy/, arr: [16] },
 ];
 const gfInSect = (p, s) => { const z = gfZone(p); return /^\d+$/.test(z) ? s.arr.includes(+z) : !!(s.towns && s.towns.test(`${p.city || ""} ${p.address || ""}`)); };
 const gfArrList = (s) => s.arr.map((n) => (n === 1 ? "1er" : n + "e")).join(", ");
@@ -376,7 +405,7 @@ function gfDealCard(d) {
 }
 function gfDealsSec() {
   const n = gfDeals().filter((d) => gfCityOf(d.p) === GF.city).length;
-  return `<section class="sec"><button class="deals-cta" data-gf-deals><span class="ic">%</span><span><b>Bons plans</b><small>${n ? `${n} offre${n > 1 ? "s" : ""} et bon${n > 1 ? "s" : ""} plan${n > 1 ? "s" : ""} en ce moment` : "Offres des restos, happy hours, menus du midi"}</small></span><i>›</i></button></section>`;
+  return `<section class="sec"><button class="deals-cta" data-gf-deals><span class="ic">%</span><span><b>Bons plans</b><small>${n ? `${n} bon${n > 1 ? "s" : ""} plan${n > 1 ? "s" : ""} en ce moment` : "Offres des restos, happy hours, menus du midi"}</small></span><i>›</i></button></section>`;
 }
 function gfDealsBody(L, head) {
   gfLoadOffers();
@@ -392,7 +421,7 @@ function gfDealsBody(L, head) {
   return head("Bons plans", `${bar}<p class="qnote">${items.length ? `<b>${items.length}</b> en ce moment` : "Rien pour l'instant ici."}</p>`)
     + (part.length ? `<div class="subhead" style="--sc:var(--accent)"><h3>Offres des partenaires</h3><i></i><span>${part.length}</span></div>${window.Partenaires.mention}<div class="deal-list">${part.map(gfDealCard).join("")}</div>` : "")
     + (resto.length ? `<div class="subhead" style="--sc:var(--accent)"><h3>Offres des restos</h3><i></i><span>${resto.length}</span></div><div class="deal-list">${resto.map(gfDealCard).join("")}</div>` : "")
-    + (autres.length ? `<div class="subhead" style="--sc:#2c7a4b"><h3>Bons plans de tes amis</h3><i></i><span>${autres.length}</span></div><div class="deal-list">${autres.map(gfDealCard).join("")}</div>` : "")
+    + (autres.length ? `<div class="subhead" style="--sc:#2c7a4b"><h3>${autres.some((d) => d.kind === "ami") ? "Bons plans de tes amis" : "Tes bons plans"}</h3><i></i><span>${autres.length}</span></div><div class="deal-list">${autres.map(gfDealCard).join("")}</div>` : "")
     + (!signedIn ? `<p class="none">Connecte-toi pour voir aussi les bons plans de tes amis (menu du midi, happy hour, offre TheFork…).</p>` : !autres.length ? `<p class="none">Ajoute un bon plan depuis la fiche d'une adresse : tes amis le verront ici.</p>` : "")
     + pro;
 }
@@ -490,11 +519,14 @@ function gfSearchRes(v) {
   const pool = GF.prec ? gfPool() : gfQuickPool(), score = new Map();
   const put = (p, s) => { if ((score.get(p) || 0) < s) score.set(p, s); };
   const words = n.split(/\s+/).filter((w) => w.length > 1);
-  // Les autres villes aussi pour un nom exact (on cherche souvent un lieu précis).
+  // Les noms : d'abord ceux qui commencent par ce qu'on tape, puis ceux dont un mot commence ainsi (« rooftop » →
+  // « Les Piaules rooftop »), jamais un bout de mot (« apero » ne doit pas sortir « Lapérouse »).
+  // Les autres villes aussi (on cherche souvent un lieu précis), mais après celles de la ville affichée.
+  const here = new Set(pool), wordStart = new RegExp("(^|[^a-z0-9])" + n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   for (const p of S.places) {
-    if (!gfVisible(p) || p.list === "pending") continue;
-    const nm = norm(p.name);
-    if (nm.startsWith(n)) put(p, 100); else if (nm.includes(n)) put(p, 90);
+    if (!gfVisible(p) || p.list === "pending" || p.closed) continue;
+    const nm = norm(p.name), bonus = here.has(p) ? 0 : -60;
+    if (nm.startsWith(n)) put(p, 100 + bonus); else if (wordStart.test(nm)) put(p, 90 + bonus);
   }
   const w = gfWish(v, pool);
   w.res.forEach((x, i) => put(x.p, 60 - i / 1000));
@@ -502,7 +534,10 @@ function gfSearchRes(v) {
     const t = norm(`${p.name} ${p.cat} ${p.cuisine || ""} ${p.address || ""} ${p.city || ""} ${p.summary || ""}`);
     if (words.length && words.every((x) => t.includes(x))) put(p, 30);
   }
-  const res = [...score.entries()].sort((a, b) => b[1] - a[1]).map(([p]) => p);
+  // Une même adresse rangée dans deux listes (ex. Lapérouse dans Paris et dans les Précieuses) ne sort qu'une fois.
+  const seen = new Set();
+  const res = [...score.entries()].sort((a, b) => b[1] - a[1]).map(([p]) => p)
+    .filter((p) => { const k = norm(p.name).replace(/[^a-z0-9]/g, "") + "|" + (p.arr || "") + "|" + gfCityOf(p); if (seen.has(k)) return false; seen.add(k); return true; });
   return { res, labels: w.labels };
 }
 function gfSearchBody(v, head) {

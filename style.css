@@ -327,6 +327,10 @@ html.gfull-on .tabs, html.gfull-on .sheet-top { visibility: hidden; }
   display: grid; place-items: center; cursor: pointer; touch-action: manipulation;
 }
 .sheet.scrolled .grab { opacity: 0; }
+.top-nom { position: absolute; left: 0; right: 0; top: 0; height: 64px; z-index: -1; padding: 0 108px 0 18px; display: flex; align-items: center;
+  background: var(--surface); box-shadow: 0 1px 0 var(--line); font: 400 19px/1.1 var(--display); color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.sheet.barre .top-nom { opacity: 1; }
 .close svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
 .close:active { transform: scale(.92); }
 .sheet-body { padding: 16px 18px 0; display: grid; gap: 14px; }
@@ -1090,3 +1094,5 @@ html.note-open, html.note-open body { overflow: hidden; }
 .offre-texte { border: 2px solid #e9b949; border-radius: 18px; padding: 16px; margin-bottom: 16px; overflow-wrap: anywhere; }
 .offre-texte p { font-size: 20px; font-weight: 700; margin: 6px 0; }
 .offre-carte .offre-heure { font-size: 46px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+/* Guillemets à la française, avec leur espace (« comme ça »), dans les avis des amis. */
+.avis-list q, .av-card q { quotes: "«\202F" "\202F»"; }
