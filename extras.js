@@ -776,7 +776,7 @@ function avisBlock(p) {
   const acc = window.Account && window.Account.user;
   if (acc && !p.fromFriend && !p.hidden && (p.tested || p.rating)) {
     const e = store.get("custom", []).find((c) => c.id === p.id) || store.get("edits", {})[p.id] || {};
-    fr = [{ author: "Toi", me: true, rating: p.rating, tested: p.tested, comment: e.shareComment ? p.comment : "" }, ...fr];
+    fr = [{ author: "Toi", me: true, rating: p.rating, tested: p.tested, comment: e.shareComment ? p.comment : "", collab: e.collab }, ...fr];
   }
   const old = AVIS.url ? avisFor(p.id) : [];
   if (!fr.length && !old.length && !(window.Social && window.Account && window.Account.user)) return "";
@@ -784,7 +784,7 @@ function avisBlock(p) {
   const avg = rated.reduce((s, a) => s + a.rating / rated.length, 0);
   const n = fr.length + old.length;
   const stars = (r) => `<span class="avis-stars">${"★".repeat(r || 0)}<i>${"★".repeat(5 - (r || 0))}</i></span>`;
-  const friendLi = (f) => `<li${f.me ? ' class="avis-me"' : ""}><div class="avis-top"><b>${esc(f.author)}</b>${f.rating ? stars(f.rating) : ""}<span class="muted small">${[f.added ? "l'a ajoutée" : "", f.tested ? "a testé" : ""].filter(Boolean).join(" · ")}</span></div>
+  const friendLi = (f) => `<li${f.me ? ' class="avis-me"' : ""}><div class="avis-top"><b>${esc(f.author)}</b>${f.rating ? stars(f.rating) : ""}<span class="muted small">${[f.added ? "l'a ajoutée" : "", f.tested ? "a testé" : "", f.influenceur ? "influenceur" : ""].filter(Boolean).join(" · ")}</span>${f.collab ? `<span class="collab">Collaboration commerciale</span>` : ""}</div>
       ${f.comment ? (window.AvisVocal ? window.AvisVocal.friendHtml(f.comment) : `<p>${esc(f.comment)}</p>`) : ""}</li>`;
   const oldLi = (a) => `<li><div class="avis-top"><b>${esc(a.author)}</b>${stars(a.rating)}<span class="muted small">${ago(a.created_at)}</span>${window.Moderation && a.id ? window.Moderation.reportBtn("avis", a.id, `Avis de ${a.author} sur ${p.name}`, "", true) : ""}</div>
       ${a.comment ? `<p>${esc(a.comment)}</p>` : ""}</li>`;

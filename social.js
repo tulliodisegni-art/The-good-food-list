@@ -1,7 +1,8 @@
 /* Cozy Spots : suivre des gens (sur demande, à accepter) et voir leurs adresses.
    Chacun a un pseudo. Ce qui est partagé avec ses abonnés : les adresses qu'on a ajoutées, et pour les autres
    « testé » et la note en étoiles. Les commentaires et les envies restent privés ; une adresse peut être cachée.
-   Tout nouveau membre suit Tullio d'office (sa liste est la base de l'appli). Tables : supabase/social.sql. */
+   Tout nouveau membre suit Tullio d'office (sa liste est la base de l'appli). Tables : supabase/social.sql.
+   Influenceurs : profils publics validés par le propriétaire, suivis sans accord (supabase/influenceurs.sql). */
 (function () {
   const Acc = window.Account;
   if (!Acc) return;
@@ -28,15 +29,98 @@
     // Propriétaire reconnu par la base (utile dans l'appli des stores, où le compte est à part)
     if (SO.me && SO.me.is_owner && store.get("owner", false) !== true) store.set("owner", true);
     const ids = new Set(SO.follows.flatMap((f) => [f.follower, f.followee]));
-    const { data: profs } = await sb.from("gf_profiles").select("user_id,handle,name,is_owner").or(`is_owner.eq.true${ids.size ? `,user_id.in.(${[...ids].join(",")})` : ""}`);
+    const { data: profs } = await sb.from("gf_profiles").select("user_id,handle,name,is_owner,public_status").or(`is_owner.eq.true${ids.size ? `,user_id.in.(${[...ids].join(",")})` : ""}`);
     SO.profiles = new Map((profs || []).map((p) => [p.user_id, p])); if (SO.me) SO.profiles.set(me, SO.me);
     SO.ownerId = (profs || []).find((p) => p.is_owner)?.user_id || null;
     const fids = accepted();
     if (fids.length) { const { data: rows } = await sb.from("gf_shared").select("owner,id,data,updated_at").in("owner", fids); SO.rows = rows || []; } else SO.rows = [];
     try { localStorage.setItem("gfl.socialCache", JSON.stringify({ follows: SO.follows, profiles: [...SO.profiles.values()], rows: SO.rows, ownerId: SO.ownerId, me: SO.me })); } catch (e) {}
-    try { await loadExtras(); } catch (e) {}
+    try { await Promise.all([loadExtras(), loadPublics()]); } catch (e) {}
     SO.ready = true;
   }
+  /* ---------- influenceurs : profils publics validés, lisibles aussi sans compte ---------- */
+  SO.publics = []; SO.askPublic = [];
+  try { SO.publics = JSON.parse(localStorage.getItem("gfl.publics") || "[]"); } catch (e) {}
+  const isPublic = (uid) => SO.publics.some((p) => p.user_id === uid);
+  async function loadPublics() {
+    const { data, error } = await sb.rpc("gf_publics"); if (error) return;
+    SO.publics = (data || []).filter((p) => !(window.Moderation && window.Moderation.isBlocked && window.Moderation.isBlocked(p.user_id)));
+    for (const p of SO.publics) if (!SO.profiles.has(p.user_id)) SO.profiles.set(p.user_id, p);
+    try { localStorage.setItem("gfl.publics", JSON.stringify(SO.publics)); } catch (e) {}
+    if (isOwner()) { const a = await sb.from("gf_profiles").select("user_id,handle,name,bio,insta,photo").eq("public_status", "demande").limit(50); if (!a.error) SO.askPublic = a.data || []; }
+  }
+  const instaUrl = (x) => (/^[A-Za-z0-9._]{1,30}$/.test(x || "") ? `https://www.instagram.com/${x}/` : "");
+  const plural = (n, w) => `${n} ${w}${n > 1 ? "s" : ""}`;
+  const face = (p) => (okPath(p.photo) ? `<img class="fr-ava" src="${h(photoUrl(p.photo))}" alt="">` : avatar(p.user_id));
+  function followBtn(p) {
+    if (p.user_id === meId()) return `<span class="muted small">C'est toi</span>`;
+    const f = SO.follows.find((g) => g.follower === meId() && g.followee === p.user_id);
+    return f && f.status === "accepted" ? `<button class="btn ghost small" data-inf-stop="${h(p.user_id)}">Suivi</button>` : `<button class="btn primary small" data-inf-follow="${h(p.handle)}">Suivre</button>`;
+  }
+  const infRow = (p) => `<div class="inf-row"><button class="inf-open" data-inf-open="${h(p.user_id)}">${face(p)}<span><b>${h(p.name || "@" + p.handle)}</b>${h(p.bio || "")}</span></button>${followBtn(p)}</div>`;
+  function publicsHtml() {
+    if (!SO.publics.length) return "";
+    return `<section class="sec"><div class="sec-h"><h2>Influenceurs à suivre</h2></div><div class="inf-rows">${SO.publics.slice(0, 5).map(infRow).join("")}</div>${SO.publics.length > 5 ? `<button class="btn small" data-inf-all>Voir tous les influenceurs</button>` : ""}</section>`;
+  }
+  async function openPublic(uid) {
+    const p = SO.publics.find((x) => x.user_id === uid); if (!p) return;
+    const draw = (list) => openPanel(`<div data-inf-panel="${h(uid)}"><div class="inf-head">${face(p)}<div><h2 class="panel-title">${h(p.name || "@" + p.handle)}</h2><p class="muted small">${plural(Number(p.adresses) || 0, "adresse")}, ${plural(Number(p.abonnes) || 0, "abonné")}</p></div></div>
+      ${p.bio ? `<p>${h(p.bio)}</p>` : ""}
+      <div class="row-actions">${followBtn(p)}${accepted().includes(uid) ? `<button class="btn small" data-social-see="${h(uid)}">Ses adresses</button><button class="btn small" data-inf-map="${h(uid)}">Sur la carte</button>` : ""}${instaUrl(p.insta) ? `<a class="btn ghost small" href="${h(instaUrl(p.insta))}" target="_blank" rel="noopener">Instagram</a>` : ""}</div>
+      <h3>Quelques adresses</h3>
+      ${list === null ? `<p class="muted small">Un instant…</p>` : list.length ? `<ul class="inf-list">${list.map((a) => { const pl = (S.places || []).find((x) => x.id === a.id), nom = pl ? pl.name : a.nom; if (!nom) return ""; const in_ = `<b>${h(nom)}</b>${a.note ? ` <span class="avis-stars">${"★".repeat(Math.max(0, Math.min(5, a.note)))}</span>` : ""}${a.collab ? COLLAB : ""}${a.commentaire ? `<q>${h((window.AvisVocal ? window.AvisVocal.oneLine(a.commentaire) : a.commentaire).slice(0, 140))}</q>` : ""}`; return `<li>${pl ? `<button data-inf-place="${h(pl.id)}">${in_}</button>` : `<div>${in_}</div>`}</li>`; }).join("")}</ul>` : `<p class="muted small">Pas encore d'adresse partagée.</p>`}
+      ${uid !== meId() && Acc.user && window.Moderation && uid !== SO.ownerId ? `<p>${window.Moderation.reportBtn("membre", uid, `Profil de ${nameOf(uid)}`, uid)} ${window.Moderation.blockBtn(uid, nameOf(uid))}</p>` : ""}
+      <p class="muted small">En le suivant, tu vois ses adresses et ses avis. Cette personne ne voit pas les tiens.</p></div>`, "friends-panel");
+    draw(null);
+    const { data, error } = await sb.rpc("gf_public_apercu", { p_user: uid });
+    if (document.querySelector(`[data-inf-panel="${uid}"]`)) draw(error ? [] : data || []);
+  }
+  const COLLAB = ` <span class="collab">Collaboration commerciale</span>`;
+  /* Dans « Mes amis » : demander un profil public, ou l'arrêter. */
+  function publicBlock() {
+    const me = SO.me; if (!me || me.public_status === undefined || me.is_owner) return "";
+    if (me.public_status === "oui") return `<section class="block"><h3>Ton profil est public</h3><p class="muted small">Tout le monde peut te suivre et voir les adresses, notes, photos et commentaires que tu partages. Si un lieu t'a invité ou payé, coche « Collaboration commerciale » sous ton avis : c'est obligatoire.</p><button class="linkish small" data-inf-end="${h(me.user_id)}">Redevenir privé</button></section>`;
+    if (me.public_status === "demande") return `<section class="block"><h3>Profil influenceur</h3><p class="muted small">Ta demande est en cours de vérification.</p><button class="linkish small" data-inf-end="${h(me.user_id)}">Annuler ma demande</button></section>`;
+    return `<section class="block"><h3>Tu es influenceur ?</h3><p class="muted small">Passe ton profil en public : tout le monde pourra te suivre sans te demander.</p><button class="btn small" data-inf-ask>Demander un profil public</button>
+      <form class="edit-info" data-inf-form hidden><label for="infPhoto">Ta photo de profil</label><input id="infPhoto" name="photo" type="file" accept="image/*" required><label for="infInsta">Ton compte Instagram</label><input id="infInsta" name="insta" maxlength="31" required autocapitalize="off" autocomplete="off" placeholder="@toncompte"><label for="infBio">Ta présentation</label><textarea id="infBio" name="bio" rows="2" maxlength="160" required placeholder="Ex. Les meilleures terrasses de l'Est parisien"></textarea>
+      <p class="muted small">Une fois ton profil validé, tout le monde verra ton pseudo, ta photo, ta présentation et les adresses, notes, photos et commentaires que tu partages avec tes amis. Tu pourras redevenir privé quand tu veux.</p><button class="btn primary small" type="submit">Envoyer ma demande</button></form></section>`;
+  }
+  const askBlock = () => (isOwner() && SO.askPublic.length ? `<section class="block fr-req"><h3>Influenceurs à valider</h3><ul class="social-list">${SO.askPublic.map((p) => `<li>${face(p)}<span class="fr-name">${h(p.name || "@" + p.handle)}<small class="muted">@${h(p.handle)}<br>${h(p.bio || "")}</small>${instaUrl(p.insta) ? `<a class="small" href="${h(instaUrl(p.insta))}" target="_blank" rel="noopener">Instagram @${h(p.insta)}</a>` : ""}</span><span class="fr-act"><button class="btn primary small" data-inf-ok="${h(p.user_id)}">Valider</button><button class="btn ghost small" data-inf-end="${h(p.user_id)}">Refuser</button></span></li>`).join("")}</ul><p class="muted small">Vérifie que le compte Instagram est bien le sien avant de valider.</p></section>` : "");
+  document.addEventListener("submit", async (e) => {
+    if (!e.target.matches("[data-inf-form]")) return; e.preventDefault();
+    const f = e.target, insta = f.elements.insta.value.trim().replace(/^@/, ""), bio = f.elements.bio.value.trim(), b = f.querySelector("[type=submit]");
+    if (!instaUrl(insta)) { toast("Écris juste le nom de ton compte Instagram"); return; }
+    b.disabled = true;
+    try {
+      const photo = await upload(f.elements.photo.files[0]);
+      const { error } = await sb.rpc("gf_demande_public", { p_bio: bio, p_insta: insta, p_photo: photo });
+      if (error) throw new Error("Demande non envoyée, réessaie");
+    } catch (x) { b.disabled = false; toast(x.message); return; }
+    try { await load(); } catch (x) {} refresh(); toast("Demande envoyée");
+  });
+  document.addEventListener("click", async (e) => {
+    const t = e.target.closest("[data-inf-all],[data-inf-place],[data-inf-open],[data-inf-follow],[data-inf-stop],[data-inf-map],[data-inf-ask],[data-inf-end],[data-inf-ok]"); if (!t) return;
+    const d = t.dataset;
+    try {
+      if (t.hasAttribute("data-inf-all")) { openPanel(`<h2 class="panel-title">Influenceurs à suivre</h2><div class="inf-rows">${SO.publics.map(infRow).join("")}</div>`); return; }
+      if (d.infPlace) { openSheet(d.infPlace); return; }
+      if (d.infOpen) { await openPublic(d.infOpen); return; }
+      if (d.infMap) { closeSheet(); await showOnMap(d.infMap); return; }
+      if (t.hasAttribute("data-inf-ask")) { t.hidden = true; const f = t.parentNode.querySelector("form"); f.hidden = false; f.elements.insta.focus(); return; }
+      if (d.infFollow && !Acc.user) { if (Acc.signIn) await Acc.signIn(); return; }
+      if (d.infEnd && d.infEnd === meId() && SO.me.public_status === "oui" && !confirm("Redevenir privé ? Tes abonnés venus par ton profil public ne verront plus tes adresses.")) return;
+      const open = t.closest("[data-inf-panel]");
+      t.disabled = true;
+      if (d.infFollow) { const p = await follow(d.infFollow); toast(followed(p)); }
+      if (d.infStop) await unfollow(d.infStop);
+      if (d.infOk || d.infEnd) {
+        const { error } = d.infOk ? await sb.rpc("gf_valide_public", { p_user: d.infOk }) : await sb.rpc("gf_fin_public", { p_user: d.infEnd });
+        if (error) throw new Error("Pas de connexion");
+        await load(); refresh(); toast(d.infOk ? "Profil public : il apparaît sur l'accueil" : "C'est fait");
+      }
+      if (open) await openPublic(open.dataset.infPanel);
+    } catch (x) { t.disabled = false; toast(x.message || "Pas de connexion"); }
+  });
   function fromCache() {
     try { const c = JSON.parse(localStorage.getItem("gfl.socialCache") || "null"); if (!c) return; SO.follows = c.follows || []; SO.profiles = new Map((c.profiles || []).map((p) => [p.user_id, p])); SO.rows = c.rows || []; SO.ownerId = c.ownerId; SO.me = c.me; } catch (e) {}
   }
@@ -58,7 +142,7 @@
       const fp = r.data.place && window.gfCleanPlace ? window.gfCleanPlace({ ...r.data.place, id: String(r.id) }) : null;
       if (!p && fp) { p = { ...fp, id: r.id, fromFriend: r.owner, tested: false, rating: 0, want: false, mine: false, friends: [] }; places.push(p); by.set(r.id, p); }
       const fr = Math.round(Number(r.data.rating) || 0);
-      if (p) p.friends.push({ uid: r.owner, tested: !!r.data.tested, rating: fr >= 0 && fr <= 5 ? fr : 0, added: !!r.data.place,
+      if (p) p.friends.push({ uid: r.owner, tested: !!r.data.tested, rating: fr >= 0 && fr <= 5 ? fr : 0, added: !!r.data.place, collab: r.data.collab === true,
         comment: typeof r.data.comment === "string" ? r.data.comment.slice(0, 1000) : "", deal: r.data.deal && typeof r.data.deal.t === "string" ? { t: r.data.deal.t.slice(0, 200), until: /^\d{4}-\d{2}-\d{2}$/.test(r.data.deal.until || "") ? r.data.deal.until : null } : null,
         photos: Array.isArray(r.data.photos) ? r.data.photos.filter(okPath).slice(0, 6) : [] });
     }
@@ -75,7 +159,7 @@
   }
 
   /* ---------- ce que je partage ---------- */
-  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "deal", "shareComment", "toOrder"];
+  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "deal", "shareComment", "toOrder", "collab"];
   let pubT = null;
   function publish() { clearTimeout(pubT); pubT = setTimeout(doPublish, 1500); }
   async function doPublish() {
@@ -89,7 +173,7 @@
       const ph = (e.myPhotos || []).filter(okPath), deal = e.deal && e.deal.t ? { t: String(e.deal.t).slice(0, 200), until: e.deal.until || null } : null, com = e.shareComment && e.comment ? String(e.comment).slice(0, 1000) : "";
       if (!isCustom && !e.tested && !e.rating && !ph.length && !deal && !com) continue;
       const d = { tested: !!e.tested, rating: e.rating || 0 };
-      if (ph.length) d.photos = ph; if (deal) d.deal = deal; if (com) d.comment = com;
+      if (ph.length) d.photos = ph; if (deal) d.deal = deal; if (com) d.comment = com; if (e.collab) d.collab = true;
       if (isCustom) { const c = { ...custom.get(p.id) }; for (const k of STRIP) delete c[k]; d.place = c; }
       out[p.id] = d;
     }
@@ -123,6 +207,7 @@
     window.mesure && mesure("ami_suivi");
     await load(); refresh(); return p;
   }
+  const followed = (p) => (accepted().includes(p.user_id) ? `Tu suis ${p.name || "@" + p.handle}` : `Demande envoyée à ${p.name || "@" + p.handle}`);
   async function answer(follower, ok) {
     if (ok) await sb.from("gf_follows").update({ status: "accepted" }).eq("follower", follower).eq("followee", meId());
     else await sb.from("gf_follows").delete().eq("follower", follower).eq("followee", meId());
@@ -190,13 +275,13 @@
   }
   // Avis des amis : chaque ami qui a noté, testé, ajouté ou commenté l'adresse.
   function friendReviews(p) {
-    return (p.friends || []).filter((f) => f.tested || f.rating || f.added || f.comment).map((f) => ({ uid: f.uid, author: nameOf(f.uid), rating: f.rating, tested: f.tested, added: f.added, comment: f.comment }));
+    return (p.friends || []).filter((f) => f.tested || f.rating || f.added || f.comment).map((f) => ({ uid: f.uid, author: nameOf(f.uid), rating: f.rating, tested: f.tested, added: f.added, comment: f.comment, collab: f.collab, influenceur: isPublic(f.uid) }));
   }
   // Case sous « Mon avis » : mes amis voient mon commentaire (cochée d'office pour un nouveau commentaire).
   function shareBox(p) {
     if (!Acc.user || p.fromFriend) return "";
     const e = edit(p.id), on = e.shareComment !== undefined ? !!e.shareComment : !e.comment;
-    return `<label class="share-comment"><input type="checkbox" data-share-comment ${on ? "checked" : ""}> Mes amis voient aussi mon commentaire</label>`;
+    return `<label class="share-comment"><input type="checkbox" data-share-comment ${on ? "checked" : ""}> ${SO.me && SO.me.public_status === "oui" ? "Tous mes abonnés voient" : "Mes amis voient"} aussi mon commentaire</label>${SO.me && SO.me.public_status === "oui" ? `<label class="share-comment"><input type="checkbox" data-collab ${e.collab ? "checked" : ""}> Collaboration commerciale (le lieu m'a invité ou payé)</label>` : ""}`;
   }
   /* =====================================================================
      Fiches : photos des amis, bons plans des amis, offres des restos (Espace resto)
@@ -292,16 +377,16 @@
 
   /* ---------- accueil : ce que font les amis, et les offres des restos ---------- */
   function homeHtml() {
-    if (!Acc.user) return "";
+    if (!Acc.user) return publicsHtml();
     const byId = new Map(S.places.map((p) => [p.id, p]));
     const acts = SO.rows.filter((r) => r.owner !== meId() && r.owner !== SO.ownerId && r.data && byId.has(r.id) && !(window.Moderation && window.Moderation.isHidden("adresse", r.id)))
       .sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || ""))).slice(0, 8);
     const offs = SO.offers.filter((o) => byId.has(o.place_id)).slice(0, 10);
     const verb = (d) => [d.place ? "a ajouté" : d.tested ? "a testé" : d.rating ? "a noté" : "aime", d.rating ? " " + "★".repeat(Math.max(0, Math.min(5, Math.round(d.rating)))) : ""];
     const reqN = requests().length;
-    if (!acts.length && !offs.length) return `<section class="sec"><button class="fr-cta" data-open-friends>${reqN ? `<b>${reqN} demande${reqN > 1 ? "s" : ""} d'amis</b><span>Touche pour répondre</span>` : `<b>Ajoute tes amis</b><span>Vois leurs adresses, leurs avis, leurs photos et leurs bons plans</span>`}<i>›</i></button></section>`;
-    return `${offs.length ? `<section class="sec"><div class="sec-h"><h2>Offres des restos</h2></div><div class="rail">${offs.map((o) => { const p = byId.get(o.place_id); return `<button class="offer-tile" data-gf-id="${h(p.id)}"><span class="offer-badge">Offre</span><b>${h(p.name)}</b><span>${h(o.text.slice(0, 90))}</span>${o.until ? `<small>jusqu'au ${h(frDate(o.until))}</small>` : ""}</button>`; }).join("")}</div></section>` : ""}
-    ${acts.length ? `<section class="sec"><div class="sec-h"><h2>Chez tes amis</h2><button class="all" data-open-friends>${reqN ? `${reqN} demande${reqN > 1 ? "s" : ""} ›` : "Mes amis ›"}</button></div><div class="fr-feed">${acts.map((r) => { const p = byId.get(r.id), [v, st] = verb(r.data); return `<button class="fr-act-row" data-gf-id="${h(p.id)}">${avatar(r.owner)}<span><b>${h(nameOf(r.owner))}</b> ${v} <b>${h(p.name)}</b>${st}${r.data.comment ? `<q>${h((window.AvisVocal ? window.AvisVocal.oneLine(r.data.comment) : String(r.data.comment)).slice(0, 90))}</q>` : ""}${r.data.deal && live(r.data.deal.until) ? `<em>Bon plan : ${h(String(r.data.deal.t).slice(0, 80))}</em>` : ""}</span></button>`; }).join("")}</div></section>` : ""}`;
+    if (!acts.length && !offs.length) return `${publicsHtml()}<section class="sec"><button class="fr-cta" data-open-friends>${reqN ? `<b>${reqN} demande${reqN > 1 ? "s" : ""} d'amis</b><span>Touche pour répondre</span>` : `<b>Ajoute tes amis</b><span>Vois leurs adresses, leurs avis, leurs photos et leurs bons plans</span>`}<i>›</i></button></section>`;
+    return `${publicsHtml()}${offs.length ? `<section class="sec"><div class="sec-h"><h2>Offres des restos</h2></div><div class="rail">${offs.map((o) => { const p = byId.get(o.place_id); return `<button class="offer-tile" data-gf-id="${h(p.id)}"><span class="offer-badge">Offre</span><b>${h(p.name)}</b><span>${h(o.text.slice(0, 90))}</span>${o.until ? `<small>jusqu'au ${h(frDate(o.until))}</small>` : ""}</button>`; }).join("")}</div></section>` : ""}
+    ${acts.length ? `<section class="sec"><div class="sec-h"><h2>Chez tes amis</h2><button class="all" data-open-friends>${reqN ? `${reqN} demande${reqN > 1 ? "s" : ""} ›` : "Mes amis ›"}</button></div><div class="fr-feed">${acts.map((r) => { const p = byId.get(r.id), [v, st] = verb(r.data); return `<button class="fr-act-row" data-gf-id="${h(p.id)}">${avatar(r.owner)}<span><b>${h(nameOf(r.owner))}</b> ${v} <b>${h(p.name)}</b>${st}${r.data.collab === true ? COLLAB : ""}${r.data.comment ? `<q>${h((window.AvisVocal ? window.AvisVocal.oneLine(r.data.comment) : String(r.data.comment)).slice(0, 90))}</q>` : ""}${r.data.deal && live(r.data.deal.until) ? `<em>Bon plan : ${h(String(r.data.deal.t).slice(0, 80))}</em>` : ""}</span></button>`; }).join("")}</div></section>` : ""}`;
   }
 
   /* ---------- clics de la fiche ---------- */
@@ -330,6 +415,7 @@
       try { rebuild(); renderAll(); openSheet(pid, true); } catch (x) { /* la fiche se mettra à jour à la prochaine ouverture */ }
       return;
     }
+    if (e.target.matches("[data-collab]") && current) { setEdit(current.id, { collab: e.target.checked }); publish(); toast(e.target.checked ? "Mention affichée sur ton avis" : "Mention retirée"); return; }
     if (!e.target.matches("[data-share-comment]") || !current) return;
     setEdit(current.id, { shareComment: e.target.checked }); publish();
     { const st = document.getElementById("avisStatus"), p = S.places.find((x) => x.id === current.id) || current; if (st && typeof avisStatus === "function") st.outerHTML = avisStatus(p); }
@@ -388,6 +474,7 @@
         <p class="muted small">En acceptant, tu le suis aussi en retour pour voir ses adresses.</p></section>` : ""}
       ${ownerClaims().length ? `<section class="block fr-req"><h3>Restos à vérifier</h3><ul class="social-list">${ownerClaims().map((c) => `<li><span class="fr-name">${h(c.place_name)}<small class="muted">${h(nameOf(c.user_id) === "?" ? "" : nameOf(c.user_id) + " · ")}${h(c.role)} · ${h(c.contact)}</small></span><span class="fr-act"><button class="btn primary small" data-claim-ok="${h(c.place_id)}|${h(c.user_id)}">Valider</button><button class="btn ghost small" data-claim-no="${h(c.place_id)}|${h(c.user_id)}">Refuser</button></span></li>`).join("")}</ul>
         <p class="muted small">Appelle ou écris au contact pour vérifier que c'est bien le resto, puis valide : il pourra publier ses offres sur sa fiche.</p></section>` : ""}
+      ${askBlock()}
       <section class="block fr-me">
         ${me ? `<div class="fr-card">${qrSvg(myLink()) ? `<div class="fr-qr" aria-label="QR code de ton profil">${qrSvg(myLink())}</div>` : ""}
           <div><p class="fr-handle">@${h(me.handle)}</p><p class="muted small">Ton ami scanne ce code avec l'appareil photo de son téléphone, ou tu lui envoies ton lien.</p></div></div>
@@ -413,7 +500,8 @@
           + sec("Me suivent", onlyThem.length, onlyThem.map((u) => row(u, sent.has(u) ? "ta demande pour le suivre est envoyée" : "voit tes adresses",
             (sent.has(u) ? "" : `<button class="btn primary small" data-social-followback="${u}">Suivre aussi</button>`) + `<button class="btn ghost small" data-social-remove="${u}">Retirer</button>${block(u)}`)).join(""), "Ils voient tes adresses. Suis-les aussi pour voir les leurs.");
       })()}
-      <p class="muted small fr-note">Tes amis voient les adresses que tu as ajoutées et celles que tu as testées, avec ta note. Tes commentaires et tes envies restent privés, et tu peux masquer une adresse depuis sa fiche.</p>
+      ${publicBlock()}
+      <p class="muted small fr-note">Tes amis voient les adresses que tu as ajoutées et celles que tu as testées, avec ta note, tes photos, tes bons plans, et ton commentaire si la case est cochée sous ton avis. Tes envies restent privées, et tu peux masquer une adresse depuis sa fiche.</p>
     </div>`;
   }
   function openFriends() {
@@ -459,7 +547,7 @@
   }
   function updateBadge() {
     ensureButton();
-    const n = Acc.user ? requests().length + ownerClaims().length : 0;
+    const n = Acc.user ? requests().length + ownerClaims().length + SO.askPublic.length : 0;
     for (const b of document.querySelectorAll(".fr-badge")) { b.hidden = !n; b.textContent = n > 9 ? "9+" : String(n); }
     for (const b of document.querySelectorAll("[data-open-friends].fr-btn")) b.setAttribute("aria-label", n ? `Mes amis, ${n} demande${n > 1 ? "s" : ""}` : "Mes amis");
   }
@@ -481,15 +569,18 @@
 .fr-act{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .fr-ava{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.95rem}
 .fr-note{margin-top:4px}
+.inf-rows{display:grid}.inf-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line,#e5e5e5)}.inf-row:last-child{border-bottom:0}.inf-open{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer}.inf-open b{display:block}.inf-open span:not(.fr-ava){font-size:.92rem;line-height:1.35}.inf-row>.btn{flex:none}.inf-open .fr-ava{width:52px;height:52px;font-size:1.3rem}img.fr-ava{object-fit:cover}
+.inf-head{display:flex;gap:14px;align-items:center;margin-bottom:8px}.inf-head .fr-ava{width:72px;height:72px;font-size:1.6rem}.inf-head .panel-title{margin:0}.inf-list{list-style:none;margin:0 0 14px;padding:0}.inf-list li{border-bottom:1px solid var(--line,#e5e5e5)}.inf-list button,.inf-list div{display:block;width:100%;box-sizing:border-box;text-align:left;border:0;background:none;color:inherit;padding:12px 0;font:inherit;cursor:pointer}.inf-list div{cursor:default}.inf-list q{display:block;color:var(--muted,#666);font-size:.92rem;margin-top:2px;quotes:"« " " »"}
+.collab{display:block;font-size:.82rem;font-weight:700}
 .social-more .offers,.social-more .deals{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
 .offer{border:1.5px solid #e9b949;background:rgba(233,185,73,.1);border-radius:14px;padding:10px 12px}.offer p{margin:6px 0 2px;font-weight:600}.offer img{width:100%;max-height:220px;object-fit:cover;border-radius:10px;margin-top:6px;display:block}
 .offer-badge{display:inline-block;background:#e9b949;color:#1d2130;font-weight:800;font-size:.72rem;padding:2px 8px;border-radius:99px;text-transform:uppercase;letter-spacing:.03em}
 .deals li{border:1px solid var(--line,#e5e5e5);border-radius:12px;padding:8px 10px;font-size:.92rem}.my-deal{font-size:.92rem;margin:4px 0 8px}
 .fr-photos{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;scrollbar-width:none}.fr-photos figure{flex:none;margin:0;width:140px}.fr-photos img{width:140px;height:140px;object-fit:cover;border-radius:12px;display:block;background:var(--line,#eee)}.fr-photos figcaption{font-size:.78rem;margin-top:3px;display:flex;gap:6px;flex-wrap:wrap}
 .share-comment{display:flex;gap:8px;align-items:center;margin:12px 0 4px;font-size:.9rem}.resto-zone{margin-top:12px;border-top:1px dashed var(--line,#ddd);padding-top:10px}.resto-zone h4{margin:0 0 6px}
-.friends-box q{display:block;font-style:italic;color:var(--muted,#666);margin:2px 0 0;quotes:"« " " »"}
+.friends-box q{display:block;color:var(--muted,#666);margin:2px 0 0;quotes:"« " " »"}
 .fr-cta{width:100%;display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;border:0;border-radius:18px;padding:16px 18px;background:linear-gradient(135deg,#2c7a4b,#1d3b78);color:#fff;cursor:pointer;font:inherit}.fr-cta b{font-size:1.05rem}.fr-cta span{opacity:.85;font-size:.88rem;grid-column:1}.fr-cta i{grid-row:1/3;grid-column:2;align-self:center;font-style:normal;font-size:1.6rem}
-.fr-feed{display:grid;gap:8px}.fr-act-row{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line,#e5e5e5);background:var(--surface,#fff);color:inherit;border-radius:14px;padding:10px 12px;font:inherit;font-size:.92rem;cursor:pointer;width:100%}.fr-act-row q{display:block;color:var(--muted,#666);font-style:italic;margin-top:2px;quotes:"« " " »"}.fr-act-row em{display:block;font-style:normal;color:#a86a1f;font-weight:600;margin-top:2px}
+.fr-feed{display:grid;gap:8px}.fr-act-row{display:flex;gap:10px;align-items:flex-start;text-align:left;border:1px solid var(--line,#e5e5e5);background:var(--surface,#fff);color:inherit;border-radius:14px;padding:10px 12px;font:inherit;font-size:.92rem;cursor:pointer;width:100%}.fr-act-row q{display:block;color:var(--muted,#666);margin-top:2px;quotes:"« " " »"}.fr-act-row em{display:block;font-style:normal;color:#a86a1f;font-weight:600;margin-top:2px}
 .offer-tile{flex:none;width:210px;text-align:left;border:1.5px solid #e9b949;background:var(--surface,#fff);color:inherit;border-radius:16px;padding:12px;display:grid;gap:4px;font:inherit;cursor:pointer}.offer-tile span:not(.offer-badge){font-size:.88rem}.offer-tile small{color:var(--muted,#666)}.offer-tile .offer-badge{justify-self:start}
 [data-social] h4{margin:12px 0 4px;font-size:.9rem} .linkish{background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit}`;
   const st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -518,9 +609,9 @@
       if (t.dataset.who !== undefined) { SO.who = t.dataset.who; rebuild(); renderAll(); return; }
       if (t.dataset.shareToggle) { const p = S.places.find((x) => x.id === t.dataset.shareToggle); setEdit(p.id, { hidden: !p.hidden }); publish(); renderAll(); openSheet(p.id, true); return; }
       if (t.hasAttribute("data-social-rename")) { const v = prompt("Ton pseudo (3 à 20 lettres ou chiffres)", SO.me ? SO.me.handle : toHandle(store.get("name", "") || (Acc.user.email || "").split("@")[0])); if (v) { await setHandle(v); toast("Pseudo enregistré"); } return; }
-      if (t.hasAttribute("data-social-follow")) { const i = document.getElementById("socialFollow"); const p = await follow(i.value); toast(`Demande envoyée à ${p.name || "@" + p.handle}`); return; }
+      if (t.hasAttribute("data-social-follow")) { const i = document.getElementById("socialFollow"); const p = await follow(i.value); toast(followed(p)); return; }
       if (t.dataset.socialSee) { closeSheet(); if (typeof gfOpen === "function") { if (location.hash && location.hash !== "#accueil") location.hash = "accueil"; gfOpen({ who: t.dataset.socialSee }); } return; }
-      if (t.dataset.socialFollowid) { instant("Demande envoyée ✓"); const p = await follow(t.dataset.socialFollowid); toast(`Demande envoyée à ${p.name || "@" + p.handle}`); return; }
+      if (t.dataset.socialFollowid) { instant("Envoyé ✓"); const p = await follow(t.dataset.socialFollowid); toast(followed(p)); return; }
       if (t.dataset.socialOk) { const uid = t.dataset.socialOk; await answer(uid, true); let back = false; if (t.dataset.also && !SO.follows.some((g) => g.follower === meId() && g.followee === uid)) { const pr = SO.profiles.get(uid); if (pr) try { await follow(pr.handle); back = true; } catch (x) {} } toast(back ? `Vous êtes amis avec ${nameOf(uid)}` : "Demande acceptée"); return; }
       if (t.dataset.socialNo) { await answer(t.dataset.socialNo, false); return; }
       if (t.dataset.socialUnfollow) { await unfollow(t.dataset.socialUnfollow); return; }
@@ -533,9 +624,10 @@
   /* ---------- démarrage ---------- */
   fromCache();
   ensureButton(); updateBadge();
-  window.Social = { photoConsent: (id) => SO.consent.has(id), sheetMore, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, friendReviews, shareBox, friendCount, showOnMap, renderBars, sheetHtml, settingsHtml, state: SO };
+  window.Social = { photoConsent: (id) => SO.consent.has(id), sheetMore, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length + SO.askPublic.length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, friendReviews, shareBox, friendCount, showOnMap, renderBars, sheetHtml, settingsHtml, state: SO };
   (async () => {
     await Acc.ready;
+    if (!Acc.user) { const avant = JSON.stringify(SO.publics); await loadPublics().catch(() => {}); if (JSON.stringify(SO.publics) !== avant) refresh(); }
     if (SO.me && SO.me.user_id && SO.me.user_id !== meId()) SO.me = null; // cache d'un autre compte
     let ok = false;
     for (let i = 0; i < 3 && !ok; i++) { try { await load(); ok = true; } catch (e) { await new Promise((r) => setTimeout(r, 1500 * (i + 1))); } }
@@ -554,7 +646,7 @@
     }
     // lien de profil reçu : ?suivre=pseudo
     const q = new URLSearchParams(location.search).get("suivre");
-    if (q) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (x) {} const hq = toHandle(q); if (hq && hq !== (SO.me && SO.me.handle)) { try { const p = await follow(hq); toast(`Demande envoyée à ${p.name || "@" + p.handle} : ses adresses apparaîtront dès son accord`); } catch (x) { toast(x.message); } openFriends(); } }
+    if (q) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (x) {} const hq = toHandle(q); if (hq && hq !== (SO.me && SO.me.handle)) { try { const p = await follow(hq); toast(accepted().includes(p.user_id) ? followed(p) : `${followed(p)} : ses adresses apparaîtront dès son accord`); } catch (x) { toast(x.message); } openFriends(); } }
     const n = requests().length; if (n) toast(n === 1 ? `${nameOf(requests()[0].follower)} veut te suivre : touche le bouton Amis en haut` : `${n} demandes d'amis : touche le bouton Amis en haut`);
     refresh(); publish();
     try { if (sessionStorage.getItem("gfl.ouvrirAmis")) { sessionStorage.removeItem("gfl.ouvrirAmis"); openFriends(); } } catch (x) {}
