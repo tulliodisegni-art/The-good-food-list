@@ -8,9 +8,10 @@
 	<array>
 		<string>Default</string>
 	</array>
-	<key>com.apple.security.application-groups</key>
+	<key>keychain-access-groups</key>
 	<array>
-		<string>group.fr.officinadisegni.goodfood</string>
+		<string>P5NW5SQ9Q9.fr.officinadisegni.goodfood</string>
+		<string>P5NW5SQ9Q9.fr.officinadisegni.goodfood.widget</string>
 	</array>
 </dict>
 </plist>
