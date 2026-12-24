@@ -627,7 +627,7 @@ renderHome = function () {
 };
 
 function gfBody() {
-  // Avant le premier show() (S.view vaut encore « paris » par défaut), on ne touche pas aux classes posées dans index.html :
+  // Avant le premier show() (S.view est encore vide), on ne touche pas aux classes posées dans index.html :
   // sinon le bandeau du haut réapparaissait 3 s puis l'accueil remontait d'un coup (note Google du 23/12/2026).
   if (!S.shown) return;
   const on = S.view === "accueil";
