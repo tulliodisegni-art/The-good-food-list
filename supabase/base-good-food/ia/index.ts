@@ -26,7 +26,9 @@ async function garde(req: Request): Promise<"origine" | "quota" | null> {
     console.log(JSON.stringify({ garde: "origine refusée", origine: origine.slice(0, 80) }));
     return "origine";
   }
-  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "?";
+  // cf-connecting-ip / x-real-ip sont posés par le serveur ; la 1re valeur de x-forwarded-for, elle, peut être écrite
+  // par le visiteur (contournement du plafond) : à défaut, on prend la DERNIÈRE.
+  const ip = (req.headers.get("cf-connecting-ip") || req.headers.get("x-real-ip") || (req.headers.get("x-forwarded-for") || "").split(",").pop() || "").trim() || "?";
   const sr = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
   const url = Deno.env.get("SUPABASE_URL") || "";
   if (!sr || !url) return null;
