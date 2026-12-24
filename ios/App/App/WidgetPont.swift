@@ -14,7 +14,8 @@ public class WidgetPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "maj", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "partages", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "partageFait", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "partageFait", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "contexte", returnType: CAPPluginReturnPromise)
     ]
 
     private var groupe: String { Bundle.main.object(forInfoDictionaryKey: "AppGroupe") as? String ?? "" }
@@ -86,6 +87,22 @@ public class WidgetPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         liste.sort { ($0["id"] ?? "") < ($1["id"] ?? "") }
         call.resolve(["liste": liste])
+    }
+
+    // Fenêtre « Partager » (ShareViewController.swift) : ce qu'elle reprend de l'appli (accord pour l'IA, lectures du mois,
+    // thème), en JSON { clé localStorage: valeur }. Service « partage-ctx », un seul élément « ctx ».
+    @objc func contexte(_ call: CAPPluginCall) {
+        guard !groupe.isEmpty, let t = call.getString("texte"), t.utf8.count < 20_000 else { call.resolve(); return }
+        let q: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "partage-ctx",
+                                kSecAttrAccessGroup as String: groupe, kSecAttrAccount as String: "ctx"]
+        let data = Data(t.utf8)
+        if SecItemUpdate(q as CFDictionary, [kSecValueData as String: data] as CFDictionary) != errSecSuccess {
+            var a = q
+            a[kSecValueData as String] = data
+            a[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlock
+            SecItemAdd(a as CFDictionary, nil)
+        }
+        call.resolve()
     }
 
     @objc func partageFait(_ call: CAPPluginCall) {
