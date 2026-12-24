@@ -42,8 +42,26 @@ Deno.serve(async (req) => {
   const uid = token ? await qui(token) : null;
   if (!uid) return out({ error: "connexion", message: "Connecte-toi pour publier." }, 401);
 
-  let body: { table?: string; row?: Record<string, unknown> };
+  let body: { action?: string; table?: string; row?: Record<string, unknown> };
   try { body = await req.json(); } catch { return out({ error: "format" }, 400); }
+  const url = Deno.env.get("SUPABASE_URL")!, service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+  const sh = { apikey: service, ...(service.startsWith("sb_") ? {} : { authorization: `Bearer ${service}` }), "content-type": "application/json" };
+
+  // Suppression de compte : efface tout ce que CE compte a publié (le numéro vient du jeton vérifié, jamais du corps).
+  if (body.action === "effacer_mes_publications") {
+    let n = 0;
+    for (const t of ["ajouts", "avis"]) {
+      const d = await fetch(`${url}/rest/v1/${t}?author_id=eq.${encodeURIComponent(uid)}`, { method: "DELETE", headers: { ...sh, prefer: "return=minimal,count=exact" } });
+      if (!d.ok) {
+        const detail = (await d.text()).slice(0, 200);
+        // La table « avis » (ou sa colonne author_id) peut ne pas exister : ce n'est pas une erreur.
+        if (t === "avis" && /PGRST205|PGRST204|42P01|42703/.test(detail)) continue;
+        return out({ error: "base", detail }, 500);
+      }
+      n += Number((d.headers.get("content-range") ?? "*/0").split("/")[1]) || 0;
+    }
+    return out({ ok: true, n });
+  }
   const row = body.row ?? {};
   let table: string, data: Record<string, unknown>;
   // Avis publics fermés (23/12/2026) : l'avis se donne à ses amis (« Mon avis », table gf_shared). Plus personne ne
@@ -58,8 +76,6 @@ Deno.serve(async (req) => {
     data = { place, author: null, author_id: uid };
   } else return out({ error: "table" }, 400);
 
-  const url = Deno.env.get("SUPABASE_URL")!, service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-  const sh = { apikey: service, ...(service.startsWith("sb_") ? {} : { authorization: `Bearer ${service}` }), "content-type": "application/json" };
   // Plafond : 40 publications par compte et par jour, pour couper court au spam.
   const since = new Date(Date.now() - 864e5).toISOString();
   const c = await fetch(`${url}/rest/v1/${table}?select=id&author_id=eq.${uid}&created_at=gte.${since}`, { headers: { ...sh, prefer: "count=exact", range: "0-0" } });

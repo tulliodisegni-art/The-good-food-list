@@ -84,6 +84,16 @@
       await wipeDir("fichiers", uid); await wipeDir("mj-public", uid); await wipeDir("mj-envois", uid); await wipeDir("gf-photos", uid);
       const { data: fams } = await sb.from("mj_membres").select("famille").eq("membre", uid);
       for (const f of fams || []) await wipeDir("mj-famille", f.famille + "/" + uid);
+      // Adresses publiées « pour tous » : elles sont dans la base Good Food, quel que soit le compte (même jeton).
+      say("Suppression des adresses publiées…", true);
+      const rate = "Vos adresses publiées n'ont pas pu être effacées : votre compte n'est pas supprimé. Réessayez, ou écrivez-nous à contact@officinadisegni.fr.";
+      let pr;
+      try {
+        pr = await fetch(PROJETS.appli[0] + "/functions/v1/publier", { method: "POST", headers: { apikey: PROJETS.appli[1], authorization: "Bearer " + data.session.access_token, "content-type": "application/json" }, body: JSON.stringify({ action: "effacer_mes_publications" }) });
+      } catch (e2) { throw new Error(rate); }
+      // 404, ou 400 (ancienne fonction qui ne connaît pas l'action) : pas encore déployée, on continue.
+      if (pr.status === 404 || pr.status === 400) console.debug("effacer_mes_publications indisponible", pr.status);
+      else if (!pr.ok) throw new Error(rate);
       say("Suppression du compte…", true);
       const { error: de } = await sb.rpc("delete_my_account");
       if (de) throw new Error("La suppression a échoué. Écrivez-nous à contact@officinadisegni.fr.");

@@ -370,6 +370,22 @@
       if (a && a.authorizationCode) await sb.functions.invoke("apple-revoque", { body: { code: a.authorizationCode } });
     } catch (e) {}
   }
+  /* Les adresses publiées « pour tous » sont dans la base Good Food, même depuis un compte du site (Jobello) :
+     delete_my_account ne les voit pas. La fonction « publier » les efface avec le même jeton. */
+  const GF_PUBLIER = "https://lgccirvrgrghlczdabch.supabase.co/functions/v1/publier";
+  const GF_CLE = "sb_publishable_3Kki5YC0p_5aShv3ISVG3Q_EYlGiD-0";
+  async function effacePublications() {
+    const rate = () => new Error("Tes adresses publiées n'ont pas pu être effacées. Vérifie ta connexion et réessaie : ton compte n'est pas supprimé.");
+    const ses = (await sb.auth.getSession()).data.session;
+    if (!ses) throw rate();
+    let r;
+    try {
+      r = await fetch(GF_PUBLIER, { method: "POST", headers: { apikey: GF_CLE, authorization: `Bearer ${ses.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ action: "effacer_mes_publications" }) });
+    } catch (e) { throw rate(); }
+    // 404, ou 400 « table » (ancienne fonction qui ne connaît pas l'action) : pas encore déployée, on continue.
+    if (r.status === 404 || r.status === 400) return console.debug("effacer_mes_publications indisponible", r.status);
+    if (!r.ok) throw rate();
+  }
   async function deleteAccount(clearLocal) {
     if (!user) throw new Error("Pas connecté");
     await appleRevoque();
@@ -380,6 +396,7 @@
     await wipeDir("gf-photos", user.id); // photos Cozy Spots : lieux, profil d'influenceur, images de vidéo
     const { data: fams } = await sb.from("mj_membres").select("famille").eq("membre", user.id); // table absente : rien
     for (const f of fams || []) await wipeDir("mj-famille", f.famille + "/" + user.id);
+    await effacePublications();
     const { error } = await sb.rpc("delete_my_account");
     if (error) throw new Error(/function|schema cache/i.test(error.message) ? "La suppression n'est pas encore installée sur le serveur." : error.message);
     try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
