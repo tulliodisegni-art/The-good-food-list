@@ -166,6 +166,8 @@
 .ac-card button.soc{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;box-shadow:none;border:1px solid rgba(10,19,48,.16);color:#0A1330;font-weight:600}
 .ac-or{display:flex;align-items:center;gap:10px;color:#4A5270;font-size:.8125rem;margin:2px 0}.ac-or::before,.ac-or::after{content:"";flex:1;height:1px;background:rgba(10,19,48,.12)}
 .ac-card button.link{background:none;box-shadow:none;border:0;min-height:0;padding:8px;font-weight:500;font-size:.875rem;color:#4A5270;text-decoration:underline;text-underline-offset:3px}
+/* Zone de toucher de 44 px sans changer le dessin : elle dépasse, invisible. */
+.ac-card button.link{position:relative}.ac-card button.link::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;min-height:100%;transform:translateY(-50%)}
 .ac-card p.legal{font-size:.76rem;margin-top:4px} .ac-card p.legal a{color:inherit}
 .ac-card button.ac-x{position:absolute;top:10px;right:10px;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:#F4F5F8;box-shadow:none;display:grid;place-items:center}
 .ac-card button.ac-x svg{width:16px;height:16px;fill:none;stroke:#4A5270;stroke-width:2.4;stroke-linecap:round}

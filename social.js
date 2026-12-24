@@ -118,6 +118,9 @@
   SO.publics = []; SO.askPublic = []; SO.videos = []; SO.askVideos = [];
   try { SO.publics = JSON.parse(localStorage.getItem("gfl.publics") || "[]"); SO.videos = JSON.parse(localStorage.getItem("gfl.videos") || "[]"); } catch (e) {}
   const isPublic = (uid) => SO.publics.some((p) => p.user_id === uid);
+  // Profil signalé : on ne le montre plus sur ce téléphone (même liste que les avis signalés, « gfl.signales »).
+  const signale = (uid) => !!(window.Moderation && window.Moderation.isHidden("membre", uid));
+  const montres = () => SO.publics.filter((p) => !signale(p.user_id));
   async function loadPublics() {
     const { data, error } = await sb.rpc("gf_publics"); if (error) return;
     SO.publics = (data || []).filter((p) => !(window.Moderation && window.Moderation.isBlocked && window.Moderation.isBlocked(p.user_id)));
@@ -138,17 +141,17 @@
   }
   const infRow = (p) => `<div class="inf-row"><button class="inf-open" data-inf-open="${h(p.user_id)}">${face(p)}<span><b>${h(p.name || "@" + p.handle)}</b>${h(p.bio || "")}</span></button>${followBtn(p)}</div>`;
   function publicsHtml() {
-    if (!SO.publics.length) return "";
-    return `<section class="sec"><div class="sec-h"><h2>Influenceurs à suivre</h2></div><div class="inf-rows">${SO.publics.slice(0, 5).map(infRow).join("")}</div>${SO.publics.length > 5 ? `<button class="btn small" data-inf-all>Voir tous les influenceurs</button>` : ""}</section>`;
+    const l = montres(); if (!l.length) return "";
+    return `<section class="sec"><div class="sec-h"><h2>Influenceurs à suivre</h2></div><div class="inf-rows">${l.slice(0, 5).map(infRow).join("")}</div>${l.length > 5 ? `<button class="btn small" data-inf-all>Voir tous les influenceurs</button>` : ""}</section>`;
   }
   async function openPublic(uid) {
-    const p = SO.publics.find((x) => x.user_id === uid); if (!p) return;
+    const p = montres().find((x) => x.user_id === uid); if (!p) return;
     const draw = (list) => openPanel(`<div data-inf-panel="${h(uid)}"><div class="inf-head">${face(p)}<div><h2 class="panel-title">${h(p.name || "@" + p.handle)}</h2><p class="muted small">${plural(Number(p.adresses) || 0, "adresse")}, ${plural(Number(p.abonnes) || 0, "abonné")}</p></div></div>
       ${p.bio ? `<p>${h(p.bio)}</p>` : ""}
       <div class="row-actions">${followBtn(p)}${accepted().includes(uid) ? `<button class="btn small" data-social-see="${h(uid)}">Ses adresses</button><button class="btn small" data-inf-map="${h(uid)}">Sur la carte</button>` : ""}${instaUrl(p.insta) ? `<a class="btn ghost small" href="${h(instaUrl(p.insta))}" target="_blank" rel="noopener">Instagram</a>` : ""}</div>
       <h3>Quelques adresses</h3>
       ${list === null ? `<p class="muted small">Un instant…</p>` : list.length ? `<ul class="inf-list">${list.filter((a) => !avisMasque(uid, a.id)).map((a) => { const pl = (S.places || []).find((x) => x.id === a.id), nom = pl ? pl.name : a.nom; if (!nom) return ""; const in_ = `<b>${h(nom)}</b>${a.note ? ` <span class="avis-stars">${"★".repeat(Math.max(0, Math.min(5, a.note)))}</span>` : ""}${a.collab ? COLLAB : ""}${a.commentaire ? `<q>${h((window.AvisVocal ? window.AvisVocal.oneLine(a.commentaire) : a.commentaire).slice(0, 140))}</q>` : ""}`; return `<li>${pl ? `<button data-inf-place="${h(pl.id)}">${in_}</button>` : `<div>${in_}</div>`}</li>`; }).join("")}</ul>` : `<p class="muted small">Pas encore d'adresse partagée.</p>`}
-      ${uid !== meId() && window.Moderation && uid !== SO.ownerId ? `<p>${window.Moderation.reportBtn("membre", uid, `Profil de ${nameOf(uid)}`, uid)}${Acc.user ? ` ${window.Moderation.blockBtn(uid, nameOf(uid))}` : ""}</p>` : ""}
+      ${uid !== meId() && window.Moderation && uid !== SO.ownerId ? `<p>${window.Moderation.reportBtn("membre", uid, `Profil de ${nameOf(uid)}`, uid, true)}${Acc.user ? ` ${window.Moderation.blockBtn(uid, nameOf(uid))}` : ""}</p>` : ""}
       <p class="muted small">En le suivant, tu vois ses adresses et ses avis. Cette personne ne voit pas les tiens.</p></div>`, "friends-panel");
     draw(null);
     const { data, error } = await sb.rpc("gf_public_apercu", { p_user: uid });
@@ -161,7 +164,7 @@
     const v = SO.videos.find((x) => x.place_id === p.id), url = v && videoUrl(v.url);
     if (!url || !okPath(v.photo)) return "";
     const cle = "video:" + v.user_id + ":" + p.id, M = window.Moderation;
-    if (M && M.isHidden("avis", cle)) return "";
+    if (signale(v.user_id) || (M && M.isHidden("avis", cle))) return "";
     const signaler = M && v.user_id !== meId() && v.user_id !== SO.ownerId ? `<p class="sheet-report muted small">Un problème avec cette vidéo ? ${M.reportBtn("avis", cle, `Vidéo de ${v.nom} sur ${p.name}`, v.user_id, true)}</p>` : "";
     return `<a class="pv" href="${h(url)}" target="_blank" rel="noopener"><span class="pv-img"><img src="${h(photoUrl(v.photo))}" alt=""><span class="pv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5z"/></svg></span></span><b>${h(v.nom)} a testé ce lieu en vidéo</b>${v.collab ? COLLAB : ""}<small>La vidéo s'ouvre dans ${videoChez(url)}</small></a>${signaler}`;
   }
@@ -235,7 +238,7 @@
     const t = e.target.closest("[data-inf-all],[data-inf-place],[data-inf-open],[data-inf-follow],[data-inf-stop],[data-inf-map],[data-inf-ask],[data-inf-end],[data-inf-ok]"); if (!t) return;
     const d = t.dataset;
     try {
-      if (t.hasAttribute("data-inf-all")) { openPanel(`<h2 class="panel-title">Influenceurs à suivre</h2><div class="inf-rows">${SO.publics.map(infRow).join("")}</div>`); return; }
+      if (t.hasAttribute("data-inf-all")) { openPanel(`<h2 class="panel-title">Influenceurs à suivre</h2><div class="inf-rows">${montres().map(infRow).join("")}</div>`); return; }
       if (d.infPlace) { openSheet(d.infPlace); return; }
       if (d.infOpen) { await openPublic(d.infOpen); return; }
       if (d.infMap) { closeSheet(); await showOnMap(d.infMap); return; }
@@ -708,7 +711,7 @@
       const { data, error } = await sb.from("gf_profiles").select("user_id,handle,name").or(`handle.ilike.%${toHandle(q) || q}%,name.ilike.%${q}%`).limit(8);
       if (seq !== findSeq || !document.getElementById("socialFound")) return;
       if (error) { out.innerHTML = `<li class="muted small">Pas de connexion</li>`; return; }
-      const list = (data || []).filter((p) => p.user_id !== meId() && !(window.Moderation && window.Moderation.isBlocked && window.Moderation.isBlocked(p.user_id)));
+      const list = (data || []).filter((p) => p.user_id !== meId() && !signale(p.user_id) && !(window.Moderation && window.Moderation.isBlocked && window.Moderation.isBlocked(p.user_id)));
       for (const p of list) if (!SO.profiles.has(p.user_id)) SO.profiles.set(p.user_id, p);
       out.innerHTML = list.length ? list.map((p) => {
         const f = SO.follows.find((g) => g.follower === meId() && g.followee === p.user_id);
@@ -752,6 +755,7 @@
 .fr-card{display:flex;gap:14px;align-items:center;margin-bottom:10px}.fr-qr{flex:none;width:118px;height:118px;background:#fff;border-radius:12px;padding:4px}.fr-qr svg{width:100%;height:100%;display:block}
 .fr-handle{font:700 1.25rem Manrope,system-ui,sans-serif;margin:0 0 4px}
 #socialFollow{width:100%;box-sizing:border-box}
+.friends-panel{grid-template-columns:minmax(0,1fr)}.fr-me,.fr-me>*,.fr-card>*{min-width:0}.fr-card>div:last-child{overflow-wrap:anywhere}
 .social-list li{justify-content:flex-start;flex-wrap:wrap}.fr-name{flex:1 1 40%;min-width:0;display:grid;line-height:1.25;overflow:hidden;text-overflow:ellipsis}.fr-name small{font-size:.78rem}
 .fr-act{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .fr-ava{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:.95rem}

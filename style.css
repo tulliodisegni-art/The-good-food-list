@@ -328,13 +328,13 @@ html.gfull-on .tabs, html.gfull-on .sheet-top { visibility: hidden; }
   display: grid; place-items: center; cursor: pointer; touch-action: manipulation;
 }
 .sheet.scrolled .grab { opacity: 0; }
-.top-nom { position: absolute; left: 0; right: 0; top: 0; height: 64px; z-index: -1; padding: 0 108px 0 18px; display: flex; align-items: center;
-  background: var(--surface); box-shadow: 0 1px 0 var(--line); font: 400 19px/1.1 var(--display); color: var(--ink);
+.top-nom { position: absolute; left: 0; right: 0; top: 0; height: 64px; z-index: -1; padding: 0 108px 0 18px; display: block;
+  background: var(--surface); box-shadow: 0 1px 0 var(--line); font: 400 19px/64px var(--display); color: var(--ink);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; pointer-events: none; transition: opacity .15s; }
 .sheet.barre .top-nom { opacity: 1; }
 .close svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; }
 .close:active { transform: scale(.92); }
-.sheet-body { padding: 16px 18px 0; display: grid; gap: 14px; }
+.sheet-body { padding: 16px 18px 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .sheet-body h2 { margin: 0; font: 400 30px/1.08 var(--display); text-wrap: balance; overflow-wrap: anywhere; }
 .sheet-sub { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: 13.5px; margin-top: 6px; }
 .summary { margin: 0; font-size: 15px; max-width: 60ch; }
@@ -861,7 +861,8 @@ button { -webkit-tap-highlight-color: transparent; }
 .class-form > div[hidden] { display: none; }
 .class-form input, .class-form select { width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 10px; padding: 10px 12px; font-size: 16px; }
 /* Avis des amis */
-.avis-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 10px; }
+.avis-list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.block.avis { grid-template-columns: minmax(0, 1fr); }
 .avis-list li { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
 .avis-list p { margin: 6px 0 0; line-height: 1.45; }
 .avis-top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
@@ -1134,3 +1135,5 @@ html.note-open, html.note-open body { overflow: hidden; }
 .note-arrs button::after { content: ""; position: absolute; left: 0; right: 0; top: -2px; bottom: -2px; }
 /* « Type de lieu » : une liste ne peut pas avoir de zone invisible, on l'agrandit d'un bord transparent. */
 #mapCat { height: 44px; margin: -3px 0; border-top: 3px solid transparent; border-bottom: 3px solid transparent; background-clip: padding-box; border-radius: 10px / 13px; box-shadow: none; filter: drop-shadow(0 8px 16px rgba(20, 24, 36, .14)); }
+/* Tant que la carte n'a pas rempli « Type de lieu » (hors ligne), la liste vide ne s'affiche pas. */
+#mapCat:empty { display: none; }
