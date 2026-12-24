@@ -170,6 +170,7 @@
     const recevoir = (u, auLancement) => {
       let x; try { x = new URL(u); } catch (e) { return; }
       if (x.protocol !== "cozyspots:") return;
+      if (x.host === "connexion") return; // retour de « Continuer avec Google » : lu par account.js
       // widget de l'écran d'accueil : cozyspots://lieu?id=… ouvre la fiche, cozyspots://ouvrir ouvre juste l'appli
       if (x.host === "lieu" || x.host === "ouvrir") { if (x.host === "lieu") ouvrirLieu(x.searchParams.get("id")); return; }
       if (!x.search) return;
