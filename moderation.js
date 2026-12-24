@@ -32,7 +32,10 @@
   const isHidden = (kind, id) => get(KEY, []).includes(kind + ":" + id);
   async function report(kind, target, label, targetUser, hide) {
     const a = acc();
-    const masquer = () => { if (!hide) return; const l = get(KEY, []); l.push(kind + ":" + target); set(KEY, l); redraw(); };
+    const masquer = () => { if (!hide) return; const l = get(KEY, []); l.push(kind + ":" + target); set(KEY, l);
+      // Le profil signalé était ouvert : on le referme.
+      if (kind === "membre" && document.querySelector(`[data-inf-panel="${target}"]`) && typeof closeSheet === "function") closeSheet();
+      redraw(); };
     if (!a) { masquer(); if (hide) say("Masqué chez toi. Envoie l'e-mail qui s'ouvre pour qu'on le retire pour tous."); location.href = `mailto:${CONTACT}?subject=${encodeURIComponent("Signalement Cozy Spots")}&body=${encodeURIComponent(`Contenu signalé : ${label || target}\nRaison : `)}`; return; }
     const reason = prompt(`Pourquoi signales-tu ${label ? "« " + label + " »" : "ce contenu"} ?\n(choquant, faux, spam, harcèlement, erreur sur la fiche…)`, "");
     if (reason === null) return;
