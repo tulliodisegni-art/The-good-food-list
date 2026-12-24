@@ -181,6 +181,27 @@
     App.addListener("appUrlOpen", (e) => e && e.url && recevoir(e.url, false));
   }
 
+  /* iPhone : l'extension « Partage » n'ouvre plus l'appli (Apple ne le permet pas) : elle range le lien dans le trousseau
+     partagé (WidgetPont.swift › partages). À chaque ouverture ou retour dans l'appli, on prend le plus ancien, on l'efface
+     et on recharge la page avec ?texte=…, comme avant. Un seul à la fois : un rechargement pendant la lecture d'un
+     partage le perdrait, donc le suivant attend la prochaine ouverture. */
+  const Pont = plugin("Widget");
+  if (Pont && platform === "ios") {
+    let pris = false;
+    const lireGardes = async () => {
+      if (pris || new URLSearchParams(location.search).has("texte")) return;
+      let liste = [];
+      try { liste = ((await Pont.partages()) || {}).liste || []; } catch (e) { return; }
+      const p = liste.find((x) => x && x.id && x.texte);
+      if (!p || pris) return;
+      pris = true;
+      try { await Pont.partageFait({ id: p.id }); } catch (e) {}
+      location.replace(location.pathname + "?texte=" + encodeURIComponent(String(p.texte).slice(0, 6000)));
+    };
+    lireGardes();
+    if (App) App.addListener("appStateChange", (e) => { if (e && e.isActive) lireGardes(); });
+  }
+
   /* ---------- widgets de l'écran d'accueil (ios/App/WidgetAccueil, android …/WidgetAccueil.java) ----------
      On donne au widget les adresses proches de ta dernière position connue, avec leurs horaires : c'est le widget qui
      calcule, au fil des heures, lesquelles sont ouvertes. Plus tes envies (le cœur), pour le petit widget.
