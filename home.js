@@ -78,6 +78,8 @@ function gfSetHidden(id, hide) {
   const h = gfHidden();
   if (hide) h.add(id); else h.delete(id);
   if (hide && !gfCities().some((x) => !h.has(x.id))) { toast("Garde au moins une ville"); return false; }
+  // Date du geste, pour la synchro entre téléphones (voir gfMergeHide dans plus.js).
+  if (hide !== gfHidden().has(id)) store.set("gfHideAt", { ...store.get("gfHideAt", {}), [id]: hide ? Date.now() : -Date.now() });
   store.set("gfHide", [...h]);
   return true;
 }

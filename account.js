@@ -110,13 +110,19 @@
     const ob = LS.get(okey(), {}); ob[key] = val === undefined ? { del: 1 } : { v: val }; LS.set(okey(), ob);
     clearTimeout(push.t); push.t = setTimeout(flush, 400);
   }
+  // Version du compte pour une clé (avant de fusionner). Une erreur garde la modification en attente.
+  const lire = async (key) => { const { data, error } = await sb.from("docs").select("data").eq("path", A + key); if (error) throw error; return data[0] ? data[0].data : undefined; };
   function flush() {
     if (!user || flushing) return flushing || Promise.resolve();
     flushing = (async () => {
       const ob = LS.get(okey(), {});
       for (const [key, op] of Object.entries(ob)) {
         const path = A + key, col = A + key.slice(0, Math.max(0, key.lastIndexOf("/")));
-        const r = op.del ? await sb.from("docs").delete().eq("path", path) : await sb.from("docs").upsert({ owner: user.id, path, col, data: op.v, updated_at: new Date().toISOString() });
+        // L'appli peut fusionner avec ce qui est déjà en ligne (window.GF_FUSION, voir plus.js).
+        let v = op.v;
+        const fusion = !op.del && window.GF_FUSION && window.GF_FUSION[key];
+        if (fusion) try { v = await fusion(v, lire); } catch (e) { break; }
+        const r = op.del ? await sb.from("docs").delete().eq("path", path) : await sb.from("docs").upsert({ owner: user.id, path, col, data: v, updated_at: new Date().toISOString() });
         if (r.error) break;
         const cur = LS.get(okey(), {}); if (JSON.stringify(cur[key]) === JSON.stringify(op)) { delete cur[key]; LS.set(okey(), cur); }
       }
@@ -323,7 +329,16 @@
     return u;
   }
   if (C.guest) document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-signin]"); if (b) { e.preventDefault(); signIn(); } });
-  async function signOut(clearLocal) { try { await sb.auth.signOut(); } catch (e) {} if (clearLocal) await clearLocal(); location.reload(); }
+  // Déconnexion. S'il reste des changements pas encore envoyés, on ne déconnecte pas (ils seraient perdus) : renvoie false.
+  async function signOut(clearLocal) {
+    await flush(); if (pending().length) await flush();
+    if (pending().length) return false;
+    try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+    try { localStorage.removeItem(AUTH_KEY); } catch (e) {} // hors ligne, signOut garde la session
+    if (clearLocal) await clearLocal();
+    location.reload();
+    return true;
+  }
 
   /* ---------- suppression du compte (exigée par Apple et Google) ----------
      Le compte est commun à toutes les applis : on efface d'abord les photos de toutes les applis,
@@ -332,6 +347,8 @@
     const st = sb.storage.from(bucket);
     for (let guard = 0; guard < 50; guard++) {
       const { data, error } = await st.list(prefix, { limit: 1000 });
+      // Liste impossible : on arrête tout (sauf dossier de stockage qui n'existe pas), pour ne pas laisser de photos en ligne.
+      if (error && !/bucket not found/i.test(error.message || "")) throw new Error("Tes photos n'ont pas pu être effacées. Vérifie ta connexion et réessaie : ton compte n'est pas supprimé.");
       if (error || !data || !data.length) return;
       const files = data.filter((f) => f.id).map((f) => prefix + "/" + f.name);
       for (const d of data.filter((f) => !f.id)) await wipeDir(bucket, prefix + "/" + d.name);
@@ -359,10 +376,8 @@
     await wipeDir("mj-public", user.id);
     await wipeDir("mj-envois", user.id);
     await wipeDir("gf-photos", user.id); // photos Cozy Spots : lieux, profil d'influenceur, images de vidéo
-    try {
-      const { data: fams } = await sb.from("mj_membres").select("famille").eq("membre", user.id);
-      for (const f of fams || []) await wipeDir("mj-famille", f.famille + "/" + user.id);
-    } catch (e) {}
+    const { data: fams } = await sb.from("mj_membres").select("famille").eq("membre", user.id); // table absente : rien
+    for (const f of fams || []) await wipeDir("mj-famille", f.famille + "/" + user.id);
     const { error } = await sb.rpc("delete_my_account");
     if (error) throw new Error(/function|schema cache/i.test(error.message) ? "La suppression n'est pas encore installée sur le serveur." : error.message);
     try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}

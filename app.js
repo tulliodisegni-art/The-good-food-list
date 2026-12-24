@@ -1756,7 +1756,9 @@ async function aiWait(job, since = Date.now()) {
     await new Promise((ok) => setTimeout(ok, 3000));
     if (document.hidden) continue;
     try {
-      const r = await fetch(`${AVIS.url}/rest/v1/lectures?id=eq.${encodeURIComponent(job)}&select=text,error`, { headers: sbHead() });
+      let r = await fetch(`${AVIS.url}/rest/v1/rpc/gf_lecture`, { method: "POST", headers: { ...sbHead(), "Content-Type": "application/json" }, body: JSON.stringify({ p_id: job }) });
+      // Fonction pas encore installée sur le serveur : ancienne lecture directe de la table.
+      if (r.status === 404 || (!r.ok && (await r.clone().json().catch(() => ({}))).code === "PGRST202")) r = await fetch(`${AVIS.url}/rest/v1/lectures?id=eq.${encodeURIComponent(job)}&select=text,error`, { headers: sbHead() });
       const row = r.ok ? (await r.json())[0] : null;
       if (row?.error) { store.set("aiJob", null); throw new Error(row.error); }
       if (row?.text) return row.text;
@@ -1908,6 +1910,8 @@ $("#placeForm").addEventListener("submit", (e) => {
   // Modifier une fiche ne garde du formulaire que ses propres champs : la note, le commentaire, le cœur,
   // le téléphone, la position, les photos, le bon plan et la vidéo restent (jugement du 23/12/2026).
   if (prev && prev.list !== "pending") Object.assign(p, { ...prev, ...p, mark: prev.mark || "", tested: !!prev.tested, createdAt: prev.createdAt });
+  // Adresse changée : l'ancienne position ne vaut plus, elle sera recherchée à nouveau.
+  if (prev && (prev.address || "") !== p.address) { delete p.lat; delete p.lng; }
   p.updatedAt = Date.now();
   custom.unshift(p);
   // Chaîne : une fiche par adresse, chacune dans son arrondissement.

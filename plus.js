@@ -89,7 +89,63 @@ function closedBanner(p) {
 /* ---------- Collections perso ---------- */
 // store « colls » : [{ id, name, ids: [...] }], suivies par le compte comme les envies.
 const colls = () => store.get("colls", []);
-const saveColls = (c) => store.set("colls", c);
+// À chaque enregistrement on date ce qui change (collection, adresse ajoutée « in » ou retirée « out ») et on garde les
+// collections supprimées (« collsDel »), pour pouvoir fusionner avec un autre téléphone sans rien perdre ni faire revenir.
+function saveColls(next) {
+  const prev = new Map(colls().map((c) => [c.id, c])), t = Date.now();
+  for (const c of next) {
+    const p = prev.get(c.id);
+    if (!p) { c.updatedAt = t; continue; }
+    const add = c.ids.filter((x) => !p.ids.includes(x)), rm = p.ids.filter((x) => !c.ids.includes(x));
+    for (const x of add) { c.in = { ...c.in, [x]: t }; if (c.out) delete c.out[x]; }
+    for (const x of rm) { c.out = { ...c.out, [x]: t }; if (c.in) delete c.in[x]; }
+    if (add.length || rm.length || c.name !== p.name) c.updatedAt = t;
+  }
+  const ids = new Set(next.map((c) => c.id)), gone = [...prev.keys()].filter((id) => !ids.has(id));
+  if (gone.length) store.set("collsDel", [...new Set([...store.get("collsDel", []), ...gone])].slice(-500));
+  store.set("colls", next);
+}
+
+/* ---------- Fusion entre le téléphone et le compte ---------- */
+const gfUnion = (a, b) => [...new Set([...(a || []), ...(b || [])])].slice(-500);
+// { clé : date } : on garde la date la plus récente (le signe est gardé, voir « gfHideAt »).
+function gfRecent(a, b) {
+  const out = { ...(a || {}) };
+  for (const [k, v] of Object.entries(b || {})) if (!out[k] || Math.abs(v) >= Math.abs(out[k])) out[k] = v;
+  return out;
+}
+// Collections : une par une (par id), les adresses des deux côtés réunies, sauf celles retirées depuis.
+function gfMergeColls(local, remote, del) {
+  const out = new Map();
+  for (const c of [...(remote || []), ...(local || [])]) {
+    if (!c || !c.id || del.has(c.id)) continue;
+    const q = out.get(c.id);
+    if (!q) { out.set(c.id, c); continue; }
+    const m = { ...((c.updatedAt || 0) >= (q.updatedAt || 0) ? c : q) };
+    const inn = gfRecent(q.in, c.in), outt = gfRecent(q.out, c.out);
+    m.ids = gfUnion(q.ids, c.ids).filter((x) => !(outt[x] && outt[x] > (inn[x] || 0)));
+    if (Object.keys(inn).length) m.in = inn;
+    if (Object.keys(outt).length) m.out = outt;
+    out.set(c.id, m);
+  }
+  return [...out.values()];
+}
+// Villes masquées : pour chaque ville, le dernier geste gagne (date positive = masquée, négative = réaffichée).
+function gfMergeHide(local, localAt, remote, remoteAt) {
+  const at = gfRecent(remoteAt, localAt), on = new Set(gfUnion(remote, local));
+  for (const [id, v] of Object.entries(at)) if (v > 0) on.add(id); else on.delete(id);
+  return [...on];
+}
+// Avant d'envoyer, le compte est relu et fusionné (voir flush dans account.js) : le dernier envoi n'écrase plus l'autre téléphone.
+window.GF_FUSION = {
+  "ls/edits": async (v, lire) => mergeEdits(v, await lire("ls/edits")),
+  "ls/custom": async (v, lire) => mergeCustom(v, await lire("ls/custom"), new Set(gfUnion(store.get("customDel", []), await lire("ls/customDel")))),
+  "ls/customDel": async (v, lire) => gfUnion(await lire("ls/customDel"), v),
+  "ls/colls": async (v, lire) => gfMergeColls(v, await lire("ls/colls"), new Set(gfUnion(store.get("collsDel", []), await lire("ls/collsDel")))),
+  "ls/collsDel": async (v, lire) => gfUnion(await lire("ls/collsDel"), v),
+  "ls/gfHide": async (v, lire) => gfMergeHide(v, store.get("gfHideAt", {}), await lire("ls/gfHide"), await lire("ls/gfHideAt")),
+  "ls/gfHideAt": async (v, lire) => gfRecent(await lire("ls/gfHideAt"), v),
+};
 const collOf = (id) => colls().find((c) => c.id === id);
 function collLine(p) {
   const mine = colls().filter((c) => c.ids.includes(p.id));

@@ -827,8 +827,12 @@
       }
     }
     // lien de profil reçu : ?suivre=pseudo
-    const q = new URLSearchParams(location.search).get("suivre");
-    if (q) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (x) {} const hq = toHandle(q); if (hq && hq !== (SO.me && SO.me.handle) && confirm(`Suivre @${hq} ? Tu verras ses adresses dès son accord. Elle ne verra les tiennes que si tu acceptes à ton tour sa demande.`)) { try { const p = await follow(hq); toast(accepted().includes(p.user_id) ? followed(p) : `${followed(p)} : ses adresses apparaîtront dès son accord`); } catch (x) { toast(x.message); } openFriends(); } }
+    let q = new URLSearchParams(location.search).get("suivre");
+    if (q) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (x) {} }
+    // Sans compte : on garde le pseudo et on propose de créer un compte ; le suivi est proposé après la connexion.
+    if (q && !Acc.user) { const hq = toHandle(q); if (hq) { try { localStorage.setItem("gfl.suivre", hq); } catch (x) {} if (confirm(`Pour suivre @${hq}, crée ton compte gratuit (ou connecte-toi). Continuer ?`) && Acc.signIn) await Acc.signIn(); } q = null; }
+    else if (Acc.user) { try { q = q || localStorage.getItem("gfl.suivre"); localStorage.removeItem("gfl.suivre"); } catch (x) {} }
+    if (q) { const hq = toHandle(q); if (hq && hq !== (SO.me && SO.me.handle) && confirm(`Suivre @${hq} ? Tu verras ses adresses dès son accord. Cette personne ne verra les tiennes que si tu acceptes à ton tour sa demande.`)) { try { const p = await follow(hq); toast(accepted().includes(p.user_id) ? followed(p) : `${followed(p)} : ses adresses apparaîtront dès son accord`); } catch (x) { toast(x.message); } openFriends(); } }
     const n = requests().length; if (n) toast(n === 1 ? `${nameOf(requests()[0].follower)} veut te suivre : touche le bouton Amis en haut` : `${n} demandes d'amis : touche le bouton Amis en haut`);
     refresh(); publish(); ouvrirAvis();
     try { if (sessionStorage.getItem("gfl.ouvrirAmis")) { sessionStorage.removeItem("gfl.ouvrirAmis"); openFriends(); } } catch (x) {}
