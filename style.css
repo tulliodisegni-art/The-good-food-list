@@ -55,7 +55,7 @@ body::before {
   background: var(--bg); z-index: 30;
 }
 .top {
-  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg);
+  position: sticky; top: 0; z-index: 20; background: var(--bg);
   padding-top: env(safe-area-inset-top, 0px);
   border-bottom: 1px solid var(--line);
 }
@@ -507,7 +507,7 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* Bande des arrondissements : petites plaques de rue */
 .arr-strip {
-  position: sticky; top: calc(var(--head-h, 140px) + env(safe-area-inset-top, 0px)); z-index: 15;
+  position: sticky; top: var(--head-h, 140px); z-index: 15;
   display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
   background: var(--bg); padding: 12px max(16px, env(safe-area-inset-left, 0px)) 10px;
   margin: 8px calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0;
@@ -1127,3 +1127,10 @@ html.note-open, html.note-open body { overflow: hidden; }
 /* Réglages et autres panneaux : en faisant défiler, un bandeau passe derrière la croix pour qu'elle ne recouvre plus le texte ; poignée visible sur fond clair. */
 .sheet-top:has(+ .panel) .grab { background: var(--line); box-shadow: none; }
 .sheet.scrolled .sheet-top:has(+ .panel)::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 62px; background: var(--surface); box-shadow: 0 1px 0 var(--line); }
+
+/* Croix, « Partager » et retour : zone de toucher de 44 px, même dessin. */
+.close::after, .top-btn::after, .note-close::after { content: ""; position: absolute; inset: -4px; }
+.note-arrs button { position: relative; }
+.note-arrs button::after { content: ""; position: absolute; left: 0; right: 0; top: -2px; bottom: -2px; }
+/* « Type de lieu » : une liste ne peut pas avoir de zone invisible, on l'agrandit d'un bord transparent. */
+#mapCat { height: 44px; margin: -3px 0; border-top: 3px solid transparent; border-bottom: 3px solid transparent; background-clip: padding-box; border-radius: 10px / 13px; box-shadow: none; filter: drop-shadow(0 8px 16px rgba(20, 24, 36, .14)); }

@@ -213,3 +213,17 @@ body.gf-prec .gf .qf button.on { color: #0a0906; }
 .gf .deal-card.partenaire .dbadge { background: none; color: var(--muted); padding: 0; font-size: 12px; font-weight: 700; letter-spacing: 0; }
 .gf .rail .deal-card { flex: 0 0 250px; scroll-snap-align: start; }
 .part-mention { margin: 6px 0 10px; font-size: 12.5px; color: var(--muted); }
+
+/* Très petit écran (320 px) : on resserre le haut de l'accueil pour que le « + » reste à l'écran. */
+@media (max-width: 359px) {
+  .gf .gtop { gap: 6px; padding-left: 12px; padding-right: 12px; }
+  .gf .acts { gap: 4px; }
+}
+
+/* Zone de toucher de 44 px sans changer le dessin : elle dépasse, invisible. */
+.gf .ibtn, .gf .city, .gf .back, .gf .qf button, .lists-seg button { position: relative; }
+.gf .ibtn::after, .gf .city::after, .gf .back::after, .gf .qf button::after, .lists-seg button::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 100%; min-width: 44px; height: 44px; min-height: 100%; transform: translate(-50%, -50%);
+}
+/* La rangée des villes défile : il lui faut la place de cette zone, sans rien déplacer. */
+.gf .cities { padding-top: 12px; padding-bottom: 6px; margin-bottom: -6px; }
