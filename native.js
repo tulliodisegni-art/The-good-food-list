@@ -6,17 +6,20 @@
    Chargé en premier, avant gate.js. */
 (function () {
   const Cap = window.Capacitor;
-  const native = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+  // Fenêtre « Partager » de l'iPhone (fenetre.js) : la même page dans l'extension, sans Capacitor. Elle garde les réglages
+  // de l'appli des stores (comptes, liste à jour) mais rien d'autre de ce fichier (notifications, widgets, position…).
+  const fenetre = !!window.GF_FENETRE;
+  const native = fenetre || !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
   window.GF_NATIVE = native;
   if (!native) return;
   // Comptes de l'appli des stores : projet Supabase « Good Food », réservé à Cozy Spots (supabase/comptes-appli.sql).
   // Le site web garde les comptes communs avec Repz, Mijonote et Jobello.
   window.GF_STORE_ACCT = { url: "https://lgccirvrgrghlczdabch.supabase.co", key: "sb_publishable_3Kki5YC0p_5aShv3ISVG3Q_EYlGiD-0", storageKey: "cs.auth" };
 
-  const platform = Cap.getPlatform(); // "ios" ou "android"
+  const platform = fenetre ? "ios" : Cap.getPlatform(); // "ios" ou "android"
   const SITE = "https://tulliodisegni-art.github.io/The-good-food-list/";
   const CFG = window.GF_NATIVE_CFG || {}; // écrit par scripts/build_www.mjs (ex. { fcm: true } quand Firebase est configuré)
-  const plugin = (n) => (Cap.Plugins && Cap.Plugins[n]) || (Cap.registerPlugin ? Cap.registerPlugin(n) : null);
+  const plugin = (n) => (fenetre || !Cap ? null : (Cap.Plugins && Cap.Plugins[n]) || (Cap.registerPlugin ? Cap.registerPlugin(n) : null));
   document.documentElement.classList.add("native", "native-" + platform);
 
   /* ---------- liste et plan à jour depuis le site, copie de l'appli en secours ---------- */
@@ -37,6 +40,8 @@
       .then((r) => { clearTimeout(stop); return r.ok || r.status === 206 ? r : Promise.reject(new Error("HTTP " + r.status)); }) // réponse arrivée : on laisse finir le téléchargement
       .catch(() => { clearTimeout(stop); return realFetch(input, init); });
   };
+
+  if (fenetre) return;
 
   /* ---------- partage : Android n'a pas navigator.share dans la WebView ---------- */
   const Share = plugin("Share");
@@ -187,12 +192,28 @@
      partage le perdrait, donc le suivant attend la prochaine ouverture. */
   const Pont = plugin("Widget");
   if (Pont && platform === "ios") {
-    let pris = false;
+    let pris = false, enCours = false;
+    // Ce que la fenêtre Partager a déjà préparé (fiche finie, lecture comptée, accord IA, lecture en cours : fenetre.js) :
+    // ajouté sans recharger la page, dès que la liste est prête (20 s au plus).
+    const special = (t) => /^(fiche|lecture|accord|job):/.test(String(t || ""));
+    const recevoirFenetre = async (liste) => {
+      const a = liste.filter((x) => x && x.id && special(x.texte));
+      if (!a.length) return;
+      for (let i = 0; i < 80 && !(window.gfPartagePret && window.gfPartagePret()); i++) await new Promise((r) => setTimeout(r, 250));
+      if (!(window.gfPartagePret && window.gfPartagePret())) return; // pas prête : on réessaie à la prochaine ouverture
+      for (const x of a) {
+        let ok = false; try { ok = window.gfRecevoirPartage(x.texte); } catch (e) {}
+        if (ok) try { await Pont.partageFait({ id: x.id }); } catch (e) {}
+      }
+    };
     const lireGardes = async () => {
-      if (pris || new URLSearchParams(location.search).has("texte")) return;
+      if (pris || enCours) return;
       let liste = [];
       try { liste = ((await Pont.partages()) || {}).liste || []; } catch (e) { return; }
-      const p = liste.find((x) => x && x.id && x.texte);
+      enCours = true;
+      try { await recevoirFenetre(liste); } finally { enCours = false; }
+      if (pris || new URLSearchParams(location.search).has("texte")) return;
+      const p = liste.find((x) => x && x.id && x.texte && !special(x.texte));
       if (!p || pris) return;
       pris = true;
       try { await Pont.partageFait({ id: p.id }); } catch (e) {}
@@ -200,6 +221,17 @@
     };
     lireGardes();
     if (App) App.addListener("appStateChange", (e) => { if (e && e.isActive) lireGardes(); });
+
+    // Ce dont la fenêtre a besoin pour ressembler à l'appli : l'accord pour l'IA, les lectures du mois, le thème.
+    // Rangé dans le trousseau partagé (WidgetPont.swift › contexte) à l'ouverture et quand on quitte l'appli.
+    const contexte = () => {
+      if (!Pont.contexte) return;
+      const o = {};
+      for (const k of ["gfl.aiOk", "gfl.aiLectures", "gfl.theme"]) { try { const v = localStorage.getItem(k); if (v != null) o[k] = v; } catch (e) {} }
+      Pont.contexte({ texte: JSON.stringify(o) }).catch(() => {});
+    };
+    addEventListener("load", () => setTimeout(contexte, 1500));
+    if (App) App.addListener("appStateChange", (e) => { if (e && !e.isActive) contexte(); });
   }
 
   /* ---------- widgets de l'écran d'accueil (ios/App/WidgetAccueil, android …/WidgetAccueil.java) ----------

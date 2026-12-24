@@ -11,6 +11,8 @@
   var APP = "goodfood";
   window.mesure = function () {};
   if (!POSTHOG_KEY) return;
+  // Fenêtre « Partager » de l'iPhone (fenetre.js) : rien n'est compté, sinon chaque partage passerait pour une nouvelle installation.
+  if (window.GF_FENETRE) return;
   try { if (window.GATE_CFG && window.GATE_CFG.isOwner && window.GATE_CFG.isOwner()) return; } catch (e) {}
   if (navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl) return;
   /* Le lien reçu par e-mail ou le retour « Continuer avec Google / Apple » porte un jeton dans l'adresse : PostHog

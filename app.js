@@ -1582,6 +1582,7 @@ $("#fList").addEventListener("change", (e) => {
 });
 
 function keepLink(url) {
+  if (window.GF_FENETRE) { gfFenetre.envoyer({ places: [{ id: uid(), list: "pending", name: "Lien à compléter", source: url, createdAt: Date.now() }] }, "Lien gardé dans « À compléter »"); return; }
   const custom = store.get("custom", []);
   custom.unshift({ id: uid(), list: "pending", name: "Lien à compléter", source: url, createdAt: Date.now() });
   store.set("custom", custom);
@@ -1701,7 +1702,7 @@ const aiServer = () => !store.get("aiKey", "") && typeof AVIS !== "undefined" &&
 const AI_GRATUIT = 5;
 const aiMois = () => new Date().toISOString().slice(0, 7);
 const aiReste = () => (window.GF_NATIVE ? Math.max(0, AI_GRATUIT - ((store.get("aiLectures", {}) || {})[aiMois()] || 0)) : Infinity);
-function aiCompte() { if (!window.GF_NATIVE) return; const m = aiMois(); store.set("aiLectures", { [m]: (((store.get("aiLectures", {}) || {})[m]) || 0) + 1 }); aiBouton(); }
+function aiCompte() { if (!window.GF_NATIVE) return; const m = aiMois(); store.set("aiLectures", { [m]: (((store.get("aiLectures", {}) || {})[m]) || 0) + 1 }); aiBouton(); if (window.GF_FENETRE) gfFenetre.poster({ type: "lecture", mois: m }); }
 function aiBouton() {
   const go = $("#aiGo"); if (!go) return;
   const n = aiReste();
@@ -1718,6 +1719,7 @@ Pour lire une capture ou réécrire ton avis, Cozy Spots envoie ce que tu lui co
 
 Tu acceptes ? Tu pourras retirer ton accord dans les Réglages.`);
   store.set("aiOk", ok);
+  if (window.GF_FENETRE) gfFenetre.poster({ type: "accord", ok });
   if (!ok) toast("D'accord : rien n'est envoyé. Tu peux remplir la fiche à la main.");
   return ok;
 }
@@ -1973,7 +1975,10 @@ $("#placeForm").addEventListener("submit", (e) => {
   if (!prev) {
     const nk = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
     const deja = nk(p.name) && S.places.find((x) => x.list !== "pending" && !x.fromFriend && nk(x.name) === nk(p.name) && (p.arr ? x.arr === p.arr : nk(x.city) === nk(p.city)));
-    if (deja && confirm(`${deja.name} est déjà dans Cozy Spots. Ouvrir sa fiche au lieu d'en créer une autre ?`)) {
+    if (deja && window.GF_FENETRE) {
+      // Fenêtre « Partager » : pas de fiche à ouvrir ici, on la garde dans Mes listes (l'appli le fera à sa prochaine ouverture).
+      if (confirm(`${deja.name} est déjà dans Cozy Spots. La garder dans Mes listes au lieu d'en créer une autre ?`)) { gfFenetre.envoyer({ envie: deja.id }, `${deja.name} gardée dans Mes listes`); return; }
+    } else if (deja && confirm(`${deja.name} est déjà dans Cozy Spots. Ouvrir sa fiche au lieu d'en créer une autre ?`)) {
       setEdit(deja.id, { want: true }); resetForm(); openSheet(deja.id); toast("Gardée dans Mes listes"); return;
     }
     p.want = true; // une adresse qu'on ajoute soi-même se retrouve dans Mes listes
@@ -1993,6 +1998,11 @@ $("#placeForm").addEventListener("submit", (e) => {
     return { ...p, id: `${id}-${i + 2}`, address: b.address, arr: p.list === "villes" ? null : a2 };
   }).filter((b) => list !== "paris" || b.arr);
   custom.unshift(...extra);
+  // Fenêtre « Partager » (extension iPhone) : la fiche part dans le trousseau partagé, l'appli l'ajoute à sa prochaine ouverture.
+  if (window.GF_FENETRE) {
+    gfFenetre.envoyer({ places: [p, ...extra], modif: !!(prev && prev.list !== "pending") }, extra.length ? `${p.name} ajouté avec ses ${extra.length + 1} adresses` : `${p.name} ajouté`);
+    return;
+  }
   store.set("custom", custom);
   rebuild(); renderAll(); resetForm();
   if (map) geocodeMissing();
