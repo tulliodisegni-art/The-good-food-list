@@ -1137,3 +1137,9 @@ html.note-open, html.note-open body { overflow: hidden; }
 #mapCat { height: 44px; margin: -3px 0; border-top: 3px solid transparent; border-bottom: 3px solid transparent; background-clip: padding-box; border-radius: 10px / 13px; box-shadow: none; filter: drop-shadow(0 8px 16px rgba(20, 24, 36, .14)); }
 /* Tant que la carte n'a pas rempli « Type de lieu » (hors ligne), la liste vide ne s'affiche pas. */
 #mapCat:empty { display: none; }
+
+/* Liens et e-mails longs collés dans un texte (offres, bons plans, bios) : ils passent à la ligne au lieu d'élargir l'écran. */
+body { overflow-wrap: break-word; }
+.gf .deal-list, .social-more, .social-more .offers, .social-more .deals, .inf-rows, .fr-feed { grid-template-columns: minmax(0, 1fr); }
+.gf .deal-card, .fr-act-row { min-width: 0; }
+.gf .deal-card .dtx, .social-more li, .inf-open span, .inf-list q, .fr-act-row > *, .offer-tile { min-width: 0; overflow-wrap: anywhere; }
