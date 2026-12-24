@@ -109,7 +109,7 @@ const catVar = (cat) => `var(--c-${catKey(cat)})`;
 // ---------- Données ----------
 const TESTED = new Set(["✅", "✔️", "✔"]);
 const S = {
-  base: [], places: [], view: "paris", group: store.get("group", "arr"),
+  base: [], places: [], view: "", group: store.get("group", "arr"),
   cat: { paris: null, precieuses: null }, fav: { paris: "", precieuses: "" }, q: "",
   arr: null, city: "New York", univ: store.get("univ", "table"), mapList: "paris", mapCat: "", geo: store.get("geo", {}),
   me: null, // position du téléphone, quand elle a été demandée
@@ -930,7 +930,7 @@ function openSheet(id, keepScroll) {
         : `<button class="btn primary wide" data-publish>Publier pour tous</button>`) : ""}
       ${p.shared && !p.valide && store.get("ghToken", "") ? `<button class="btn wide" data-valide>Valider pour l'appli des stores</button><p class="note">Adresse publiée par un membre : elle n'apparaît dans l'appli App Store / Google Play qu'une fois validée.</p>` : ""}
       <div class="row-actions remove-row">${custom ? `<button class="btn" data-edit>Modifier</button>` : ""}
-        <button class="btn danger" data-remove>${store.get("ghToken", "") ? "Supprimer de la liste" : custom ? "Supprimer" : "Masquer sur ce téléphone"}</button></div>
+        <button class="btn danger" data-remove>${store.get("ghToken", "") ? "Supprimer de la liste" : custom ? "Supprimer" : "Masquer"}</button></div>
       ${window.Moderation && !custom ? `<p class="sheet-report muted small">Une erreur ou un contenu choquant ? ${window.Moderation.reportBtn("adresse", p.id, p.name, p.fromFriend || "", !!p.fromFriend)}</p>` : ""}
       </div></details>
     </div>`;
@@ -1336,7 +1336,7 @@ function initMap() {
     return loadMapLibs().then(() => { if (!map) initMap(); }, () => { $("#geoStatus").hidden = false; $("#geoStatus").textContent = "Carte indisponible hors connexion"; });
   }
   setMapTop(); requestAnimationFrame(setMapTop); setTimeout(setMapTop, 300);
-  if (map) { setTimeout(() => map.invalidateSize(), 50); if (typeof autoLocateOnMap === "function") autoLocateOnMap(); if (!geoDone && !$("#view-carte").classList.contains("warm")) { geoDone = true; geocodeMissing(); } return; }
+  if (map) { setTimeout(() => map.invalidateSize(), 50); if (typeof autoLocateOnMap === "function") autoLocateOnMap(); if (!geoDone) { geoDone = true; geocodeMissing(); } return; }
   if (!window.L) { $("#geoStatus").hidden = false; $("#geoStatus").textContent = "Carte indisponible hors connexion"; return; }
   map = L.map("map", { zoomControl: false, attributionControl: true }).setView([48.8606, 2.3425], 13);
   // Fond de carte clair et lisible, même en mode sombre. S'il ne charge pas
@@ -1385,8 +1385,7 @@ function initMap() {
   initTraficLayer();
   fillMapCats();
   refreshMarkers();
-  // Préparée en arrière-plan : on ne cherche les pins manquants qu'à l'ouverture de la carte.
-  if (!$("#view-carte").classList.contains("warm")) { geoDone = true; geocodeMissing(); }
+  geoDone = true; geocodeMissing();
 }
 let geoDone = false;
 // Calque « trafic en direct » (routes colorées selon les bouchons), seulement si la fonction trafic a sa clé.
@@ -2082,13 +2081,7 @@ function start() {
 }
 // Tous les fichiers de l'appli sont lus avant le premier affichage.
 document.addEventListener("DOMContentLoaded", boot);
-// La carte se prépare en arrière-plan dès l'ouverture de l'appli : quand on touche « Carte », elle est déjà là.
-setTimeout(() => loadMapLibs().then(() => {
-  if (map || S.view === "carte") return;
-  const v = $("#view-carte"); v.classList.add("warm");
-  try { initMap(); } catch {}
-  setTimeout(() => v.classList.remove("warm"), 8000);
-}).catch(() => {}), 1200);
+// La carte (fichiers et marqueurs) n'est préparée qu'à la première ouverture de l'onglet Carte : voir initMap().
 
 // (Pas de service worker dans l'appli iPhone / Android : les fichiers sont déjà dans l'appli.)
 if ("serviceWorker" in navigator && !window.GF_NATIVE) {
