@@ -640,7 +640,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .thumb { position: relative; width: 72px; height: 96px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
 .thumb button { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; cursor: pointer; }
-.ai-status { margin: 4px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; background: color-mix(in srgb, var(--plaque) 8%, var(--surface)); }
+.ai-status { scroll-margin-bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); margin: 4px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; background: color-mix(in srgb, var(--plaque) 8%, var(--surface)); }
 .ai-status.ok { background: color-mix(in srgb, var(--ok) 12%, var(--surface)); }
 .ai-status.err { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger); }
 .btn.busy { opacity: .7; pointer-events: none; }

@@ -167,8 +167,25 @@ const gfStock = (key) => { const k = gfSlug(key); return k && GF_STOCK.has(k) ? 
 // Photos des tuiles chargées seulement quand la tuile approche de l'écran, et en taille adaptée (note Google du 23/12/2026 :
 // la page d'accueil chargeait 8,7 Mo de photos d'un coup, dont des photos Wikimedia en 1 280 px pour des tuiles de 170 px).
 const gfSmall = (u) => /^https:\/\/(upload|thumb)\.wikimedia\.org\/.*\/thumb\//.test(u) ? u.replace(/\/(\d{3,4})px-/, (m, n) => (+n > 500 ? "/500px-" : m)) : u;
-const gfBg = (u, i = 0, key) => { u = u || (key ? gfStock(key) : ""); return u ? `data-bg="${esc(gfSmall(u))}"` : `style="background-color:var(--c-${GF_TILE[i % GF_TILE.length]})"`; };
-function gfShowBg(el) { const u = el.getAttribute("data-bg"); if (!u) return; el.style.backgroundImage = `url(${JSON.stringify(u)})`; el.removeAttribute("data-bg"); }
+const gfBg = (u, i = 0, key) => { u = u || (key ? gfStock(key) : ""); return u ? `data-bg="${esc(gfSmall(u))}"${key && gfStock(key) ? ` data-fb="${gfStock(key)}"` : ""}` : `style="background-color:var(--c-${GF_TILE[i % GF_TILE.length]})"`; };
+// Une image de fond qui échoue ne dit rien : on la charge à côté pour le savoir. En échec, l'image de secours (la même que
+// thumbHtml) prend sa place et l'adresse d'origine est gardée dans data-bg-ko, pour réessayer au retour du réseau.
+const gfFond = (el, u) => { el.style.backgroundImage = `url(${JSON.stringify(u)})`; };
+function gfSecours(el) {
+  const id = el.closest("[data-gf-id]")?.dataset.gfId, p = id && S.places.find((x) => String(x.id) === id);
+  const fb = p ? stockOf(p) : el.getAttribute("data-fb");
+  if (fb) gfFond(el, fb); else el.style.backgroundColor = `var(--c-${GF_TILE[0]})`;
+}
+function gfEssai(el, u, ok, ko) { const im = new Image(); im.onload = () => ok && ok(); im.onerror = () => ko && ko(); im.src = u; }
+function gfShowBg(el) {
+  const u = el.getAttribute("data-bg"); if (!u) return; el.removeAttribute("data-bg");
+  gfFond(el, u);
+  gfEssai(el, u, null, () => { el.setAttribute("data-bg-ko", u); gfSecours(el); });
+}
+addEventListener("online", () => document.querySelectorAll("[data-bg-ko]").forEach((el) => {
+  const u = el.getAttribute("data-bg-ko");
+  gfEssai(el, u, () => { el.removeAttribute("data-bg-ko"); el.style.backgroundImage = "none"; gfFond(el, u); });
+}));
 const gfLazy = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => {
   if (!e.isIntersecting) return;
   // dans un rail qui défile de côté, on prépare aussi les 2 tuiles suivantes pour qu'elles soient prêtes au glissement

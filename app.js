@@ -1668,6 +1668,7 @@ Réponds uniquement avec un objet JSON, sans texte autour :
 
 const isFacebook = (u) => /(^|\.|\/\/)(facebook\.com|fb\.com|fb\.watch|fb\.me)\b/i.test(u || "");
 function aiError(e) {
+  if (e?.clair) return e.message; // message déjà complet, sans préfixe
   const st = e?.status;
   if (st === 401) return "Clé refusée : vérifie la clé de l'IA";
   if (st === 400 && /credit/i.test(e.message)) return "Plus de crédit sur le compte Anthropic";
@@ -1726,7 +1727,7 @@ async function aiRead(link, text) {
     store.set("aiJob", { job, link, at: Date.now() });
     let out;
     try { out = await aiAsk(aiPrompt(link, text), aiImages, true, { link, job }); }
-    catch (e) { if (e.status) { store.set("aiJob", null); throw e; } out = await aiWait(job); }
+    catch (e) { if (e.status) { store.set("aiJob", null); throw e; } out = await aiWait(job, Date.now(), true); }
     store.set("aiJob", null);
     return aiParse(out);
   }
@@ -1770,15 +1771,22 @@ function aiSurveille(status) {
   if (navigator.onLine === false) couper();
   return () => { removeEventListener("offline", couper); removeEventListener("online", revenir); };
 }
+const aiErreur = (m) => Object.assign(new Error(m), { clair: true });
 // Attend le résultat rangé par le serveur (table « lectures »), jusqu'à 3 minutes après le lancement.
-async function aiWait(job, since = Date.now()) {
+// envoiRate : l'envoi lui-même a échoué (erreur réseau), la demande n'est peut-être jamais arrivée. On n'attend alors que
+// 45 s de réseau, puis on rend la main : jamais de renvoi automatique (pas de double envoi).
+async function aiWait(job, since = Date.now(), envoiRate = false) {
+  let attente = 0;
   while (Date.now() - since < 180000) {
+    const debut = Date.now();
     await new Promise((ok) => setTimeout(ok, 3000));
     if (navigator.onLine === false) {
       // Sans réseau on attend son retour, sans rien renvoyer ; le temps coupé ne compte pas dans les 3 minutes.
       const coupe = Date.now();
       await new Promise((ok) => addEventListener("online", ok, { once: true }));
       since += Date.now() - coupe;
+      attente = 0;
+      continue;
     }
     if (document.hidden) continue;
     try {
@@ -1789,9 +1797,15 @@ async function aiWait(job, since = Date.now()) {
       if (row?.error) { store.set("aiJob", null); throw new Error(row.error); }
       if (row?.text) return row.text;
     } catch (e) { if (!(e instanceof TypeError)) throw e; }
+    // Un tour compte 5 s au plus : le temps passé appli en arrière-plan n'épuise pas les 45 s.
+    attente += Math.min(Date.now() - debut, 5000);
+    if (envoiRate && attente >= 45000) {
+      store.set("aiJob", null);
+      throw aiErreur("La demande n'est peut-être pas partie. Touche « Lire avec l'IA » pour réessayer.");
+    }
   }
   store.set("aiJob", null);
-  throw new Error("la lecture n'a pas abouti, réessaie");
+  throw aiErreur("La lecture n'a pas abouti. Réessaie.");
 }
 // Une lecture lancée avant de quitter l'appli : on la reprend à l'ouverture.
 async function aiResume() {
@@ -1833,6 +1847,11 @@ function fillFromAi(r, link) {
   $("#fCancel").hidden = false;
 }
 
+// Chaque message de lecture est ramené dans la partie visible, au-dessus de la barre du bas (marge : .ai-status dans style.css).
+{
+  const s = $("#aiStatus");
+  new MutationObserver(() => { if (!s.hidden) s.scrollIntoView({ block: "nearest" }); }).observe(s, { childList: true, attributes: true });
+}
 $("#aiForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   // Le lien collé peut venir avec du texte autour (partage Facebook, TikTok…) : on garde le lien, le reste va dans la légende.

@@ -85,10 +85,6 @@
 	<string>L'appareil photo sert à prendre en photo un menu ou une devanture pour ajouter une adresse, ou une photo à partager avec tes amis.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Tes photos servent à ajouter une adresse (capture d'écran, menu…), à partager des photos avec tes amis et, pour un profil public, à illustrer ton profil ou ta vidéo.</string>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>remote-notification</string>
-	</array>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>instagram</string>
