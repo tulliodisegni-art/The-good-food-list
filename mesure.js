@@ -13,6 +13,30 @@
   if (!POSTHOG_KEY) return;
   try { if (window.GATE_CFG && window.GATE_CFG.isOwner && window.GATE_CFG.isOwner()) return; } catch (e) {}
   if (navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl) return;
+  /* Le lien reçu par e-mail ou le retour « Continuer avec Google / Apple » porte un jeton dans l'adresse : PostHog
+     ne démarre qu'une fois l'adresse nettoyée. En attendant, les événements sont gardés ici. */
+  var pret = false, attente = [];
+  window.mesure = function (nom, infos) {
+    try {
+      var props = Object.assign({ app: APP }, infos || {});
+      if (pret) posthog.capture(nom, props); else if (attente.length < 20) attente.push([nom, props]);
+    } catch (e) {}
+  };
+  var JETON = /access_token|refresh_token/;
+  var SENSIBLE = /access_token|refresh_token|code=|type=recovery/;
+  /* Dans tout texte envoyé : on coupe ce qui suit « ? » ou « # » quand on y trouve un jeton, et on efface sa valeur. */
+  function nettoie(v, cle) {
+    if (typeof v === "string") {
+      // Adresses des pages : sans ce qui suit « ? » (invitation, pseudo, identifiant), ni le « # » qui porte des valeurs.
+      if (/url|referrer|pathname/i.test(cle)) { var u = v.split("?")[0], h = u.indexOf("#"); v = h >= 0 && /[=&]/.test(u.slice(h)) ? u.slice(0, h) : u; }
+      if (SENSIBLE.test(v)) v = v.replace(/[?#][^\s"'<>()]*(?:access_token|refresh_token|code=|type=recovery)[^\s"'<>()]*/g, "")
+        .replace(/(access_token|refresh_token|code)=[^&\s"'<>()]+/g, "$1=…");
+      return v;
+    }
+    if (v && typeof v === "object" && !(v instanceof Date)) Object.keys(v).forEach(function (k) { v[k] = nettoie(v[k], k); });
+    return v;
+  }
+  function lancer() {
   /* chargeur officiel PostHog */
   !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
   posthog.init(POSTHOG_KEY, {
@@ -25,15 +49,9 @@
     // Pas de capture automatique des clics : elle relevait le texte des boutons (pseudos, noms d'amis).
     // On ne garde que les étapes nommées (mesure("...")) et les plantages.
     autocapture: false,
-    // Adresse des pages sans ce qui suit « ? » (lien d'invitation, pseudo à suivre, identifiant d'une adresse),
-    // et sans le « # » quand il porte des valeurs (jeton de connexion d'un lien e-mail : #access_token=…).
+    // Toutes les propriétés sont nettoyées, dont celles de la visite ($session_entry_url…) : voir nettoie().
     before_send: function (ev) {
-      try {
-        var p = ev && ev.properties;
-        if (p) ["$current_url", "$referrer", "$initial_referrer", "$prev_pageview_pathname"].forEach(function (k) {
-          if (typeof p[k] === "string") { var u = p[k].split("?")[0], h = u.indexOf("#"); p[k] = h >= 0 && /[=&]/.test(u.slice(h)) ? u.slice(0, h) : u; }
-        });
-      } catch (e) {}
+      try { if (ev) ["properties", "$set", "$set_once"].forEach(function (k) { if (ev[k]) nettoie(ev[k], k); }); } catch (e) { return null; }
       return ev;
     },
     person_profiles: "never",
@@ -41,8 +59,14 @@
     loaded: function (ph) { ph.register({ app: APP }); }
   });
   posthog.register({ app: APP });
+  pret = true;
+  attente.splice(0).forEach(function (e) { try { posthog.capture(e[0], e[1]); } catch (x) {} });
+  }
+  (function demarrer() {
+    if (JETON.test(location.hash)) return setTimeout(demarrer, 300);
+    lancer();
+  })();
   /* Pour marquer une étape importante : mesure("recette_ajoutee") */
-  window.mesure = function (nom, infos) { try { posthog.capture(nom, Object.assign({ app: APP }, infos || {})); } catch (e) {} };
   /* Plantages : erreurs JavaScript non rattrapées (5 au plus par ouverture de l'appli) */
   var plantages = 0;
   function plantage(message, source, ligne, pile) {
