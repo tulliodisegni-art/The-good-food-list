@@ -446,7 +446,7 @@ function openSettings() {
       <div class="row-actions"><button class="btn primary" data-compte>Gérer mon compte</button><button class="btn" data-signout>Se déconnecter</button></div>
       <p class="muted small">Mot de passe, adresse e-mail, changer de compte ou le supprimer : tout est dans « Gérer mon compte ».</p></section>`
       : window.Account && window.Account.guest ? `<section class="block"><h3>Mon compte</h3>
-      <p class="muted small">Tu utilises Cozy Spots sans compte : tes coches, notes et envies restent sur ce téléphone. Avec un compte gratuit, tu suis tes amis, tu publies tes adresses et tu retrouves tout sur tes autres appareils.</p>
+      <p class="muted small">Tu utilises Cozy Spots sans compte : tes coches, notes et envies restent sur ce téléphone. Avec un compte gratuit, tu suis tes amis, tu partages tes adresses avec eux et tu retrouves tout sur tes autres appareils.</p>
       <div class="row-actions"><button class="btn primary" data-signin>Me connecter ou créer mon compte</button></div></section>` : ""}
 
     <section class="block"><h3>Apparence</h3>
@@ -493,9 +493,15 @@ function openSettings() {
     <p class="muted small credits">Cartes © OpenStreetMap, Protomaps, CARTO. Infos complétées depuis les sites des restaurants, OpenStreetMap et Google.</p>`, "settings");
 }
 
-function backup() {
+async function backup() {
   const data = { app: "good-food-list", v: 1, date: new Date().toISOString(), custom: store.get("custom", []), edits: store.get("edits", {}) };
   const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
+  // Appli iPhone / Android : le téléchargement par lien n'y fait rien, on passe par la feuille de partage.
+  if (window.GF_NATIVE) {
+    try { await window.GFShareFile(blob, `good-food-list-${data.date.slice(0, 10)}.json`, "Mes notes Cozy Spots"); }
+    catch (e) { if (!e || e.name !== "AbortError") toast("Export impossible sur ce téléphone"); }
+    return;
+  }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = `good-food-list-${data.date.slice(0, 10)}.json`;
   document.body.append(a); a.click(); a.remove();
@@ -651,7 +657,8 @@ async function ownerCode(code) {
   const h = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
   if (h !== OWNER_H) return false; store.set("owner", true); return true;
 }
-{ const q = new URLSearchParams(location.search).get("proprio"); if (q) ownerCode(q).finally(() => { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} }); }
+// Pas dans l'appli des stores (règle 2.3.1 d'Apple : pas de fonction cachée).
+{ const q = !window.GF_NATIVE && new URLSearchParams(location.search).get("proprio"); if (q) ownerCode(q).finally(() => { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} }); }
 async function shareApp() {
   if (window.GF_NATIVE) {
     // appli des stores, ouverte à tous : chacun peut la faire connaître (page « Rejoindre » du site, avec les liens des stores)
@@ -794,7 +801,7 @@ function avisBlock(p) {
   const avg = rated.reduce((s, a) => s + a.rating / rated.length, 0);
   const n = fr.length + old.length;
   const stars = (r) => `<span class="avis-stars">${"★".repeat(r || 0)}<i>${"★".repeat(5 - (r || 0))}</i></span>`;
-  const friendLi = (f) => `<li${f.me ? ' class="avis-me"' : ""}><div class="avis-top"><b>${esc(f.author)}</b>${f.rating ? stars(f.rating) : ""}<span class="muted small">${[f.added ? "l'a ajoutée" : "", f.tested ? "a testé" : "", f.influenceur ? "influenceur" : ""].filter(Boolean).join(" · ")}</span>${f.collab ? `<span class="collab">Collaboration commerciale</span>` : ""}</div>
+  const friendLi = (f) => `<li${f.me ? ' class="avis-me"' : ""}><div class="avis-top"><b>${esc(f.author)}</b>${f.rating ? stars(f.rating) : ""}<span class="muted small">${[f.added ? "l'a ajoutée" : "", f.tested ? "a testé" : "", f.influenceur ? "influenceur" : ""].filter(Boolean).join(" · ")}</span>${window.Moderation && !f.me && f.uid ? window.Moderation.reportBtn("avis", `ami:${f.uid}:${p.id}`, `Avis de ${f.author} sur ${p.name}`, f.uid, true) : ""}${f.collab ? `<span class="collab">Collaboration commerciale</span>` : ""}</div>
       ${f.comment ? (window.AvisVocal ? window.AvisVocal.friendHtml(f.comment) : `<p>${esc(f.comment)}</p>`) : ""}${f.video ? `<a class="avis-video" href="${esc(f.video)}" target="_blank" rel="noopener">Voir ${f.me ? "ma" : "sa"} vidéo</a>` : ""}${window.Social && window.Social.echangesHtml ? window.Social.echangesHtml(p, f.uid) : ""}</li>`;
   const oldLi = (a) => `<li><div class="avis-top"><b>${esc(a.author)}</b>${stars(a.rating)}<span class="muted small">${ago(a.created_at)}</span>${window.Moderation && a.id ? window.Moderation.reportBtn("avis", a.id, `Avis de ${a.author} sur ${p.name}`, "", true) : ""}</div>
       ${a.comment ? `<p>${esc(a.comment)}</p>` : ""}</li>`;
@@ -817,6 +824,7 @@ document.addEventListener("submit", async (e) => {
   const author = $("#avisName").value.trim(), comment = $("#avisText").value.trim();
   if (!author) { toast("Indique ton prénom"); return; }
   if (!avisRate && !comment) { toast("Mets une note ou un petit mot"); return; }
+  if (window.Moderation && window.Moderation.refus(author, comment)) return;
   store.set("name", author);
   const row = { place_id: current.id, place_name: current.name, author, rating: avisRate || null, comment };
   try {

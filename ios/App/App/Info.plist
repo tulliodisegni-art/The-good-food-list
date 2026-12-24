@@ -80,11 +80,11 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Ta position sert à montrer les adresses proches et les distances. Elle reste sur ton téléphone.</string>
+	<string>Ta position sert à montrer les adresses proches et les distances. Elle sert aussi à calculer l'itinéraire, et n'est pas enregistrée sur nos serveurs.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>L'appareil photo sert à prendre en photo un menu ou une devanture pour ajouter une adresse.</string>
+	<string>L'appareil photo sert à prendre en photo un menu ou une devanture pour ajouter une adresse, ou une photo à partager avec tes amis.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Tes photos servent à choisir une capture d'écran (post, menu…) pour ajouter une adresse.</string>
+	<string>Tes photos servent à ajouter une adresse (capture d'écran, menu…), à partager des photos avec tes amis et, pour un profil public, à illustrer ton profil ou ta vidéo.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>
