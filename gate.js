@@ -36,16 +36,16 @@
 .gt-card p{margin:0;opacity:.85;line-height:1.4}
 .gt-card input{padding:12px 14px;min-height:52px;border-radius:12px;border:2px solid #E9B949;background:#fff;font-size:1.25rem;font-weight:600;text-align:center;color:#0A1330;-webkit-text-fill-color:#0A1330;caret-color:#0A1330;opacity:1;letter-spacing:.04em;text-transform:uppercase;width:100%;box-sizing:border-box;color-scheme:light}
 .gt-card input::placeholder{color:#8a93ad;-webkit-text-fill-color:#8a93ad;font-weight:600}
-.gt-tip{font-size:.88rem;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;text-align:left}
+.gt-tip{font-size:.9375rem;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 12px;text-align:left}
 .gt-card input.free{text-transform:none;letter-spacing:0;text-align:left}
-.gt-btn{min-height:48px;padding:12px 20px;border:0;border-radius:12px;background:var(--gt-acc,#E9B949);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);color:var(--gt-on,#0A1330);font-weight:600;font-size:1rem;cursor:pointer}
-.gt-btn:disabled{opacity:.6} .gt-ghost{background:none;border:0;color:inherit;opacity:.7;font-size:.875rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}
+.gt-btn{min-height:48px;padding:12px 20px;border:0;border-radius:12px;background:var(--gt-acc,#E9B949);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);color:var(--gt-on,#0A1330);font-weight:600;font-size:1.0625rem;cursor:pointer}
+.gt-btn:disabled{opacity:.6} .gt-ghost{background:none;border:0;color:inherit;opacity:.7;font-size:.9375rem;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}
 .gt-ov.light .gt-ghost{opacity:.75}
-.gt-err{min-height:1.2em;color:#FFB4A8;font-size:.92rem} .gt-ov.light .gt-err{color:#C8352B}
+.gt-err{min-height:1.2em;color:#FFB4A8;font-size:.9375rem} .gt-ov.light .gt-err{color:#C8352B}
 .gt-row{display:flex;gap:8px;align-items:center} .gt-row>*{flex:1}
 .gt-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
-.gt-list li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;border:1px solid rgba(10,19,48,.1);border-radius:12px;padding:8px 12px;font-size:.875rem}
-.gt-list code{font-weight:600;letter-spacing:.04em} .gt-list small{opacity:.65;grid-column:1} .gt-list button{grid-row:1/3;grid-column:2;border:1px solid rgba(10,19,48,.16);background:none;border-radius:8px;padding:6px 10px;font-size:.8125rem;cursor:pointer;color:inherit}
+.gt-list li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;border:1px solid rgba(10,19,48,.1);border-radius:12px;padding:8px 12px;font-size:.9375rem}
+.gt-list code{font-weight:600;letter-spacing:.04em} .gt-list small{opacity:.65;grid-column:1} .gt-list button{grid-row:1/3;grid-column:2;border:1px solid rgba(10,19,48,.16);background:none;border-radius:6px;padding:6px 10px;font-size:.8125rem;cursor:pointer;color:inherit}
 .gt-list li.off{opacity:.5}`;
   const st = document.createElement("style"); st.textContent = css; (document.head || document.documentElement).appendChild(st);
   const ov = (html, light) => { const d = document.createElement("div"); d.className = "gt-ov" + (light ? " light" : ""); if (C.accent) d.style.setProperty("--gt-acc", C.accent); d.innerHTML = `<div class="gt-card">${html}</div>`; (document.body || document.documentElement).appendChild(d); return d; };
@@ -104,7 +104,7 @@
     const d = ov(`<h2>Inviter quelqu'un</h2><p>Chaque invitation marche sur un seul téléphone. Tu peux la retirer quand tu veux.</p>
       <input id="gt-who" class="free" placeholder="Pour qui ? (ex. Karim)" autocomplete="off">
       <button class="gt-btn" id="gt-mk">Créer et envoyer</button><div class="gt-err" id="gt-e"></div>
-      <h2 style="font-size:1rem;margin-top:6px">Invitations</h2><ul class="gt-list" id="gt-l"><li><small>Chargement…</small></li></ul>
+      <h2 style="font-size:1.0625rem;margin-top:6px">Invitations</h2><ul class="gt-list" id="gt-l"><li><small>Chargement…</small></li></ul>
       <button class="gt-ghost" id="gt-rv">Code pour la revue Apple / Google (plusieurs appareils)</button>
       <button class="gt-ghost" id="gt-x">Fermer</button>`, true);
     const e = q(d, "#gt-e"), list = q(d, "#gt-l");

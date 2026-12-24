@@ -104,7 +104,7 @@
 
   const st = document.createElement("style");
   st.textContent = `.mod-report,.mod-block{opacity:.7;margin-left:6px}.mod-report:hover,.mod-block:hover{opacity:1}
-.sheet-report{display:block;margin:14px auto 0;text-align:center}[data-help] h4{margin:12px 0 4px;font-size:.9rem}`;
+.sheet-report{display:block;margin:14px auto 0;text-align:center}[data-help] h4{margin:12px 0 4px;font-size:.9375rem}`;
   document.head.appendChild(st);
 
   document.addEventListener("click", (e) => {
