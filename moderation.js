@@ -19,7 +19,11 @@
   const REFUS = ["connard", "connards", "connasse", "connasses", "conasse", "salope", "salopes", "salopard", "salaud", "salauds", "pute", "putes", "putain de ta", "fils de pute", "fdp", "ntm", "nique ta", "nique ton", "nique sa", "encule", "encules", "enculee", "enfoire", "trou du cul", "ta gueule", "pede", "pedes", "gouine", "gouines", "negre", "negres", "negresse", "bougnoule", "bougnoules", "youpin", "youpins", "youtre", "chinetoque", "chinetoques", "sale arabe", "sale juif", "sale juive", "sale noir", "sale noire",
     "fuck you", "fucker", "motherfucker", "asshole", "assholes", "bitch", "bitches", "cunt", "cunts", "whore", "slut", "nigger", "niggers", "nigga", "faggot", "faggots", "kike", "heil hitler"];
   const REFUS_RE = new RegExp(`(^|[^a-z])(${REFUS.map((x) => x.replace(/ /g, "[^a-z]+")).join("|")})(?![a-z])`);
-  const propre = (texte) => !REFUS_RE.test(String(texte || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase());
+  // 2e passage sur une version « tassée » : chiffres lus comme des lettres (c0nn4rd) et lettres répétées réduites (connaaard).
+  const LEET = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", "@": "a", $: "s" };
+  const tasse = (s) => s.replace(/[013457@$]/g, (c) => LEET[c]).replace(/([a-z])\1+/g, "$1");
+  const REFUS_TASSE = new RegExp(`(^|[^a-z])(${REFUS.map((x) => tasse(x).replace(/ /g, "[^a-z]+")).join("|")})(?![a-z])`);
+  const propre = (texte) => { const t = String(texte || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); return !REFUS_RE.test(t) && !REFUS_TASSE.test(tasse(t)); };
   const MESSAGE_REFUS = "Ce texte contient un mot qui n'est pas accepté";
   // Vrai (et prévient) si l'un des textes est refusé.
   const refus = (...textes) => { if (textes.every(propre)) return false; say(MESSAGE_REFUS); return true; };
@@ -29,7 +33,7 @@
   async function report(kind, target, label, targetUser, hide) {
     const a = acc();
     const masquer = () => { if (!hide) return; const l = get(KEY, []); l.push(kind + ":" + target); set(KEY, l); redraw(); };
-    if (!a) { masquer(); location.href = `mailto:${CONTACT}?subject=${encodeURIComponent("Signalement Cozy Spots")}&body=${encodeURIComponent(`Contenu signalé : ${label || target}\nRaison : `)}`; return; }
+    if (!a) { masquer(); if (hide) say("Masqué chez toi. Envoie l'e-mail qui s'ouvre pour qu'on le retire pour tous."); location.href = `mailto:${CONTACT}?subject=${encodeURIComponent("Signalement Cozy Spots")}&body=${encodeURIComponent(`Contenu signalé : ${label || target}\nRaison : `)}`; return; }
     const reason = prompt(`Pourquoi signales-tu ${label ? "« " + label + " »" : "ce contenu"} ?\n(choquant, faux, spam, harcèlement, erreur sur la fiche…)`, "");
     if (reason === null) return;
     const { error } = await a.sb.from("gf_reports").insert({ kind, target: String(target).slice(0, 200), target_user: targetUser || null, label: String(label || "").slice(0, 200), reason: reason.trim().slice(0, 1000) });
