@@ -1427,7 +1427,16 @@ function markerFor(p) {
   // Le nom du lieu est écrit à côté du point ; il n'apparaît qu'une fois la carte assez zoomée (voir layoutLabels).
   const icon = L.divIcon({ className: "pin-wrap", html: `<div class="pin ${p.tested ? "done" : ""} ${p.mark ? "star" : ""}" style="--pc:${catVar(p.cat)}"></div><span class="pin-lbl" style="--pc:${catVar(p.cat)}"><b>${p.tested ? '<i class="pl-ok" aria-hidden="true">✓</i>' : ""}${esc(p.name)}</b>${p.cat ? `<small>${esc(gfLblCat(p))}</small>` : ""}</span>`, iconSize: [20, 20], iconAnchor: [10, 10], popupAnchor: [0, -10] });
   const m = L.marker([p.lat, p.lng], { icon, title: p.name });
-  m.bindPopup(`<div class="pop-name">${esc(p.name)}</div><div class="pop-meta">${esc(p.cat)}${p.arr ? " · " + arrLabel(p.arr) : ""} ${p.tested ? "· testé" : ""} ${esc(p.mark || "")}</div><div class="pop-actions"><button class="pop-btn" data-open="${esc(p.id)}">Voir la fiche</button><button class="pop-btn alt" data-route="${esc(p.id)}">Itinéraire</button></div>`);
+  const html = `<div class="pop-name">${esc(p.name)}</div><div class="pop-meta">${esc(p.cat)}${p.arr ? " · " + arrLabel(p.arr) : ""} ${p.tested ? "· testé" : ""} ${esc(p.mark || "")}</div><div class="pop-actions"><button class="pop-btn" data-open="${esc(p.id)}">Voir la fiche</button><button class="pop-btn alt" data-route="${esc(p.id)}">Itinéraire</button></div>`;
+  // Leaflet ne voit pas les filtres posés sur la carte : à l'ouverture, on mesure la place qu'ils prennent
+  // (puces d'amis comprises) et la barre du bas, pour que la bulle entière reste dessous.
+  m.bindPopup(() => {
+    const o = m.getPopup().options, r = map.getContainer().getBoundingClientRect();
+    const ui = $("#view-carte .map-ui").getBoundingClientRect(), tabs = $(".tabs").getBoundingClientRect();
+    o.autoPanPaddingTopLeft = L.point(10, Math.max(10, ui.bottom - r.top + 10));
+    o.autoPanPaddingBottomRight = L.point(10, Math.max(10, tabs.top > r.top + r.height / 2 ? r.bottom - tabs.top + 10 : 10));
+    return html;
+  });
   return m;
 }
 
@@ -1552,7 +1561,7 @@ async function geocodeMissing() {
   const total = todo.length;
   await Promise.all([worker(), worker(), worker(), worker()]);
   store.set("geo", S.geo); rebuild(); refreshMarkers();
-  status.textContent = failed ? "Connexion faible, les pins manquants seront placés plus tard" : `${total} adresses placées sur la carte`;
+  status.textContent = failed ? "Connexion faible, les pins manquants seront placés plus tard" + (navigator.onLine === false ? ". Le fond de carte s'affichera quand la connexion reviendra." : "") : `${total} adresses placées sur la carte`;
   setTimeout(() => (status.hidden = true), 3500);
   geocoding = false;
 }
@@ -1727,7 +1736,12 @@ async function aiRead(link, text) {
     store.set("aiJob", { job, link, at: Date.now() });
     let out;
     try { out = await aiAsk(aiPrompt(link, text), aiImages, true, { link, job }); }
-    catch (e) { if (e.status) { store.set("aiJob", null); throw e; } out = await aiWait(job, Date.now(), true); }
+    catch (e) {
+      if (e.status) { store.set("aiJob", null); throw e; }
+      // Envoi raté, noté aussi pour la reprise si l'appli est fermée pendant l'attente.
+      store.set("aiJob", { ...store.get("aiJob", null), rate: true });
+      out = await aiWait(job, Date.now(), true);
+    }
     store.set("aiJob", null);
     return aiParse(out);
   }
@@ -1816,13 +1830,13 @@ async function aiResume() {
   status.hidden = false; status.className = "ai-status"; status.textContent = "Je récupère la lecture lancée tout à l'heure…";
   const fini = aiSurveille(status);
   try {
-    const r = aiParse(await aiWait(p.job, p.at));
+    const r = aiParse(await aiWait(p.job, p.at, p.rate));
     store.set("aiJob", null);
     if (!r.name) throw new Error("aucun lieu reconnu");
     fillFromAi(r, p.link);
     status.className = "ai-status ok";
     status.textContent = r.doubt ? `Fiche remplie. À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";
-    setTimeout(() => $("#placeForm").scrollIntoView({ behavior: "smooth" }), 80);
+    setTimeout(() => $(r.doubt ? "#formTitle" : "#placeForm").scrollIntoView({ behavior: "smooth" }), 80);
   } catch (err) { status.className = "ai-status err"; status.textContent = aiError(err); }
   finally { fini(); }
 }
@@ -1844,6 +1858,8 @@ function fillFromAi(r, link) {
     branches: Array.isArray(r.branches) ? r.branches.filter((b) => b && b.address) : [] };
   if (aiExtra.branches.length > 1) $("#formTitle").textContent = `Vérifie la fiche · chaîne de ${aiExtra.branches.length} adresses`;
   if (!(aiExtra.branches.length > 1)) $("#formTitle").textContent = "Vérifie la fiche";
+  // Le doute de l'IA s'affiche en haut de la fiche : en bas de l'écran (#aiStatus) on ne le voit pas.
+  $("#formDoubt").textContent = r.doubt ? `À vérifier : ${r.doubt}` : ""; $("#formDoubt").hidden = !r.doubt;
   $("#fCancel").hidden = false;
 }
 
@@ -1877,7 +1893,7 @@ $("#aiForm").addEventListener("submit", async (e) => {
     status.className = "ai-status ok";
     status.textContent = r.doubt ? `Fiche remplie. À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";
     aiImages = []; renderThumbs(); $("#linkUrl").value = ""; $("#aiText").value = "";
-    setTimeout(() => $("#placeForm").scrollIntoView({ behavior: "smooth" }), 80);
+    setTimeout(() => $(r.doubt ? "#formTitle" : "#placeForm").scrollIntoView({ behavior: "smooth" }), 80);
   } catch (err) {
     status.className = "ai-status err";
     status.textContent = err?.message === "FB"
@@ -1903,6 +1919,7 @@ $("#listPending").addEventListener("click", (e) => {
 function resetForm() {
   $("#placeForm").reset(); $("#fId").value = ""; aiExtra = null;
   $("#formTitle").textContent = "Ajouter à la main"; $("#fSubmit").textContent = "Ajouter"; $("#fCancel").hidden = true;
+  $("#formDoubt").hidden = true;
   $("#fCity").hidden = true; $("#fCityLabel").hidden = true;
 }
 function editPlace(id) {
