@@ -23,7 +23,13 @@
   const LEET = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", "@": "a", $: "s" };
   const tasse = (s) => s.replace(/[013457@$]/g, (c) => LEET[c]).replace(/([a-z])\1+/g, "$1");
   const REFUS_TASSE = new RegExp(`(^|[^a-z])(${REFUS.map((x) => tasse(x).replace(/ /g, "[^a-z]+")).join("|")})(?![a-z])`);
-  const propre = (texte) => { const t = String(texte || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); return !REFUS_RE.test(t) && !REFUS_TASSE.test(tasse(t)); };
+  // Lettres isolées recollées (« p.u.t.e », « f u c k »), seulement à partir de 3 à la suite.
+  const recolle = (s) => s.replace(/(^|[^a-z0-9])([a-z](?:[\s.\-_*]+[a-z](?![a-z0-9])){2,})/g, (m, avant, suite) => avant + suite.replace(/[^a-z]/g, ""));
+  const propre = (texte) => {
+    const t = String(texte || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    // Le chiffre 1 se lit « i » ou « l » (encu1é) : on essaie les deux.
+    return [t, recolle(t)].every((v) => !REFUS_RE.test(v) && !REFUS_TASSE.test(tasse(v)) && !REFUS_TASSE.test(tasse(v.replace(/1/g, "l"))));
+  };
   const MESSAGE_REFUS = "Ce texte contient un mot qui n'est pas accepté";
   // Vrai (et prévient) si l'un des textes est refusé.
   const refus = (...textes) => { if (textes.every(propre)) return false; say(MESSAGE_REFUS); return true; };

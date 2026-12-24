@@ -1760,10 +1760,26 @@ function aiParse(out) {
   const json = String(out || "").slice(out.indexOf("{"), out.lastIndexOf("}") + 1);
   try { return JSON.parse(json); } catch { throw new Error("réponse incomplète, réessaie"); }
 }
+const HORS_LIGNE = "Pas de connexion. Réessaie quand le réseau revient.";
+// Écrit la coupure dans #aiStatus pendant une lecture, et remet le message d'avant au retour. Rend la fonction d'arrêt.
+function aiSurveille(status) {
+  const avant = status.textContent;
+  const couper = () => { status.textContent = "Réseau coupé, je reprends dès qu'il revient"; };
+  const revenir = () => { status.textContent = avant; };
+  addEventListener("offline", couper); addEventListener("online", revenir);
+  if (navigator.onLine === false) couper();
+  return () => { removeEventListener("offline", couper); removeEventListener("online", revenir); };
+}
 // Attend le résultat rangé par le serveur (table « lectures »), jusqu'à 3 minutes après le lancement.
 async function aiWait(job, since = Date.now()) {
   while (Date.now() - since < 180000) {
     await new Promise((ok) => setTimeout(ok, 3000));
+    if (navigator.onLine === false) {
+      // Sans réseau on attend son retour, sans rien renvoyer ; le temps coupé ne compte pas dans les 3 minutes.
+      const coupe = Date.now();
+      await new Promise((ok) => addEventListener("online", ok, { once: true }));
+      since += Date.now() - coupe;
+    }
     if (document.hidden) continue;
     try {
       let r = await fetch(`${AVIS.url}/rest/v1/rpc/gf_lecture`, { method: "POST", headers: { ...sbHead(), "Content-Type": "application/json" }, body: JSON.stringify({ p_id: job }) });
@@ -1784,6 +1800,7 @@ async function aiResume() {
   const status = $("#aiStatus");
   location.hash = "ajouter"; show("ajouter");
   status.hidden = false; status.className = "ai-status"; status.textContent = "Je récupère la lecture lancée tout à l'heure…";
+  const fini = aiSurveille(status);
   try {
     const r = aiParse(await aiWait(p.job, p.at));
     store.set("aiJob", null);
@@ -1793,6 +1810,7 @@ async function aiResume() {
     status.textContent = r.doubt ? `Fiche remplie. À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";
     setTimeout(() => $("#placeForm").scrollIntoView({ behavior: "smooth" }), 80);
   } catch (err) { status.className = "ai-status err"; status.textContent = aiError(err); }
+  finally { fini(); }
 }
 
 function fillFromAi(r, link) {
@@ -1826,9 +1844,11 @@ $("#aiForm").addEventListener("submit", async (e) => {
   if (!aiImages.length && !text && !(link && aiServer())) { toast(link ? "Ajoute une capture, ou garde juste le lien" : "Colle un lien ou ajoute une capture"); return; }
   if (!store.get("aiKey", "") && !aiServer()) { $("#aiKeyBox").open = true; $("#aiKey").focus(); toast("Ajoute d'abord la clé de l'IA"); return; }
   if (aiReste() <= 0) { status.hidden = false; status.className = "ai-status err"; status.textContent = `Tes ${AI_GRATUIT} lectures gratuites du mois sont utilisées. Remplis la fiche à la main juste au-dessus.`; return; }
+  if (navigator.onLine === false) { status.hidden = false; status.className = "ai-status err"; status.textContent = HORS_LIGNE; return; }
   if (!aiConsent()) return;
   go.disabled = true; go.classList.add("busy");
   status.hidden = false; status.className = "ai-status"; status.textContent = "Lecture des captures et recherche de l'adresse…";
+  const fini = aiSurveille(status);
   try {
     const r = await aiRead(link, text);
     if (!r.name && isFacebook(link) && !$("#aiText").value.trim() && !aiImages.length) throw new Error("FB");
@@ -1846,6 +1866,7 @@ $("#aiForm").addEventListener("submit", async (e) => {
       : aiError(err);
     if (err?.message === "FB") { $("#linkUrl").value = link; $("#aiText").focus(); }
   } finally {
+    fini();
     go.disabled = false; go.classList.remove("busy"); aiBouton();
     pendingShare(null);
   }
