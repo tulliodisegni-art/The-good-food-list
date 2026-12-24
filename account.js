@@ -155,23 +155,23 @@
   /* ---------- écran de connexion ---------- */
   const css = `.ac-ov{position:fixed;inset:0;z-index:2147482000;background:var(--ac-bg,#0E1838);display:flex;padding:24px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;overflow:auto}
 .ac-card{position:relative;margin:auto;background:#fff;color:#0A1330;border-radius:20px;padding:24px 20px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
-.ac-card img{width:72px;height:72px;border-radius:18px;align-self:center}
+.ac-card img{width:72px;height:72px;border-radius:16px;align-self:center}
 .ac-card h1{margin:0;text-align:center;font-size:1.5rem;font-weight:600} .ac-card p{margin:0;color:#4A5270;font-size:.9375rem;text-align:center;line-height:1.4}
 .ac-card label{font-size:.8125rem;font-weight:500;color:#626A87;display:grid;gap:4px}
-.ac-card input{font:inherit;font-size:1rem;padding:12px 14px;min-height:48px;border-radius:10px;border:1px solid rgba(10,19,48,.16);background:#F4F5F8;color:#0A1330;width:100%;box-sizing:border-box}
+.ac-card input{font:inherit;font-size:1.0625rem;padding:12px 14px;min-height:48px;border-radius:12px;border:1px solid rgba(10,19,48,.16);background:#F4F5F8;color:#0A1330;width:100%;box-sizing:border-box}
 .ac-card button{font:inherit;font-weight:600;min-height:48px;padding:12px 20px;border-radius:12px;border:0;background:var(--ac-acc,#E9B949);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);color:var(--ac-on,#0A1330);cursor:pointer}
 .ac-card button.ghost{background:none;box-shadow:none;border:1px solid rgba(10,19,48,.16);font-weight:500}
 .ac-pw{position:relative;display:block} .ac-pw input{padding-right:92px}
 .ac-card button.ac-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:40px;padding:6px 12px;background:none;box-shadow:none;font-weight:500;font-size:.8125rem;color:#4A5270}
 .ac-card button.soc{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;box-shadow:none;border:1px solid rgba(10,19,48,.16);color:#0A1330;font-weight:600}
 .ac-or{display:flex;align-items:center;gap:10px;color:#4A5270;font-size:.8125rem;margin:2px 0}.ac-or::before,.ac-or::after{content:"";flex:1;height:1px;background:rgba(10,19,48,.12)}
-.ac-card button.link{background:none;box-shadow:none;border:0;min-height:0;padding:8px;font-weight:500;font-size:.875rem;color:#4A5270;text-decoration:underline;text-underline-offset:3px}
+.ac-card button.link{background:none;box-shadow:none;border:0;min-height:0;padding:8px;font-weight:500;font-size:.9375rem;color:#4A5270;text-decoration:underline;text-underline-offset:3px}
 /* Zone de toucher de 44 px sans changer le dessin : elle dépasse, invisible. */
 .ac-card button.link{position:relative}.ac-card button.link::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;min-height:100%;transform:translateY(-50%)}
-.ac-card p.legal{font-size:.76rem;margin-top:4px} .ac-card p.legal a{color:inherit}
+.ac-card p.legal{font-size:.8125rem;margin-top:4px} .ac-card p.legal a{color:inherit}
 .ac-card button.ac-x{position:absolute;top:10px;right:10px;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;background:#F4F5F8;box-shadow:none;display:grid;place-items:center}
 .ac-card button.ac-x svg{width:16px;height:16px;fill:none;stroke:#4A5270;stroke-width:2.4;stroke-linecap:round}
-.ac-card .err{min-height:1.2em;font-size:.88rem;text-align:center;color:#C8352B} .ac-card .err.ok{color:#1E9C80}`;
+.ac-card .err{min-height:1.2em;font-size:.9375rem;text-align:center;color:#C8352B} .ac-card .err.ok{color:#1E9C80}`;
   const st = document.createElement("style"); st.textContent = css; (document.head || document.documentElement).appendChild(st);
 
   /* Code reçu par e-mail (6 chiffres) : confirmer l'inscription, se connecter sans mot de passe, ou choisir un nouveau
