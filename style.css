@@ -640,7 +640,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .thumb { position: relative; width: 72px; height: 96px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
 .thumb img { width: 100%; height: 100%; object-fit: cover; }
 .thumb button { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; cursor: pointer; }
-.ai-status { margin: 4px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; background: color-mix(in srgb, var(--plaque) 8%, var(--surface)); }
+.ai-status { scroll-margin-bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); margin: 4px 0 0; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; background: color-mix(in srgb, var(--plaque) 8%, var(--surface)); }
 .ai-status.ok { background: color-mix(in srgb, var(--ok) 12%, var(--surface)); }
 .ai-status.err { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger); }
 .btn.busy { opacity: .7; pointer-events: none; }
@@ -1137,3 +1137,9 @@ html.note-open, html.note-open body { overflow: hidden; }
 #mapCat { height: 44px; margin: -3px 0; border-top: 3px solid transparent; border-bottom: 3px solid transparent; background-clip: padding-box; border-radius: 10px / 13px; box-shadow: none; filter: drop-shadow(0 8px 16px rgba(20, 24, 36, .14)); }
 /* Tant que la carte n'a pas rempli « Type de lieu » (hors ligne), la liste vide ne s'affiche pas. */
 #mapCat:empty { display: none; }
+
+/* Liens et e-mails longs collés dans un texte (offres, bons plans, bios) : ils passent à la ligne au lieu d'élargir l'écran. */
+body { overflow-wrap: break-word; }
+.gf .deal-list, .social-more, .social-more .offers, .social-more .deals, .inf-rows, .fr-feed { grid-template-columns: minmax(0, 1fr); }
+.gf .deal-card, .fr-act-row { min-width: 0; }
+.gf .deal-card .dtx, .social-more li, .inf-open span, .inf-list q, .fr-act-row > *, .offer-tile { min-width: 0; overflow-wrap: anywhere; }
