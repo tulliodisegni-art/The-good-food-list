@@ -1824,7 +1824,11 @@ async function aiWait(job, since = Date.now(), envoiRate = false) {
 // Une lecture lancée avant de quitter l'appli : on la reprend à l'ouverture.
 async function aiResume() {
   const p = store.get("aiJob", null);
-  if (!p || !aiServer() || Date.now() - p.at > 180000) { if (p) store.set("aiJob", null); return; }
+  if (!p) return;
+  // À la réouverture, la config (adresse du serveur) peut ne pas être lue encore : on l'attend (10 s au plus) avant de juger.
+  if (!aiServer() && typeof AVIS !== "undefined" && AVIS.pret) await Promise.race([AVIS.pret, new Promise((r) => setTimeout(r, 10000))]);
+  if (Date.now() - p.at > 180000) { store.set("aiJob", null); return; }
+  if (!aiServer()) return; // config toujours absente : on garde la demande pour la prochaine ouverture
   const status = $("#aiStatus");
   location.hash = "ajouter"; show("ajouter");
   status.hidden = false; status.className = "ai-status"; status.textContent = "Je récupère la lecture lancée tout à l'heure…";

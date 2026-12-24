@@ -1,7 +1,7 @@
 // Garde l'appli disponible hors connexion et l'ouvre tout de suite : les fichiers de l'appli viennent du téléphone
 // et se mettent à jour en arrière-plan (la nouvelle version sert à l'ouverture suivante ; une nouvelle version du
 // service worker recharge tout d'un coup). La liste des adresses, elle, est toujours redemandée au serveur.
-const CACHE = "gfl-v165";
+const CACHE = "gfl-v166";
 // La carte et l'IA ne sont pas copiées à l'installation : elles se gardent au premier usage (plus léger au 1er lancement).
 const SHELL = ["./", "index.html", "native.js", "style.css", "plus.js", "plus.css", "app.js", "avis-vocal.js", "extras.js", "offre-membre.js", "partenaires.js", "social.js", "vendor/qrcode/qrcode.js", "toucher.js", "moderation.js", "gate.js", "mesure.js", "account.js", "compte.js", "vendor/supabase.js", "vendor/fonts/fonts.css", "vendor/fonts/gloock-latin.woff2", "vendor/fonts/manrope-latin.woff2", "home.js", "home.css", "images/cities/paris.webp", "images/cities/nuit.webp", "manifest.webmanifest", "data/places.json", "icons/icon-192.png", "icons/favicon.svg"];
 

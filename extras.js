@@ -762,18 +762,21 @@ async function publishPlace(id, attempt = 0, quiet = false) {
 // ---------- Avis des amis ----------
 // Stockés dans une petite base Supabase (table « avis ») : tout le monde les lit, il faut un compte pour en écrire.
 const AVIS = { url: "", key: "", list: [], loaded: false };
+// Promesse tenue dès que data/config.json est lu (ou a échoué) : la reprise d'une lecture IA l'attend.
+let avisConfigLue; AVIS.pret = new Promise((r) => { avisConfigLue = r; });
 const avisHead = () => ({ apikey: AVIS.key, ...(AVIS.key.startsWith("sb_") ? {} : { authorization: `Bearer ${AVIS.key}` }) });
 async function loadAvis() {
   try {
     const cfg = await (await fetch("data/config.json", { cache: "no-cache" })).json();
     Object.assign(AVIS, cfg.avis || {});
+    avisConfigLue();
     window.GF_AFFIL = cfg.affiliation || {};
     if (!AVIS.url || !AVIS.key) return;
     const r = await fetch(`${AVIS.url}/rest/v1/avis?select=*&order=created_at.desc&limit=2000`, { headers: avisHead() });
     if (!r.ok) throw new Error(r.status);
     AVIS.list = await r.json(); AVIS.loaded = true;
     store.set("avisCache", AVIS.list);
-  } catch { AVIS.list = store.get("avisCache", []); AVIS.loaded = !!AVIS.list.length; }
+  } catch { avisConfigLue(); AVIS.list = store.get("avisCache", []); AVIS.loaded = !!AVIS.list.length; }
   renderAll();
   if (current && !$("#sheet").hidden) openSheet(current.id, true);
 }
