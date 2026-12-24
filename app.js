@@ -36,14 +36,16 @@ function mergeCustom(local, remote, deleted) {
 
 // Cœurs, notes, avis sur les adresses de la liste (« edits ») : fusion fiche par fiche entre le téléphone et le compte.
 // Avant, le bloc entier du dernier appareil remplaçait l'autre (deux téléphones, ou connexion après usage sans compte).
-// La fiche modifiée le plus récemment (« at ») gagne ; pour deux anciennes fiches sans date, on garde les deux, le téléphone par-dessus.
+// Champ par champ : la fiche la plus récente (« at ») passe par-dessus l'ancienne, sans effacer les champs qu'elle n'a pas
+// (cœur sur un téléphone, note sur l'autre). Un retrait est enregistré (false, 0, ""), il passe donc bien.
+// Deux anciennes fiches sans date : le téléphone par-dessus.
 function mergeEdits(local, remote) {
   const out = { ...(remote || {}) };
   for (const [id, l] of Object.entries(local || {})) {
     const r = out[id];
     if (!r || typeof r !== "object") { out[id] = l; continue; }
     const la = (l && l.at) || 0, ra = r.at || 0;
-    out[id] = la || ra ? (la >= ra ? l : r) : { ...r, ...l };
+    out[id] = la >= ra ? { ...r, ...l } : { ...l, ...r };
   }
   return out;
 }
@@ -179,13 +181,14 @@ function rebuild() {
   const ids = new Set(S.base.map((p) => p.id));
   const hide = new Set(store.get("masques", []));
   let custom = store.get("custom", []);
-  if (custom.some((p) => hide.has(p.id))) { custom = custom.filter((p) => !hide.has(p.id)); store.set("custom", custom); }
+  if (custom.some((p) => hide.has(p.id))) { forgetCustom(custom.filter((p) => hide.has(p.id)).map((p) => p.id)); custom = custom.filter((p) => !hide.has(p.id)); store.set("custom", custom); }
   const edits = store.get("edits", {});
   if (custom.some((p) => ids.has(p.id))) {
     for (const p of custom.filter((c) => ids.has(c.id))) {
       const mine = Object.fromEntries(["tested", "rating", "comment", "want", "toOrder"].filter((k) => p[k] !== undefined).map((k) => [k, p[k]]));
       edits[p.id] = { ...mine, ...(edits[p.id] || {}) };
     }
+    forgetCustom(custom.filter((p) => ids.has(p.id)).map((p) => p.id)); // sinon la synchro la reprend du compte, en boucle
     custom = custom.filter((p) => !ids.has(p.id));
     store.set("custom", custom); store.set("edits", edits);
   }
@@ -644,6 +647,8 @@ function mountGoogleHero(root) {
   if (!slide) return;
   const gid = slide.dataset.gid;
   const drop = () => { const t = slide.closest(".gal-track"), h = t && t.closest(".hero"); slide.remove(); if (h) { h.classList.remove("gh"); galFix(h); } };
+  // Sans réseau : pas de photo Google (avant : grand rectangle noir sur la fiche).
+  if (!navigator.onLine) return drop();
   if (document.documentElement.classList.contains("native-ios")) return mountGoogleFrame(slide, gid, drop);
   // Plafond : un compteur mensuel côté serveur (base Good Food) coupe les photos Google avant la limite gratuite
   // (9 000 affichages par mois, Google en offre 10 000). Si le compteur ne répond pas, pas de photo Google.
@@ -690,10 +695,13 @@ function mountGoogleFrame(slide, gid, drop) {
     }
   };
   close.addEventListener("click", (e) => { e.stopPropagation(); setFull(false); });
+  // Sans photo affichée au bout de 8 s (réseau coupé ou très lent), la diapo s'efface au lieu de rester noire.
+  const attente = setTimeout(() => { window.removeEventListener("message", onMsg); if (slide.isConnected) { setFull(false); drop(); } }, 8000);
   const onMsg = (e) => {
     if (e.origin !== GPHOTO_SITE || e.source !== f.contentWindow || !e.data || !e.data.gphoto) return;
     if (!slide.isConnected) return window.removeEventListener("message", onMsg);
     const d = e.data;
+    if (d.ok || d.err) clearTimeout(attente);
     if (d.err) { window.removeEventListener("message", onMsg); return drop(); }
     if (d.full) setFull(true);
   };
@@ -1206,6 +1214,8 @@ function show(view) {
   if (view === "carte") initMap();
   if (typeof gfBody === "function") { if (view === "accueil") renderHome(); else gfBody(); }
   window.scrollTo(0, 0);
+  // Petit écran : « Mes listes » s'ouvre sur son titre, sinon son contenu reste caché sous la photo.
+  if (gf && S.view === "accueil" && innerHeight < 700 && location.hash === "#envies") $("#home .list-h")?.scrollIntoView({ block: "start" });
 }
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
 
@@ -1927,7 +1937,7 @@ $("#placeForm").addEventListener("submit", (e) => {
   if (map) geocodeMissing();
   if (!(prev && prev.list !== "pending")) window.mesure && mesure("adresse_ajoutee", { source: "formulaire" });
   const sansCompte = window.Account && window.Account.guest && !window.Account.user;
-  toast((prev && prev.list !== "pending" ? "Adresse modifiée" : extra.length ? `${p.name} ajouté avec ses ${extra.length + 1} adresses` : `${p.name} ajouté`) + (sansCompte && !(prev && prev.list !== "pending") ? " sur ce téléphone. Crée ton compte (en bas de la page) pour le garder partout." : ""));
+  toast((prev && prev.list !== "pending" ? "Adresse modifiée" : extra.length ? `${p.name} ajouté avec ses ${extra.length + 1} adresses` : `${p.name} ajouté`) + (sansCompte && !(prev && prev.list !== "pending") ? " sur ce téléphone. Crée ton compte (dans Réglages) pour le garder partout." : ""));
   if (canPublish()) setTimeout(() => { publishPlace(id); extra.forEach((b, i) => setTimeout(() => publishPlace(b.id), 400 * (i + 1))); }, 1200);
   // Nouvelle adresse : on cherche tout seul ce qui manque (numéro, site, Insta, résa, photo…).
   if (!(prev && prev.list !== "pending")) completePlace([id, ...extra.map((b) => b.id)]);
