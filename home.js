@@ -620,6 +620,8 @@ renderHome = function () {
   if (!home) return;
   setTimeout(() => gfLoadOffers(), 0);
   GF_CORD = null;
+  // Deux téléphones ont masqué chacun une ville différente et il n'en reste aucune : on réaffiche Paris.
+  if (S.places.length && gfHidden().size && gfCities().every((x) => gfHidden().has(x.id))) gfSetHidden("paris", false);
   const res = $("#homeResults"); if (res) res.hidden = true;
   home.hidden = false;
   home.className = "gf";
