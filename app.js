@@ -811,6 +811,7 @@ function openSheet(id, keepScroll) {
       <div class="top-nom" aria-hidden="true">${esc(p.name)}</div></div>
     ${heroHtml(p, plaque)}
     <div class="sheet-body">
+      ${window.Social && window.Social.videoHaut ? window.Social.videoHaut(p) : ""}
       <div>
         <h2 id="sheetName">${esc(p.name)}</h2>
         <div class="sheet-sub"><span class="tag" style="--tc:${catVar(p.cat)}">${esc(p.cat || "Sans type")}</span>
@@ -841,7 +842,6 @@ function openSheet(id, keepScroll) {
           : `<button class="q missing" data-need="instagram">${icon("insta")}<span>Instagram</span><i>+ compte</i></button>`}
       </div>
 
-      ${window.Social && window.Social.videoHaut ? window.Social.videoHaut(p) : ""}
       ${collLine(p)}
       ${closedBanner(p)}
 
@@ -1814,7 +1814,7 @@ $("#aiForm").addEventListener("submit", async (e) => {
   const status = $("#aiStatus"), go = $("#aiGo");
   if (!aiImages.length && !text && !(link && aiServer())) { toast(link ? "Ajoute une capture, ou garde juste le lien" : "Colle un lien ou ajoute une capture"); return; }
   if (!store.get("aiKey", "") && !aiServer()) { $("#aiKeyBox").open = true; $("#aiKey").focus(); toast("Ajoute d'abord la clé de l'IA"); return; }
-  if (aiReste() <= 0) { status.hidden = false; status.className = "ai-status err"; status.textContent = `Tes ${AI_GRATUIT} lectures gratuites du mois sont utilisées. Remplis la fiche à la main juste en dessous.`; return; }
+  if (aiReste() <= 0) { status.hidden = false; status.className = "ai-status err"; status.textContent = `Tes ${AI_GRATUIT} lectures gratuites du mois sont utilisées. Remplis la fiche à la main juste au-dessus.`; return; }
   if (!aiConsent()) return;
   go.disabled = true; go.classList.add("busy");
   status.hidden = false; status.className = "ai-status"; status.textContent = "Lecture des captures et recherche de l'adresse…";
