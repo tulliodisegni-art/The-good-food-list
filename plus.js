@@ -180,7 +180,7 @@ function listsBody(L, head) {
     const unrated = S.places.filter((p) => p.tested && !p.rating).length;
     body = rated.length
       ? `<div class="top-acts"><button class="btn" data-top-share>${icon("share")}Envoyer mon top</button></div>
-        <div class="cards top-list">${rated.map((p, i) => `<div class="top-item"><span class="top-n">${i + 1}</span><span class="top-s">${"★".repeat(p.rating)}</span>${gfCard(p)}</div>`).join("")}</div>
+        <div class="cards top-list">${rated.map((p, i) => `<div class="top-item" style="--n:${p.rating}"><span class="top-n">${i + 1}</span><span class="top-s">${"★".repeat(p.rating)}</span>${gfCard(p)}</div>`).join("")}</div>
         ${unrated ? `<p class="none">${unrated} adresse${unrated > 1 ? "s" : ""} testée${unrated > 1 ? "s" : ""} sans note : ouvre leur fiche pour leur donner des étoiles.</p>` : ""}`
       : `<p class="none">Note tes adresses testées avec les étoiles de leur fiche : ton classement se construit ici.</p>`;
   }
