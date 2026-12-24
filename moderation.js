@@ -13,16 +13,28 @@
   const acc = () => (window.Account && window.Account.user ? window.Account : null);
   const redraw = () => { try { rebuild(); renderAll(); if (current && !document.getElementById("sheet").hidden) openSheet(current.id, true); } catch (e) {} };
 
+  /* ---------- mots refusés avant publication (règle 1.2) ----------
+     Petite liste d'insultes et de mots haineux évidents, en français et en anglais, comparée mot entier, sans
+     accents ni majuscules (« canard », « dispute », « bâtard » le pain passent). Un filtre côté base suivra. */
+  const REFUS = ["connard", "connards", "connasse", "connasses", "conasse", "salope", "salopes", "salopard", "salaud", "salauds", "pute", "putes", "putain de ta", "fils de pute", "fdp", "ntm", "nique ta", "nique ton", "nique sa", "encule", "encules", "enculee", "enfoire", "trou du cul", "ta gueule", "pede", "pedes", "gouine", "gouines", "negre", "negres", "negresse", "bougnoule", "bougnoules", "youpin", "youpins", "youtre", "chinetoque", "chinetoques", "sale arabe", "sale juif", "sale juive", "sale noir", "sale noire",
+    "fuck you", "fucker", "motherfucker", "asshole", "assholes", "bitch", "bitches", "cunt", "cunts", "whore", "slut", "nigger", "niggers", "nigga", "faggot", "faggots", "kike", "heil hitler"];
+  const REFUS_RE = new RegExp(`(^|[^a-z])(${REFUS.map((x) => x.replace(/ /g, "[^a-z]+")).join("|")})(?![a-z])`);
+  const propre = (texte) => !REFUS_RE.test(String(texte || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase());
+  const MESSAGE_REFUS = "Ce texte contient un mot qui n'est pas accepté";
+  // Vrai (et prévient) si l'un des textes est refusé.
+  const refus = (...textes) => { if (textes.every(propre)) return false; say(MESSAGE_REFUS); return true; };
+
   /* ---------- signaler ---------- */
   const isHidden = (kind, id) => get(KEY, []).includes(kind + ":" + id);
   async function report(kind, target, label, targetUser, hide) {
     const a = acc();
-    if (!a) { location.href = `mailto:${CONTACT}?subject=${encodeURIComponent("Signalement Cozy Spots")}&body=${encodeURIComponent(`Contenu signalé : ${label || target}\nRaison : `)}`; return; }
+    const masquer = () => { if (!hide) return; const l = get(KEY, []); l.push(kind + ":" + target); set(KEY, l); redraw(); };
+    if (!a) { masquer(); location.href = `mailto:${CONTACT}?subject=${encodeURIComponent("Signalement Cozy Spots")}&body=${encodeURIComponent(`Contenu signalé : ${label || target}\nRaison : `)}`; return; }
     const reason = prompt(`Pourquoi signales-tu ${label ? "« " + label + " »" : "ce contenu"} ?\n(choquant, faux, spam, harcèlement, erreur sur la fiche…)`, "");
     if (reason === null) return;
     const { error } = await a.sb.from("gf_reports").insert({ kind, target: String(target).slice(0, 200), target_user: targetUser || null, label: String(label || "").slice(0, 200), reason: reason.trim().slice(0, 1000) });
     if (error) { say(`Signalement non envoyé : écris-nous à ${CONTACT}`); return; }
-    if (hide) { const l = get(KEY, []); l.push(kind + ":" + target); set(KEY, l); redraw(); }
+    masquer();
     say(hide ? "Merci, c'est signalé. Nous regardons sous 24 h, et ce contenu est masqué pour toi." : "Merci, c'est signalé. Nous regardons sous 24 h.");
   }
 
@@ -83,6 +95,8 @@
   document.head.appendChild(st);
 
   document.addEventListener("click", (e) => {
+    // « Enregistrer mon avis » : on arrête avant app.js si le commentaire est refusé (social.js ne l'envoie pas non plus).
+    if (e.target.closest("[data-avis-save]") && refus((document.getElementById("comment") || {}).value)) { e.preventDefault(); e.stopPropagation(); return; }
     const r = e.target.closest("[data-mod-report]");
     if (r) { e.preventDefault(); e.stopPropagation(); report(r.dataset.modReport, r.dataset.target, r.dataset.label, r.dataset.uid, r.hasAttribute("data-hide")); return; }
     const b = e.target.closest("[data-mod-block]");
@@ -93,5 +107,5 @@
     if (ai) { set("gfl.aiOk", ai.dataset.modAi === "1"); say(ai.dataset.modAi === "1" ? "Lecture par l'IA autorisée" : "Accord retiré : plus rien n'est envoyé à l'IA"); if (typeof openSettings === "function") openSettings(); }
   }, true);
 
-  window.Moderation = { CONTACT, PAGES, isHidden, isBlocked, report, block, reportBtn, blockBtn, helpHtml };
+  window.Moderation = { CONTACT, PAGES, propre, refus, MESSAGE_REFUS, isHidden, isBlocked, report, block, reportBtn, blockBtn, helpHtml };
 })();

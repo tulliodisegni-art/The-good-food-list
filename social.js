@@ -82,6 +82,7 @@
   document.addEventListener("submit", async (e) => {
     const f = e.target; if (!f.matches("[data-rep-form]") || !current) return; e.preventDefault();
     const p = current, t = f.elements.t.value.trim(), b = f.querySelector("button"); if (!t) return;
+    if (window.Moderation && window.Moderation.refus(t)) return;
     b.disabled = true;
     const { error } = await sb.from("gf_reponses").insert({ owner: f.dataset.owner, place_id: p.id, fan: f.dataset.fan, lieu: String(p.name).slice(0, 80), texte: t });
     if (error) { b.disabled = false; toast(/trop de/.test(error.message) ? "Trop de réponses d'un coup, réessaie plus tard" : "Réponse non envoyée, réessaie"); return; }
@@ -146,8 +147,8 @@
       ${p.bio ? `<p>${h(p.bio)}</p>` : ""}
       <div class="row-actions">${followBtn(p)}${accepted().includes(uid) ? `<button class="btn small" data-social-see="${h(uid)}">Ses adresses</button><button class="btn small" data-inf-map="${h(uid)}">Sur la carte</button>` : ""}${instaUrl(p.insta) ? `<a class="btn ghost small" href="${h(instaUrl(p.insta))}" target="_blank" rel="noopener">Instagram</a>` : ""}</div>
       <h3>Quelques adresses</h3>
-      ${list === null ? `<p class="muted small">Un instant…</p>` : list.length ? `<ul class="inf-list">${list.map((a) => { const pl = (S.places || []).find((x) => x.id === a.id), nom = pl ? pl.name : a.nom; if (!nom) return ""; const in_ = `<b>${h(nom)}</b>${a.note ? ` <span class="avis-stars">${"★".repeat(Math.max(0, Math.min(5, a.note)))}</span>` : ""}${a.collab ? COLLAB : ""}${a.commentaire ? `<q>${h((window.AvisVocal ? window.AvisVocal.oneLine(a.commentaire) : a.commentaire).slice(0, 140))}</q>` : ""}`; return `<li>${pl ? `<button data-inf-place="${h(pl.id)}">${in_}</button>` : `<div>${in_}</div>`}</li>`; }).join("")}</ul>` : `<p class="muted small">Pas encore d'adresse partagée.</p>`}
-      ${uid !== meId() && Acc.user && window.Moderation && uid !== SO.ownerId ? `<p>${window.Moderation.reportBtn("membre", uid, `Profil de ${nameOf(uid)}`, uid)} ${window.Moderation.blockBtn(uid, nameOf(uid))}</p>` : ""}
+      ${list === null ? `<p class="muted small">Un instant…</p>` : list.length ? `<ul class="inf-list">${list.filter((a) => !avisMasque(uid, a.id)).map((a) => { const pl = (S.places || []).find((x) => x.id === a.id), nom = pl ? pl.name : a.nom; if (!nom) return ""; const in_ = `<b>${h(nom)}</b>${a.note ? ` <span class="avis-stars">${"★".repeat(Math.max(0, Math.min(5, a.note)))}</span>` : ""}${a.collab ? COLLAB : ""}${a.commentaire ? `<q>${h((window.AvisVocal ? window.AvisVocal.oneLine(a.commentaire) : a.commentaire).slice(0, 140))}</q>` : ""}`; return `<li>${pl ? `<button data-inf-place="${h(pl.id)}">${in_}</button>` : `<div>${in_}</div>`}</li>`; }).join("")}</ul>` : `<p class="muted small">Pas encore d'adresse partagée.</p>`}
+      ${uid !== meId() && window.Moderation && uid !== SO.ownerId ? `<p>${window.Moderation.reportBtn("membre", uid, `Profil de ${nameOf(uid)}`, uid)}${Acc.user ? ` ${window.Moderation.blockBtn(uid, nameOf(uid))}` : ""}</p>` : ""}
       <p class="muted small">En le suivant, tu vois ses adresses et ses avis. Cette personne ne voit pas les tiens.</p></div>`, "friends-panel");
     draw(null);
     const { data, error } = await sb.rpc("gf_public_apercu", { p_user: uid });
@@ -159,7 +160,10 @@
   function videoHaut(p) {
     const v = SO.videos.find((x) => x.place_id === p.id), url = v && videoUrl(v.url);
     if (!url || !okPath(v.photo)) return "";
-    return `<a class="pv" href="${h(url)}" target="_blank" rel="noopener"><span class="pv-img"><img src="${h(photoUrl(v.photo))}" alt=""><span class="pv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5z"/></svg></span></span><b>${h(v.nom)} a testé ce lieu en vidéo</b>${v.collab ? COLLAB : ""}<small>La vidéo s'ouvre dans ${videoChez(url)}</small></a>`;
+    const cle = "video:" + v.user_id + ":" + p.id, M = window.Moderation;
+    if (M && M.isHidden("avis", cle)) return "";
+    const signaler = M && v.user_id !== meId() && v.user_id !== SO.ownerId ? `<p class="sheet-report muted small">Un problème avec cette vidéo ? ${M.reportBtn("avis", cle, `Vidéo de ${v.nom} sur ${p.name}`, v.user_id, true)}</p>` : "";
+    return `<a class="pv" href="${h(url)}" target="_blank" rel="noopener"><span class="pv-img"><img src="${h(photoUrl(v.photo))}" alt=""><span class="pv-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5z"/></svg></span></span><b>${h(v.nom)} a testé ce lieu en vidéo</b>${v.collab ? COLLAB : ""}<small>La vidéo s'ouvre dans ${videoChez(url)}</small></a>${signaler}`;
   }
   const videosAVoir = () => SO.askVideos.filter((v) => !v.statut && videoUrl(v.url) && okPath(v.photo));
   // Dans « Mes amis », pour le propriétaire : quelle vidéo va en haut de quelle fiche.
@@ -217,6 +221,7 @@
   document.addEventListener("submit", async (e) => {
     if (!e.target.matches("[data-inf-form]")) return; e.preventDefault();
     const f = e.target, insta = f.elements.insta.value.trim().replace(/^@/, ""), bio = f.elements.bio.value.trim(), b = f.querySelector("[type=submit]");
+    if (window.Moderation && window.Moderation.refus(bio, insta)) return;
     if (!instaUrl(insta)) { toast("Écris juste le nom de ton compte Instagram"); return; }
     b.disabled = true;
     try {
@@ -323,7 +328,8 @@
     for (const p of S.places) {
       if (p.fromFriend || p.hidden) continue;
       const isCustom = custom.has(p.id), e = isCustom ? custom.get(p.id) : (ed[p.id] || {});
-      const ph = (e.myPhotos || []).filter(okPath), deal = e.deal && e.deal.t ? { t: String(e.deal.t).slice(0, 200), until: e.deal.until || null } : null, com = e.shareComment && e.comment ? String(e.comment).slice(0, 1000) : "", vid = SO.me.public_status === "oui" ? videoUrl(e.video) : "";
+      const ok = (t) => !window.Moderation || window.Moderation.propre(t);
+      const ph = (e.myPhotos || []).filter(okPath), deal = e.deal && e.deal.t && ok(e.deal.t) ? { t: String(e.deal.t).slice(0, 200), until: e.deal.until || null } : null, com = e.shareComment && e.comment && ok(e.comment) ? String(e.comment).slice(0, 1000) : "", vid = SO.me.public_status === "oui" ? videoUrl(e.video) : "";
       if (!isCustom && !e.tested && !e.rating && !ph.length && !deal && !com && !vid) continue;
       const d = { tested: !!e.tested, rating: e.rating || 0 };
       if (ph.length) d.photos = ph; if (deal) d.deal = deal; if (com) d.comment = com; if (e.collab) d.collab = true; if (vid) d.video = vid; if (vid && okPath(e.videoPhoto)) d.videoPhoto = e.videoPhoto;
@@ -347,6 +353,7 @@
     const handle = toHandle(raw); if (!handleOk(handle)) throw new Error("Pseudo : 3 à 20 lettres, chiffres, points ou _.");
     // Nom affiché : 30 caractères au plus, et pas de « Cozy Spots » ni « officiel » (même règle dans la base).
     name = String(name || "").trim().slice(0, 30); if (/cozy ?spots|officiel/i.test(name) && !(SO.me && SO.me.is_owner)) name = "";
+    if (window.Moderation && !(window.Moderation.propre(handle) && window.Moderation.propre(name))) throw new Error(window.Moderation.MESSAGE_REFUS + ".");
     const r = SO.me ? await sb.from("gf_profiles").update({ handle, name: name || (SO.me.name || "").slice(0, 30) || null }).eq("user_id", meId()) : await sb.from("gf_profiles").insert({ handle, name: name || null });
     if (r.error) throw new Error(/duplicate|unique/i.test(r.error.message) ? "Ce pseudo est déjà pris." : "Impossible d'enregistrer le pseudo.");
     rememberHandle(handle);
@@ -428,9 +435,10 @@
     if (!mineLine && !p.fromFriend) return "";
     return `<div class="friends-box">${p.fromFriend ? `<p class="muted small">Adresse de <b>${h(nameOf(p.fromFriend))}</b>.${window.Moderation && p.fromFriend !== SO.ownerId ? window.Moderation.blockBtn(p.fromFriend, nameOf(p.fromFriend)) : ""}</p>` : ""}${mineLine}</div>`;
   }
+  const avisMasque = (uid, pid) => !!(window.Moderation && window.Moderation.isHidden("avis", "ami:" + uid + ":" + pid));
   // Avis des amis : chaque ami qui a noté, testé, ajouté ou commenté l'adresse.
   function friendReviews(p) {
-    return (p.friends || []).filter((f) => f.tested || f.rating || f.added || f.comment || f.video).map((f) => ({ uid: f.uid, author: nameOf(f.uid), rating: f.rating, tested: f.tested, added: f.added, comment: f.comment, collab: f.collab, video: f.video, influenceur: isPublic(f.uid) }));
+    return (p.friends || []).filter((f) => f.tested || f.rating || f.added || f.comment || f.video).filter((f) => !avisMasque(f.uid, p.id)).map((f) => ({ uid: f.uid, author: nameOf(f.uid), rating: f.rating, tested: f.tested, added: f.added, comment: f.comment, collab: f.collab, video: f.video, influenceur: isPublic(f.uid) }));
   }
   // Case sous « Mon avis » : mes amis voient mon commentaire (cochée d'office pour un nouveau commentaire).
   function shareBox(p) {
@@ -535,7 +543,7 @@
   function homeHtml() {
     if (!Acc.user) return publicsHtml();
     const byId = new Map(S.places.map((p) => [p.id, p]));
-    const acts = SO.rows.filter((r) => r.owner !== meId() && r.owner !== SO.ownerId && r.data && byId.has(r.id) && !(window.Moderation && window.Moderation.isHidden("adresse", r.id)))
+    const acts = SO.rows.filter((r) => r.owner !== meId() && r.owner !== SO.ownerId && r.data && byId.has(r.id) && !(window.Moderation && window.Moderation.isHidden("adresse", r.id)) && !avisMasque(r.owner, r.id))
       .sort((a, b) => String(b.updated_at || "").localeCompare(String(a.updated_at || ""))).slice(0, 8);
     const offs = SO.offers.filter((o) => byId.has(o.place_id)).slice(0, 10);
     const verb = (d) => [d.place ? "a ajouté" : d.tested ? "a testé" : d.rating ? "a noté" : "aime", d.rating ? " " + "★".repeat(Math.max(0, Math.min(5, Math.round(d.rating)))) : ""];
@@ -558,6 +566,7 @@
   async function postOffer(p, form, photo) {
     const t = form.querySelector("[name=t]").value.trim(), until = form.querySelector("[name=until]").value || null;
     if (t.length < 3) throw new Error("Écris ton offre");
+    if (window.Moderation && !window.Moderation.propre(t)) throw new Error(window.Moderation.MESSAGE_REFUS);
     const { error } = await sb.from("gf_offers").insert({ place_id: p.id, place_name: p.name, text: t.slice(0, 300), until, photo: photo || null });
     if (error) throw new Error("Offre non publiée, réessaie.");
     await loadExtras(); toast("Offre publiée : tous les membres la voient sur la fiche"); openSheet(p.id, true);
@@ -619,6 +628,7 @@
         let until = prompt("Valable jusqu'à quand ? (ex. 31/12) Laisse vide si pas de date", "");
         const m = /^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?$/.exec((until || "").trim());
         if (m) { const y = m[3] ? (m[3].length === 2 ? "20" + m[3] : m[3]) : String(new Date().getFullYear() + (Number(m[2]) < new Date().getMonth() + 1 ? 1 : 0)); until = `${y}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; } else until = null;
+        if (window.Moderation && window.Moderation.refus(txt)) return;
         setEdit(p.id, { deal: { t: txt.trim().slice(0, 200), until } }); publish(); openSheet(p.id, true); toast("Bon plan ajouté : tes amis le voient"); return;
       }
       if (t.hasAttribute("data-deal-del")) { setEdit(p.id, { deal: null }); publish(); openSheet(p.id, true); return; }
