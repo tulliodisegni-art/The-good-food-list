@@ -528,7 +528,8 @@ async function deleteAccount() {
 
 // Déconnexion : on efface de ce téléphone les notes du compte (elles restent en ligne), puis l'écran de connexion revient.
 function gfSignOut() {
-  return window.Account.signOut(async () => { for (const k of GSYNC) localStorage.removeItem("gfl." + k); for (const k of Object.keys(localStorage)) if (/^(acct\.goodfood|gfl\.social|gfl\.reponsesVues|gfl\.socialPushed)/.test(k)) localStorage.removeItem(k); });
+  return window.Account.signOut(async () => { for (const k of [...GSYNC, "gfCity", "pick", "me", "avisCache"]) localStorage.removeItem("gfl." + k); for (const k of Object.keys(localStorage)) if (/^(acct\.goodfood|gfl\.social|gfl\.reponsesVues|gfl\.socialPushed)/.test(k)) localStorage.removeItem(k); })
+    .then((ok) => { if (ok === false) alert("Tu es hors ligne : reconnecte-toi à internet pour ne rien perdre, puis réessaie"); });
 }
 // « Mon compte » (compte.js, le même écran dans Jobello, Mijonote et Repz)
 function openCompte() {
@@ -1167,6 +1168,17 @@ function mergeShared(rows) {
 }
 
 // ---------- Compte : récupère ce qui a été fait sur un autre appareil ----------
+// gfCity et pick sont des états d'écran : chaque téléphone garde les siens. On ajoute les dates et suppressions de la fusion.
+for (const k of ["gfCity", "pick"]) if (GSYNC.includes(k)) GSYNC.splice(GSYNC.indexOf(k), 1);
+GSYNC.push("collsDel", "gfHideAt");
+// Texte identique quel que soit l'ordre des champs (la base les range autrement).
+const gfStable = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x));
+// Range une valeur fusionnée : renvoyée au compte seulement si elle diffère de la sienne. Vrai si le téléphone a changé.
+function gfPose(k, merged, remote, vide) {
+  const avant = gfStable(store.get(k, vide)), apres = gfStable(merged);
+  if (gfStable(remote === undefined ? vide : remote) !== apres) store.set(k, merged); else localStorage.setItem("gfl." + k, JSON.stringify(merged));
+  return avant !== apres;
+}
 let gfSyncing = null;
 function gfSync() {
   const Acc = window.Account; if (!Acc || gfSyncing) return gfSyncing;
@@ -1175,7 +1187,7 @@ function gfSync() {
     await Acc.flush();
     const remote = await Acc.pullAll(), rmap = new Map(remote.map((r) => [r.key, r.data])), pend = new Set(Acc.pending());
     if (Acc.isFirstSync()) { for (const k of GSYNC) { const v = localStorage.getItem("gfl." + k); if (v != null && !rmap.has("ls/" + k)) try { Acc.push("ls/" + k, JSON.parse(v)); } catch (e) {} } await Acc.flush(); }
-    let changed = false, lists = false;
+    let lists = false;
     // Adresses ajoutées : fusion adresse par adresse. Avant, la liste du compte remplaçait celle du téléphone,
     // et un ajout fait juste avant (ou dans l'autre appli : Safari / écran d'accueil) pouvait disparaître.
     if (rmap.has("ls/custom") || rmap.has("ls/customDel")) {
@@ -1191,18 +1203,27 @@ function gfSync() {
       if (JSON.stringify(remoteE) !== mj) store.set("edits", merged); else localStorage.setItem("gfl.edits", mj); // renvoyé au compte s'il a changé
       if (JSON.stringify(local) !== mj) lists = true;
     }
+    // Collections et villes masquées : fusion aussi (voir plus.js).
+    if (rmap.has("ls/colls") || rmap.has("ls/collsDel")) {
+      const del = gfUnion(store.get("collsDel", []), rmap.get("ls/collsDel"));
+      if (gfPose("colls", gfMergeColls(store.get("colls", []), rmap.get("ls/colls"), new Set(del)), rmap.get("ls/colls"), [])) lists = true;
+      gfPose("collsDel", del, rmap.get("ls/collsDel"), []);
+    }
+    if (rmap.has("ls/gfHide") || rmap.has("ls/gfHideAt")) {
+      const at = store.get("gfHideAt", {}), rat = rmap.get("ls/gfHideAt");
+      if (gfPose("gfHide", gfMergeHide(store.get("gfHide", []), at, rmap.get("ls/gfHide"), rat), rmap.get("ls/gfHide"), [])) lists = true;
+      gfPose("gfHideAt", gfRecent(rat, at), rat, {});
+    }
+    const fusionnes = ["custom", "customDel", "edits", "colls", "collsDel", "gfHide", "gfHideAt"];
     for (const [k, v] of rmap) {
       const n = k.slice(3);
-      if (!k.startsWith("ls/") || !GSYNC.includes(n) || n === "custom" || n === "customDel" || n === "edits" || pend.has(k)) continue;
+      if (!k.startsWith("ls/") || !GSYNC.includes(n) || fusionnes.includes(n) || pend.has(k)) continue;
       const nv = JSON.stringify(v);
-      if (localStorage.getItem("gfl." + n) !== nv) { localStorage.setItem("gfl." + n, nv); if (n === "edits") lists = true; else changed = true; }
+      if (localStorage.getItem("gfl." + n) !== nv) { localStorage.setItem("gfl." + n, nv); lists = true; }
     }
     Acc.markSynced();
-    // Les adresses se mettent à jour sans recharger la page : une fiche en cours de remplissage n'est pas perdue.
-    // Pas de rechargement pendant la lecture d'un lien partagé : il serait perdu (bug du « premier partage »).
-    // Les réglages reçus sont déjà enregistrés et servent à l'ouverture suivante.
-    if (changed && !(window.gfShareBusy && window.gfShareBusy())) location.reload();
-    else if (lists || changed) { rebuild(); renderAll(); }
+    // Tout se met à jour sans recharger la page : une fiche ouverte ou en cours de remplissage n'est pas perdue.
+    if (lists) { rebuild(); renderAll(); }
   })().catch(() => {}).finally(() => { gfSyncing = null; });
   return gfSyncing;
 }

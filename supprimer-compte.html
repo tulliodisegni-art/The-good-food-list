@@ -71,6 +71,8 @@
         const st = sb.storage.from(bucket);
         for (let g = 0; g < 50; g++) {
           const { data: l, error: le } = await st.list(prefix, { limit: 1000 });
+          // Liste impossible : on arrête tout (sauf dossier de stockage qui n'existe pas).
+          if (le && !/bucket not found/i.test(le.message || "")) throw new Error("Vos photos n'ont pas pu être effacées : votre compte n'est pas supprimé. Réessayez, ou écrivez-nous à contact@officinadisegni.fr.");
           if (le || !l || !l.length) return;
           const files = l.filter((f) => f.id).map((f) => prefix + "/" + f.name);
           for (const d of l.filter((f) => !f.id)) await wipeDir(bucket, prefix + "/" + d.name);
@@ -80,7 +82,8 @@
         }
       };
       await wipeDir("fichiers", uid); await wipeDir("mj-public", uid); await wipeDir("mj-envois", uid); await wipeDir("gf-photos", uid);
-      try { const { data: fams } = await sb.from("mj_membres").select("famille").eq("membre", uid); for (const f of fams || []) await wipeDir("mj-famille", f.famille + "/" + uid); } catch (x) {}
+      const { data: fams } = await sb.from("mj_membres").select("famille").eq("membre", uid);
+      for (const f of fams || []) await wipeDir("mj-famille", f.famille + "/" + uid);
       say("Suppression du compte…", true);
       const { error: de } = await sb.rpc("delete_my_account");
       if (de) throw new Error("La suppression a échoué. Écrivez-nous à contact@officinadisegni.fr.");
