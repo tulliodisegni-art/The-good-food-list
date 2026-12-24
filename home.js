@@ -541,13 +541,13 @@ function gfListBody() {
   // (grandes plaques en haut, mêmes cartes avec photo, types de cuisine en grand et contrastés).
   if (L.allz) {
     const { Z, ks } = gfZkeys(P), n = ks.reduce((a, z) => a + Z[z], 0);
-    return `<div class="zbar" id="gfZone"><div class="list-h" style="margin:0 0 8px"><button class="back" data-gf-back aria-label="Retour">‹</button><h2>${GF.city === "paris" ? "Tout Paris" : "Toute la ville"}</h2><span style="margin-left:auto;color:var(--muted);font-weight:700;font-size:12px">${GF.city === "paris" ? `${n} restos, cafés et bars` : gfCount(n)}</span></div>
+    return `<div class="zbar" id="gfZone"><div class="list-h" style="margin:0 0 8px"><button class="back" data-gf-back aria-label="Retour">‹</button><h2>${GF.city === "paris" ? "Tout Paris" : "Toute la ville"}</h2><span style="margin-left:auto;color:var(--muted);font-weight:700;font-size:13px">${GF.city === "paris" ? `${n} restos, cafés et bars` : gfCount(n)}</span></div>
       <div class="zrail" id="gfZbar">${ks.map((z, i) => `<button class="zp ${i ? "" : "on"}" data-gf-jump="${i}">${gfSign(z)}</button>`).join("")}</div></div>`
       + ks.map((z, i) => `<section class="zsec" id="gfz-${i}"><div class="zsec-h"><h2>${/^\d+$/.test(z) ? `Paris ${gfArr(+z)}` : esc(z)}</h2><span class="zsec-n">${gfCount(Z[z])}</span></div>${gfGrouped(P.filter((p) => gfZone(p) === z))}</section>`).join("");
   }
   if (L.zone) {
     const { ks } = gfZkeys(P), items = P.filter((p) => gfZone(p) === L.zone);
-    return `<div class="zbar${GF.grow ? " grow" : ""}" id="gfZone"><div class="list-h" style="margin:0 0 8px"><button class="back" data-gf-back aria-label="Retour">‹</button><h2>${/^\d+$/.test(L.zone) ? `Paris ${gfArr(+L.zone)}` : esc(L.zone)}</h2><span style="margin-left:auto;color:var(--muted);font-weight:700;font-size:12px">${gfCount(items.length)}</span></div>
+    return `<div class="zbar${GF.grow ? " grow" : ""}" id="gfZone"><div class="list-h" style="margin:0 0 8px"><button class="back" data-gf-back aria-label="Retour">‹</button><h2>${/^\d+$/.test(L.zone) ? `Paris ${gfArr(+L.zone)}` : esc(L.zone)}</h2><span style="margin-left:auto;color:var(--muted);font-weight:700;font-size:13px">${gfCount(items.length)}</span></div>
       <div class="zrail" id="gfZbar">${ks.map((z) => `<button class="zp ${z === L.zone ? "on" : ""}" data-gf-zone="${esc(z)}">${gfSign(z)}</button>`).join("")}</div></div>${gfGrouped(items)}`;
   }
   if (L.wish != null) {
