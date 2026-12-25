@@ -4,6 +4,8 @@
   python3 app_store.py Vérifier          lecture seule : appli, builds, groupes de test, fiche, captures
   python3 app_store.py TestFlight        dernier build -> groupe externe (lien public) + relecture bêta d'Apple
   python3 app_store.py "Fiche App Store" textes, catégories, âge et captures de stores/app-store/ (rien n'est envoyé à la relecture)
+  python3 app_store.py Abonnements        Cozy+ en brouillon d'après stores/app-store/abonnements.json (rien n'est
+                                          envoyé à la relecture ni mis en vente ; relancée, elle complète ce qui manque)
 
 Réglages de l'appli : stores/app-store/fiche.json. Captures : stores/app-store/captures/<type d'écran Apple>/*.png.
 Compte de démonstration : fiche « relecture.compteDemo » = false (l'appli s'ouvre sans compte) ou l'e-mail du compte
@@ -22,6 +24,11 @@ import jwt
 import requests
 
 API = "https://api.appstoreconnect.apple.com/v1"
+API2 = "https://api.appstoreconnect.apple.com/v2"
+# les productId sont DÉFINITIFS chez Apple : ce sont aussi ceux de cozyplus.js
+PRODUITS = {"cozyplus_mensuel", "cozyplus_annuel"}
+# états où l'on peut encore compléter un abonnement ; dans tous les autres on n'y touche pas
+BROUILLON = {None, "MISSING_METADATA", "READY_TO_SUBMIT", "DEVELOPER_ACTION_NEEDED", "REJECTED"}
 ICI = Path(__file__).resolve().parent
 # le script peut vivre dans stores/app-store/ (à côté de fiche.json) ou dans scripts/
 DOSSIER = ICI if (ICI / "fiche.json").exists() else ICI.parent / "stores" / "app-store"
@@ -223,6 +230,16 @@ def verifier(asc, f):
                    ok=(200, 400, 404), fatal=False) or {}
     for s in subs.get("data", []):
         print("   envoi à la relecture bêta :", s["id"], s["attributes"].get("betaReviewState"), s["attributes"].get("submittedDate"))
+    gr = asc.req("GET", f"/apps/{aid}/subscriptionGroups", params={"limit": 200}, fatal=False)
+    if gr is None:
+        return
+    print("   abonnements :" if gr.get("data") else "   abonnements : aucun")
+    for g in gr.get("data", []):
+        print(f"     groupe « {g['attributes'].get('referenceName')} »")
+        ab = asc.req("GET", f"/subscriptionGroups/{g['id']}/subscriptions", params={"limit": 200}, fatal=False) or {}
+        for x in ab.get("data", []):
+            xa = x["attributes"]
+            print(f"       {xa.get('productId')} : {xa.get('state')}, {xa.get('subscriptionPeriod')}, niveau {xa.get('groupLevel')}")
 
 
 # ---------------------------------------------------------------- TestFlight
@@ -479,6 +496,186 @@ def prix_et_pays(asc, aid, p):
         print(f"   pays : {len(terr) - len(exclure & set(terr))} sur {len(terr)} ({p.get('pays', '')})")
 
 
+# ---------------------------------------------------------------- Abonnements (Cozy+, en brouillon)
+# Aucun appel de soumission ici : ni reviewSubmissions, ni subscriptionSubmissions, ni version de l'appli.
+# Les « versions » d'abonnement et de groupe sont les brouillons où Apple range les noms et descriptions.
+def abonnements_voulus():
+    f = DOSSIER / "abonnements.json"
+    if not f.exists():
+        raise SystemExit(f"Fichier manquant : {f.relative_to(ROOT)}")
+    c = json.loads(f.read_text(encoding="utf-8"))
+    ids = set(c.get("abonnements") or {})
+    if ids != PRODUITS:
+        raise SystemExit(f"abonnements.json doit contenir exactement {', '.join(sorted(PRODUITS))} (les productId sont "
+                         f"définitifs chez Apple), trouvé : {', '.join(sorted(ids)) or 'rien'}")
+    for pid, a in c["abonnements"].items():
+        for langue, l in a["localisations"].items():
+            if len(l["description"]) > 55:
+                raise SystemExit(f"{pid} ({langue}) : description trop longue ({len(l['description'])} signes, 55 au plus)")
+    return c
+
+
+def territoire(x):
+    return (((x.get("relationships") or {}).get("territory") or {}).get("data") or {}).get("id")
+
+
+def en_serie(asc, typ, envois):
+    """Une création par pays. Cinq refus d'affilée : la cause est commune, on arrête là."""
+    faits, refus, suite = 0, 0, 0
+    for attrs, rels in envois:
+        if asc.post(typ, attrs, rels, fatal=False):
+            faits, suite = faits + 1, 0
+        else:
+            refus, suite = refus + 1, suite + 1
+            if suite >= 5:
+                raise SystemExit(f"Cinq refus d'affilée sur {typ} : arrêt ({faits} créés). Corrige puis relance.")
+    return faits, refus
+
+
+def localisations(asc, parent, ident, voulues, attributs):
+    """Ajoute les langues manquantes dans le brouillon (la « version ») du groupe ou de l'abonnement."""
+    groupe = parent == "subscriptionGroups"
+    typ_version = "subscriptionGroupVersions" if groupe else "subscriptionVersions"
+    typ_loc = "subscriptionGroupLocalizations" if groupe else "subscriptionLocalizations"
+    versions = asc.tout(f"/{parent}/{ident}/versions")
+    deja = {x["attributes"].get("locale") for v in versions for x in asc.tout(f"/{typ_version}/{v['id']}/localizations")}
+    manque = [l for l in voulues if l not in deja]
+    if not manque:
+        print(f"     langues : déjà là ({', '.join(voulues)})")
+        return
+    v = next((x for x in versions if x["attributes"].get("state") in
+              ("PREPARE_FOR_SUBMISSION", "REJECTED", "DEVELOPER_REJECTED")), None)
+    if not v:
+        v = asc.post(typ_version, rels={"subscriptionGroup" if groupe else "subscription": lien(parent, ident)})
+        print("     brouillon de textes créé")
+    for l in manque:
+        asc.req("POST", f"{API2}/{typ_loc}", {"data": {
+            "type": typ_loc, "attributes": {"locale": l, **attributs(voulues[l])},
+            "relationships": {"version": lien(typ_version, v["id"])}}})
+        print(f"     langue ajoutée : {l}")
+
+
+def disponibilite(asc, sid, pays):
+    """Pays où l'abonnement est proposé. Ajoute les manquants, n'en retire aucun. À poser AVANT les prix : sinon Apple
+    refuse chaque prix (409 « territory is not supported »), vu sur Mijonote+ le 25/12."""
+    av = asc.req("GET", f"/subscriptions/{sid}/subscriptionAvailability", ok=(200, 404), fatal=False) or {}
+    avid = (av.get("data") or {}).get("id")
+    la = [x["id"] for x in asc.tout(f"/subscriptionAvailabilities/{avid}/availableTerritories")] if avid else []
+    manque = [t for t in pays if t not in la]
+    if manque or not avid:
+        asc.post("subscriptionAvailabilities", {"availableInNewTerritories": True},
+                 {"subscription": lien("subscriptions", sid),
+                  "availableTerritories": {"data": [{"type": "territories", "id": t} for t in la + manque]}})
+        print(f"     pays : {len(manque)} ajoutés ({len(la + manque)} en tout)")
+    else:
+        print(f"     pays : déjà réglés ({len(la)})")
+    en_trop = sorted(set(la) - set(pays))
+    if en_trop:
+        print(f"  ! pays proposés alors que l'appli les exclut (laissés tels quels) : {', '.join(en_trop)}")
+    return la + manque
+
+
+def prix_abonnement(asc, sid, pays, prix_fra):
+    """Un prix par pays, à partir du point de prix français et des équivalents d'Apple."""
+    deja = {territoire(x) for x in asc.tout(f"/subscriptions/{sid}/prices", include="territory")}
+    manque = [t for t in pays if t not in deja]
+    if not manque:
+        print(f"     prix : déjà posés ({len(pays)} pays)")
+        return 0
+    points = asc.tout(f"/subscriptions/{sid}/pricePoints", include="territory", **{"filter[territory]": "FRA"})
+    base = next((x for x in points if float(x["attributes"].get("customerPrice") or -1) == float(prix_fra)), None)
+    if not base:
+        raise SystemExit(f"Aucun point de prix à {prix_fra} € en France chez Apple : vérifie abonnements.json.")
+    par_pays = {territoire(x): x["id"] for x in
+                asc.tout(f"/subscriptionPricePoints/{base['id']}/equalizations", include="territory")}
+    par_pays["FRA"] = base["id"]
+    sans = [t for t in manque if t not in par_pays]
+    faits, refus = en_serie(asc, "subscriptionPrices", [
+        ({}, {"subscription": lien("subscriptions", sid),
+                                   "subscriptionPricePoint": lien("subscriptionPricePoints", par_pays[t])})
+        for t in sorted(manque, key=lambda t: t != "FRA") if t in par_pays])
+    print(f"     prix : {faits} posés ({prix_fra} € en France), {len(deja & set(pays))} déjà là")
+    if sans:
+        print(f"  ! pas d'équivalent chez Apple pour : {', '.join(sans)}")
+    return refus + len(sans)
+
+
+def essai_gratuit(asc, sid, pays, essai):
+    offres = asc.tout(f"/subscriptions/{sid}/introductoryOffers", include="territory")
+    deja = {territoire(x) for x in offres}
+    # une offre sans pays vaudrait pour tous : on n'en ajoute pas par-dessus
+    manque = [] if None in deja else [t for t in pays if t not in deja]
+    if not manque:
+        print(f"     essai gratuit : déjà réglé ({len(offres)} offres)")
+        return 0
+    faits, refus = en_serie(asc, "subscriptionIntroductoryOffers", [
+        (dict(essai), {"subscription": lien("subscriptions", sid), "territory": lien("territories", t)}) for t in manque])
+    print(f"     essai gratuit : {faits} pays ajoutés, {len(deja & set(pays))} déjà là")
+    return refus
+
+
+def abonnements(asc, f):
+    c = abonnements_voulus()  # avant tout appel : un mauvais productId ne se rattrape pas
+    app = appli(asc, f["bundleId"])
+    aid = app["id"]
+    print(f"== Abonnements : {app['attributes'].get('name')} ({f['bundleId']})")
+    # ce qui existe déjà, affiché avant de créer quoi que ce soit
+    groupes = asc.tout(f"/apps/{aid}/subscriptionGroups")
+    existants = {}
+    print("   déjà chez Apple :" if groupes else "   déjà chez Apple : rien")
+    for g in groupes:
+        print(f"     groupe « {g['attributes'].get('referenceName')} »")
+        for x in asc.tout(f"/subscriptionGroups/{g['id']}/subscriptions"):
+            xa = x["attributes"]
+            existants[xa.get("productId")] = (g["id"], x)
+            print(f"       {xa.get('productId')} : {xa.get('state')}, {xa.get('subscriptionPeriod')}, niveau {xa.get('groupLevel')}")
+    ref = c["groupe"]["reference"]
+    g = next((x for x in groupes if x["attributes"].get("referenceName") == ref), None)
+    ailleurs = sorted(p for p, (gid, _) in existants.items() if p in PRODUITS and (not g or gid != g["id"]))
+    if ailleurs:
+        raise SystemExit(f"{', '.join(ailleurs)} existe déjà dans un autre groupe que « {ref} » : à régler à la main, rien n'a été créé.")
+    if not g:
+        g = asc.post("subscriptionGroups", {"referenceName": ref}, {"app": lien("apps", aid)})
+        print(f"   groupe « {ref} » créé")
+    localisations(asc, "subscriptionGroups", g["id"], c["groupe"]["localisations"], lambda l: {"name": l["nom"]})
+    exclure = set((f.get("prix") or {}).get("exclure", []))
+    pays = [t["id"] for t in asc.tout("/territories") if t["id"] not in exclure]
+    rates = 0
+    # le niveau 1 d'abord
+    for pid, a in sorted(c["abonnements"].items(), key=lambda x: x[1]["groupLevel"]):
+        print(f"   {pid}")
+        x = existants.get(pid, (None, None))[1]
+        if not x:
+            x = asc.post("subscriptions", {
+                "name": a["reference"], "productId": pid, "subscriptionPeriod": a["periode"], "groupLevel": a["groupLevel"],
+                "familySharable": a["familySharable"], "reviewNote": c["noteRelecture"],
+            }, {"group": lien("subscriptionGroups", g["id"])})
+            print("     créé")
+        else:
+            xa = x["attributes"]
+            if xa.get("state") not in BROUILLON:
+                print(f"     état {xa.get('state')} : ce n'est plus un brouillon, je n'y touche pas")
+                continue
+            if xa.get("subscriptionPeriod") not in (None, a["periode"]):
+                print(f"  ! durée chez Apple {xa.get('subscriptionPeriod')}, attendue {a['periode']} : à corriger à la main")
+                rates += 1
+                continue
+            complement = {k: v for k, v in (("subscriptionPeriod", a["periode"]), ("reviewNote", c["noteRelecture"]))
+                          if not xa.get(k)}
+            if complement:
+                asc.patch("subscriptions", x["id"], complement)
+                print("     complété :", ", ".join(complement))
+        localisations(asc, "subscriptions", x["id"], a["localisations"],
+                      lambda l: {"name": l["nom"], "description": l["description"]})
+        dispo = disponibilite(asc, x["id"], pays)
+        rates += prix_abonnement(asc, x["id"], dispo, a["prixFRA"])
+        rates += essai_gratuit(asc, x["id"], dispo, c["essai"])
+    print("   TODO : capture de relecture à déposer : action future")
+    if rates:
+        raise SystemExit(f"Incomplet : {rates} élément(s) en échec (voir plus haut). Relance pour compléter.")
+    print("   ✅ Cozy+ en brouillon (rien envoyé à la relecture, rien mis en vente)")
+
+
 def main():
     action = (sys.argv[1] if len(sys.argv) > 1 else "Vérifier").lower()
     for k in ("ASC_KEY_ID", "ASC_ISSUER_ID", "ASC_KEY_P8"):
@@ -491,6 +688,8 @@ def main():
         testflight(asc, f)
     elif action.startswith("f"):
         fiche_app_store(asc, f)
+    elif action.startswith("a"):
+        abonnements(asc, f)
     else:
         raise SystemExit(f"Action inconnue : {action}")
 

@@ -1,4 +1,4 @@
-name: App Store Connect (TestFlight et fiche)
+name: App Store Connect (TestFlight, fiche et abonnements)
 
 # Parle directement à App Store Connect, sans Mac ni navigateur, avec la clé d'API « GitHub envoi »
 # (la même que « Envoi aux stores ») :
@@ -7,6 +7,8 @@ name: App Store Connect (TestFlight et fiche)
 #   « À tester », puis à la relecture bêta d'Apple (si le compte de revue est prêt quand l'appli en demande un).
 # - « Fiche App Store » : textes, catégories, âge, contact et captures de stores/app-store/. Rien n'est envoyé
 #   à la relecture de l'App Store : c'est fait à la main, après les tests.
+# - « Abonnements » : crée ou complète Cozy+ (stores/app-store/abonnements.json) en brouillon. Rien n'est envoyé à la
+#   relecture ni mis en vente. Les productId sont définitifs chez Apple.
 # Le mot de passe du compte de revue n'est jamais lu, affiché ni écrit ici : il se tape dans App Store Connect.
 # Sur une PR qui touche ces fichiers : « Vérifier » seulement (lecture seule).
 
@@ -16,7 +18,7 @@ on:
       action:
         description: "Que faire ?"
         type: choice
-        options: ["Vérifier", "TestFlight", "Fiche App Store"]
+        options: ["Vérifier", "TestFlight", "Fiche App Store", "Abonnements"]
         default: "Vérifier"
   pull_request:
     paths: ["scripts/app_store.py", ".github/workflows/app-store.yml", "stores/app-store/**"]

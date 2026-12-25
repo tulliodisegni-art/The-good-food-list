@@ -1,0 +1,35 @@
+{
+ "groupe": {
+  "reference": "Cozy+",
+  "localisations": {
+   "fr-FR": { "nom": "Cozy+" },
+   "en-US": { "nom": "Cozy+" }
+  }
+ },
+ "essai": { "offerMode": "FREE_TRIAL", "duration": "ONE_WEEK", "numberOfPeriods": 1 },
+ "noteRelecture": "Cozy+ débloque les lectures IA illimitées, l'ajout de tous les lieux d'un reel et les collections illimitées. Sans abonnement, 5 lectures par mois après 7 jours offerts.",
+ "abonnements": {
+  "cozyplus_annuel": {
+   "reference": "Cozy+ annuel",
+   "periode": "ONE_YEAR",
+   "groupLevel": 1,
+   "familySharable": false,
+   "prixFRA": "14.99",
+   "localisations": {
+    "fr-FR": { "nom": "Cozy+ annuel", "description": "Lectures IA illimitées et tous les lieux d'un reel" },
+    "en-US": { "nom": "Cozy+ Yearly", "description": "Unlimited AI reads and every place in a reel" }
+   }
+  },
+  "cozyplus_mensuel": {
+   "reference": "Cozy+ mensuel",
+   "periode": "ONE_MONTH",
+   "groupLevel": 1,
+   "familySharable": false,
+   "prixFRA": "1.99",
+   "localisations": {
+    "fr-FR": { "nom": "Cozy+ mensuel", "description": "Lectures IA illimitées et tous les lieux d'un reel" },
+    "en-US": { "nom": "Cozy+ Monthly", "description": "Unlimited AI reads and every place in a reel" }
+   }
+  }
+ }
+}
