@@ -260,6 +260,7 @@ Avis :
         : typeof aiError === "function" ? aiError(e).replace("La lecture", "La réécriture") : "La réécriture a échoué, réessaie.");
       libre();
       document.querySelectorAll("[data-av-tidy],[data-av-mic]").forEach((b) => (b.disabled = false));
+      { const tb = document.querySelector("[data-av-tidy]"); if (tb) { tb.textContent = "Réécrire"; tb.classList.remove("en-cours"); } }
     }
   }
 

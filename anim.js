@@ -6,10 +6,11 @@
   const calme = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   /* ---------- 1. Maintenir pour supprimer ----------
-     Au doigt (ou à la souris) : il faut garder appuyé 0,8 s. Avec VoiceOver / TalkBack ou au clavier (clic sans
-     pointeur), le bouton garde son ancien fonctionnement, confirmations comprises. */
-  const SUPPR = "[data-remove], [data-del], [data-coll-del], [data-delete-account], #cpt-del";
-  const AIDE = "Maintenir pour supprimer", DUREE = 800;
+     Au doigt seulement : garder appuyé 0,8 s fait l'action directement. Un toucher plus court fait exactement comme avant
+     (confirmations comprises), donc rien n'est jamais bloqué. Souris, clavier et lecteur d'écran : rien ne change.
+     La suppression du compte n'est pas concernée. */
+  const SUPPR = "[data-remove], [data-del], [data-coll-del]";
+  const AIDE = "ou maintiens pour supprimer", DUREE = 800;
   // « Masquer » n'efface rien : on le laisse tel quel.
   const aTenir = (el) => {
     if (!el) return false;
@@ -18,51 +19,61 @@
   };
   const cible = (e) => { const el = e.target.closest && e.target.closest(SUPPR); return aTenir(el) ? el : null; };
 
-  let appui = null, touche = null, avaler = 0;
-  function lacher() {
-    if (avaler === Infinity) avaler = Date.now() + 500; // le « clic » qui suit le doigt levé ne doit rien faire
-    if (!appui) return;
-    clearTimeout(appui.minuteur);
-    appui.el.classList.remove("plein");
-    appui = null;
-  }
+  let appui = null;
+  const vider = (a) => { clearTimeout(a.minuteur); a.el.classList.remove("plein"); };
+  function annuler() { if (appui) { appui.annule = true; vider(appui); } }
   function accompli() {
     const el = appui.el;
-    avaler = Infinity;
-    appui = null;
+    appui.fait = true;
     el.classList.remove("plein");
     if (!el.isConnected || !el.getClientRects().length) return;
-    // Le maintien vaut le deuxième toucher de « Touche encore pour confirmer ». Les autres questions restent posées.
+    // Le maintien vaut le deuxième toucher de « Touche encore pour confirmer ».
     if (el.hasAttribute("data-remove") || el.hasAttribute("data-coll-del")) el.dataset.confirm = "1";
     el.click();
   }
-  document.addEventListener("pointerdown", (e) => {
-    avaler = 0; touche = null;
-    lacher();
-    if (calme.matches || !e.isPrimary || e.button > 0) return;
+  function bouge(e) {
+    const d = e.touches[0];
+    if (appui && !appui.fait && (e.touches.length > 1 || Math.hypot(d.clientX - appui.x, d.clientY - appui.y) > 10)) annuler();
+  }
+  // Doigt levé : le « clic » du téléphone est toujours retenu (après un appui d'environ 0,5 s il n'arrive pas, avant il
+  // arriverait en double) et, pour un toucher court, c'est nous qui le faisons, une seule fois.
+  function leve(e) {
+    const a = appui;
+    if (!a) return;
+    finir();
+    const retenu = e.cancelable;
+    if (retenu) e.preventDefault();
+    if (e.type === "touchend" && retenu && !a.annule && !a.fait && a.el.isConnected) a.el.click();
+  }
+  // Écouté sur le bouton lui-même : la fin du toucher lui arrive même s'il a été retiré de la page entre-temps.
+  const ECOUTES = [["touchmove", bouge], ["touchend", leve], ["touchcancel", leve]];
+  function finir() {
+    if (!appui) return;
+    vider(appui);
+    for (const [t, f] of ECOUTES) appui.el.removeEventListener(t, f);
+    appui = null;
+  }
+  document.addEventListener("touchstart", (e) => {
+    if (e.touches.length > 1) return annuler();
+    finir();
+    if (calme.matches) return;
     const el = cible(e);
     if (!el || el.disabled) return;
-    touche = el;
     el.classList.add("maintien");
     void el.offsetWidth; // la jauge part de zéro
     el.classList.add("plein");
-    appui = { el, x: e.clientX, y: e.clientY, minuteur: setTimeout(accompli, DUREE) };
-  }, true);
-  document.addEventListener("pointermove", (e) => {
-    if (appui && Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > 12) lacher();
-  }, true);
-  for (const t of ["pointerup", "pointercancel", "scroll"]) document.addEventListener(t, lacher, { capture: true, passive: true });
-  window.addEventListener("blur", lacher);
-  document.addEventListener("contextmenu", (e) => { if (!calme.matches && cible(e)) e.preventDefault(); }, true);
-  window.addEventListener("click", (e) => {
-    // Clic sans pointeur (lecteur d'écran, clavier, programme) : rien ne change.
-    if (calme.matches || e.detail === 0 || e.pointerType === "") return;
-    const el = cible(e);
-    if (Date.now() < avaler || (el && el === touche)) { e.preventDefault(); e.stopImmediatePropagation(); }
-  }, true);
+    const d = e.touches[0];
+    appui = { el, x: d.clientX, y: d.clientY, minuteur: setTimeout(accompli, DUREE) };
+    for (const [t, f] of ECOUTES) el.addEventListener(t, f, { passive: false });
+  }, { capture: true, passive: true });
+  // La page (ou la liste autour du bouton) défile : ce n'est pas un appui.
+  document.addEventListener("scroll", (e) => { if (appui && !appui.fait && e.target.contains(appui.el)) annuler(); }, { capture: true, passive: true });
+  window.addEventListener("blur", annuler);
+  // Pas de menu « appui long » pendant qu'on maintient (le clic droit à la souris reste normal).
+  document.addEventListener("contextmenu", (e) => { if (appui) e.preventDefault(); }, true);
 
   function aider() {
-    if (calme.matches) return;
+    if (calme.matches || !window.matchMedia("(pointer: coarse)").matches) return;
     for (const el of document.querySelectorAll(SUPPR)) {
       if (el.title === AIDE || !aTenir(el)) continue;
       el.title = AIDE;
