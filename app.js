@@ -20,32 +20,130 @@ function forgetCustom(ids) {
   const del = new Set(store.get("customDel", []));
   ids.forEach((id) => del.add(id));
   store.set("customDel", [...del].slice(-500));
+  gfNoterSuppr("customDel", ids, 1);
+}
+/* « customDel » et « collsDel » se réunissent d'un téléphone à l'autre : sans date, un « Restaurer » était annulé à la
+   synchro suivante. « …At » garde le dernier geste par id : date positive = supprimé, négative = restauré. */
+function gfNoterSuppr(cle, ids, sens) {
+  if (!ids.length) return;
+  const at = { ...store.get(cle + "At", {}) };
+  for (const id of ids) at[id] = sens * Math.max(Date.now(), Math.abs(at[id] || 0) + 1);
+  store.set(cle + "At", Object.fromEntries(Object.entries(at).sort((a, b) => Math.abs(a[1]) - Math.abs(b[1])).slice(-500)));
+}
+/* ---------- Fusion entre deux téléphones, champ par champ ----------
+   Chaque fiche garde « ft » : la date de chaque champ réellement changé. Avant, la fiche entière la plus récente gagnait :
+   un téléphone resté hors ligne effaçait la note et le commentaire écrits sur l'autre.
+   ft._ = date de tous les champs non datés (l'ancienne date globale), ft._m = date de la fiche à la dernière fusion.
+   Une fiche sans « ft » (avant cette version) vaut sa date globale (« updatedAt » ou « at ») : rien à convertir. */
+const gfTexte = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x));
+const gfSansValeur = (v) => v === undefined || v === null || v === "";
+const GESTES = ["want", "rating", "comment", "toOrder"];
+const gfDernierFt = (p) => Math.max(0, ...Object.entries(p.ft || {}).filter(([k]) => k !== "_").map(([, v]) => +v || 0));
+// Date les champs « champs » qui diffèrent de « prev » (et « next » prend la date). Rien de changé : la date reste celle d'avant.
+function gfDater(prev, next, champs, cle, forcer = []) {
+  const change = champs.filter((k) => !["id", "ft", "at", "updatedAt", "createdAt", "lat", "lng"].includes(k)
+    && (forcer.includes(k) || (!(gfSansValeur(prev[k]) && gfSansValeur(next[k])) && gfTexte(prev[k]) !== gfTexte(next[k]))));
+  if (!change.length) return false;
+  const now = Date.now(), d = prev[cle] || (cle === "updatedAt" && prev.createdAt) || 0, ft = { ...(prev.ft || {}) };
+  // Première date par champ, ou fiche modifiée depuis par une version d'avant : les autres champs gardent sa date.
+  if (!prev.ft || d > gfDernierFt(prev)) ft._ = d;
+  // Jamais plus ancienne que la date déjà connue du champ : un téléphone dont l'horloge retarde (ou un autre qui avance)
+  // ne doit pas voir sa dernière modification annulée à la synchro.
+  for (const k of change) ft[k] = Math.max(now, (+(ft[k] ?? ft._) || 0) + 1);
+  // « _m » : jusqu'où cette version a écrit la fiche (une date plus récente vient d'une version d'avant).
+  const fin = Math.max(now, d + 1, ...change.map((k) => ft[k]));
+  ft._m = fin;
+  next.ft = ft; next[cle] = fin;
+  return true;
+}
+/* « a » = l'autre version, « b » = celle de ce téléphone (elle gagne à date égale).
+   cle = « updatedAt » (adresses ajoutées) ou « at » (coches et notes sur la liste, fiches « creuses » : un champ présent
+   et vide y est un retrait voulu). Adresses ajoutées : un champ vide ne remplace un champ rempli que s'il a été
+   réellement vidé (daté) après. */
+function gfMergeFiche(a, b, cle) {
+  if (gfTexte(a) === gfTexte(b)) return b;
+  const creux = cle === "at";
+  const date = (p) => p[cle] || (!creux && p.createdAt) || 0;
+  const dA = date(a), dB = date(b);
+  // Fiche à « ft » dont la date dépasse tout ce que cette version a écrit : un téléphone resté sur la version d'avant
+  // l'a modifiée. On ne sait pas quels champs : voir « vieux » plus bas.
+  const vieux = (p, d) => !!p.ft && d > gfDernierFt(p);
+  const vA = vieux(a, dA), vB = vieux(b, dB);
+  const socleDe = (p, d) => (!p.ft ? d : +p.ft._ || 0);
+  const bA = socleDe(a, dA), bB = socleDe(b, dB), socle = Math.min(bA, bB), ft = {}, out = {};
+  let brouillonDe = null;
+  const HORS = ["id", "ft", "createdAt", "_", "_m", cle, ...(creux ? [] : ["lat", "lng"])];
+  const cles = new Set([a, b, a.ft || {}, b.ft || {}].flatMap((o) => Object.keys(o)).filter((k) => !HORS.includes(k)));
+  const vide = creux ? (v) => v === undefined : (v) => gfSansValeur(v) || v === 0 || v === false || (Array.isArray(v) && !v.length);
+  for (const k of cles) {
+    let fa = a.ft && a.ft[k], fb = b.ft && b.ft[k], ea = fa ?? bA, eb = fb ?? bB;
+    // Version d'avant : son champ différent prend la date de la fiche, sauf si l'autre côté a changé ce champ après la
+    // dernière écriture que les deux connaissent (sa valeur à elle peut alors n'être qu'une vieille copie).
+    if (gfTexte(a[k]) !== gfTexte(b[k])) {
+      // Face à une fiche sans « ft » (autre version d'avant), la plus récente des deux gagne, comme avant.
+      const ga = vA && a[k] !== undefined && (eb <= gfDernierFt(a) || (!b.ft && dB < dA));
+      const gb = vB && b[k] !== undefined && (ea <= gfDernierFt(b) || (!a.ft && dA < dB));
+      // Daté aussi quand il est vide : un cœur, une note ou un avis retiré sur l'ancienne version reste retiré.
+      if (ga) ea = fa = dA;
+      if (gb) eb = fb = dB;
+    }
+    let prendB = eb > ea || (eb === ea && dB >= dA);
+    const va = vide(a[k]), vb = vide(b[k]);
+    if (va !== vb) {
+      // Cœur, note, avis, pense-bête écrits vides dans une fiche d'avant (sans « ft ») : ce sont des retraits faits à la
+      // main, à la date de la fiche. Pas « testé » : l'ancien formulaire l'écrivait à « non » même sans retrait.
+      const p = va ? a : b;
+      const dateVide = (va ? fa : fb) ?? (!p.ft && GESTES.includes(k) && p[k] !== undefined ? (va ? dA : dB) : undefined), plein = va ? eb : ea;
+      const videGagne = dateVide !== undefined && (dateVide > plein || (dateVide === plein && (va ? dA > dB : dB > dA)));
+      prendB = videGagne ? vb : va;
+    }
+    const v = prendB ? b[k] : a[k], d = prendB ? eb : ea;
+    if (v !== undefined) out[k] = v;
+    if (d !== socle) ft[k] = d;
+    if (k === "commentDraft") brouillonDe = prendB ? b : a;
+  }
+  // Brouillon plus vieux que l'avis validé (ou supprimé) sur l'autre téléphone, et tapé sans le connaître : on le retire,
+  // avec la date de l'avis, sinon « Enregistrer » remettait le vieux texte par-dessus.
+  if (out.commentDraft != null && (ft.comment ?? socle) > (ft.commentDraft ?? socle) && (brouillonDe.comment || "") !== (out.comment || "")) {
+    out.commentDraft = null;
+    ft.commentDraft = ft.comment ?? socle;
+  }
+  // La position va avec l'adresse : jamais les coordonnées d'une ancienne adresse sur la nouvelle.
+  if (!creux) { const s = [b, a].find((p) => p.lat != null && (p.address || "") === (out.address || "")); if (s) { out.lat = s.lat; out.lng = s.lng; } }
+  if (b.id !== undefined) out.id = b.id;
+  const crees = [a.createdAt, b.createdAt].filter(Boolean);
+  if (crees.length) out.createdAt = Math.min(...crees);
+  let fin = Math.max(dA, dB);
+  // Changement venu d'une version d'avant : la fiche fusionnée doit être strictement plus récente que la sienne, sinon
+  // ce téléphone garde à égalité son vieux « ft » et son changement suivant ne se voit plus.
+  if ((vA && dA === fin) || (vB && dB === fin)) fin++;
+  if (fin) out[cle] = fin;
+  // Deux fiches d'avant, et la plus récente dit déjà tout : on la garde telle quelle.
+  const corps = (p) => gfTexte({ ...p, ft: undefined, createdAt: undefined, [cle]: undefined });
+  const recente = dB >= dA ? b : a;
+  if (!a.ft && !b.ft && corps(recente) === corps(out)) return recente;
+  out.ft = { _: socle, ...ft, _m: fin };
+  return out;
 }
 // Fusionne deux versions de la liste « custom » (ce téléphone et le compte) adresse par adresse :
-// une adresse ajoutée d'un côté n'efface jamais celle ajoutée de l'autre ; la version la plus récente gagne.
+// une adresse ajoutée d'un côté n'efface jamais celle ajoutée de l'autre.
 function mergeCustom(local, remote, deleted) {
-  const at = (p) => p.updatedAt || p.createdAt || 0;
   const out = new Map();
   for (const p of [...(remote || []), ...(local || [])]) {
     if (!p || !p.id || deleted.has(p.id)) continue;
     const q = out.get(p.id);
-    if (!q || at(p) > at(q)) out.set(p.id, p);
+    out.set(p.id, q ? gfMergeFiche(q, p, "updatedAt") : p);
   }
   return [...out.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 }
 
 // Cœurs, notes, avis sur les adresses de la liste (« edits ») : fusion fiche par fiche entre le téléphone et le compte.
-// Avant, le bloc entier du dernier appareil remplaçait l'autre (deux téléphones, ou connexion après usage sans compte).
-// Champ par champ : la fiche la plus récente (« at ») passe par-dessus l'ancienne, sans effacer les champs qu'elle n'a pas
-// (cœur sur un téléphone, note sur l'autre). Un retrait est enregistré (false, 0, ""), il passe donc bien.
-// Deux anciennes fiches sans date : le téléphone par-dessus.
+// Même règle champ par champ : un cœur mis sur un téléphone ne remet pas l'ancienne note par-dessus la nouvelle.
 function mergeEdits(local, remote) {
   const out = { ...(remote || {}) };
   for (const [id, l] of Object.entries(local || {})) {
     const r = out[id];
-    if (!r || typeof r !== "object") { out[id] = l; continue; }
-    const la = (l && l.at) || 0, ra = r.at || 0;
-    out[id] = la >= ra ? { ...r, ...l } : { ...l, ...r };
+    out[id] = !r || typeof r !== "object" || !l || typeof l !== "object" ? l : gfMergeFiche(r, l, "at");
   }
   return out;
 }
@@ -58,12 +156,18 @@ const arrNum = (n) => { n = Math.round(Number(n)); return n >= 1 && n <= 20 ? n 
 const arrLabel = (n) => (arrNum(n) === 1 ? "1er" : `${arrNum(n)}e`);
 const arrHtml = (n) => (arrNum(n) === 1 ? "1<sup>er</sup>" : `${arrNum(n)}<sup>e</sup>`);
 const street = (a) => String(a || "").replace(/,?\s*750\d\d\s*Paris\s*$/i, "");
-const enc = encodeURIComponent;
+const enc = (s) => encodeURIComponent(gfSansDemi(s));
 // Adresses venues d'ailleurs (publiées pour tous, adresses des amis) : n'importe qui peut en écrire.
 // On ne garde que des liens web, des nombres là où il faut des nombres et du texte simple, pour qu'une
 // fiche piégée ne puisse ni lancer de code au toucher d'un lien, ni glisser du HTML dans la liste.
 const URL_KEYS = ["menu", "booking", "website", "source", "photo", "closedSrc", "gmaps"];
 const NUM_KEYS = { arr: [1, 20, true], price: [1, 4, true], gRating: [0, 5, false], lat: [-90, 90, false], lng: [-180, 180, false], rating: [0, 5, true] };
+// Champs qui ne sont jamais que du texte : un nombre à la place (« cat »: 5, envoyé à la main par un autre compte)
+// faisait planter tous les tris, et plus aucune adresse ne s'affichait.
+const TEXT_KEYS = new Set(["id", "name", "cat", "cuisine", "address", "city", "country", "zone", "chain", "summary", "note",
+  "comment", "commentDraft", "instagram", "toOrder", "list", "mark", "prec", "hours", "resa", "menuSrc", "priceSrc",
+  "photoSrc", "ohSrc", "ohAt", "addedAt", "author"]);
+const NOMBRE_KEYS = new Set(["createdAt", "updatedAt", "at"]);
 function cleanPlace(p) {
   if (!p || typeof p !== "object") return null;
   const out = {};
@@ -76,13 +180,26 @@ function cleanPlace(p) {
     }
     if (k === "phone") { if (typeof v === "string") { const t = v.replace(/[^\d+ ().-]/g, "").slice(0, 30); if (t) out[k] = t; } continue; }
     if (k === "oh") { if (Array.isArray(v) && v.length === 7) out[k] = v.map((x) => String(x ?? "").replace(/[^\d:,-]/g, "").slice(0, 60)); continue; }
+    // « À compléter » : le texte partagé sans lien et la fiche déjà lue par l'IA, plus longs que les autres champs.
+    if (k === "texteRecu" || k === "lu") { if (typeof v === "string") out[k] = gfCoupe(v, 40000); continue; }
+    if (TEXT_KEYS.has(k)) { if (typeof v === "string") out[k] = gfCoupe(v, 2000); continue; }
+    if (NOMBRE_KEYS.has(k)) { if (Number.isFinite(v)) out[k] = v; continue; }
     if (typeof v === "boolean") out[k] = v;
     else if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
-    else if (typeof v === "string") out[k] = v.slice(0, 2000);
+    else if (typeof v === "string") out[k] = gfCoupe(v, 2000);
   }
-  return out.id && out.name ? out : null;
+  return out.id && out.name && out.name.trim() ? out : null;
 }
 window.gfCleanPlace = cleanPlace;
+// Un même lien partagé deux fois ne diffère souvent que par son suivi (?igsh=, utm_…) : on le compare sans.
+function gfCleLien(u) {
+  try {
+    const x = new URL(String(u || "").trim());
+    if (!/^https?:$/.test(x.protocol)) return "";
+    for (const k of [...x.searchParams.keys()]) if (/^(igsh|igshid|cnvx|utm_\w+|fbclid|gclid|si|mibextid|_r|_t|is_from_webapp|sender_device|share_id)$/i.test(k)) x.searchParams.delete(k);
+    return x.hostname.replace(/^(www|m)\./, "") + x.pathname.replace(/\/+$/, "") + x.search;
+  } catch { return ""; }
+}
 // Dernier filet : un lien qui n'est ni web, ni téléphone, ni e-mail ne s'ouvre jamais (ex. « javascript: »).
 document.addEventListener("click", (e) => {
   const a = e.target.closest && e.target.closest("a[href]");
@@ -185,7 +302,7 @@ function rebuild() {
   const edits = store.get("edits", {});
   if (custom.some((p) => ids.has(p.id))) {
     for (const p of custom.filter((c) => ids.has(c.id))) {
-      const mine = Object.fromEntries(["tested", "rating", "comment", "want", "toOrder"].filter((k) => p[k] !== undefined).map((k) => [k, p[k]]));
+      const mine = Object.fromEntries(["tested", "rating", "comment", "commentDraft", "want", "toOrder"].filter((k) => p[k] !== undefined).map((k) => [k, p[k]]));
       edits[p.id] = { ...mine, ...(edits[p.id] || {}) };
     }
     forgetCustom(custom.filter((p) => ids.has(p.id)).map((p) => p.id)); // sinon la synchro la reprend du compte, en boucle
@@ -204,6 +321,8 @@ function rebuild() {
     // Ces coches viennent de la note du propriétaire : elles ne comptent que sur son téléphone.
     if (p.tested === undefined) p.tested = TESTED.has(p.mark) && owner;
     if (TESTED.has(p.mark)) p.mark = "";
+    // Lien déjà enregistré sans « https:// » (ou d'un autre genre) : réparé, ou retiré de la fiche.
+    for (const k of ["menu", "booking", "website", "source"]) if (p[k]) { const u = gfLien(p[k]); if (u) p[k] = u; else delete p[k]; }
     if (p.photo && !photoOk(p.photo, p.id, p.website)) delete p.photo; // S.places est une copie : la liste d'origine n'est pas touchée
     const g = p.address && S.geo[p.address];
     if (!p.lat && g) { p.lat = g[0]; p.lng = g[1]; }
@@ -218,7 +337,8 @@ function rebuild() {
   if (window.Social) { window.Social.decorate(S.places); window.Social.publish(); }
 }
 
-function setEdit(id, patch) {
+// « forcer » : champs à dater même vides des deux côtés ici (un brouillon peut exister sur un autre téléphone).
+function setEdit(id, patch, forcer = []) {
   const custom = store.get("custom", []);
   const i = custom.findIndex((p) => p.id === id);
   // Un premier commentaire est partagé avec les amis d'office (case « Mes amis voient mon commentaire »).
@@ -227,8 +347,9 @@ function setEdit(id, patch) {
     const prev = i >= 0 ? custom[i] : (store.get("edits", {})[id] || {});
     if (prev.shareComment === undefined && !prev.comment) patch = { ...patch, shareComment: true };
   }
-  if (i >= 0) { custom[i] = { ...custom[i], ...patch, updatedAt: Date.now() }; store.set("custom", custom); }
-  else { const edits = store.get("edits", {}); edits[id] = { ...(edits[id] || {}), ...patch, at: Date.now() }; store.set("edits", edits); }
+  // Seuls les champs réellement changés sont datés (voir gfMergeFiche).
+  if (i >= 0) { const n = { ...custom[i], ...patch }; if (gfDater(custom[i], n, Object.keys(patch), "updatedAt", forcer)) { custom[i] = n; store.set("custom", custom); } }
+  else { const edits = store.get("edits", {}), prev = edits[id] || {}, n = { ...prev, ...patch }; if (gfDater(prev, n, Object.keys(patch), "at", forcer)) { edits[id] = n; store.set("edits", edits); } }
   rebuild();
 }
 
@@ -544,12 +665,13 @@ function renderVilles() {
 function renderPending() {
   const pend = store.get("custom", []).filter((p) => p.list === "pending");
   $("#listPending").innerHTML = pend.length ? `<div class="subhead">À compléter (${pend.length})</div><div class="rows">${pend.map((p) => `
-    <div class="row pend"><span class="row-name" style="font-weight:600;font-size:13px">${esc(p.source)}</span>
-      <span class="row-side"><button class="btn" data-fill="${esc(p.id)}" style="padding:6px 10px">Remplir</button><button class="btn danger" data-del="${esc(p.id)}" style="padding:6px 10px" aria-label="Supprimer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span>
-      <span class="row-meta">Gardé le ${new Date(p.createdAt).toLocaleDateString("fr-FR")}</span></div>`).join("")}</div>` : "";
+    <div class="row pend"><span class="row-name" style="font-weight:600;font-size:13px">${esc(p.lu || !p.source ? p.name : p.source)}</span>
+      <span class="row-side"><button class="btn" data-fill="${esc(p.id)}" style="padding:6px 10px">${p.lu ? "Vérifier" : "Remplir"}</button><button class="btn danger" data-del="${esc(p.id)}" style="padding:6px 10px" aria-label="Supprimer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span>
+      <span class="row-meta">${p.lu ? "Fiche lue, pas encore ajoutée" : `Gardé le ${new Date(p.createdAt).toLocaleDateString("fr-FR")}`}</span></div>`).join("")}</div>` : "";
 }
 
 function renderAll() {
+  if (window.GF_FENETRE) { fillCatOptions(); return; } // fenêtre « Partager » : seul l'écran Ajouter est montré
   if (window.Social) window.Social.renderBars();
   renderParis(); renderPrec(); renderVilles(); renderPending(); fillCatOptions();
   if (window.renderHome) renderHome();
@@ -822,9 +944,10 @@ function openSheet(id, keepScroll) {
       ${window.Social && window.Social.videoHaut ? window.Social.videoHaut(p) : ""}
       <div>
         <h2 id="sheetName">${esc(p.name)}</h2>
+        ${noteAmis(p)}
         <div class="sheet-sub"><span class="tag" style="--tc:${catVar(p.cat)}">${esc(p.cat || "Sans type")}</span>
           ${p.arr ? `<span>${arrLabel(p.arr)} arrondissement</span>` : ""}
-          ${p.price ? `<span class="price-tag" title="${PRICE_HINT[p.price]}${p.priceSrc === "estim" ? " (estimation)" : ""}">${euros(p.price)}<i>${"€".repeat(4 - p.price)}</i></span>` : ""}
+          ${p.price ? `<span class="price-tag">${euros(p.price)} · ${PRICE_HINT[p.price]}${p.priceSrc === "estim" ? " (estimation)" : ""}</span>` : ""}
           ${p.gRating ? `<span class="g-rating">${STAR}${esc(p.gRating)} Google</span>` : ""}</div>
         ${ohLine(p)}
         ${window.Partenaires ? window.Partenaires.bloc(p) : ""}
@@ -837,46 +960,51 @@ function openSheet(id, keepScroll) {
 
       <div class="quick">
         ${p.phone ? `<a class="q" href="${esc(L.call)}">${icon("phone")}<span>Appeler</span></a>`
-          : p.noPhone ? `<span class="q off">${icon("phone")}<span>Appeler</span><i>pas de numéro</i></span>`
+          : p.noPhone ? `<span class="q off">${icon("phone")}<span>Appeler</span><i>sans numéro</i></span>`
+          : p.closed ? `<span class="q off">${icon("phone")}<span>Appeler</span></span>`
           : `<button class="q missing" data-need="phone">${icon("phone")}<span>Appeler</span><i>+ numéro</i></button>`}
         ${p.booking ? `<a class="q" href="${esc(bookUrl(p.booking))}" target="_blank" rel="noopener">${icon("book")}<span>Réserver</span></a>`
           : p.resa === "sans" ? `<span class="q off">${icon("book")}<span>Sans résa</span><i>premier arrivé</i></span>`
           : (p.resa === "telephone" || p.resa === "inconnu") && p.phone ? `<a class="q" href="${esc(L.call)}">${icon("book")}<span>Réserver</span><i>par tél.</i></a>`
+          : p.closed ? `<span class="q off">${icon("book")}<span>Réserver</span></span>`
           : `<button class="q missing" data-need="booking">${icon("book")}<span>Réserver</span><i>+ lien</i></button>`}
         <a class="q" href="${esc(L.menu)}" target="_blank" rel="noopener">${icon("menu")}<span>Menu</span></a>
         ${igHandle(p) ? `<button class="q" data-ig="${esc(igHandle(p))}">${icon("insta")}<span>Instagram</span></button>`
           : /instagram\.com/.test(p.source || "") ? `<a class="q" href="${esc(p.source)}" target="_blank" rel="noopener">${icon("insta")}<span>Instagram</span></a>`
           : p.noInsta ? `<span class="q off">${icon("insta")}<span>Instagram</span><i>pas de compte</i></span>`
+          : p.closed ? `<span class="q off">${icon("insta")}<span>Instagram</span></span>`
           : `<button class="q missing" data-need="instagram">${icon("insta")}<span>Instagram</span><i>+ compte</i></button>`}
       </div>
 
       ${collLine(p)}
       ${closedBanner(p)}
 
-      ${p.summary || p.note ? `<section class="block lieu"><h3>Le lieu</h3>${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ""}${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}</section>` : ""}
+      ${p.summary || p.note ? `<section class="block lieu"><h3>Le lieu</h3>${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ""}${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}${p.summary && p.aiFill && !custom ? `<p class="ia-note">Résumé rédigé automatiquement</p>` : ""}</section>` : ""}
+      ${custom ? "" : proHtml(p)}
 
       <section class="mon-avis" id="monAvis">
         <div class="block-head"><h3>Ton avis</h3><span class="rating-label">${r ? RATING_LABELS[r] : ""}</span></div>
         <div class="status-row">
           <button class="tested-btn ${p.tested ? "on" : ""}" data-tested aria-pressed="${p.tested}">
             <span class="check big ${p.tested ? "on" : ""}">${CHECK_SVG}</span>
-            <span class="tb-text"><strong>${p.tested ? "J'y suis allé" : "Tu y es allé ?"}</strong>
+            <span class="tb-text"><strong>${p.tested ? "Déjà testé" : "Déjà testé ?"}</strong>
             <small>${p.tested ? "Touche pour annuler" : "Touche ici, puis donne ta note"}</small></span>
           </button>
           <button class="want-btn ${p.want ? "on" : ""}" data-want aria-pressed="${!!p.want}">${HEART}<span>${p.want ? "Envie notée" : "Envie"}</span></button>
         </div>
-        <div class="avis-step"${p.tested || r || p.comment ? "" : " hidden"}>
+        <div class="avis-step"${p.tested || r || avisTexte(p) ? "" : " hidden"}>
           <p class="avis-q">Ta note</p>
           <div class="stars" role="radiogroup" aria-label="Ma note">
             ${[1, 2, 3, 4, 5].map((n) => `<button class="star ${n <= r ? "on" : ""}" data-rate="${n}" role="radio" aria-checked="${n === r}" aria-label="${n} sur 5, ${RATING_LABELS[n]}">${STAR}</button>`).join("")}
           </div>
           <p class="avis-q">Ton commentaire <span class="muted small">(facultatif)</span></p>
           <label class="sr" for="comment">Ton commentaire</label>
-          <textarea id="comment" rows="3" placeholder="Ce que tu as aimé, les plats à prendre, l'ambiance… (le micro 🎤 du clavier marche aussi)"${window.AvisVocal && window.AvisVocal.hideField(p) ? " hidden" : ""}>${esc(p.comment || "")}</textarea>
+          <textarea id="comment" rows="3" maxlength="1000" placeholder="Ce que tu as aimé, les plats à prendre, l'ambiance… (le micro 🎤 du clavier marche aussi)"${window.AvisVocal && window.AvisVocal.hideField(p) ? " hidden" : ""}>${esc(avisTexte(p))}</textarea>
           ${window.AvisVocal ? window.AvisVocal.sheetHtml(p) : ""}
           ${window.Social && window.Social.shareBox ? window.Social.shareBox(p) : ""}
           <button class="btn primary wide" data-avis-save>Enregistrer mon avis</button>
           ${avisStatus(p)}
+          ${p.tested || r || avisTexte(p) ? `<button type="button" class="link-btn" data-avis-del>Supprimer mon avis</button>` : ""}
         </div>
         <details class="fold to-order-fold" data-fold="order"${p.toOrder ? " open" : ""}><summary>Pense-bête : ce que je veux commander</summary>
           <label class="to-order"><span class="sr">À commander</span><input id="toOrder" value="${esc(p.toOrder || "")}" placeholder="la burrata, le tiramisu…" autocomplete="off" enterkeyhint="done"></label></details>
@@ -913,13 +1041,15 @@ function openSheet(id, keepScroll) {
         ${infoRow("insta", "Instagram", igHandle(p) ? "@" + igHandle(p) : p.noInsta ? "Pas de compte Instagram" : "", igHandle(p) ? L.insta : "")}
         ${p.source && p.source !== L.insta ? infoRow("insta", "Publication", "Voir la publication", p.source) : ""}
         ${infoRow("web", "Site web", p.website ? p.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") : "", p.website)}
+        ${corrHtml(p)}
         <form class="edit-info" id="editInfo" hidden>
           <label for="e-price">Budget</label><select id="e-price" name="price">${PRICES.map((l, i) => `<option value="${i}" ${(p.price || 0) === i ? "selected" : ""}>${i ? `${l} (${PRICE_HINT[i]})` : "Je ne sais pas"}</option>`).join("")}</select>
           ${editField("phone", "Téléphone", "tel", p.phone, "01 23 45 67 89")}
           ${editField("booking", "Lien de réservation", "url", p.booking, "https://www.thefork.fr/…")}
           ${editField("menu", "Lien du menu", "url", p.menu, "https://…")}
           ${editField("website", "Site web", "url", p.website, "https://…")}
-          ${editField("hours", "Horaires", "text", p.hours, "Mar–Sam 12h–14h30, 19h–23h")}
+          ${editField("hours", "Horaires", "text", p.hours || ohTexte(p), "Mar–Sam 12h–14h30, 19h–23h")}
+          ${ohTexte(p) ? `<p class="note">${p.hours ? "Ce texte remplace la ligne « Ouvert / Fermé ». Efface-le pour la retrouver." : "Si tu changes ce texte, la ligne « Ouvert / Fermé » disparaîtra de la fiche."}</p>` : ""}
           ${editField("instagram", "Compte Instagram", "text", p.instagram, "@nomdurestaurant")}
           ${editField("source", "Lien d'une publication", "url", p.source, "https://www.instagram.com/reel/…")}
           <div class="row-actions"><button class="btn primary" type="submit">Enregistrer</button><button class="btn ghost" type="button" data-canceledit>Annuler</button></div>
@@ -949,16 +1079,39 @@ function openSheet(id, keepScroll) {
   sheet.hidden = false; $("#backdrop").hidden = false;
   sheet.scrollTop = keepScroll ? prevScroll : 0;
 }
+// Le commentaire en cours d'écriture (« commentDraft ») reste un brouillon : seul « comment » part chez les amis,
+// quand on touche « Enregistrer mon avis ». Avant, une demi-phrase partait à la première pause de frappe.
+const avisTexte = (p) => String(p.commentDraft ?? p.comment ?? "");
+const avisBrouillon = (p) => p.commentDraft != null && p.commentDraft !== (p.comment || "");
+// Note moyenne des amis, sous le nom : toucher fait descendre jusqu'à leurs avis.
+function noteAmis(p) {
+  const notes = (window.Social && window.Social.friendReviews ? window.Social.friendReviews(p) : []).filter((r) => r.rating);
+  if (!notes.length) return "";
+  const moy = notes.reduce((s, r) => s + r.rating, 0) / notes.length;
+  return `<button class="amis-note" data-voir-avis><b><span aria-hidden="true">★</span> ${moy.toFixed(1).replace(".", ",")}</b> · ${notes.length} avis d'ami${notes.length > 1 ? "s" : ""}</button>`;
+}
+// La liste cachée derrière la fiche (jusqu'à 600 cartes) se redessine après elle : le toucher répond tout de suite.
+let redessinPrevu = false;
+function renderPlusTard() {
+  if (redessinPrevu) return;
+  redessinPrevu = true;
+  requestAnimationFrame(() => setTimeout(() => { redessinPrevu = false; renderAll(); }, 0));
+}
 // Sous « Enregistrer mon avis » : ce qui est gardé, et qui le voit. Toujours visible, pour ne pas se demander si c'est parti.
 function avisStatus(p) {
+  if (avisBrouillon(p)) return `<p class="avis-status off" id="avisStatus">Brouillon gardé : touche « Enregistrer mon avis » pour le valider.</p>`;
   if (!p.tested && !p.rating && !p.comment) return `<p class="avis-status off" id="avisStatus">Rien d'enregistré pour l'instant.</p>`;
   const acc = window.Account && window.Account.user;
   const e = store.get("custom", []).find((c) => c.id === p.id) || store.get("edits", {})[p.id] || {};
-  const who = !acc ? "gardé sur ce téléphone (connecte-toi pour le montrer à tes amis)"
-    : p.hidden ? "visible par toi seul (adresse masquée pour tes amis)"
-    : p.comment && !e.shareComment ? "tes amis voient ta note, ton commentaire reste privé"
-    : "tes amis le voient";
-  return `<p class="avis-status" id="avisStatus"><span aria-hidden="true">✓</span> Avis enregistré · ${who}</p>`;
+  const ok = (who) => `<p class="avis-status" id="avisStatus"><span aria-hidden="true">✓</span> Avis enregistré · ${who}</p>`;
+  if (!acc) return ok("gardé sur ce téléphone (connecte-toi pour le montrer à tes amis)");
+  if (p.hidden) return ok("visible par toi seul (adresse masquée pour tes amis)");
+  if (p.fromFriend) return ok("visible par toi seul");
+  const etat = window.Social && window.Social.avisEtat ? window.Social.avisEtat(p.id) : "attente";
+  if (etat === "envoye") return ok(p.comment && !e.shareComment ? "tes amis voient ta note, ton commentaire reste privé" : "tes amis le voient");
+  if (etat === "pseudo") return ok("choisis un pseudo dans « Amis » pour que tes amis le voient");
+  const suite = { envoi: "envoi à tes amis…", refuse: "tes amis ne l'ont pas reçu : modifie le texte puis enregistre à nouveau", erreur: "pas encore parti chez tes amis, nouvel essai un peu plus tard" }[etat] || "partira à tes amis au retour du réseau";
+  return `<p class="avis-status off" id="avisStatus">Enregistré sur ton téléphone · ${suite}</p>`;
 }
 // Les adresses les plus proches de ce lieu, toutes listes confondues.
 function nearbyHtml(p) {
@@ -978,16 +1131,16 @@ function infoRow(ic, label, value, href) {
   return `<div class="info-row">${icon(ic)}<span class="info-label">${label}</span>${v}</div>`;
 }
 function classifyForm(p) {
-  const cats = [...new Set(S.places.filter((x) => x.list !== "precieuses").map((x) => x.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+  const cats = [...new Set(S.places.filter((x) => x.list !== "precieuses").map((x) => x.cat).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), "fr"));
   const opt = (v, l, cur) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(l)}</option>`;
   return `<form class="edit-info class-form" id="classForm" hidden>
     <label for="c-list">Liste</label>
     <select id="c-list" name="list">${opt("paris", "Paris", p.list)}${opt("precieuses", "Précieuses (haut de gamme)", p.list)}${opt("sorties", "Sorties & activités", p.list)}${opt("villes", "Autre ville", p.list)}</select>
     <div data-for="paris" ${p.list !== "paris" ? "hidden" : ""}><label for="c-arr">Arrondissement</label>
       <select id="c-arr" name="arr">${opt("", "Choisir", "")}${Array.from({ length: 20 }, (_, i) => opt(String(i + 1), `${arrLabel(i + 1)} arrondissement`, String(p.arr || ""))).join("")}</select></div>
-    <div data-for="villes" ${p.list !== "villes" ? "hidden" : ""}><label for="c-city">Ville</label><input id="c-city" name="city" value="${esc(p.city || "")}" placeholder="Ex. New York"></div>
+    <div data-for="villes" ${p.list !== "villes" ? "hidden" : ""}><label for="c-city">Ville</label><input id="c-city" name="city" maxlength="60" value="${esc(p.city || "")}" placeholder="Ex. New York"></div>
     <label for="c-cat">Type</label>
-    <input id="c-cat" name="cat" value="${esc(p.cat || "")}" list="c-cats" placeholder="Ex. Italien, Japonais…">
+    <input id="c-cat" name="cat" maxlength="40" value="${esc(p.cat || "")}" list="c-cats" placeholder="Ex. Italien, Japonais…">
     <datalist id="c-cats">${(p.list === "precieuses" ? PREC_CATS.map(([c]) => c) : cats).map((c) => `<option value="${esc(c)}">`).join("")}</datalist>
     <div data-for="paris" ${p.list !== "paris" ? "hidden" : ""}><label for="c-prec">Aussi dans les Précieuses</label>
       <select id="c-prec" name="prec">${opt("", "Non", p.prec || "")}${PREC_CATS.map(([c, l]) => opt(c, l, p.prec || "")).join("")}</select></div>
@@ -1003,14 +1156,58 @@ document.addEventListener("change", (e) => {
   f.querySelectorAll("[data-for]").forEach((d) => (d.hidden = d.dataset.for !== list));
   $("#c-cats").innerHTML = (list === "precieuses" ? PREC_CATS.map(([c]) => c) : [...new Set(S.places.filter((x) => x.list === list).map((x) => x.cat))]).map((c) => `<option value="${esc(c)}">`).join("");
 });
+// Les horaires affichés, écrits comme dans le champ « Horaires » (pour le préremplir).
+function ohTexte(p) {
+  if (!Array.isArray(p.oh) || p.oh.length !== 7) return "";
+  const j = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"], g = [];
+  p.oh.forEach((x, i) => { const t = ohDayTxt(x).replace("Fermé", "fermé"), d = g[g.length - 1]; if (d && d.t === t) d.b = i; else g.push({ a: i, b: i, t }); });
+  return g.map(({ a, b, t }) => `${j[a]}${b > a ? `–${j[b]}` : ""} ${t}`).join(" ; ");
+}
+// E-mail pré-rempli à Cozy Spots. Le texte est aussi copié : sans appli d'e-mail, on peut le coller ailleurs.
+const GF_CONTACT = "contact@officinadisegni.fr";
+function lienMail(label, sujet, corps, cls) {
+  return `<a class="${cls}" href="${esc(`mailto:${GF_CONTACT}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`)}" data-mail="${esc(`À : ${GF_CONTACT}\nObjet : ${sujet}\n\n${corps}`)}">${label}</a><p class="note mail-note" role="status" hidden></p>`;
+}
+document.addEventListener("click", async (e) => {
+  const a = e.target.closest && e.target.closest("a[data-mail]");
+  if (!a) return;
+  const note = a.nextElementSibling;
+  let copie = false;
+  try { await navigator.clipboard.writeText(a.dataset.mail); copie = true; } catch (x) {}
+  note.textContent = copie ? `Aucun e-mail ne s'ouvre ? Le texte est copié : colle-le dans un message à ${GF_CONTACT}.` : `Aucun e-mail ne s'ouvre ? Écris à ${GF_CONTACT} avec le nom du lieu.`;
+  note.hidden = false;
+});
+// Les infos changées ici sur une adresse de la liste fournie (elles ne changent rien pour les autres).
+const CHAMPS = { price: "Budget", phone: "Téléphone", booking: "Lien de réservation", menu: "Lien du menu", website: "Site web", hours: "Horaires", instagram: "Compte Instagram", source: "Lien d'une publication" };
+function corrections(p) {
+  if (store.get("ghToken", "") || store.get("custom", []).some((c) => c.id === p.id)) return [];
+  const e = store.get("edits", {})[p.id] || {}, base = S.base.find((x) => x.id === p.id);
+  if (!base) return [];
+  return Object.keys(CHAMPS).filter((k) => k in e && String(e[k] || "") !== String(base[k] || "") && !(k === "price" && !e[k] && !base[k]));
+}
+function corrHtml(p) {
+  const ks = corrections(p);
+  if (!ks.length) return "";
+  const val = (k) => (k === "price" ? (p.price ? PRICE_HINT[p.price] : "je ne sais pas") : p[k] || "(effacé)");
+  const corps = `Bonjour,\n\nVoici une correction pour la fiche « ${p.name} ».\nIdentifiant de la fiche : ${p.id}\n\n${ks.map((k) => `${CHAMPS[k]} : ${val(k)}`).join("\n")}\n`;
+  return `<div class="envoi-corr"><p class="note">Modifié sur ton téléphone (${ks.map((k) => CHAMPS[k]).join(", ")}) : les autres ne le voient pas.</p>${lienMail("Envoyer la correction à Cozy Spots", `Correction de fiche : ${p.name}`, corps, "btn wide")}</div>`;
+}
+// Sur une fiche de la liste : la demande d'Espace resto, et le moyen de faire corriger ou retirer la fiche.
+function proHtml(p) {
+  const corps = `Bonjour,\n\nJe suis responsable de ce lieu : ${p.name}\nIdentifiant de la fiche : ${p.id}\n\nMa demande (corriger ou retirer la fiche) : \n\nMon rôle et un téléphone pour vérifier : `;
+  return `<div class="pro-fiche">${window.Social && window.Social.claimHtml ? window.Social.claimHtml(p) : ""}${lienMail("Responsable de ce lieu ? Corriger ou retirer", `Fiche à corriger ou retirer : ${p.name}`, corps, "link-btn")}</div>`;
+}
 function editField(key, label, type, value, ph) {
-  return `<label for="e-${key}">${label}</label><input id="e-${key}" name="${key}" type="${type}" value="${esc(value || "")}" placeholder="${esc(ph)}" ${type === "url" ? 'inputmode="url"' : ""}>`;
+  // Liens en champ texte : un champ « url » refusait « www.x.fr » avant qu'on puisse ajouter https://.
+  const max = { phone: 30, hours: 300, instagram: 100 }[key] || 1000;
+  return `<label for="e-${key}">${label}</label><input id="e-${key}" name="${key}" type="${type === "url" ? "text" : type}" maxlength="${max}" value="${esc(value || "")}" placeholder="${esc(ph)}" ${type === "url" ? 'inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"' : ""}>`;
 }
 function closeSheet() {
   const sheet = $("#sheet");
   sheet.hidden = true; sheet.style.transform = ""; sheet.style.transition = "";
   document.documentElement.classList.remove("gfull-on");
   $("#backdrop").hidden = true; $("#backdrop").style.opacity = ""; current = null;
+  try { localStorage.removeItem("gfl.avisEnCours"); } catch (e) {}
 }
 
 // Glisser la fiche vers le bas pour la fermer (quand elle est déjà en haut de son contenu).
@@ -1055,9 +1252,16 @@ $("#sheet").addEventListener("input", (e) => {
   if (e.target.id !== "comment" || !current) return;
   const id = current.id, text = e.target.value;
   clearTimeout(commentTimer);
+  // Si le téléphone ferme l'appli en arrière-plan, on rouvrira cette fiche (le brouillon est gardé).
+  try { localStorage.setItem("gfl.avisEnCours", JSON.stringify({ id, at: Date.now() })); } catch (x) {}
   commentTimer = setTimeout(() => {
-    setEdit(id, { comment: text }); current = S.places.find((x) => x.id === id);
-    const st = $("#avisStatus"); if (st && current) st.outerHTML = avisStatus(current);
+    const p = S.places.find((x) => x.id === id);
+    if (!p) return;
+    setEdit(id, { commentDraft: text === (p.comment || "") ? null : text });
+    // La fiche a pu être fermée ou remplacée entre-temps : on ne la « rouvre » pas.
+    if (!current || current.id !== id) return;
+    current = S.places.find((x) => x.id === id) || current;
+    const st = $("#avisStatus"); if (st) st.outerHTML = avisStatus(current);
   }, 400);
 });
 $("#sheet").addEventListener("submit", (e) => {
@@ -1080,9 +1284,18 @@ $("#sheet").addEventListener("submit", (e) => {
   if (e.target.id !== "editInfo" || !current) return;
   e.preventDefault();
   // On ne garde que ce qui a changé, pour ne pas masquer les infos ajoutées plus tard.
-  const patch = Object.fromEntries([...new FormData(e.target)].map(([k, v]) => [k, k === "price" ? +v : String(v).trim()]).filter(([k, v]) => v !== (current[k] || (k === "price" ? 0 : ""))));
+  const patch = Object.fromEntries([...new FormData(e.target)].map(([k, v]) => [k, k === "price" ? +v : String(v).trim()]).filter(([k, v]) => v !== (current[k] || (k === "price" ? 0 : "")) && !(k === "hours" && !current.hours && v === ohTexte(current))));
+  for (const k of ["booking", "menu", "website", "source"]) if (k in patch) {
+    const u = gfLien(patch[k]);
+    if (u === null) { toast("Ce lien n'est pas valable : il doit ressembler à https://www.exemple.fr"); e.target.elements[k].focus(); return; }
+    patch[k] = u;
+  }
+  if (!Object.keys(patch).length) { e.target.hidden = true; return; }
   if ("price" in patch) patch.priceSrc = "moi";
-  setEdit(current.id, patch); renderAll(); openSheet(current.id, true); toast("Fiche mise à jour");
+  setEdit(current.id, patch); renderAll(); openSheet(current.id, true);
+  const envoi = $("#sheet .envoi-corr");
+  toast(envoi ? "Modifié sur ton téléphone" : "Fiche mise à jour");
+  envoi?.scrollIntoView({ block: "center" });
   shareFix(current.id, patch);
 });
 
@@ -1091,10 +1304,11 @@ $("#sheet").addEventListener("click", async (e) => {
   if (!t) return;
   if (t.hasAttribute("data-close")) return closeSheet();
   if (t.dataset.goto) { openSheet(t.dataset.goto); return; }
+  if (t.hasAttribute("data-voir-avis")) { $("#sheet .block.avis")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (!current) return;
   if (t.hasAttribute("data-want")) {
     const id = current.id, now = !current.want;
-    setEdit(id, { want: now }); renderAll(); openSheet(id, true);
+    setEdit(id, { want: now }); openSheet(id, true); renderPlusTard();
     if (now) window.mesure && mesure("envie_ajoutee");
     $("#sheet .want-btn")?.classList.add("pop");
     toast(now ? "Ajouté à tes envies" : "Retiré de tes envies");
@@ -1106,25 +1320,49 @@ $("#sheet").addEventListener("click", async (e) => {
     return;
   }
   if (t.hasAttribute("data-avis-save")) {
-    // Tout s'enregistre déjà en écrivant ; le bouton le fait tout de suite et le confirme.
+    // Le texte tapé n'est qu'un brouillon : c'est ce bouton qui le valide et l'envoie aux amis.
     const id = current.id, c = $("#comment"), badVideo = $('[data-avis-video][aria-invalid="true"]');
     if (badVideo) { badVideo.focus(); toast("Vérifie le lien de ta vidéo"); return; }
     clearTimeout(commentTimer);
-    if (c && c.value !== (current.comment || "")) setEdit(id, { comment: c.value });
-    if (!current.tested && (current.rating || (c && c.value.trim()))) setEdit(id, { tested: true });
-    current = S.places.find((x) => x.id === id);
-    if (!current.tested && !current.rating && !current.comment) { toast("Donne une note ou écris un petit mot"); return; }
-    if (window.Social && window.Social.publish) window.Social.publish();
-    renderAll(); openSheet(id, true);
-    const acc = window.Account && window.Account.user;
-    toast(acc ? "Avis enregistré, tes amis le voient" : "Avis enregistré sur ce téléphone");
+    const texte = c ? c.value : avisTexte(current);
+    if (!current.tested && !current.rating && !texte.trim() && !current.comment) { toast("Donne une note ou écris un petit mot"); return; }
+    const patch = {};
+    if (texte !== (current.comment || "")) patch.comment = texte;
+    if (current.commentDraft != null) patch.commentDraft = null;
+    if (!current.tested && (current.rating || texte.trim())) patch.tested = true;
+    setEdit(id, patch);
+    try { localStorage.removeItem("gfl.avisEnCours"); } catch (e) {}
+    openSheet(id, true); renderPlusTard();
+    const acc = window.Account && window.Account.user, p = current;
+    if (!acc) { toast("Avis enregistré sur ce téléphone"); return; }
+    if (!window.Social || !window.Social.publishNow || p.hidden || p.fromFriend) { toast("Avis enregistré"); return; }
+    await window.Social.publishNow();
+    const etat = window.Social.avisEtat(id);
+    toast(etat === "envoye" ? (p.comment && !p.shareComment ? "Avis enregistré, commentaire gardé privé" : "Avis enregistré, tes amis le voient")
+      : etat === "pseudo" ? "Avis enregistré. Choisis un pseudo dans « Amis » pour le partager"
+      : etat === "refuse" ? "Avis enregistré sur ton téléphone, mais il n'a pas pu être envoyé : modifie le texte"
+      : etat === "erreur" || (etat === "envoi" && navigator.onLine) ? "Avis enregistré sur ton téléphone · il partira à tes amis un peu plus tard"
+      : "Enregistré sur ton téléphone · partira à tes amis au retour du réseau");
+    return;
+  }
+  if (t.hasAttribute("data-avis-del")) {
+    const id = current.id, video = current.videoPhoto;
+    if (!confirm("Supprimer ton avis (note, « testé » et commentaire) ? Tes amis ne le verront plus.")) return;
+    clearTimeout(commentTimer);
+    setEdit(id, { tested: false, rating: 0, comment: "", commentDraft: null, shareComment: undefined, collab: false, video: "", videoPhoto: "" }, ["commentDraft"]);
+    try { localStorage.removeItem("gfl.avisEnCours"); } catch (e) {}
+    openSheet(id, true); renderPlusTard();
+    if (window.Account && window.Account.user && window.Social && window.Social.retirerAvis) {
+      const parti = await window.Social.retirerAvis(id, video);
+      toast(parti ? "Avis supprimé" : navigator.onLine ? "Avis supprimé ici · il sera retiré chez tes amis un peu plus tard" : "Avis supprimé ici · il sera retiré chez tes amis au retour du réseau");
+    } else toast("Avis supprimé");
     return;
   }
   if (t.dataset.rate) {
     const n = +t.dataset.rate;
     const next = current.rating === n ? 0 : n;
     // Une note veut dire qu'on y est allé.
-    setEdit(current.id, next && !current.tested ? { rating: next, tested: true } : { rating: next }); renderAll(); openSheet(current.id, true);
+    setEdit(current.id, next && !current.tested ? { rating: next, tested: true } : { rating: next }); openSheet(current.id, true); renderPlusTard();
     $$("#sheet .star.on").forEach((st, i) => { st.style.animationDelay = `${i * 40}ms`; st.classList.add("pop"); });
     return;
   }
@@ -1135,7 +1373,7 @@ $("#sheet").addEventListener("click", async (e) => {
   if (t.hasAttribute("data-tested")) {
     const id = current.id;
     toggleTested(id, null);
-    renderAll(); openSheet(id, true);
+    openSheet(id, true); renderPlusTard();
     $("#sheet .check.big")?.classList.add("pop");
     if (current && current.tested && !current.rating) $("#sheet .avis-step .stars")?.scrollIntoView({ behavior: "smooth", block: "center" });
     return;
@@ -1151,7 +1389,9 @@ $("#sheet").addEventListener("click", async (e) => {
       if (mine && !mine.published) { store.set("custom", store.get("custom", []).filter((c) => c.id !== id)); forgetCustom([id]); }
       else setEdit(id, { removed: true });
       if (store.get("ghToken", "") && (!mine || mine.published)) publishFix(id, { removed: true });
-      rebuild(); closeSheet(); renderAll(); toast(`${name} supprimé`);
+      // « supprimé » seulement quand c'est vrai : sa propre adresse jamais publiée, ou la clé de publication.
+      const vrai = store.get("ghToken", "") || (mine && !mine.published);
+      rebuild(); closeSheet(); renderAll(); toast(`${gfNomCourt(name)} ${vrai ? "supprimé" : "masquée chez toi"}`);
     } else { t.dataset.confirm = "1"; t.textContent = "Touche encore pour confirmer"; }
   }
 });
@@ -1171,7 +1411,7 @@ function toggleTested(id, btn) {
   }
   if (btn) { btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop"); }
   try { navigator.vibrate?.(12); } catch { /* pas de vibration */ }
-  toast(now ? `${p.name} : testé` : `${p.name} : pas encore testé`);
+  toast(now ? `${gfNomCourt(p.name)} : testé` : `${gfNomCourt(p.name)} : pas encore testé`);
   if (S.fav.paris || S.fav.precieuses) setTimeout(renderAll, 450);
   else if (map) refreshMarkers();
 }
@@ -1179,8 +1419,17 @@ const headerBottom = () => $(".top").getBoundingClientRect().bottom;
 
 let toastTimer;
 function toast(msg) {
-  const t = $("#toast"); t.textContent = msg; t.hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), 2600);
+  // « … À compléter » : un toucher sur le message y mène.
+  const vers = !window.GF_FENETRE && msg.includes("À compléter");
+  const t = $("#toast"); t.hidden = false; t.textContent = vers ? `${msg} · Voir ›` : msg; // visible d'abord : le lecteur d'écran l'annonce
+  t.style.cursor = vers ? "pointer" : "";
+  t.onclick = vers ? () => { t.hidden = true; voirAttente(); } : null;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), vers ? 5000 : 2600);
+}
+function voirAttente() {
+  closeSheet();
+  if (S.view !== "ajouter") { location.hash = "ajouter"; show("ajouter"); }
+  setTimeout(() => $("#listPending").scrollIntoView({ block: "center" }), 80);
 }
 
 // ---------- Navigation ----------
@@ -1214,8 +1463,8 @@ function show(view) {
   if (view === "carte") initMap();
   if (typeof gfBody === "function") { if (view === "accueil") renderHome(); else gfBody(); }
   window.scrollTo(0, 0);
-  // Petit écran : « Mes listes » s'ouvre sur son titre, sinon son contenu reste caché sous la photo.
-  if (gf && S.view === "accueil" && innerHeight < 700 && location.hash === "#envies") $("#home .list-h")?.scrollIntoView({ block: "start" });
+  // « Mes listes » s'ouvre sur son titre, sinon son contenu reste caché sous la photo (tous les écrans, iPad compris).
+  if (gf && S.view === "accueil" && location.hash === "#envies") $("#home .list-h")?.scrollIntoView({ block: "start" });
 }
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
 
@@ -1370,16 +1619,26 @@ function initMap() {
   useBase(0);
   // Plan de Paris hébergé avec l'appli (même adresse que l'appli) : il s'affiche
   // même quand les serveurs de cartes extérieurs sont bloqués sur le téléphone.
-  fetch("tiles/paris.pmtiles", { method: "HEAD" }).then((r) => {
-    if (!r.ok || !window.protomapsL) return;
+  let plan = null;
+  const chargerPlan = () => fetch("tiles/paris.pmtiles", { method: "HEAD" }).then((r) => {
+    if (!r.ok || !window.protomapsL || plan) return;
     map.createPane("plan").style.zIndex = 250;
-    protomapsL.leafletLayer({ url: "tiles/paris.pmtiles", flavor: "light", lang: "fr", maxDataZoom: 15, pane: "plan",
+    plan = protomapsL.leafletLayer({ url: "tiles/paris.pmtiles", flavor: "light", lang: "fr", maxDataZoom: 15, pane: "plan",
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://protomaps.com">Protomaps</a>' }).addTo(map);
   }).catch(() => {});
+  chargerPlan();
+  // Réseau revenu : le fond, le plan de Paris et les repères manquants sont redemandés tout de suite.
+  addEventListener("online", () => {
+    if (!loaded) useBase(0); else layer.redraw();
+    if (plan) plan.redraw(); else chargerPlan();
+    $("#geoStatus").hidden = true;
+    geocodeMissing();
+  });
   setTimeout(() => map.invalidateSize(), 300);
   cluster = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 42, disableClusteringAtZoom: 16 });
   map.addLayer(cluster);
   map.on("zoomend moveend", scheduleLabels);
+  map.on("moveend", carteVide);
   cluster.on("animationend", scheduleLabels);
   map.on("layeradd", scheduleLabels); // points qui apparaissent en faisant glisser la carte
   // Glisser la carte arrête le mode « Me guider » (comme dans Plans).
@@ -1398,6 +1657,8 @@ function initMap() {
   geoDone = true; geocodeMissing();
 }
 let geoDone = false;
+// La carte n'a pas pu se préparer hors connexion : on réessaie quand le réseau revient.
+addEventListener("online", () => { if (!map && S.view === "carte") { $("#geoStatus").hidden = true; initMap(); } });
 // Calque « trafic en direct » (routes colorées selon les bouchons), seulement si la fonction trafic a sa clé.
 function initTraficLayer(tries = 0) {
   const btn = $("#traficBtn");
@@ -1418,7 +1679,7 @@ function initTraficLayer(tries = 0) {
 
 function fillMapCats() {
   const list = S.mapList;
-  const cats = [...new Set(S.places.filter((p) => list === "all" ? p.list !== "pending" : p.list === list).map((p) => p.cat))].sort((a, b) => a.localeCompare(b, "fr"));
+  const cats = [...new Set(S.places.filter((p) => list === "all" ? p.list !== "pending" : p.list === list).map((p) => p.cat))].sort((a, b) => String(a).localeCompare(String(b), "fr"));
   if (!cats.includes(S.mapCat)) S.mapCat = "";
   $("#mapCat").innerHTML = `<option value="">Tous les types</option>` + cats.map((c) => `<option ${c === S.mapCat ? "selected" : ""}>${esc(c)}</option>`).join("");
 }
@@ -1458,6 +1719,29 @@ function refreshMarkers() {
   }
   cluster.addLayers(ms);
   scheduleLabels();
+  carteVide();
+}
+// Rien à voir dans la zone affichée (ex. « Brunch » avec la carte zoomée ailleurs) : on le dit, et on propose d'y aller.
+function carteVide() {
+  if (!map) return;
+  let box = $("#mapVide");
+  if (!box) {
+    box = document.createElement("div"); box.id = "mapVide"; box.className = "map-vide"; box.setAttribute("role", "status");
+    box.innerHTML = `<b></b><button type="button" class="btn primary"></button>`;
+    $("#view-carte").appendChild(box);
+    box.querySelector("button").onclick = recadrer;
+  }
+  const zone = map.getBounds(), tous = [...markers.values()];
+  box.hidden = tous.some((m) => zone.contains(m.getLatLng()));
+  box.querySelector("b").textContent = tous.length ? "Aucune adresse ici" : "Aucune adresse avec ce filtre";
+  const b = box.querySelector("button");
+  b.hidden = !tous.length; b.textContent = tous.length > 1 ? "Voir les résultats" : "Voir le résultat";
+}
+// L'adresse la plus proche du centre et ses voisines à moins de 30 km (pas un zoom arrière jusqu'à New York).
+function recadrer() {
+  const c = map.getCenter(), pts = [...markers.values()].map((m) => m.getLatLng()).sort((a, b) => c.distanceTo(a) - c.distanceTo(b));
+  if (!pts.length) return;
+  map.fitBounds(L.latLngBounds(pts.filter((x) => pts[0].distanceTo(x) < 30000)), { paddingTopLeft: [30, 170], paddingBottomRight: [30, 100], maxZoom: 16 });
 }
 
 // Noms des lieux à côté des points : à partir du zoom LABEL_ZOOM, et sans qu'ils se chevauchent
@@ -1547,7 +1831,7 @@ async function geocodeMissing() {
   geocoding = true;
   const status = $("#geoStatus");
   let done = 0, failed = false;
-  const tick = () => { status.hidden = false; status.textContent = `Placement des pins : ${done}/${todo.length}`; };
+  const tick = () => { status.hidden = false; status.textContent = `Placement des repères : ${done}/${todo.length}`; };
   tick();
   const worker = async () => {
     while (todo.length) {
@@ -1561,7 +1845,8 @@ async function geocodeMissing() {
   const total = todo.length;
   await Promise.all([worker(), worker(), worker(), worker()]);
   store.set("geo", S.geo); rebuild(); refreshMarkers();
-  status.textContent = failed ? "Connexion faible, les pins manquants seront placés plus tard" + (navigator.onLine === false ? ". Le fond de carte s'affichera quand la connexion reviendra." : "") : `${total} adresses placées sur la carte`;
+  status.textContent = !failed ? `${total} adresses placées sur la carte` : navigator.onLine === false
+    ? "Pas de connexion. Le fond de carte et les repères manquants s'afficheront quand elle reviendra." : "Connexion faible, les repères manquants seront placés plus tard";
   setTimeout(() => (status.hidden = true), 3500);
   geocoding = false;
 }
@@ -1570,7 +1855,7 @@ async function geocodeMissing() {
 const fArr = $("#fArr");
 fArr.innerHTML = `<option value="">—</option>` + Array.from({ length: 20 }, (_, i) => `<option value="${i + 1}">${arrLabel(i + 1)}</option>`).join("");
 function fillCatOptions() {
-  $("#catOptions").innerHTML = [...new Set(S.places.map((p) => p.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr")).map((c) => `<option value="${esc(c)}">`).join("");
+  $("#catOptions").innerHTML = [...new Set(S.places.map((p) => p.cat).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), "fr")).map((c) => `<option value="${esc(c)}">`).join("");
 }
 $("#fAddress").addEventListener("input", (e) => {
   const m = e.target.value.match(/750(\d\d)/);
@@ -1581,18 +1866,68 @@ $("#fList").addEventListener("change", (e) => {
   $("#fCity").hidden = !v; $("#fCityLabel").hidden = !v;
 });
 
-function keepLink(url) {
-  if (window.GF_FENETRE) { gfFenetre.envoyer({ places: [{ id: uid(), list: "pending", name: "Lien à compléter", source: url, createdAt: Date.now() }] }, "Lien gardé dans « À compléter »"); return; }
-  const custom = store.get("custom", []);
-  custom.unshift({ id: uid(), list: "pending", name: "Lien à compléter", source: url, createdAt: Date.now() });
-  store.set("custom", custom);
+// Ce qui attend dans « À compléter » : un lien, un texte partagé sans lien, ou une fiche déjà lue par l'IA pas encore ajoutée.
+function aiAttente({ link = "", texte = "", r = null, id = uid() }) {
+  const t = String(texte || "").trim().slice(0, 6000), mots = t.replace(/\s+/g, " ");
+  const nom = r ? String(r.name).slice(0, 120) : link ? "Lien à compléter" : mots ? (mots.length > 40 ? mots.slice(0, 40).replace(/\s+\S*$/, "") + "…" : mots) : "Texte à compléter";
+  const p = { id, list: "pending", name: nom, source: link, createdAt: Date.now() };
+  if (t) p.texteRecu = t;
+  if (r) p.lu = JSON.stringify({ ...r, summary: String(r.summary || "").slice(0, 1000), doubt: String(r.doubt || "").slice(0, 500), branches: (Array.isArray(r.branches) ? r.branches : []).slice(0, 30) });
+  return p;
+}
+// Range l'entrée dans l'appli, une seule fois par lien (ou par texte) : la fiche lue remplace le simple lien.
+// « ancien » : le brouillon que cette nouvelle lecture du même partage remplace, quel que soit son nom.
+function rangerAttente(p, ancien) {
+  const custom = store.get("custom", []), cle = gfCleLien(p.source);
+  const double = (x) => x.list === "pending" && x.id !== p.id && (!x.lu || (!!p.lu && x.name === p.name))
+    && (cle ? gfCleLien(x.source) === cle : !p.source && !x.source && !!p.texteRecu && x.texteRecu === p.texteRecu);
+  const vieux = custom.filter((x) => (x.id === ancien && x.list === "pending" && x.id !== p.id) || double(x)).map((x) => x.id);
+  store.set("custom", [p, ...custom.filter((x) => x.id !== p.id && !vieux.includes(x.id))]);
+  if (vieux.length) forgetCustom(vieux);
+  rebuild(); renderAll();
+}
+function keepLink(url, texte) {
+  if (window.GF_FENETRE) { gfFenetre.envoyer({ places: [aiAttente({ link: url, texte })] }, "Lien gardé dans « À compléter »"); return; }
+  rangerAttente(aiAttente({ link: url, texte }));
   window.mesure && mesure("adresse_ajoutee", { source: "lien" });
-  rebuild(); renderPending();
+}
+// Lecture qui n'aboutit pas, ou plus de lecture gratuite : ce qui a été partagé ne se perd pas, il va dans « À compléter »
+// (une seule fois). Dans la fenêtre « Partager », Swift le range sans fermer la fenêtre. Rend false s'il n'y a rien à garder.
+function aiGarde(link, texte) {
+  const cle = gfCleLien(link), t = String(texte || "").trim().slice(0, 6000);
+  if (!cle && !t) return false;
+  const deja = [...store.get("custom", []), ...(S.places || [])].find((p) => !p.removed && (cle ? gfCleLien(p.source) === cle : p.texteRecu === t));
+  if (deja) { toast(deja.list === "pending" ? "Déjà gardé dans « À compléter »" : "Ce lien est déjà dans tes adresses"); return deja.list === "pending" ? "attente" : "deja"; }
+  if (window.GF_FENETRE) gfFenetre.garder(cle ? link : "", t); else keepLink(cle ? link : "", t);
+  toast(`${cle ? "Lien" : "Texte"} gardé dans « À compléter »`);
+  return true;
+}
+// Nouvelle lecture alors que le formulaire est encore lié à un brouillon : est-ce le même partage (lieu mal lu, relu) ?
+// Même lien ; sans lien d'un des deux côtés, même texte (ou complété) ou même adresse. Au moindre doute, non : le
+// brouillon d'un autre partage n'est jamais supprimé. Rend aussi le lien et le texte à garder avec la nouvelle fiche.
+function aiSuite(r, link, texte) {
+  if (window.GF_FENETRE) return gfFenetre.suite(link, texte);
+  const id = $("#fId").value, d = id && store.get("custom", []).find((x) => x.id === id && x.list === "pending");
+  if (!d) return { link, texte };
+  const a = gfCleLien(link), b = gfCleLien(d.source);
+  const net = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  let avant = ""; try { avant = net(JSON.parse(d.lu || "null")?.address); } catch (e) { /* illisible */ }
+  const t = String(texte || "").trim().slice(0, 6000), vieux = d.texteRecu || "";
+  const meme = a && b ? a === b : (!!vieux && (t === vieux || (vieux.length >= 20 && t.includes(vieux)))) || (/\d/.test(avant) && avant === net(r.address));
+  return meme ? { link: link || (b ? d.source : ""), texte: t || vieux, ancien: id } : { link, texte };
+}
+// Fiche remplie par l'IA : gardée dans « À compléter » jusqu'à « Ajouter » (appli fermée, fenêtre fermée : la lecture
+// comptée n'est pas perdue). Le formulaire reprend son numéro : « Ajouter » remplace le brouillon.
+function aiBrouillon(r, { link, texte, ancien }) {
+  let p;
+  if (window.GF_FENETRE) p = gfFenetre.brouillon(r, link, texte, ancien);
+  else { p = aiAttente({ link, texte, r }); rangerAttente(p, ancien); }
+  $("#fId").value = p.id;
 }
 $("#keepLink").addEventListener("click", () => {
   const url = $("#linkUrl").value.trim();
   if (!url) { toast("Colle d'abord un lien"); return; }
-  keepLink(url); $("#linkUrl").value = "";
+  keepLink(url, $("#aiText").value); $("#linkUrl").value = "";
   toast("Lien gardé dans « À compléter »");
 });
 
@@ -1684,7 +2019,7 @@ function aiError(e) {
   if (st === 400 && /credit/i.test(e.message)) return "Plus de crédit sur le compte Anthropic";
   if (st === 429) return "Trop de demandes, réessaie dans une minute";
   if (st >= 500) return "Le service de l'IA est indisponible, réessaie";
-  if (!navigator.onLine) return "Pas de connexion";
+  if (!navigator.onLine || /failed to fetch|load failed|networkerror/i.test(e?.message || "")) return "Pas de connexion, réessaie";
   return "La lecture a échoué : " + (e?.message || "erreur inconnue");
 }
 
@@ -1734,8 +2069,11 @@ async function aiAsk(prompt, images = [], web = true, extra = {}) {
 async function aiRead(link, text) {
   if (aiServer()) {
     // Le serveur range aussi le résultat sous ce numéro : si on quitte l'appli, on le récupère au retour.
+    // Une lecture restée en plan (page rechargée) va être remplacée : son lien est gardé.
+    const avant = store.get("aiJob", null);
+    if (avant && avant.job !== aiReprise && (gfCleLien(avant.link) !== gfCleLien(link) || (!gfCleLien(link) && avant.texte !== text))) aiGarde(avant.link, avant.texte);
     const job = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
-    store.set("aiJob", { job, link, at: Date.now() });
+    store.set("aiJob", { job, link, texte: String(text || "").slice(0, 6000), at: Date.now() });
     let out;
     try { out = await aiAsk(aiPrompt(link, text), aiImages, true, { link, job }); }
     catch (e) {
@@ -1780,12 +2118,18 @@ function aiParse(out) {
 const HORS_LIGNE = "Pas de connexion. Réessaie quand le réseau revient.";
 // Écrit la coupure dans #aiStatus pendant une lecture, et remet le message d'avant au retour. Rend la fonction d'arrêt.
 function aiSurveille(status) {
-  const avant = status.textContent;
+  let avant = status.textContent;
+  // Lecture lente : on peut partir. Le serveur garde le résultat un quart d'heure (seulement sans clé personnelle).
+  const lent = aiServer() && setTimeout(() => {
+    const plus = " Tu peux fermer, la lecture continue et l'appli la reprendra si tu l'ouvres dans les 10 minutes.";
+    avant += plus;
+    if (navigator.onLine !== false) status.textContent = avant;
+  }, 10000);
   const couper = () => { status.textContent = "Réseau coupé, je reprends dès qu'il revient"; };
   const revenir = () => { status.textContent = avant; };
   addEventListener("offline", couper); addEventListener("online", revenir);
   if (navigator.onLine === false) couper();
-  return () => { removeEventListener("offline", couper); removeEventListener("online", revenir); };
+  return () => { clearTimeout(lent); removeEventListener("offline", couper); removeEventListener("online", revenir); };
 }
 const aiErreur = (m) => Object.assign(new Error(m), { clair: true });
 // Attend le résultat rangé par le serveur (table « lectures »), jusqu'à 3 minutes après le lancement.
@@ -1823,28 +2167,48 @@ async function aiWait(job, since = Date.now(), envoiRate = false) {
   store.set("aiJob", null);
   throw aiErreur("La lecture n'a pas abouti. Réessaie.");
 }
+// Attend que la config (adresse du serveur, data/config.json) soit lue ; téléphone lent : 10 s au plus.
+async function aiPret(max = 10000) {
+  if (typeof AVIS === "undefined") return;
+  await Promise.race([new Promise((r) => setTimeout(r, max)), (async () => {
+    await AVIS.pret;
+    if (!AVIS.url) Object.assign(AVIS, (await (await fetch("data/config.json", { cache: "no-cache" })).json()).avis || {});
+  })().catch(() => {})]);
+}
 // Une lecture lancée avant de quitter l'appli : on la reprend à l'ouverture.
+const AI_REPRISE = 14 * 60000; // le serveur rend le résultat pendant 15 minutes
+let aiReprise = ""; // numéro de la lecture en cours de reprise : jamais deux fois à la fois (donc comptée une fois)
 async function aiResume() {
   const p = store.get("aiJob", null);
-  if (!p) return;
-  // À la réouverture, la config (adresse du serveur) peut ne pas être lue encore : on l'attend (10 s au plus) avant de juger.
-  if (!aiServer() && typeof AVIS !== "undefined" && AVIS.pret) await Promise.race([AVIS.pret, new Promise((r) => setTimeout(r, 10000))]);
-  if (Date.now() - p.at > 180000) { store.set("aiJob", null); return; }
-  if (!aiServer()) return; // config toujours absente : on garde la demande pour la prochaine ouverture
+  if (!p || aiReprise === p.job) return;
+  aiReprise = p.job;
+  const oublie = () => { if (store.get("aiJob", null)?.job === p.job) store.set("aiJob", null); };
+  // À la réouverture, la config (adresse du serveur) peut ne pas être lue encore : on l'attend avant de juger.
+  if (!aiServer()) await aiPret();
+  if (Date.now() - p.at > AI_REPRISE) {
+    oublie(); aiReprise = "";
+    if (!aiGarde(p.link, p.texte)) toast("Une lecture n'a pas abouti : partage à nouveau le lieu");
+    return;
+  }
+  if (!aiServer()) { aiReprise = ""; return; } // config toujours absente : on garde la demande pour la prochaine ouverture
   const status = $("#aiStatus");
   location.hash = "ajouter"; show("ajouter");
   status.hidden = false; status.className = "ai-status"; status.textContent = "Je récupère la lecture lancée tout à l'heure…";
   const fini = aiSurveille(status);
   try {
-    const r = aiParse(await aiWait(p.job, p.at, p.rate));
-    store.set("aiJob", null);
-    if (!r.name) throw new Error("aucun lieu reconnu");
-    fillFromAi(r, p.link);
+    // Au-delà de 3 minutes, le résultat est peut-être déjà là : on le demande encore quelques fois.
+    const r = aiParse(await aiWait(p.job, Math.max(p.at, Date.now() - 165000), p.rate));
+    if (!r.name) { oublie(); throw new Error("aucun lieu reconnu"); }
+    const suite = aiSuite(r, p.link, p.texte); // avant de remplir : fillFromAi délie le formulaire
+    fillFromAi(r, suite.link);
+    aiBrouillon(r, suite);
+    oublie();
+    aiCompte();
     status.className = "ai-status ok";
     status.textContent = r.doubt ? `Fiche remplie. À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";
     setTimeout(() => $(r.doubt ? "#formTitle" : "#placeForm").scrollIntoView({ behavior: "smooth" }), 80);
-  } catch (err) { status.className = "ai-status err"; status.textContent = aiError(err); }
-  finally { fini(); }
+  } catch (err) { status.className = "ai-status err"; status.textContent = aiError(err); aiGarde(p.link, p.texte); }
+  finally { fini(); aiReprise = ""; }
 }
 
 function fillFromAi(r, link) {
@@ -1882,19 +2246,32 @@ $("#aiForm").addEventListener("submit", async (e) => {
   const around = found ? raw.replace(found, "").trim() : link ? "" : raw;
   const text = [$("#aiText").value.trim(), around].filter(Boolean).join("\n");
   const status = $("#aiStatus"), go = $("#aiGo");
-  if (!aiImages.length && !text && !(link && aiServer())) { toast(link ? "Ajoute une capture, ou garde juste le lien" : "Colle un lien ou ajoute une capture"); return; }
+  if (go.classList.contains("busy")) return;
+  // Lecture d'un partage reçu par l'appli (Android, lien cozyspots://) qui ne se fait pas : on le garde.
+  const garderPartage = () => { if (!window.GF_FENETRE && pendingShare()) aiGarde(link, text); };
+  // Téléphone lent : la config n'est peut-être pas encore lue (lecture lancée toute seule après un partage).
+  if (!store.get("aiKey", "") && !aiServer() && (link || text || aiImages.length)) {
+    go.disabled = true; go.classList.add("busy");
+    status.hidden = false; status.className = "ai-status"; status.textContent = "Préparation de la lecture…";
+    await aiPret();
+    go.classList.remove("busy"); aiBouton(); status.hidden = true;
+    if (!aiServer() && window.GF_NATIVE) { garderPartage(); status.hidden = false; status.className = "ai-status err"; status.textContent = "La lecture n'est pas prête (connexion trop lente ?). Touche « Lire avec l'IA » pour réessayer, ou « Garder juste le lien »."; return; }
+  }
+  if (!aiImages.length && !text && !(link && aiServer())) { toast(window.GF_FENETRE ? (link ? "Lecture impossible pour l'instant : garde juste le lien" : "Colle le lien ou le texte de la publication") : link ? "Ajoute une capture, ou garde juste le lien" : "Colle un lien ou ajoute une capture"); return; }
   if (!store.get("aiKey", "") && !aiServer()) { $("#aiKeyBox").open = true; $("#aiKey").focus(); toast("Ajoute d'abord la clé de l'IA"); return; }
   if (aiReste() <= 0) { status.hidden = false; status.className = "ai-status err"; status.textContent = `Tes ${AI_GRATUIT} lectures gratuites du mois sont utilisées. Remplis la fiche à la main juste au-dessus.`; return; }
-  if (navigator.onLine === false) { status.hidden = false; status.className = "ai-status err"; status.textContent = HORS_LIGNE; return; }
-  if (!aiConsent()) return;
+  if (navigator.onLine === false) { garderPartage(); status.hidden = false; status.className = "ai-status err"; status.textContent = HORS_LIGNE; return; }
+  if (!aiConsent()) { garderPartage(); return; }
   go.disabled = true; go.classList.add("busy");
-  status.hidden = false; status.className = "ai-status"; status.textContent = "Lecture des captures et recherche de l'adresse…";
+  status.hidden = false; status.className = "ai-status"; status.textContent = `Lecture ${aiImages.length ? "des captures" : link ? "du lien" : "du texte"} et recherche de l'adresse…`;
   const fini = aiSurveille(status);
   try {
     const r = await aiRead(link, text);
     if (!r.name && isFacebook(link) && !$("#aiText").value.trim() && !aiImages.length) throw new Error("FB");
-    if (!r.name) throw new Error(`lieu pas trouvé avec certitude${r.doubt ? ` (${r.doubt})` : ""}. Ajoute une capture où on voit le nom du lieu`);
-    fillFromAi(r, link);
+    if (!r.name) throw new Error(`lieu pas trouvé avec certitude${r.doubt ? ` (${r.doubt})` : ""}${window.GF_FENETRE ? ". Colle le texte de la publication où on voit le nom du lieu, ou garde juste le lien" : ". Ajoute une capture où on voit le nom du lieu"}`);
+    const suite = aiSuite(r, link, text); // avant de remplir : fillFromAi délie le formulaire
+    fillFromAi(r, suite.link);
+    aiBrouillon(r, suite);
     aiCompte();
     status.className = "ai-status ok";
     status.textContent = r.doubt ? `Fiche remplie. À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";
@@ -1903,9 +2280,11 @@ $("#aiForm").addEventListener("submit", async (e) => {
   } catch (err) {
     status.className = "ai-status err";
     status.textContent = err?.message === "FB"
-      ? "Facebook ne laisse pas lire ses publications sans compte. Sur Facebook, copie le texte de la publication et colle-le dans « Texte de la légende » (ou ajoute une capture d'écran), puis touche encore « Lire avec l'IA ». Le lien reste en place."
+      ? "Facebook ne laisse pas lire ses publications sans compte. Sur Facebook, copie le texte de la publication et colle-le dans « Texte de la légende » " + (window.GF_FENETRE ? "" : "(ou ajoute une capture d'écran), ") + "puis touche encore « Lire avec l'IA ». Le lien reste en place."
       : aiError(err);
     if (err?.message === "FB") { $("#linkUrl").value = link; $("#aiText").focus(); }
+    garderPartage();
+    if (window.GF_FENETRE && (link || text)) status.textContent = `${status.textContent.replace(/[.\s]*$/, "")}. Si tu fermes, ton ${link ? "lien" : "texte"} est gardé dans « À compléter ».`;
   } finally {
     fini();
     go.disabled = false; go.classList.remove("busy"); aiBouton();
@@ -1914,10 +2293,19 @@ $("#aiForm").addEventListener("submit", async (e) => {
 });
 $("#listPending").addEventListener("click", (e) => {
   const del = e.target.closest("[data-del]"), fill = e.target.closest("[data-fill]");
-  if (del) { store.set("custom", store.get("custom", []).filter((p) => p.id !== del.dataset.del)); forgetCustom([del.dataset.del]); rebuild(); renderPending(); }
+  if (del) {
+    store.set("custom", store.get("custom", []).filter((p) => p.id !== del.dataset.del)); forgetCustom([del.dataset.del]); rebuild(); renderPending();
+    if ($("#fId").value === del.dataset.del) $("#fId").value = ""; // un numéro supprimé ne doit pas resservir
+  }
   if (fill) {
     const p = store.get("custom", []).find((x) => x.id === fill.dataset.fill);
-    resetForm(); $("#fSource").value = p.source; $("#linkUrl").value = p.source; $("#fId").value = p.id; $("#fName").focus();
+    let lu = null; try { lu = JSON.parse(p.lu || "null"); } catch (err) { /* illisible : à remplir à la main */ }
+    if (lu) fillFromAi(lu, p.source);
+    else {
+      resetForm(); $("#fSource").value = p.source || ""; $("#linkUrl").value = p.source || "";
+      if (p.texteRecu) $("#aiText").value = p.texteRecu;
+    }
+    $("#fId").value = p.id; if (!lu) $("#fName").focus();
     $("#placeForm").scrollIntoView({ behavior: "smooth" });
   }
 });
@@ -1928,6 +2316,10 @@ function resetForm() {
   $("#formDoubt").hidden = true;
   $("#fCity").hidden = true; $("#fCityLabel").hidden = true;
 }
+// Ce que montrait le formulaire à l'ouverture de « Modifier » : un champ non touché garde la valeur actuelle de la
+// fiche (elle a pu changer entre-temps, sur l'autre téléphone) et n'est pas daté.
+const FORM_CHAMPS = { fName: "name", fAddress: "address", fList: "list", fArr: "arr", fCat: "cat", fCity: "city", fMenu: "menu", fSource: "source", fPhoto: "photo", fSummary: "summary", fPrice: "price" };
+let formAvant = null;
 function editPlace(id) {
   const p = store.get("custom", []).find((x) => x.id === id);
   if (!p) return;
@@ -1937,6 +2329,7 @@ function editPlace(id) {
   $("#fCity").value = p.city || ""; $("#fMenu").value = p.menu || ""; $("#fSource").value = p.source || "";
   $("#fPhoto").value = p.photo || ""; $("#fSummary").value = p.summary || ""; $("#fPrice").value = p.price || "";
   $("#fCity").hidden = p.list !== "villes"; $("#fCityLabel").hidden = p.list !== "villes";
+  formAvant = { id: p.id, v: Object.fromEntries(Object.keys(FORM_CHAMPS).map((f) => [f, $("#" + f).value])) };
   $("#formTitle").textContent = "Modifier l'adresse"; $("#fSubmit").textContent = "Enregistrer"; $("#fCancel").hidden = false;
   setTimeout(() => $("#placeForm").scrollIntoView({ behavior: "smooth" }), 50);
 }
@@ -1948,10 +2341,15 @@ $("#placeForm").addEventListener("submit", (e) => {
   let address = $("#fAddress").value.trim();
   const arr = +$("#fArr").value || null;
   if (address && list === "paris" && arr && !/750\d\d/.test(address)) address += `, 750${String(arr).padStart(2, "0")} Paris`;
+  for (const f of ["#fMenu", "#fSource", "#fPhoto"]) {
+    const u = gfLien($(f).value);
+    // Une fiche « à compléter » peut avoir été gardée avec un lien bizarre : on ne bloque que ce qui est tapé ici.
+    if (u === null) { toast("Ce lien n'est pas valable : il doit ressembler à https://www.exemple.fr"); $(f).focus(); return; }
+  }
   const p = {
     id, list, name: $("#fName").value.trim(), address, arr: list === "villes" ? null : arr,
     cat: $("#fCat").value.trim() || "Restaurant", city: list === "villes" ? $("#fCity").value.trim() : undefined,
-    menu: $("#fMenu").value.trim(), source: $("#fSource").value.trim(), photo: $("#fPhoto").value.trim(),
+    menu: gfLien($("#fMenu").value), source: gfLien($("#fSource").value), photo: gfLien($("#fPhoto").value),
     summary: $("#fSummary").value.trim(), mark: "", createdAt: Date.now(),
     price: +$("#fPrice").value || undefined,
   };
@@ -1972,23 +2370,35 @@ $("#placeForm").addEventListener("submit", (e) => {
   const custom = store.get("custom", []).filter((x) => x.id !== id);
   const prev = store.get("custom", []).find((x) => x.id === id);
   // Adresse déjà dans Cozy Spots : on propose d'ouvrir sa fiche plutôt que d'en créer une 2e (jugement du 23/12/2026).
-  if (!prev) {
+  if (!prev || prev.list === "pending") {
     const nk = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
     const deja = nk(p.name) && S.places.find((x) => x.list !== "pending" && !x.fromFriend && nk(x.name) === nk(p.name) && (p.arr ? x.arr === p.arr : nk(x.city) === nk(p.city)));
     if (deja && window.GF_FENETRE) {
       // Fenêtre « Partager » : pas de fiche à ouvrir ici, on la garde dans Mes listes (l'appli le fera à sa prochaine ouverture).
       if (confirm(`${deja.name} est déjà dans Cozy Spots. La garder dans Mes listes au lieu d'en créer une autre ?`)) { gfFenetre.envoyer({ envie: deja.id }, `${deja.name} gardée dans Mes listes`); return; }
     } else if (deja && confirm(`${deja.name} est déjà dans Cozy Spots. Ouvrir sa fiche au lieu d'en créer une autre ?`)) {
+      if (prev) { store.set("custom", custom); forgetCustom([id]); rebuild(); renderAll(); }
       setEdit(deja.id, { want: true }); resetForm(); openSheet(deja.id); toast("Gardée dans Mes listes"); return;
     }
     p.want = true; // une adresse qu'on ajoute soi-même se retrouve dans Mes listes
   }
   // Modifier une fiche ne garde du formulaire que ses propres champs : la note, le commentaire, le cœur,
   // le téléphone, la position, les photos, le bon plan et la vidéo restent (jugement du 23/12/2026).
-  if (prev && prev.list !== "pending") Object.assign(p, { ...prev, ...p, mark: prev.mark || "", tested: !!prev.tested, createdAt: prev.createdAt });
+  const touches = [];
+  if (prev && prev.list !== "pending") {
+    const listeChangee = !formAvant || $("#fList").value !== formAvant.v.fList;
+    for (const [f, k] of Object.entries(FORM_CHAMPS)) {
+      if (formAvant && formAvant.id === id && $("#" + f).value === formAvant.v[f] && !((k === "arr" || k === "city") && listeChangee)) {
+        if (prev[k] === undefined) delete p[k]; else p[k] = prev[k];
+      } else touches.push(k);
+    }
+    for (const k of ["phone", "website", "booking", "instagram"]) if (aiExtra && aiExtra[k]) touches.push(k);
+    Object.assign(p, { ...prev, ...p, mark: prev.mark || "", tested: !!prev.tested, createdAt: prev.createdAt });
+  }
   // Adresse changée : l'ancienne position ne vaut plus, elle sera recherchée à nouveau.
   if (prev && (prev.address || "") !== p.address) { delete p.lat; delete p.lng; }
-  p.updatedAt = Date.now();
+  if (prev && prev.list !== "pending") { p.updatedAt = prev.updatedAt; gfDater(prev, p, touches, "updatedAt"); }
+  else p.updatedAt = Date.now();
   custom.unshift(p);
   // Chaîne : une fiche par adresse, chacune dans son arrondissement.
   const norm = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -1998,17 +2408,21 @@ $("#placeForm").addEventListener("submit", (e) => {
     return { ...p, id: `${id}-${i + 2}`, address: b.address, arr: p.list === "villes" ? null : a2 };
   }).filter((b) => list !== "paris" || b.arr);
   custom.unshift(...extra);
+  // Le lien était aussi gardé « à compléter » (lecture impossible) : la vraie fiche le remplace.
+  const cle = list !== "pending" && gfCleLien(p.source);
+  const restes = cle && !window.GF_FENETRE ? custom.filter((x) => x.list === "pending" && (!x.lu || x.name === p.name) && gfCleLien(x.source) === cle).map((x) => x.id) : [];
   // Fenêtre « Partager » (extension iPhone) : la fiche part dans le trousseau partagé, l'appli l'ajoute à sa prochaine ouverture.
   if (window.GF_FENETRE) {
-    gfFenetre.envoyer({ places: [p, ...extra], modif: !!(prev && prev.list !== "pending") }, extra.length ? `${p.name} ajouté avec ses ${extra.length + 1} adresses` : `${p.name} ajouté`);
+    gfFenetre.envoyer({ places: [p, ...extra], modif: !!(prev && prev.list !== "pending") }, extra.length ? `${gfNomCourt(p.name)} ajouté avec ses ${extra.length + 1} adresses` : `${gfNomCourt(p.name)} ajouté`);
     return;
   }
-  store.set("custom", custom);
+  store.set("custom", custom.filter((x) => !restes.includes(x.id)));
+  if (restes.length) forgetCustom(restes);
   rebuild(); renderAll(); resetForm();
   if (map) geocodeMissing();
   if (!(prev && prev.list !== "pending")) window.mesure && mesure("adresse_ajoutee", { source: "formulaire" });
   const sansCompte = window.Account && window.Account.guest && !window.Account.user;
-  toast((prev && prev.list !== "pending" ? "Adresse modifiée" : extra.length ? `${p.name} ajouté avec ses ${extra.length + 1} adresses` : `${p.name} ajouté`) + (sansCompte && !(prev && prev.list !== "pending") ? " sur ce téléphone. Crée ton compte (dans Réglages) pour le garder partout." : ""));
+  toast((prev && prev.list !== "pending" ? "Adresse modifiée" : extra.length ? `${gfNomCourt(p.name)} ajouté avec ses ${extra.length + 1} adresses` : `${gfNomCourt(p.name)} ajouté`) + (sansCompte && !(prev && prev.list !== "pending") ? " sur ce téléphone. Crée ton compte (dans Réglages) pour le garder partout." : ""));
   if (canPublish()) setTimeout(() => { publishPlace(id); extra.forEach((b, i) => setTimeout(() => publishPlace(b.id), 400 * (i + 1))); }, 1200);
   // Nouvelle adresse : on cherche tout seul ce qui manque (numéro, site, Insta, résa, photo…).
   if (!(prev && prev.list !== "pending")) completePlace([id, ...extra.map((b) => b.id)]);
@@ -2068,7 +2482,7 @@ Réponds uniquement avec un objet JSON : {"address": "", "phone": "", "website":
     if (!x.phone) x.noPhone = 1;
     if (!x.instagram && !/instagram\.com/.test(x.source || "")) x.noInsta = 1;
     if (!x.menu && !x.website) x.noMenu = 1;
-    x.aiFill = 1; x.updatedAt = Date.now(); changed = true;
+    x.aiFill = 1; changed = true; // non daté : ce que la personne écrit (daté) passe toujours devant
   }
   if (!changed) return;
   store.set("custom", custom);
@@ -2093,6 +2507,12 @@ async function freshBase() {
   } catch { return null; }
 }
 async function boot() {
+  if (window.GF_FENETRE) {
+    // Fenêtre « Partager » : rien que la liste livrée (pour repérer un doublon), sans photos ni accueil.
+    try { S.base = await (await fetch(new URL("data/places.json", location.href).href)).json(); } catch { S.base = []; }
+    mergeShared([]); rebuild(); renderAll(); start();
+    return;
+  }
   loadConsent(); loadGoogleIds();
   const cached = store.get("baseCache", []);
   let shown = false;
@@ -2107,7 +2527,14 @@ async function boot() {
       if (Array.isArray(local) && local.length) { S.base = local; mergeShared([]); rebuild(); renderAll(); start(); shown = true; }
     } catch { /* pas de copie lisible : on attend le site */ }
   }
-  const fresh = await freshBase();
+  // Site, toute première visite : la liste du site s'affiche dès qu'elle arrive, sans attendre les ajouts partagés.
+  // (Pas pour un lien direct « ?… » : l'adresse demandée peut être un ajout partagé.)
+  const arrivee = freshBase();
+  if (!shown && !location.search) {
+    const f = await arrivee;
+    if (f) { S.base = f.list; mergeShared([]); rebuild(); renderAll(); start(); shown = true; f.same = true; }
+  }
+  const fresh = await arrivee;
   loadGallery(); // photos des lieux (~gros fichier) : après la liste, pour qu'elle arrive en premier
   if (fresh) S.base = fresh.list; else if (!shown) S.base = [];
   const before = localStorage.getItem("gfl.sharedCache") + localStorage.getItem("gfl.masques");
@@ -2128,6 +2555,14 @@ function pendingShare(v) {
   } catch { return ""; }
 }
 window.gfShareBusy = () => !!pendingShare() || !!$("#aiGo")?.classList.contains("busy");
+// Appli fermée par le téléphone pendant qu'on écrivait un avis (moins d'une heure) : on rouvre la fiche.
+function reprendreAvis() {
+  let v = null; try { v = JSON.parse(localStorage.getItem("gfl.avisEnCours") || "null"); localStorage.removeItem("gfl.avisEnCours"); } catch (e) {}
+  if (v && Date.now() - v.at < 3600000 && $("#sheet").hidden && S.places.some((p) => p.id === v.id)) {
+    openSheet(v.id); try { localStorage.setItem("gfl.avisEnCours", JSON.stringify(v)); } catch (e) {}
+    setTimeout(() => $("#comment")?.scrollIntoView({ block: "center" }), 100);
+  }
+}
 function start() {
   // L'appli s'ouvre toujours sur l'accueil, sauf lien direct vers la carte ou l'ajout.
   const h0 = location.hash.slice(1);
@@ -2138,6 +2573,12 @@ function start() {
   let shared = [qs.get("lien"), qs.get("texte"), qs.get("titre")].filter(Boolean).join(" ").trim();
   // Le lien partagé est aussi gardé dans l'onglet : si la page se recharge juste après l'ouverture
   // (synchro du compte au premier lancement), on le reprend au lieu de le perdre.
+  // « dehors » (native.js) : lien cozyspots:// ouvert par une page web sur iPhone. On pré-remplit, sans lancer la lecture.
+  let dehors = false;
+  try {
+    if (qs.has("dehors")) sessionStorage.setItem("gfl.dehors", "1"); else if (shared) sessionStorage.removeItem("gfl.dehors");
+    dehors = sessionStorage.getItem("gfl.dehors") === "1";
+  } catch { dehors = qs.has("dehors"); }
   if (shared) pendingShare(shared);
   else if (!qs.toString()) shared = pendingShare() || "";
   if (collFromLink(qs)) { /* collection reçue par lien */ }
@@ -2149,15 +2590,20 @@ function start() {
     if (aiReste() <= 0) {
       // Plus de lecture gratuite ce mois-ci : le lien partagé va dans la fiche à la main au lieu d'une lecture refusée.
       pendingShare(null);
-      if (url) $("#fSource").value = url;
+      if (url) { $("#fSource").value = url; $("#linkUrl").value = url; }
       setTimeout(() => { $("#placeForm").scrollIntoView({ block: "start" }); $("#fName").focus(); }, 300);
-      toast(`Lectures gratuites du mois utilisées. ${url ? "Lien gardé : ajoute" : "Ajoute"} le nom et l'adresse du lieu, puis touche Ajouter.`);
+      $("#aiText").value = rest;
+      const garde = !dehors && aiGarde(url, rest);
+      toast(`Lectures gratuites du mois utilisées. ${garde === "deja" ? "Ce lien est déjà dans tes adresses." : `${garde ? `${url ? "Lien" : "Texte"} gardé dans « À compléter ». ` : ""}Tu peux remplir la fiche à la main, puis toucher Ajouter.`}`);
     } else {
       $("#linkUrl").value = url; $("#aiText").value = rest;
-      if (url || rest) setTimeout(() => $("#aiForm").requestSubmit(), 300);
+      if (dehors) toast("Vérifie le lien, puis touche « Lire avec l'IA »");
+      else if (url || rest) setTimeout(() => $("#aiForm").requestSubmit(), 300);
     }
   } else {
+    const enCours = localStorage.getItem("gfl.avisEnCours"); // « show » ferme la fiche et l'oublierait
     show(["carte", "ajouter", "precieuses", "envies"].includes(h0) ? h0 : "accueil");
+    if (enCours) { localStorage.setItem("gfl.avisEnCours", enCours); reprendreAvis(); }
     aiResume();
   }
   aiBouton();

@@ -370,8 +370,12 @@ function renderSearch(q) {
 function openPanel(html, cls = "") {
   const sheet = $("#sheet");
   current = null;
+  localStorage.removeItem("gfl.avisEnCours");
   sheet.innerHTML = `<div class="sheet-top"><span class="grab"></span><button class="close" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="panel ${cls}">${html}</div>`;
+  // En faisant défiler, le titre du panneau reste affiché dans le bandeau (comme le nom sur une fiche).
+  const titre = sheet.querySelector(".panel-title");
+  if (titre) { titre.id = "sheetName"; const t = document.createElement("div"); t.className = "top-nom"; t.setAttribute("aria-hidden", "true"); t.textContent = titre.textContent; sheet.querySelector(".sheet-top").appendChild(t); }
   sheet.hidden = false; $("#backdrop").hidden = false; sheet.scrollTop = 0;
 }
 function openListPanel(title, sub, items, meta) {
@@ -435,14 +439,14 @@ function openSettings() {
   const all = S.places.filter((p) => p.list !== "pending");
   const theme = store.get("theme", "");
   const stats = [
-    [all.length, "adresses"], [all.filter((p) => p.tested).length, "testées"],
+    [all.length, "adresses au total"], [all.filter((p) => p.tested).length, "testées"],
     [all.filter((p) => p.rating).length, "notées"], [all.filter((p) => p.want).length, "envies"],
   ];
   openPanel(`<h2 class="panel-title">Réglages</h2>
     <div class="stats">${stats.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("")}</div>
 
     ${window.Account && window.Account.user ? `<section class="block"><h3>Mon compte</h3>
-      <p class="muted small">Connecté : <b>${esc(window.Account.user.email)}</b>. Tes adresses ajoutées, coches et notes sont sauvegardées et se retrouvent sur tes autres appareils.</p>
+      <p class="muted small">Compte : <b>${esc(window.Account.user.email)}</b>. Tes adresses ajoutées, coches et notes sont sauvegardées et se retrouvent sur tes autres appareils.</p>
       <div class="row-actions"><button class="btn primary" data-compte>Gérer mon compte</button><button class="btn" data-signout>Se déconnecter</button></div>
       <p class="muted small">Mot de passe, adresse e-mail, changer de compte ou le supprimer : tout est dans « Gérer mon compte ».</p></section>`
       : window.Account && window.Account.guest ? `<section class="block"><h3>Mon compte</h3>
@@ -450,7 +454,7 @@ function openSettings() {
       <div class="row-actions"><button class="btn primary" data-signin>Me connecter ou créer mon compte</button></div></section>` : ""}
 
     <section class="block"><h3>Apparence</h3>
-      <div class="seg">${[["", "Auto"], ["light", "Clair"], ["dark", "Sombre"]].map(([k, l]) => `<button class="${theme === k ? "on" : ""}" data-theme-set="${k}">${l}</button>`).join("")}</div>
+      <div class="seg">${[["", "Auto"], ["light", "Clair"], ["dark", "Sombre"]].map(([k, l]) => `<button class="${theme === k ? "on" : ""}" data-theme-set="${k}" aria-pressed="${theme === k}">${l}</button>`).join("")}</div>
     </section>
 
     <section class="block"><h3>Mes villes</h3>
@@ -468,10 +472,11 @@ function openSettings() {
 
     ${window.GFPush && window.GFPush.available && window.Account && window.Account.user ? `<section class="block" data-push-block><h3>Notifications</h3>
       <p class="muted small">Quand quelqu'un veut te suivre, accepte ta demande ou ajoute une adresse.</p>
-      <div class="row-actions"><button class="btn" data-push-on>Activer les notifications</button><button class="btn ghost" data-push-test>M'envoyer un essai</button></div></section>` : ""}
+      <p class="small" data-push-etat role="status">…</p>
+      <div class="row-actions"><button class="btn" data-push-on hidden>Activer les notifications</button><button class="btn ghost" data-push-off hidden>Couper les notifications</button><button class="btn ghost" data-push-test hidden>M'envoyer un essai</button></div></section>` : ""}
     ${window.Social ? window.Social.settingsHtml() : ""}
     <section class="block"><h3>Sauvegarde</h3>
-      <p class="muted small">Tes coches, notes, commentaires, envies et adresses ajoutées sont gardés sur ce téléphone. Exporte-les de temps en temps, ou pour les passer sur un autre appareil.</p>
+      <p class="muted small">L'export contient tes adresses ajoutées, coches, notes, commentaires, envies, pense-bêtes, collections, villes masquées, ton nom et ton pseudo. Il ne contient ni tes photos, ni tes amis, ni vos échanges (ils sont liés à ton compte). « Restaurer » ajoute le fichier à ce qu'il y a déjà.</p>
       <div class="row-actions"><button class="btn primary" data-backup>Exporter mes notes</button>
         <label class="btn" for="restoreFile">Restaurer</label><input id="restoreFile" type="file" accept="application/json,.json" hidden></div>
     </section>
@@ -491,10 +496,42 @@ function openSettings() {
 
     ${isOwner() || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ? "" : `<button class="btn ghost small" data-owner-code style="opacity:.6;border:0">Propriétaire ?</button>`}
     <p class="muted small credits">Cartes © OpenStreetMap, Protomaps, CARTO. Infos complétées depuis les sites des restaurants, OpenStreetMap et Google.</p>`, "settings");
+  etatNotifs();
+}
+// Activées, refusées par le téléphone, ou pas activées (jamais demandées, ou coupées ici).
+async function etatNotifs() {
+  const bloc = $("#sheet [data-push-block]"); if (!bloc) return;
+  let droit = "indisponible", jeton = null;
+  try { droit = await window.GFPush.status(); } catch (e) {}
+  try { jeton = JSON.parse(localStorage.getItem("gfl.push") || "{}").token; } catch (e) {}
+  const coupe = !!localStorage.getItem("gfl.pushCoupe"), oui = droit === "granted" && !!jeton && !coupe, refus = droit === "denied";
+  bloc.querySelector("[data-push-etat]").textContent = refus ? "Refusées par le téléphone : autorise-les dans les Réglages du téléphone."
+    : oui ? "✓ Activées sur ce téléphone." : "Non activées sur ce téléphone.";
+  bloc.querySelector("[data-push-on]").hidden = oui || refus;
+  bloc.querySelector("[data-push-off]").hidden = !oui;
+  bloc.querySelector("[data-push-test]").hidden = !oui;
+}
+async function activerNotifs() {
+  localStorage.removeItem("gfl.pushCoupe");
+  try {
+    const r = await window.GFPush.enable();
+    toast(r === "ok" ? "Notifications activées" : r === "refusee" ? "Notifications refusées : active-les dans les Réglages du téléphone" : "Notifications indisponibles sur ce téléphone");
+  } catch (e) { toast("Notifications indisponibles"); }
+  setTimeout(etatNotifs, 1500); // le jeton du téléphone arrive un instant après
+  etatNotifs();
+}
+async function couperNotifs() {
+  if (!navigator.onLine) { toast("Pas de connexion, réessaie"); return; }
+  localStorage.setItem("gfl.pushCoupe", "1");
+  try { await window.GFPush.forget(); } catch (e) {}
+  toast("Notifications coupées"); etatNotifs();
 }
 
 async function backup() {
-  const data = { app: "good-food-list", v: 1, date: new Date().toISOString(), custom: store.get("custom", []), edits: store.get("edits", {}) };
+  const moi = window.Social && window.Social.state && window.Social.state.me;
+  const data = { app: "good-food-list", v: 2, date: new Date().toISOString(), custom: store.get("custom", []), edits: store.get("edits", {}),
+    colls: store.get("colls", []), gfHide: store.get("gfHide", []), gfHideAt: store.get("gfHideAt", {}),
+    name: store.get("name", ""), pseudo: (moi && moi.handle) || "", handles: store.get("handles", {}) };
   const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
   // Appli iPhone / Android : le téléchargement par lien n'y fait rien, on passe par la feuille de partage.
   if (window.GF_NATIVE) {
@@ -509,13 +546,53 @@ async function backup() {
   toast("Sauvegarde téléchargée");
 }
 async function restore(file) {
+  let data;
   try {
-    const data = JSON.parse(await file.text());
+    data = JSON.parse(await file.text());
     if (data.app !== "good-food-list") throw new Error("format");
-    store.set("custom", data.custom || []); store.set("edits", data.edits || {});
-    rebuild(); renderAll(); openSettings(); toast("Notes restaurées");
-  } catch { toast("Ce fichier n'est pas une sauvegarde de l'appli"); }
+  } catch { toast("Ce fichier n'est pas une sauvegarde de l'appli"); return; }
+  // La sauvegarde s'ajoute à ce qu'il y a déjà (même règle qu'entre deux téléphones) : un vieux fichier n'efface rien.
+  const bon = (p) => p && typeof p.id === "string" && typeof p.name === "string";
+  const custom = (Array.isArray(data.custom) ? data.custom : []).filter(bon).map((p) => Object.fromEntries(Object.entries(p).filter(([k, v]) => !TEXT_KEYS.has(k) || typeof v === "string" || v === null)));
+  const obj = (o) => (o && typeof o === "object" && !Array.isArray(o) ? o : {});
+  // Ce qu'on restaure n'est plus « supprimé », ici et sur le compte (sinon la synchro suivante l'effaçait à nouveau).
+  const restaurer = (cle, ids) => {
+    store.set(cle, store.get(cle, []).filter((id) => !ids.includes(id)));
+    gfNoterSuppr(cle, ids, -1);
+  };
+  restaurer("customDel", custom.map((p) => p.id));
+  store.set("custom", mergeCustom(store.get("custom", []), custom, new Set()));
+  store.set("edits", mergeEdits(store.get("edits", {}), obj(data.edits)));
+  const colls2 = (Array.isArray(data.colls) ? data.colls : []).filter((c) => c && typeof c.id === "string" && typeof c.name === "string" && Array.isArray(c.ids));
+  restaurer("collsDel", colls2.map((c) => c.id));
+  if (colls2.length) store.set("colls", gfMergeColls(store.get("colls", []), colls2, new Set()));
+  if (Array.isArray(data.gfHide)) {
+    const at = store.get("gfHideAt", {}), rat = obj(data.gfHideAt);
+    store.set("gfHide", gfMergeHide(store.get("gfHide", []), at, data.gfHide, rat)); store.set("gfHideAt", gfRecent(rat, at));
+  }
+  if (typeof data.name === "string" && !store.get("name", "")) store.set("name", data.name.slice(0, 30));
+  if (data.handles) store.set("handles", { ...obj(data.handles), ...store.get("handles", {}) });
+  rebuild(); renderAll(); openSettings(); toast("Sauvegarde restaurée");
 }
+
+// Ce qui appartient au compte sur ce téléphone, à effacer quand on le quitte.
+function gfNettoyer() {
+  for (const k of [...GSYNC, "gfCity", "pick", "me", "avisCache", "aiOk", "aiJob", "suivre", "avisEnCours"]) localStorage.removeItem("gfl." + k);
+  for (const k of Object.keys(localStorage)) if (/^(acct\.goodfood|gfl\.social|gfl\.reponsesVues|gfl\.handle)/.test(k)) localStorage.removeItem(k);
+  localStorage.removeItem("widget.pos");
+  // Coordonnées gardées pour les adresses ajoutées par ce compte : on ne garde que celles de la liste commune.
+  try {
+    const g = JSON.parse(localStorage.getItem("gfl.geo") || "{}"), communes = new Set((S.base || []).map((p) => p.address).filter(Boolean));
+    for (const a of Object.keys(g)) if (!communes.has(a)) delete g[a];
+    localStorage.setItem("gfl.geo", JSON.stringify(g)); if (S.geo) for (const a of Object.keys(S.geo)) if (!communes.has(a)) delete S.geo[a];
+  } catch (e) {}
+}
+window.GF_NETTOYER = gfNettoyer;
+// Message laissé avant un rechargement (compte supprimé, session refusée).
+addEventListener("load", () => setTimeout(() => {
+  let m = ""; try { m = sessionStorage.getItem("cs.message") || ""; sessionStorage.removeItem("cs.message"); } catch (e) {}
+  if (m) alert(m);
+}, 300));
 
 // Suppression du compte depuis l'appli (obligatoire sur l'App Store et Google Play).
 async function deleteAccount() {
@@ -525,17 +602,20 @@ async function deleteAccount() {
   if (prompt("Pour confirmer, écris SUPPRIMER") !== "SUPPRIMER") { toast("Suppression annulée"); return; }
   toast("Suppression en cours…");
   try {
-    if (window.GFPush) await window.GFPush.forget();
     await A.deleteAccount(async () => {
       for (const k of Object.keys(localStorage)) if (k.startsWith("gfl.") || k.startsWith("acct.")) localStorage.removeItem(k);
+      localStorage.removeItem("widget.pos");
     });
-  } catch (e) { toast(e.message || "Suppression impossible, réessaie avec du réseau"); }
+  } catch (e) { alert(e.message || "Ton compte n'est pas encore supprimé. Réessaie avec du réseau."); }
 }
 
 // Déconnexion : on efface de ce téléphone les notes du compte (elles restent en ligne), puis l'écran de connexion revient.
 function gfSignOut() {
-  return window.Account.signOut(async () => { for (const k of [...GSYNC, "gfCity", "pick", "me", "avisCache"]) localStorage.removeItem("gfl." + k); for (const k of Object.keys(localStorage)) if (/^(acct\.goodfood|gfl\.social|gfl\.reponsesVues|gfl\.socialPushed)/.test(k)) localStorage.removeItem(k); })
-    .then((ok) => { if (ok === false) alert("Tu es hors ligne : reconnecte-toi à internet pour ne rien perdre, puis réessaie"); });
+  return window.Account.signOut(async () => gfNettoyer()).then((ok) => {
+    if (ok === "notifications") alert("Tu es hors ligne : reconnecte-toi à internet pour que ce téléphone ne reçoive plus les notifications de ton compte, puis réessaie");
+    else if (ok === false) alert(window.Account.horsLigne() ? "Tu es hors ligne : reconnecte-toi à internet pour ne rien perdre, puis réessaie"
+      : "Tes dernières modifications n'ont pas pu être enregistrées sur ton compte. Pour ne rien perdre, réessaie dans un moment.");
+  });
 }
 // « Mon compte » (compte.js, le même écran dans Jobello, Mijonote et Repz)
 function openCompte() {
@@ -601,10 +681,8 @@ document.addEventListener("click", (e) => {
   if (t.closest("[data-gh-forget]")) { store.set("ghToken", ""); toast("Clé oubliée sur ce téléphone"); openSettings(); return; }
   if (t.closest("[data-share-app]")) { shareApp(); return; }
   if (t.closest("[data-delete-account]")) { deleteAccount(); return; }
-  if (t.closest("[data-push-on]")) {
-    window.GFPush.enable().then((r) => toast(r === "ok" ? "Notifications activées" : r === "refusee" ? "Notifications refusées : active-les dans les Réglages du téléphone" : "Notifications indisponibles sur ce téléphone")).catch(() => toast("Notifications indisponibles"));
-    return;
-  }
+  if (t.closest("[data-push-on]")) { activerNotifs(); return; }
+  if (t.closest("[data-push-off]")) { couperNotifs(); return; }
   if (t.closest("[data-push-test]")) { window.GFPush.test().then(() => toast("Essai envoyé : il arrive dans la minute")).catch(() => toast("Envoi impossible")); return; }
   if (t.closest("[data-signout]")) { if (confirm("Te déconnecter ? Tes notes restent sauvegardées sur ton compte.")) gfSignOut(); return; }
   if (t.closest("[data-compte]")) { openCompte(); return; }
@@ -642,7 +720,7 @@ async function checkToken(k) {
     if (r.status === 401) throw new Error("Clé refusée par GitHub");
     if (!r.ok && r.status !== 404) throw new Error(`GitHub répond ${r.status}`);
     store.set("ghToken", k); toast("Clé enregistrée : tes ajouts seront publiés pour tous"); openSettings();
-  } catch (e) { toast(e.message || "GitHub injoignable"); }
+  } catch (e) { toast(e.name === "Error" ? e.message : "Pas de connexion, réessaie"); }
 }
 
 /* Partage de l'appli réservé au propriétaire : reconnu par sa clé GitHub de publication, ou par le code propriétaire. */
@@ -701,10 +779,10 @@ async function publishFix(id, fix, attempt = 0, quiet = false) {
     if ((put.status === 409 || put.status === 422) && attempt < 2) return publishFix(id, fix, attempt + 1, quiet);
     if (!put.ok) throw new Error(`Publication refusée (${put.status})`);
     if (!quiet) toast("Modification publiée pour tous");
-  } catch (e) { toast(e.message || "Modification gardée sur ce téléphone seulement"); }
+  } catch (e) { toast(e.name === "Error" && e.message ? e.message : "Modification gardée sur ce téléphone seulement"); }
 }
 
-const PERSONAL = ["tested", "rating", "comment", "want", "published", "createdAt", "mark"];
+const PERSONAL = ["tested", "rating", "comment", "commentDraft", "toOrder", "ft", "want", "published", "createdAt", "mark"];
 // Publier ne demande plus de clé : l'adresse part dans la base Supabase (table « ajouts »),
 // tout le monde la voit au prochain chargement, et la mise en ligne l'enrichit (carte, photo…).
 // Publier pour tout le monde passe par la fonction « publier », qui vérifie que la personne est connectée
@@ -714,7 +792,7 @@ async function publierConnecte(table, row) {
   const ses = A && A.sb ? (await A.sb.auth.getSession()).data.session : null;
   if (!ses && A && A.guest) { A.signIn(); throw new Error("Crée ton compte pour publier"); }
   if (!ses) throw new Error("Connecte-toi à ton compte pour publier");
-  const r = await fetch(`${SB().url}/functions/v1/publier`, { method: "POST", headers: { apikey: SB().key, authorization: `Bearer ${ses.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ table, row }) });
+  const r = await fetch(`${SB().url}/functions/v1/publier`, { method: "POST", headers: { apikey: SB().key, authorization: `Bearer ${ses.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ table, row }, (k, v) => (typeof v === "string" ? gfSansDemi(v) : v)) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.message || (r.status === 401 ? "Connecte-toi à ton compte pour publier" : "Publication impossible, vérifie ta connexion"));
   return j.saved;
@@ -732,7 +810,7 @@ async function publishPlace(id, attempt = 0, quiet = false) {
       setEdit(id, { published: true });
       // Le propriétaire valide d'office ses propres adresses pour l'appli des stores.
       if (store.get("ghToken", "")) publishFix(id, { valide: true }, 0, true);
-      if (!quiet) toast(`${place.name} publié pour tous`);
+      if (!quiet) toast(`${gfNomCourt(place.name)} publié pour tous`);
       if (current?.id === id) openSheet(id, true);
     } catch (x) { toast(/Connecte-toi|Beaucoup/.test(x.message) ? x.message : "Publication impossible, vérifie ta connexion et réessaie depuis la fiche"); }
     return;
@@ -754,9 +832,9 @@ async function publishPlace(id, attempt = 0, quiet = false) {
     if ((put.status === 409 || put.status === 422) && attempt < 2) return publishPlace(id, attempt + 1);
     if (!put.ok) throw new Error(`Publication refusée (${put.status})`);
     setEdit(id, { published: true });
-    toast(`${place.name} publié pour tous`);
+    toast(`${gfNomCourt(place.name)} publié pour tous`);
     if (current?.id === id) openSheet(id, true);
-  } catch (e) { toast(e.message || "Publication impossible, réessaie depuis la fiche"); }
+  } catch (e) { toast(e.name === "Error" && e.message ? e.message : "Publication impossible, réessaie depuis la fiche"); }
 }
 
 // ---------- Avis des amis ----------
@@ -809,7 +887,7 @@ function avisBlock(p) {
   const oldLi = (a) => `<li><div class="avis-top"><b>${esc(a.author)}</b>${stars(a.rating)}<span class="muted small">${ago(a.created_at)}</span>${window.Moderation && a.id ? window.Moderation.reportBtn("avis", a.id, `Avis de ${a.author} sur ${p.name}`, "", true) : ""}</div>
       ${a.comment ? `<p>${esc(a.comment)}</p>` : ""}</li>`;
   return `<section class="block avis">
-    <div class="block-head"><h3>Avis des amis</h3>${n ? `<span class="rating-label">${rated.length ? `<span class="avis-stars">★</span> ${avg.toFixed(1).replace(".", ",")} · ` : ""}${n} avis</span>` : ""}</div>
+    <div class="block-head"><h3>${fr.some((f) => f.me) ? "Avis (toi et tes amis)" : "Avis des amis"}</h3>${n ? `<span class="rating-label">${rated.length ? `<span class="avis-stars">★</span> ${avg.toFixed(1).replace(".", ",")} · ` : ""}${n} avis</span>` : ""}</div>
     ${n ? `<ul class="avis-list">${fr.map(friendLi).join("")}${old.map(oldLi).join("")}</ul>` : `<p class="muted small">Aucun de tes amis n'a encore donné son avis ici.</p>`}
   </section>`;
 }
@@ -853,7 +931,7 @@ function openInstagram(h) {
 const NEED = {
   phone: { title: "Numéro de téléphone", ph: "01 23 45 67 89", type: "tel", help: "Le numéro est souvent sur la fiche Google Maps du lieu.",
     find: (p) => [["Fiche Google Maps", linkFor(p).call], ["Chercher sur Google", `https://www.google.com/search?q=${enc(`${p.name} ${p.city || "Paris"} téléphone`)}`]] },
-  booking: { title: "Lien de réservation", ph: "https://…", type: "url", help: "Ouvre la page où on réserve une table (TheFork, Zenchef, site du resto…), copie son adresse et colle-la ici.",
+  booking: { title: "Lien de réservation", ph: "https://…", type: "text", help: "Ouvre la page où on réserve une table (TheFork, Zenchef, site du resto…), copie son adresse et colle-la ici.",
     find: (p) => [["Chercher sur TheFork", `https://www.google.com/search?q=${enc(`site:thefork.fr ${p.name} ${p.city || "Paris"}`)}`],
       ["Chercher sur Google", `https://www.google.com/search?q=${enc(`${p.name} ${p.city || "Paris"} réserver une table`)}`], ["Fiche Google Maps", linkFor(p).call]] },
   instagram: { title: "Compte Instagram", ph: "@nomducompte ou lien du profil", type: "text", help: "Dans Instagram, ouvre le profil du resto, touche ••• puis Copier l'URL du profil, et colle-la ici.",
@@ -865,7 +943,7 @@ function openNeed(kind, id) {
   if (!p) return;
   needFor = { kind, id };
   openPanel(`<h2 class="panel-title">${n.title}</h2><p class="panel-sub">${esc(p.name)} n'en a pas encore. ${n.help}</p>
-    <form class="need-form" id="needForm"><input id="needVal" type="${n.type}" placeholder="${esc(n.ph)}" autocomplete="off" required>
+    <form class="need-form" id="needForm"><input id="needVal" type="${n.type}" maxlength="1000"${kind === "booking" ? ' inputmode="url" autocapitalize="off"' : ""} placeholder="${esc(n.ph)}" autocomplete="off" required>
       <div class="row-actions"><button class="btn primary" type="submit">Enregistrer</button><button class="btn ghost" type="button" data-need-back>Retour à la fiche</button></div></form>
     <div class="need-find">${n.find(p).map(([l, u]) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join("")}</div>
     `, "need");
@@ -875,7 +953,7 @@ function cleanNeed(kind, v) {
   v = v.trim();
   if (kind === "instagram") { const h = igHandle({ instagram: v }); return h || null; }
   if (kind === "phone") { const d = v.replace(/[^\d+]/g, ""); return d.length >= 8 ? v : null; }
-  if (kind === "booking") { const m = v.match(/https?:\/\/\S+/); return m ? m[0] : null; }
+  if (kind === "booking") { const m = v.match(/https?:\/\/\S+/); return gfLien(m ? m[0] : v) || null; }
   return v;
 }
 document.addEventListener("click", (e) => {
@@ -890,9 +968,12 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   const { kind, id } = needFor;
   const v = cleanNeed(kind, $("#needVal").value);
-  if (!v) { toast(kind === "booking" ? "Colle un lien qui commence par https://" : kind === "instagram" ? "Compte Instagram non reconnu" : "Numéro non reconnu"); return; }
+  if (!v) { toast(kind === "booking" ? "Ce lien n'est pas valable : colle une adresse web (https://…)" : kind === "instagram" ? "Compte Instagram non reconnu" : "Numéro non reconnu"); return; }
   const patch = { [kind]: v };
-  setEdit(id, patch); renderAll(); needFor = null; openSheet(id); toast("Ajouté à la fiche");
+  setEdit(id, patch); renderAll(); needFor = null; openSheet(id);
+  const envoi = $("#sheet .envoi-corr");
+  if (envoi) { envoi.closest("details").open = true; envoi.scrollIntoView({ block: "center" }); }
+  toast(envoi ? "Ajouté sur ton téléphone" : "Ajouté à la fiche");
   shareFix(id, patch);
 });
 
@@ -1068,12 +1149,12 @@ function renderRouteCard() {
     card.classList.add("guiding"); card.hidden = false; return;
   }
   card.classList.remove("guiding");
-  card.innerHTML = `<div class="rt-head"><div><b>${esc(p.name)}</b><span>${r ? `${r.km.toFixed(1).replace(".", ",")} km${r.est ? " · estimation, horaires exacts dans Citymapper" : ""}` : "Calcul du trajet…"}</span></div>
+  card.innerHTML = `<div class="rt-head"><div><b>${esc(p.name)}</b><span>${r ? `${r.km.toFixed(1).replace(".", ",")} km${r.est ? " · estimation, horaires exacts dans Citymapper" : ""}` : r === null ? "Trajet indisponible pour l'instant" : "Calcul du trajet…"}</span></div>
       <button class="rt-close" data-route-close aria-label="Fermer l'itinéraire"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="rt-modes">${MODES.map(([k, l, e]) => `<button class="${k === RT.mode ? "on" : ""}" data-route-mode="${k}"><span>${e}</span><b>${time(k)}</b><small>${l}</small></button>`).join("")}</div>
-    ${RT.mode === "car" ? rushNote(r) : ""}
-    ${S.me ? `<button class="rt-guide" data-route-guide><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 19 21 12 17 5 21Z"/></svg>Me guider sur la carte</button>` : ""}
-    <div class="rt-go"><span>Y aller avec</span>${goLinks(p, RT.mode).map(([l, u, c]) => `<a class="nav-app ${c}" href="${esc(u)}" target="_blank" rel="noopener"><span class="app-dot"></span>${l}</a>`).join("")}</div>`;
+    ${RT.mode === "car" && r !== null ? rushNote(r) : ""}
+    ${S.me && r !== null ? `<button class="rt-guide" data-route-guide><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 19 21 12 17 5 21Z"/></svg>Me guider sur la carte</button>` : ""}
+    <div class="rt-go${r === null ? " seul" : ""}"><span>Y aller avec</span>${goLinks(p, RT.mode).map(([l, u, c]) => `<a class="nav-app ${c}" href="${esc(u)}" target="_blank" rel="noopener"><span class="app-dot"></span>${l}</a>`).join("")}</div>`;
   card.hidden = false;
 }
 async function showRoute(id) {
@@ -1087,6 +1168,13 @@ async function showRoute(id) {
   map.invalidateSize();
   RT.id = id; RT.res = {}; RT.follow = false;
   renderRouteCard();
+  // Au bout de 12 s (position comprise) sans réponse, on le dit (une réponse plus tardive s'affiche quand même).
+  const res = RT.res;
+  const trop = setTimeout(() => {
+    if (RT.res !== res || RT.id !== id) return;
+    for (const m of ["car", "transit", "foot", "bike"]) if (res[m] === undefined) res[m] = null;
+    renderRouteCard();
+  }, 12000);
   try { await locateMe(true); } catch { RT.id = null; $("#routeCard").hidden = true; return; }
   if (RT.id !== id) return;
   showMe();
@@ -1094,7 +1182,9 @@ async function showRoute(id) {
   renderRouteCard();
   RT.alt = false;
   await Promise.all(["car", "foot", "bike"].map(async (m) => {
-    RT.res[m] = (m === "car" && await trafic(a, p)) || await osrm(m, a, p);
+    const trajet = (m === "car" && await trafic(a, p)) || await osrm(m, a, p);
+    if (RT.res !== res) return; // un autre itinéraire a été demandé entre-temps
+    RT.res[m] = trajet;
     // OSRM ne connaît pas la circulation : en ville, on ajoute 30 % au temps en voiture.
     if (m === "car" && RT.res.car && !RT.res.car.live) RT.res.car.min *= 1.3;
     // Transports en commun : estimation à partir du trajet à pied (marche + attente + métro).
@@ -1106,7 +1196,9 @@ async function showRoute(id) {
     renderRouteCard();
     if (m === RT.mode || (RT.mode === "transit" && m === "foot")) drawRoute();
   }));
-  if (RT.res.transit === undefined) RT.res.transit = null;
+  clearTimeout(trop);
+  if (RT.res !== res) return;
+  if (!RT.res.transit && !RT.res.foot) RT.res.transit = null;
   renderRouteCard();
 }
 function closeRoute() {
@@ -1181,7 +1273,7 @@ function mergeShared(rows) {
 // ---------- Compte : récupère ce qui a été fait sur un autre appareil ----------
 // gfCity et pick sont des états d'écran : chaque téléphone garde les siens. On ajoute les dates et suppressions de la fusion.
 for (const k of ["gfCity", "pick"]) if (GSYNC.includes(k)) GSYNC.splice(GSYNC.indexOf(k), 1);
-GSYNC.push("collsDel", "gfHideAt");
+GSYNC.push("collsDel", "gfHideAt", "customDelAt", "collsDelAt");
 // Texte identique quel que soit l'ordre des champs (la base les range autrement).
 const gfStable = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x));
 // Range une valeur fusionnée : renvoyée au compte seulement si elle diffère de la sienne. Vrai si le téléphone a changé.
@@ -1202,7 +1294,9 @@ function gfSync() {
     // Adresses ajoutées : fusion adresse par adresse. Avant, la liste du compte remplaçait celle du téléphone,
     // et un ajout fait juste avant (ou dans l'autre appli : Safari / écran d'accueil) pouvait disparaître.
     if (rmap.has("ls/custom") || rmap.has("ls/customDel")) {
-      const del = new Set([...store.get("customDel", []), ...(rmap.get("ls/customDel") || [])]);
+      const at = store.get("customDelAt", {}), rat = rmap.get("ls/customDelAt");
+      const del = new Set(gfMergeHide(store.get("customDel", []), at, rmap.get("ls/customDel"), rat));
+      gfPose("customDelAt", gfRecent(rat, at), rat, {});
       const local = store.get("custom", []), merged = mergeCustom(local, rmap.get("ls/custom") || [], del);
       const mj = JSON.stringify(merged), dl = [...del].slice(-500);
       if (JSON.stringify(rmap.get("ls/custom") || []) !== mj) store.set("custom", merged); else localStorage.setItem("gfl.custom", mj);
@@ -1216,7 +1310,9 @@ function gfSync() {
     }
     // Collections et villes masquées : fusion aussi (voir plus.js).
     if (rmap.has("ls/colls") || rmap.has("ls/collsDel")) {
-      const del = gfUnion(store.get("collsDel", []), rmap.get("ls/collsDel"));
+      const at = store.get("collsDelAt", {}), rat = rmap.get("ls/collsDelAt");
+      const del = gfMergeHide(store.get("collsDel", []), at, rmap.get("ls/collsDel"), rat).slice(-500);
+      gfPose("collsDelAt", gfRecent(rat, at), rat, {});
       if (gfPose("colls", gfMergeColls(store.get("colls", []), rmap.get("ls/colls"), new Set(del)), rmap.get("ls/colls"), [])) lists = true;
       gfPose("collsDel", del, rmap.get("ls/collsDel"), []);
     }
@@ -1225,7 +1321,7 @@ function gfSync() {
       if (gfPose("gfHide", gfMergeHide(store.get("gfHide", []), at, rmap.get("ls/gfHide"), rat), rmap.get("ls/gfHide"), [])) lists = true;
       gfPose("gfHideAt", gfRecent(rat, at), rat, {});
     }
-    const fusionnes = ["custom", "customDel", "edits", "colls", "collsDel", "gfHide", "gfHideAt"];
+    const fusionnes = ["custom", "customDel", "customDelAt", "edits", "colls", "collsDel", "collsDelAt", "gfHide", "gfHideAt"];
     for (const [k, v] of rmap) {
       const n = k.slice(3);
       if (!k.startsWith("ls/") || !GSYNC.includes(n) || fusionnes.includes(n) || pend.has(k)) continue;
@@ -1234,7 +1330,14 @@ function gfSync() {
     }
     Acc.markSynced();
     // Tout se met à jour sans recharger la page : une fiche ouverte ou en cours de remplissage n'est pas perdue.
-    if (lists) { rebuild(); renderAll(); }
+    if (lists) {
+      const ouverte = current && !$("#sheet").hidden ? current : null;
+      rebuild(); renderAll();
+      // Fiche ouverte dont le vieux brouillon vient d'être remplacé : on la redessine (sauf si on est en train d'y taper),
+      // pour que « Enregistrer » ne renvoie pas le texte resté à l'écran.
+      const neuve = ouverte && ouverte.commentDraft != null && S.places.find((x) => x.id === ouverte.id);
+      if (neuve && neuve.commentDraft == null && !(document.activeElement && document.activeElement.closest("#sheet input, #sheet textarea"))) openSheet(neuve.id, true);
+    }
   })().catch(() => {}).finally(() => { gfSyncing = null; });
   return gfSyncing;
 }

@@ -84,7 +84,7 @@
     const p = current, t = f.elements.t.value.trim(), b = f.querySelector("button"); if (!t) return;
     if (window.Moderation && window.Moderation.refus(t)) return;
     b.disabled = true;
-    const { error } = await sb.from("gf_reponses").insert({ owner: f.dataset.owner, place_id: p.id, fan: f.dataset.fan, lieu: String(p.name).slice(0, 80), texte: t });
+    const { error } = await sb.from("gf_reponses").insert({ owner: f.dataset.owner, place_id: p.id, fan: f.dataset.fan, lieu: gfCoupe(p.name, 80), texte: gfSansDemi(t) });
     if (error) { b.disabled = false; toast(/trop de/.test(error.message) ? "Trop de réponses d'un coup, réessaie plus tard" : "Réponse non envoyée, réessaie"); return; }
     window.mesure && mesure("reponse_ami");
     await loadEchanges().catch(() => {}); redessiner(p.id);
@@ -208,13 +208,13 @@
     if (!e.target.matches("[data-video-photo]") || !current) return;
     const id = current.id, f = e.target.files && e.target.files[0]; if (!f) return;
     toast("Envoi de l'image…");
-    try { setVideoPhoto(id, await upload(f)); toast("Image ajoutée"); } catch (x) { toast(x.message || "Image non envoyée"); }
+    try { setVideoPhoto(id, await upload(f)); toast("Image ajoutée"); } catch (x) { toast(dire(x, "Image non envoyée")); }
   });
   document.addEventListener("click", (e) => { if (e.target.closest("[data-video-photo-del]") && current) setVideoPhoto(current.id, ""); });
   /* Dans « Mes amis » : demander un profil public, ou l'arrêter. */
   function publicBlock() {
     const me = SO.me; if (!me || me.public_status === undefined || me.is_owner) return "";
-    if (me.public_status === "oui") return `<section class="block"><h3>Ton profil est public</h3><p class="muted small">Tout le monde peut te suivre et voir les adresses, notes, photos et commentaires que tu partages. Si un lieu t'a invité ou payé, coche « Collaboration commerciale » sous ton avis : c'est obligatoire.</p><button class="linkish small" data-inf-end="${h(me.user_id)}">Redevenir privé</button></section>`;
+    if (me.public_status === "oui") return `<section class="block"><h3>Ton profil est public</h3><p class="muted small">Tout le monde peut te suivre et voir les adresses, notes, photos et commentaires que tu partages. En cas d'invitation ou de paiement par un lieu, coche « Collaboration commerciale » sous ton avis : c'est obligatoire.</p><button class="linkish small" data-inf-end="${h(me.user_id)}">Redevenir privé</button></section>`;
     if (me.public_status === "demande") return `<section class="block"><h3>Profil influenceur</h3><p class="muted small">Ta demande est en cours de vérification.</p><button class="linkish small" data-inf-end="${h(me.user_id)}">Annuler ma demande</button></section>`;
     return `<section class="block"><h3>Tu es influenceur ?</h3><p class="muted small">Passe ton profil en public : tout le monde pourra te suivre sans te demander.</p><button class="btn small" data-inf-ask>Demander un profil public</button>
       <form class="edit-info" data-inf-form hidden><label for="infPhoto">Ta photo de profil</label><input id="infPhoto" name="photo" type="file" accept="image/*" required><label for="infInsta">Ton compte Instagram</label><input id="infInsta" name="insta" maxlength="31" required autocapitalize="off" autocomplete="off" placeholder="@toncompte"><label for="infBio">Ta présentation</label><textarea id="infBio" name="bio" rows="2" maxlength="160" required placeholder="Ex. Les meilleures terrasses de l'Est parisien"></textarea>
@@ -231,7 +231,7 @@
       const photo = await upload(f.elements.photo.files[0]);
       const { error } = await sb.rpc("gf_demande_public", { p_bio: bio, p_insta: insta, p_photo: photo });
       if (error) throw new Error("Demande non envoyée, réessaie");
-    } catch (x) { b.disabled = false; toast(x.message); return; }
+    } catch (x) { b.disabled = false; toast(dire(x, "Demande non envoyée, réessaie")); return; }
     try { await load(); } catch (x) {} refresh(); toast("Demande envoyée");
   });
   document.addEventListener("click", async (e) => {
@@ -255,7 +255,7 @@
         await load(); refresh(); toast(d.infOk ? "Profil public : il apparaît sur l'accueil" : "C'est fait");
       }
       if (open) await openPublic(open.dataset.infPanel);
-    } catch (x) { t.disabled = false; toast(x.message || "Pas de connexion"); }
+    } catch (x) { t.disabled = false; toast(dire(x)); }
   });
   function fromCache() {
     // Le cache des amis n'est relu que pour le compte encore connecté sur ce téléphone (jugement du 23/12/2026) :
@@ -278,12 +278,13 @@
     for (const p of places) { const e = ed[p.id] || {}; p.mine = custom.has(p.id) || !!e.tested || !!e.rating || !!e.want; p.friends = []; }
     for (const r of SO.rows) {
       if (r.owner === meId() || !r.data || (window.Moderation && window.Moderation.isHidden("adresse", r.id))) continue;
+      if (r.data.place && r.data.place.list === "pending") continue; // brouillon d'un ami envoyé par une ancienne version
       let p = by.get(r.id);
       const fp = r.data.place && window.gfCleanPlace ? window.gfCleanPlace({ ...r.data.place, id: String(r.id) }) : null;
-      if (!p && fp) { p = { ...fp, id: r.id, fromFriend: r.owner, tested: false, rating: 0, want: false, mine: false, friends: [] }; places.push(p); by.set(r.id, p); }
+      if (!p && fp) { delete fp.comment; delete fp.commentDraft; delete fp.toOrder; p = { ...fp, id: r.id, fromFriend: r.owner, tested: false, rating: 0, want: false, mine: false, friends: [] }; places.push(p); by.set(r.id, p); }
       const fr = Math.round(Number(r.data.rating) || 0);
       if (p) p.friends.push({ uid: r.owner, tested: !!r.data.tested, rating: fr >= 0 && fr <= 5 ? fr : 0, added: !!r.data.place, collab: r.data.collab === true, video: videoUrl(r.data.video),
-        comment: typeof r.data.comment === "string" ? r.data.comment.slice(0, 1000) : "", deal: r.data.deal && typeof r.data.deal.t === "string" ? { t: r.data.deal.t.slice(0, 200), until: /^\d{4}-\d{2}-\d{2}$/.test(r.data.deal.until || "") ? r.data.deal.until : null } : null,
+        comment: typeof r.data.comment === "string" ? gfCoupe(r.data.comment, 1000) : "", deal: r.data.deal && typeof r.data.deal.t === "string" ? { t: gfCoupe(r.data.deal.t, 200), until: /^\d{4}-\d{2}-\d{2}$/.test(r.data.deal.until || "") ? r.data.deal.until : null } : null,
         photos: Array.isArray(r.data.photos) ? r.data.photos.filter(okPath).slice(0, 6) : [] });
     }
   }
@@ -320,66 +321,139 @@
   }
 
   /* ---------- ce que je partage ---------- */
-  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "deal", "shareComment", "toOrder", "collab", "video", "videoPhoto"];
+  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "deal", "shareComment", "toOrder", "collab", "video", "videoPhoto", "commentDraft", "ft", "texteRecu", "lu"];
   let pubT = null;
-  function publish() { clearTimeout(pubT); pubT = setTimeout(doPublish, 1500); }
-  async function doPublish() {
-    const me = meId(); if (!me || !SO.me) return;
+  let chaine = Promise.resolve(), echec = false, panneReseau = false;
+  const refuses = new Map(); // id → contenu que la base a refusé (message honnête, sans bloquer les autres avis)
+  function publish() { clearTimeout(pubT); pubT = setTimeout(publishNow, 1500); }
+  // Un envoi à la fois ; vrai quand tout est chez les amis (15 s au plus, l'envoi continue derrière).
+  function publishNow() {
+    clearTimeout(pubT);
+    chaine = chaine.then(doPublish).catch(() => false);
+    return Promise.race([chaine, new Promise((r) => setTimeout(() => r(false), 15000))]);
+  }
+  const dejaEnvoye = () => { try { return JSON.parse(localStorage.getItem("gfl.socialPushed." + meId()) || "{}"); } catch (e) { return {}; } };
+  // Ce que mes amis doivent voir, adresse par adresse.
+  function aPartager() {
     const custom = new Map(store.get("custom", []).map((p) => [p.id, p]));
     const out = {};
     const ed = store.get("edits", {});
     for (const p of S.places) {
-      if (p.fromFriend || p.hidden) continue;
+      // Brouillons « À compléter » (lien, texte partagé, fiche lue par l'IA) : privés, jamais envoyés aux amis.
+      if (p.fromFriend || p.hidden || p.list === "pending") continue;
       const isCustom = custom.has(p.id), e = isCustom ? custom.get(p.id) : (ed[p.id] || {});
       const ok = (t) => !window.Moderation || window.Moderation.propre(t);
-      const ph = (e.myPhotos || []).filter(okPath), deal = e.deal && e.deal.t && ok(e.deal.t) ? { t: String(e.deal.t).slice(0, 200), until: e.deal.until || null } : null, com = e.shareComment && e.comment && ok(e.comment) ? String(e.comment).slice(0, 1000) : "", vid = SO.me.public_status === "oui" ? videoUrl(e.video) : "";
+      const ph = (e.myPhotos || []).filter(okPath), deal = e.deal && e.deal.t && ok(e.deal.t) ? { t: gfCoupe(e.deal.t, 200), until: e.deal.until || null } : null, com = e.shareComment && e.comment && ok(e.comment) ? gfCoupe(e.comment, 1000) : "", vid = SO.me.public_status === "oui" ? videoUrl(e.video) : "";
       if (!isCustom && !e.tested && !e.rating && !ph.length && !deal && !com && !vid) continue;
       const d = { tested: !!e.tested, rating: e.rating || 0 };
       if (ph.length) d.photos = ph; if (deal) d.deal = deal; if (com) d.comment = com; if (e.collab) d.collab = true; if (vid) d.video = vid; if (vid && okPath(e.videoPhoto)) d.videoPhoto = e.videoPhoto;
       if (isCustom) { const c = { ...custom.get(p.id) }; for (const k of STRIP) delete c[k]; d.place = c; }
       out[p.id] = d;
     }
-    let prev = {}; try { prev = JSON.parse(localStorage.getItem("gfl.socialPushed." + me) || "{}"); } catch (e) {}
+    return out;
+  }
+  // Où en est l'avis de cette adresse : « envoye », « envoi », « attente » (réseau) ou « pseudo » (pas encore choisi).
+  function avisEtat(id) {
+    if (!SO.me) return SO.meChecked && navigator.onLine ? "pseudo" : "attente";
+    const voulu = JSON.stringify(aPartager()[id]);
+    if (voulu === JSON.stringify(dejaEnvoye()[id])) return "envoye";
+    if (!navigator.onLine || (echec && panneReseau)) return "attente";
+    if (voulu !== undefined && refuses.get(id) === voulu) return "refuse";
+    return echec ? "erreur" : "envoi";
+  }
+  function majStatut() {
+    const st = document.getElementById("avisStatus"), p = typeof current !== "undefined" && current && S.places.find((x) => x.id === current.id);
+    if (st && p && typeof avisStatus === "function") st.outerHTML = avisStatus(p);
+  }
+  async function doPublish() {
+    const me = meId(); if (!me || !SO.me || !S.base.length) return false;
+    const out = aPartager(), prev = dejaEnvoye();
     const up = Object.entries(out).filter(([id, d]) => JSON.stringify(prev[id]) !== JSON.stringify(d)).map(([id, data]) => ({ owner: me, id, data, updated_at: new Date().toISOString() }));
     const del = Object.keys(prev).filter((id) => !out[id]);
+    // Ce qui est arrivé est noté au fur et à mesure.
+    const fait = { ...prev };
+    const noter = () => localStorage.setItem("gfl.socialPushed." + me, JSON.stringify(fait));
+    let refus = 0;
     try {
-      for (let i = 0; i < up.length; i += 200) { const r = await sb.from("gf_shared").upsert(up.slice(i, i + 200)); if (r.error) throw r.error; }
-      if (del.length) { const r = await sb.from("gf_shared").delete().eq("owner", me).in("id", del); if (r.error) throw r.error; }
-      localStorage.setItem("gfl.socialPushed." + me, JSON.stringify(out));
-    } catch (e) { /* réessai au prochain changement */ }
+      for (let i = 0; i < up.length; i += 200) {
+        const lot = up.slice(i, i + 200), r = await sb.from("gf_shared").upsert(lot);
+        if (r.error) {
+          // Une valeur refusée (400, 22xxx, 23xxx) : on envoie un par un pour que les autres passent.
+          if (!(r.status === 400 || /^(22|23)/.test(r.error.code || ""))) throw r.error;
+          for (const ligne of lot) {
+            const u = await sb.from("gf_shared").upsert([ligne]);
+            if (!u.error) { fait[ligne.id] = out[ligne.id]; refuses.delete(ligne.id); }
+            else if (u.status === 400 || /^(22|23)/.test(u.error.code || "")) { refus++; refuses.set(ligne.id, JSON.stringify(out[ligne.id])); }
+            else throw u.error;
+          }
+        } else for (const ligne of lot) { fait[ligne.id] = out[ligne.id]; refuses.delete(ligne.id); }
+        noter();
+      }
+      if (del.length) { const r = await sb.from("gf_shared").delete().eq("owner", me).in("id", del); if (r.error) throw r.error; for (const id of del) delete fait[id]; }
+      noter();
+      echec = false; majStatut(); return !refus;
+    } catch (e) {
+      try { noter(); } catch (x) {}
+      echec = true; panneReseau = sansReseau(e); majStatut(); return false; /* réessai au retour du réseau ou au prochain changement */
+    }
   }
+  // « Supprimer mon avis » : on note que l'adresse est encore chez les amis, même si ce téléphone ne le savait pas,
+  // pour que l'effacement parte (maintenant, ou au retour du réseau).
+  async function retirerAvis(id, videoPhoto) {
+    const me = meId(); if (!me) return false;
+    const prev = dejaEnvoye(); prev[id] = { retrait: Date.now() };
+    try { localStorage.setItem("gfl.socialPushed." + me, JSON.stringify(prev)); } catch (e) {}
+    if (okPath(videoPhoto)) sb.storage.from(BUCKET).remove([videoPhoto]).catch(() => {});
+    await publishNow();
+    return !(id in dejaEnvoye());
+  }
+  // Retour du réseau : ce qui n'est pas parti repart tout seul.
+  addEventListener("online", async () => {
+    if (!meId()) return;
+    const attendait = echec;
+    try { await load(); } catch (e) {}
+    echec = false; if (!S.base.length) return;
+    refresh();
+    if (await publishNow()) { if (attendait) toast("Envoyé à tes amis"); }
+    else setTimeout(publishNow, 5000);
+  });
 
   /* ---------- actions ---------- */
   const handleOk = (x) => /^[a-z0-9._]{3,20}$/.test(x);
   const toHandle = (x) => String(x || "").trim().toLowerCase().replace(/^@/, "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9._]/g, "");
+  // Une panne réseau se dit en français ; un message technique ne s'affiche jamais.
+  const sansReseau = (e) => !navigator.onLine || /failed to fetch|load failed|networkerror|network request failed/i.test((e && (e.message || e)) + "");
+  const PAS_DE_RESEAU = "Pas de connexion, réessaie";
+  const dire = (e, sinon) => (sansReseau(e) ? PAS_DE_RESEAU : e && e.name === "Error" && e.message ? e.message : sinon || "Impossible pour l'instant, réessaie");
+  const verifie = (r, sinon) => { if (r.error) throw new Error(sansReseau(r.error) ? PAS_DE_RESEAU : sinon || "Impossible pour l'instant, réessaie"); return r; };
   async function setHandle(raw, name) {
     const handle = toHandle(raw); if (!handleOk(handle)) throw new Error("Pseudo : 3 à 20 lettres, chiffres, points ou _.");
     // Nom affiché : 30 caractères au plus, et pas de « Cozy Spots » ni « officiel » (même règle dans la base).
-    name = String(name || "").trim().slice(0, 30); if (/cozy ?spots|officiel/i.test(name) && !(SO.me && SO.me.is_owner)) name = "";
+    name = gfCoupe(String(name || "").trim(), 30); if (/cozy ?spots|officiel/i.test(name) && !(SO.me && SO.me.is_owner)) name = "";
     if (window.Moderation && !(window.Moderation.propre(handle) && window.Moderation.propre(name))) throw new Error(window.Moderation.MESSAGE_REFUS + ".");
-    const r = SO.me ? await sb.from("gf_profiles").update({ handle, name: name || (SO.me.name || "").slice(0, 30) || null }).eq("user_id", meId()) : await sb.from("gf_profiles").insert({ handle, name: name || null });
-    if (r.error) throw new Error(/duplicate|unique/i.test(r.error.message) ? "Ce pseudo est déjà pris." : "Impossible d'enregistrer le pseudo.");
+    const r = SO.me ? await sb.from("gf_profiles").update({ handle, name: name || gfCoupe(SO.me.name, 30) || null }).eq("user_id", meId()) : await sb.from("gf_profiles").insert({ handle, name: name || null });
+    if (r.error) throw new Error(sansReseau(r.error) ? PAS_DE_RESEAU : /duplicate|unique/i.test(r.error.message) ? "Ce pseudo est déjà pris." : "Impossible d'enregistrer le pseudo.");
     rememberHandle(handle);
-    await load(); publish(); refresh();
+    await load().catch(() => {}); publish(); refresh();
   }
   async function follow(raw) {
     const handle = toHandle(raw); if (!handleOk(handle)) throw new Error("Pseudo invalide.");
-    const { data: p } = await sb.from("gf_profiles").select("user_id,handle,name").eq("handle", handle).maybeSingle();
+    const { data: p } = verifie(await sb.from("gf_profiles").select("user_id,handle,name").eq("handle", handle).maybeSingle());
     if (!p) throw new Error("Personne avec ce pseudo.");
     if (p.user_id === meId()) throw new Error("C'est toi !");
     const r = await sb.from("gf_follows").insert({ follower: meId(), followee: p.user_id });
-    if (r.error && !/duplicate/i.test(r.error.message)) throw new Error("Demande impossible.");
+    if (r.error && !/duplicate/i.test(r.error.message)) verifie(r, "Demande impossible.");
     window.mesure && mesure("ami_suivi");
-    await load(); refresh(); return p;
+    await load().catch(() => {}); refresh(); return p;
   }
   const followed = (p) => (accepted().includes(p.user_id) ? `Tu suis ${p.name || "@" + p.handle}` : `Demande envoyée à ${p.name || "@" + p.handle}`);
   async function answer(follower, ok) {
-    if (ok) await sb.from("gf_follows").update({ status: "accepted" }).eq("follower", follower).eq("followee", meId());
-    else await sb.from("gf_follows").delete().eq("follower", follower).eq("followee", meId());
-    await load(); refresh();
+    verifie(ok ? await sb.from("gf_follows").update({ status: "accepted" }).eq("follower", follower).eq("followee", meId())
+      : await sb.from("gf_follows").delete().eq("follower", follower).eq("followee", meId()));
+    await load().catch(() => {}); refresh();
   }
-  async function unfollow(uid) { await sb.from("gf_follows").delete().eq("follower", meId()).eq("followee", uid); if (SO.who === uid) SO.who = ""; await load(); refresh(); }
-  async function removeFollower(uid) { await sb.from("gf_follows").delete().eq("follower", uid).eq("followee", meId()); await load(); refresh(); }
+  async function unfollow(uid) { verifie(await sb.from("gf_follows").delete().eq("follower", meId()).eq("followee", uid)); if (SO.who === uid) SO.who = ""; await load().catch(() => {}); refresh(); }
+  async function removeFollower(uid) { verifie(await sb.from("gf_follows").delete().eq("follower", uid).eq("followee", meId())); await load().catch(() => {}); refresh(); }
 
   function refresh() { if (!S.base.length) return; rebuild(); renderAll(); if (document.querySelector("[data-social]")) { const s = document.querySelector("[data-social]"); const v = document.getElementById("socialFollow")?.value; s.outerHTML = panelHtml(); if (v) { const i = document.getElementById("socialFollow"); i.value = v; search(v); } } const sh = document.querySelector("[data-social-short]"); if (sh) sh.outerHTML = settingsHtml(); updateBadge(); }
 
@@ -432,11 +506,13 @@
     else if (SO.mapWho) toast(`Aucune adresse de ${nameOf(SO.mapWho)} à placer sur la carte ici`);
   }
   function sheetHtml(p) {
+    const pub = SO.me && SO.me.public_status === "oui", qui = pub ? "mes abonnés" : "mes amis", Qui = pub ? "Mes abonnés" : "Mes amis";
     const mineLine = !p.fromFriend && meId() && (p.tested || p.rating || store.get("custom", []).some((c) => c.id === p.id))
-      ? `<button class="btn ghost small" data-share-toggle="${h(p.id)}">${p.hidden ? '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Masquée pour mes abonnés · la montrer' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Mes abonnés la voient · la masquer'}</button>` : "";
+      ? `<button class="btn ghost small" data-share-toggle="${h(p.id)}">${p.hidden ? '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Masquée pour ' + qui + ' · la montrer' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> ' + Qui + ' la voient · la masquer'}</button>` : "";
     // Les notes et commentaires des amis sont dans « Avis des amis » (avisBlock, extras.js).
     if (!mineLine && !p.fromFriend) return "";
-    return `<div class="friends-box">${p.fromFriend ? `<p class="muted small">Adresse de <b>${h(nameOf(p.fromFriend))}</b>.${window.Moderation && p.fromFriend !== SO.ownerId ? window.Moderation.blockBtn(p.fromFriend, nameOf(p.fromFriend)) : ""}</p>` : ""}${mineLine}</div>`;
+    // Mon bouton a déjà son contour : pas de second cadre autour.
+    return p.fromFriend ? `<div class="friends-box"><p class="muted small">Adresse de <b>${h(nameOf(p.fromFriend))}</b>.${window.Moderation && p.fromFriend !== SO.ownerId ? window.Moderation.blockBtn(p.fromFriend, nameOf(p.fromFriend)) : ""}</p></div>` : `<div>${mineLine}</div>`;
   }
   const avisMasque = (uid, pid) => !!(window.Moderation && window.Moderation.isHidden("avis", "ami:" + uid + ":" + pid));
   // Avis des amis : chaque ami qui a noté, testé, ajouté ou commenté l'adresse.
@@ -447,7 +523,7 @@
   function shareBox(p) {
     if (!Acc.user || p.fromFriend) return "";
     const e = edit(p.id), on = e.shareComment !== undefined ? !!e.shareComment : !e.comment;
-    return `<label class="share-comment"><input type="checkbox" data-share-comment ${on ? "checked" : ""}> ${SO.me && SO.me.public_status === "oui" ? "Tous mes abonnés voient" : "Mes amis voient"} aussi mon commentaire</label>${SO.me && SO.me.public_status === "oui" ? `<label class="share-comment"><input type="checkbox" data-collab ${e.collab ? "checked" : ""}> Collaboration commerciale (le lieu m'a invité ou payé)</label>
+    return `<label class="share-comment"><input type="checkbox" data-share-comment ${on ? "checked" : ""}> ${SO.me && SO.me.public_status === "oui" ? "Tous mes abonnés voient" : "Mes amis voient"} aussi mon commentaire</label>${SO.me && SO.me.public_status === "oui" ? `<label class="share-comment"><input type="checkbox" data-collab ${e.collab ? "checked" : ""}> Collaboration commerciale (invitation ou paiement par le lieu)</label>
       <div class="edit-info video-champ"><label for="avisVideo">Lien de ta vidéo sur ce lieu (facultatif)</label><input id="avisVideo" type="url" inputmode="url" data-avis-video maxlength="600" autocapitalize="off" autocomplete="off" placeholder="https://www.instagram.com/reel/…" value="${h(videoUrl(e.video))}" aria-describedby="avisVideoMsg"><p class="small" id="avisVideoMsg" role="alert" hidden></p>${videoPhotoHtml(e)}</div>` : ""}`;
   }
   /* =====================================================================
@@ -500,7 +576,7 @@
     const ok = confirm(who === "resto" ? "Tu confirmes que cette photo appartient à ton restaurant et autorises Cozy Spots à l'afficher sur ta fiche ?" : "Tu confirmes avoir pris cette photo toi-même ? Elle sera visible par tes amis sur la fiche, et tu pourras la retirer quand tu veux.");
     if (!ok) return;
     const i = document.createElement("input"); i.type = "file"; i.accept = "image/*";
-    i.onchange = async () => { const f = i.files && i.files[0]; if (!f) return; toast("Envoi de la photo…"); try { await cb(await upload(f)); } catch (x) { toast(x.message || "Photo non envoyée"); } };
+    i.onchange = async () => { const f = i.files && i.files[0]; if (!f) return; toast("Envoi de la photo…"); try { await cb(await upload(f)); } catch (x) { toast(dire(x, "Photo non envoyée")); } };
     i.click();
   }
 
@@ -535,10 +611,14 @@
       <button class="btn small" data-photo-add>+ Ajouter une photo</button>
       <div class="resto-zone">${claim && claim.status === "approved" ? `<h4>Espace resto</h4><form class="edit-info" data-offer-form><label>Ton offre ou ton bon plan</label><textarea name="t" rows="2" maxlength="300" required placeholder="Ex. -20 % sur l'addition du lundi au jeudi midi"></textarea><label>Jusqu'au (facultatif)</label><input type="date" name="until" min="${today()}"><div class="row-actions"><button class="btn primary small" type="submit">Publier l'offre</button><button class="btn ghost small" type="button" data-offer-photo>Avec une photo</button></div></form>
           <label class="share-comment"><input type="checkbox" data-photo-consent ${SO.consent.has(p.id) ? "checked" : ""}> J'autorise Cozy Spots à afficher sur ma fiche les photos de notre site internet</label>`
-        : isOwner() ? `<label class="share-comment"><input type="checkbox" data-photo-consent ${SO.consent.has(p.id) ? "checked" : ""}> Le resto a donné son accord pour ses photos (par écrit)</label><button class="linkish small" data-claim>C'est ton restaurant ? Publie tes offres ici</button>`
-        : claim ? `<p class="muted small">Espace resto : ta demande pour gérer cette fiche est en cours de vérification.</p>`
-        : `<button class="linkish small" data-claim>C'est ton restaurant ? Publie tes offres ici</button>`}</div>
+        : isOwner() ? `<label class="share-comment"><input type="checkbox" data-photo-consent ${SO.consent.has(p.id) ? "checked" : ""}> Le resto a donné son accord pour ses photos (par écrit)</label>` : ""}</div>
     </section>`;
+  }
+  // En haut de la fiche, même sans compte : la demande d'Espace resto (la page Bons plans dit d'y toucher).
+  function claimHtml(p) {
+    const c = Acc.user && myClaim(p.id);
+    if (c) return c.status === "approved" ? "" : `<p class="muted small">Espace resto : ta demande pour gérer cette fiche est en cours de vérification.</p>`;
+    return `<button class="link-btn" data-claim>C'est ton établissement ? Publie tes offres ici</button>`;
   }
   function friendsLineComment(f) { return f.comment ? (window.AvisVocal ? window.AvisVocal.friendHtml(f.comment) : `<q>${h(f.comment.slice(0, 280))}</q>`) : ""; }
 
@@ -562,7 +642,7 @@
   async function claimFlow(p) {
     const role = prompt(`Tu gères ${p.name} ? Indique ton rôle (gérant, propriétaire, chef…)`, ""); if (!role) return;
     const contact = prompt("Un téléphone ou un e-mail professionnel pour vérifier que c'est bien toi", ""); if (!contact) return;
-    const { error } = await sb.from("gf_venue_claims").insert({ place_id: p.id, place_name: p.name, role: role.slice(0, 80), contact: contact.slice(0, 200) });
+    const { error } = await sb.from("gf_venue_claims").insert({ place_id: p.id, place_name: p.name, role: gfCoupe(role, 80), contact: gfCoupe(contact, 200) });
     if (error) throw new Error(/does not exist|relation/i.test(error.message) ? "L'Espace resto s'activera dès que la base sera mise à jour." : "Demande non envoyée, réessaie.");
     await loadExtras(); toast("Demande envoyée : on te recontacte pour vérifier, puis tu pourras publier tes offres"); openSheet(p.id, true);
   }
@@ -570,7 +650,7 @@
     const t = form.querySelector("[name=t]").value.trim(), until = form.querySelector("[name=until]").value || null;
     if (t.length < 3) throw new Error("Écris ton offre");
     if (window.Moderation && !window.Moderation.propre(t)) throw new Error(window.Moderation.MESSAGE_REFUS);
-    const { error } = await sb.from("gf_offers").insert({ place_id: p.id, place_name: p.name, text: t.slice(0, 300), until, photo: photo || null });
+    const { error } = await sb.from("gf_offers").insert({ place_id: p.id, place_name: p.name, text: gfCoupe(t, 300), until, photo: photo || null });
     if (error) throw new Error("Offre non publiée, réessaie.");
     await loadExtras(); toast("Offre publiée : tous les membres la voient sur la fiche"); openSheet(p.id, true);
   }
@@ -611,7 +691,7 @@
   });
   document.addEventListener("submit", async (e) => {
     if (!e.target.matches("[data-offer-form]") || !current) return; e.preventDefault();
-    try { await postOffer(current, e.target, null); } catch (x) { toast(x.message); }
+    try { await postOffer(current, e.target, null); } catch (x) { toast(dire(x)); }
   });
   document.addEventListener("click", async (e) => {
     const t = e.target.closest("[data-photo-add],[data-photo-del],[data-deal-add],[data-deal-del],[data-claim],[data-offer-del],[data-offer-photo],[data-claim-ok],[data-claim-no]"); if (!t) return;
@@ -632,13 +712,16 @@
         const m = /^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?$/.exec((until || "").trim());
         if (m) { const y = m[3] ? (m[3].length === 2 ? "20" + m[3] : m[3]) : String(new Date().getFullYear() + (Number(m[2]) < new Date().getMonth() + 1 ? 1 : 0)); until = `${y}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; } else until = null;
         if (window.Moderation && window.Moderation.refus(txt)) return;
-        setEdit(p.id, { deal: { t: txt.trim().slice(0, 200), until } }); publish(); openSheet(p.id, true); toast("Bon plan ajouté : tes amis le voient"); return;
+        setEdit(p.id, { deal: { t: gfCoupe(txt.trim(), 200), until } }); publish(); openSheet(p.id, true); toast("Bon plan ajouté : tes amis le voient"); return;
       }
       if (t.hasAttribute("data-deal-del")) { setEdit(p.id, { deal: null }); publish(); openSheet(p.id, true); return; }
-      if (t.hasAttribute("data-claim")) { await claimFlow(p); return; }
+      if (t.hasAttribute("data-claim")) {
+        if (!Acc.user) { await Acc.signIn(`Pour gérer la fiche «\u00a0${p.name}\u00a0», crée d'abord un compte gratuit. Ensuite, rouvre la fiche et touche à nouveau « C'est ton établissement ? ».`); return; }
+        await claimFlow(p); return;
+      }
       if (t.dataset.offerDel) { if (!confirm("Retirer cette offre ?")) return; await sb.from("gf_offers").delete().eq("id", t.dataset.offerDel); await loadExtras(); openSheet(p.id, true); return; }
       if (t.hasAttribute("data-offer-photo")) { const form = t.closest("form"); if (!form.querySelector("[name=t]").value.trim()) { toast("Écris d'abord ton offre"); return; } pickPhoto((path) => postOffer(p, form, path), "resto"); return; }
-    } catch (x) { toast(x.message || "Pas de connexion"); }
+    } catch (x) { toast(dire(x)); }
   });
 
   // L'appli des stores n'a pas d'adresse web, et le site est sur invitation : elle envoie la page « Rejoindre » du site
@@ -660,7 +743,7 @@
     if (!Acc.user) return `<section class="block" data-social><p class="muted small">${Acc.guest ? "Avec un compte gratuit, tu suis tes amis et tu vois leurs adresses préférées." : "Connecte-toi pour retrouver tes amis."}</p>${Acc.guest ? `<div class="row-actions"><button class="btn primary" data-signin>Me connecter ou créer mon compte</button></div>` : ""}</section>`;
     return `<div data-social>
       ${req.length ? `<section class="block fr-req"><h3>${req.length === 1 ? "1 personne veut te suivre" : req.length + " personnes veulent te suivre"}</h3><ul class="social-list">${req.map((f) => `<li>${avatar(f.follower)}<span class="fr-name">${h(nameOf(f.follower))}</span><span class="fr-act"><button class="btn primary small" data-social-ok="${f.follower}" data-also="1">Accepter</button><button class="btn ghost small" data-social-no="${f.follower}">Refuser</button>${block(f.follower)}</span></li>`).join("")}</ul>
-        <p class="muted small">En acceptant, tu le suis aussi en retour pour voir ses adresses.</p></section>` : ""}
+        <p class="muted small">En acceptant, cette personne voit tes adresses, et tu lui envoies une demande en retour.</p></section>` : ""}
       ${ownerClaims().length ? `<section class="block fr-req"><h3>Restos à vérifier</h3><ul class="social-list">${ownerClaims().map((c) => `<li><span class="fr-name">${h(c.place_name)}<small class="muted">${h(nameOf(c.user_id) === "?" ? "" : nameOf(c.user_id) + " · ")}${h(c.role)} · ${h(c.contact)}</small></span><span class="fr-act"><button class="btn primary small" data-claim-ok="${h(c.place_id)}|${h(c.user_id)}">Valider</button><button class="btn ghost small" data-claim-no="${h(c.place_id)}|${h(c.user_id)}">Refuser</button></span></li>`).join("")}</ul>
         <p class="muted small">Appelle ou écris au contact pour vérifier que c'est bien le resto, puis valide : il pourra publier ses offres sur sa fiche.</p></section>` : ""}
       ${askBlock()}
@@ -687,7 +770,7 @@
           + sec("Je suis", onlyMe.length + [...sent].filter((u) => !fol.has(u)).length,
             onlyMe.map((u) => row(u, sub(u), see(u) + (u === SO.ownerId ? "" : `<button class="btn ghost small" data-social-unfollow="${u}">Ne plus suivre</button>${block(u)}`))).join("")
             + pend.filter((f) => !fol.has(f.followee)).map((f) => row(f.followee, "demande envoyée, en attente de son accord", `<button class="linkish" data-social-unfollow="${f.followee}">annuler</button>`)).join(""), "Tu vois leurs adresses, eux ne te suivent pas.")
-          + sec("Me suivent", onlyThem.length, onlyThem.map((u) => row(u, sent.has(u) ? "ta demande pour le suivre est envoyée" : "voit tes adresses",
+          + sec("Me suivent", onlyThem.length, onlyThem.map((u) => row(u, sent.has(u) ? "ta demande de suivi est envoyée" : "voit tes adresses",
             (sent.has(u) ? "" : `<button class="btn primary small" data-social-followback="${u}">Suivre aussi</button>`) + `<button class="btn ghost small" data-social-remove="${u}">Retirer</button>${block(u)}`)).join(""), "Ils voient tes adresses. Suis-les aussi pour voir les leurs.");
       })()}
       ${publicBlock()}
@@ -704,7 +787,7 @@
   function search(raw) {
     clearTimeout(findT);
     const out = document.getElementById("socialFound"); if (!out) return;
-    const q = String(raw || "").trim().replace(/^@/, "").replace(/[^\p{L}\p{N}._ -]/gu, "").slice(0, 30);
+    const q = String(raw || "").trim().replace(/^@/, "").replace(/[^\p{L}\p{N}._ -]/gu, "");
     if (q.length < 2) { out.innerHTML = ""; return; }
     findT = setTimeout(async () => {
       const seq = ++findSeq;
@@ -725,7 +808,7 @@
   function settingsHtml() {
     const n = requests().length;
     return `<section class="block" data-social-short><h3>Mes amis</h3><p class="muted small">${SO.me ? `Ton pseudo : <b>@${h(SO.me.handle)}</b> · ${accepted().length} suivi${accepted().length > 1 ? "s" : ""}` : Acc.user ? "Choisis un pseudo pour que tes amis te retrouvent." : "Avec un compte, tu suis tes amis et tu vois leurs adresses."}</p>
-      <button class="btn" data-open-friends>${n ? `Voir les ${n} demande${n > 1 ? "s" : ""}` : "Ouvrir mes amis"}</button></section>`;
+      <button class="btn" data-open-friends>${n > 1 ? `Voir les ${n} demandes` : n ? "Voir la demande" : "Ouvrir mes amis"}</button></section>`;
   }
   /* Bouton « Amis » en haut de l'écran, avec une pastille quand quelqu'un veut nous suivre. */
   function ensureButton() {
@@ -808,19 +891,19 @@
       if (t.hasAttribute("data-social-follow")) { const i = document.getElementById("socialFollow"); const p = await follow(i.value); toast(followed(p)); return; }
       if (t.dataset.socialSee) { closeSheet(); if (typeof gfOpen === "function") { if (location.hash && location.hash !== "#accueil") location.hash = "accueil"; gfOpen({ who: t.dataset.socialSee }); } return; }
       if (t.dataset.socialFollowid) { instant("Envoyé ✓"); const p = await follow(t.dataset.socialFollowid); toast(followed(p)); return; }
-      if (t.dataset.socialOk) { const uid = t.dataset.socialOk; await answer(uid, true); let back = false; if (t.dataset.also && !SO.follows.some((g) => g.follower === meId() && g.followee === uid)) { const pr = SO.profiles.get(uid); if (pr) try { await follow(pr.handle); back = true; } catch (x) {} } toast(back ? `Vous êtes amis avec ${nameOf(uid)}` : "Demande acceptée"); return; }
+      if (t.dataset.socialOk) { const uid = t.dataset.socialOk; await answer(uid, true); let back = false; if (t.dataset.also && !SO.follows.some((g) => g.follower === meId() && g.followee === uid)) { const pr = SO.profiles.get(uid); if (pr) try { await follow(pr.handle); back = true; } catch (x) {} } toast(accepted().includes(uid) ? `Vous êtes amis avec ${nameOf(uid)}` : back ? `Demande acceptée. Demande envoyée en retour à ${nameOf(uid)}` : "Demande acceptée"); return; }
       if (t.dataset.socialNo) { await answer(t.dataset.socialNo, false); return; }
       if (t.dataset.socialUnfollow) { await unfollow(t.dataset.socialUnfollow); return; }
       if (t.dataset.socialFollowback) { const pr = SO.profiles.get(t.dataset.socialFollowback); if (!pr) return; instant("Demande envoyée ✓"); await follow(pr.handle); toast(SO.follows.some((g) => g.follower === meId() && g.followee === pr.user_id && g.status === "accepted") ? `Vous êtes amis avec ${pr.name || "@" + pr.handle}` : `Demande envoyée à ${pr.name || "@" + pr.handle}`); return; }
       if (t.dataset.socialRemove) { await removeFollower(t.dataset.socialRemove); return; }
       if (t.dataset.socialLink) { const url = t.dataset.socialLink, text = window.GF_NATIVE && SO.me ? `Rejoins-moi sur Cozy Spots : installe l'appli, puis cherche @${SO.me.handle} dans Mes amis.` : "Suis-moi sur Cozy Spots pour voir mes adresses :"; try { if (navigator.share) { await navigator.share({ title: "Mon profil", text, url }); return; } } catch (x) { if (x && x.name === "AbortError") return; } try { await navigator.clipboard.writeText(text + " " + url); toast("Lien copié"); } catch (x) { prompt("Lien de ton profil", url); } return; }
-    } catch (x) { if (undo) undo(); if (quick) quick.hidden = false; toast(x.message || "Pas de connexion"); }
+    } catch (x) { if (undo) undo(); if (quick) quick.hidden = false; toast(dire(x)); }
   });
 
   /* ---------- démarrage ---------- */
   fromCache();
   ensureButton(); updateBadge();
-  window.Social = { videoUrl, videoHaut, echangesHtml, photoConsent: (id) => SO.consent.has(id), sheetMore, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length + SO.askPublic.length + videosAVoir().length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, friendReviews, shareBox, friendCount, showOnMap, renderBars, sheetHtml, settingsHtml, state: SO };
+  window.Social = { publishNow, avisEtat, retirerAvis, videoUrl, videoHaut, echangesHtml, photoConsent: (id) => SO.consent.has(id), sheetMore, claimHtml, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length + SO.askPublic.length + videosAVoir().length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, friendReviews, shareBox, friendCount, showOnMap, renderBars, sheetHtml, settingsHtml, state: SO };
   (async () => {
     await Acc.ready;
     if (!Acc.user) { const etat = () => JSON.stringify([SO.publics, SO.videos]), avant = etat(); await loadPublics().catch(() => {}); if (etat() !== avant) refresh(); }
@@ -836,7 +919,7 @@
       else if (!localStorage.getItem(skipKey)) {
         const sug = toHandle(store.get("name", "") || (Acc.user.email || "").split("@")[0]).slice(0, 20);
         const v = prompt("Choisis ton pseudo pour que tes amis puissent te suivre (lettres, chiffres, points)", handleOk(sug) ? sug : "");
-        if (v) try { await setHandle(v); } catch (x) { toast(x.message + " Tu pourras le choisir dans Réglages › Mes amis."); }
+        if (v) try { await setHandle(v); } catch (x) { toast(dire(x) + " Tu pourras le choisir dans Réglages › Mes amis."); }
         try { localStorage.setItem(skipKey, "1"); } catch (e) {}
       }
     }
@@ -846,9 +929,9 @@
     // Sans compte : on garde le pseudo et on propose de créer un compte ; le suivi est proposé après la connexion.
     if (q && !Acc.user) { const hq = toHandle(q); if (hq) { try { localStorage.setItem("gfl.suivre", hq); } catch (x) {} if (confirm(`Pour suivre @${hq}, crée ton compte gratuit (ou connecte-toi). Continuer ?`) && Acc.signIn) await Acc.signIn(); } q = null; }
     else if (Acc.user) { try { q = q || localStorage.getItem("gfl.suivre"); localStorage.removeItem("gfl.suivre"); } catch (x) {} }
-    if (q) { const hq = toHandle(q); if (hq && hq !== (SO.me && SO.me.handle) && confirm(`Suivre @${hq} ? Tu verras ses adresses dès son accord. Cette personne ne verra les tiennes que si tu acceptes à ton tour sa demande.`)) { try { const p = await follow(hq); toast(accepted().includes(p.user_id) ? followed(p) : `${followed(p)} : ses adresses apparaîtront dès son accord`); } catch (x) { toast(x.message); } openFriends(); } }
+    if (q) { const hq = toHandle(q); if (hq && hq !== (SO.me && SO.me.handle) && confirm(`Suivre @${hq} ? Tu verras ses adresses dès son accord. Cette personne ne verra les tiennes que si tu acceptes à ton tour sa demande.`)) { try { const p = await follow(hq); toast(accepted().includes(p.user_id) ? followed(p) : `${followed(p)} : ses adresses apparaîtront dès son accord`); } catch (x) { toast(dire(x)); } openFriends(); } }
     const n = requests().length; if (n) toast(n === 1 ? `${nameOf(requests()[0].follower)} veut te suivre : touche le bouton Amis en haut` : `${n} demandes d'amis : touche le bouton Amis en haut`);
-    refresh(); publish(); ouvrirAvis();
+    refresh(); publish(); majStatut(); ouvrirAvis();
     try { if (sessionStorage.getItem("gfl.ouvrirAmis")) { sessionStorage.removeItem("gfl.ouvrirAmis"); openFriends(); } } catch (x) {}
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load().then(refresh).catch(() => {}); });
   })();

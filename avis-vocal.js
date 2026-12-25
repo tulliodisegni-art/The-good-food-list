@@ -53,22 +53,27 @@
 
   // Dans « Mon avis » de la fiche : la carte rangée (si l'avis l'est) et les boutons.
   function sheetHtml(p) {
-    const rows = parse(p.comment);
+    const rows = parse(avisTexte(p));
     const tidy = canTidy();
-    return `${rows && editing !== p.id ? `${cardHtml(p.comment)}` : ""}
+    return `${rows && editing !== p.id ? `${cardHtml(avisTexte(p))}` : ""}
       <div class="av-tools">
-        ${tidy ? `<button type="button" class="av-btn av-rewrite" data-av-tidy${(p.comment || "").trim().length >= 8 ? "" : " hidden"}>Réécrire</button>` : ""}
+        ${tidy ? `<button type="button" class="av-btn av-rewrite" data-av-tidy${avisTexte(p).trim().length >= 8 ? "" : " hidden"}>Réécrire</button>` : ""}
         ${rows && editing !== p.id ? `<button type="button" class="av-btn" data-av-edit>Modifier</button>` : ""}
         ${prev[p.id] != null ? `<button type="button" class="av-btn ghost" data-av-undo>Revenir à mon texte</button>` : ""}
       </div>
       <p class="av-hint muted small" id="avHint" hidden></p>`;
   }
   // Le champ texte est caché quand l'avis est rangé (on le rouvre avec « Modifier »).
-  const hideField = (p) => !!parse(p.comment) && editing !== p.id;
+  const hideField = (p) => !!parse(avisTexte(p)) && editing !== p.id;
 
   const field = () => document.getElementById("comment");
   const hint = (t) => { const el = document.getElementById("avHint"); if (el) { el.hidden = !t; el.textContent = t || ""; } };
-  function saveNow(id, patch) { setEdit(id, patch); current = S.places.find((x) => x.id === id) || current; }
+  // Dictée et « Réécrire » écrivent un brouillon : rien ne part aux amis sans « Enregistrer mon avis ».
+  // La fiche a pu être fermée pendant l'attente : on enregistre, sans la remettre comme fiche en cours (elle se rouvrait).
+  function saveNow(id, patch) {
+    if ("comment" in patch) { const { comment, ...reste } = patch, p = S.places.find((x) => x.id === id) || {}; patch = { ...reste, commentDraft: comment === (p.comment || "") ? null : comment }; }
+    setEdit(id, patch); if (current && current.id === id) current = S.places.find((x) => x.id === id) || current;
+  }
   const reopen = (id) => { if (current && current.id === id) openSheet(id, true); };
 
   function stopRec() { if (rec) { try { rec.stop(); } catch (e) { /* déjà arrêté */ } } }
@@ -156,10 +161,10 @@ Laisse une rubrique vide ("") si la personne n'en parle pas. Chaque rubrique fai
       const said = j ? String(j.texte || "").trim().slice(0, 2000) : "";
       if (!said) { done(); hint("Je n'ai rien entendu : réessaie en parlant près du téléphone."); return; }
       const p = S.places.find((x) => x.id === id) || {};
-      const base = (p.comment || "").trim();
+      const base = avisTexte(p).trim();
       const raw = ((base && !parse(base) ? base + "\n" : "") + said).slice(0, 2000);
       const lines = RUBS.map(([k, l]) => (clean(j[k]) ? `${l} : ${clean(j[k])}` : "")).filter(Boolean);
-      const patch = { comment: lines.length >= 2 && !(base && !parse(base)) ? lines.join("\n").slice(0, 1000) : raw };
+      const patch = { comment: lines.length >= 2 && !(base && !parse(base)) ? gfCoupe(lines.join("\n"), 1000) : raw };
       if (patch.comment !== raw) prev[id] = raw;
       if (!p.toOrder && clean(j.commander)) patch.toOrder = clean(j.commander).slice(0, 120);
       editing = null; saveNow(id, patch); reopen(id);
@@ -178,7 +183,7 @@ Laisse une rubrique vide ("") si la personne n'en parle pas. Chaque rubrique fai
     if (!SR) { keyboardFallback(); return; }
     const id = current.id, f = field();
     if (f) f.hidden = false;
-    recId = id; recBase = (f ? f.value : current.comment || "").trim(); recText = "";
+    recId = id; recBase = (f ? f.value : avisTexte(current)).trim(); recText = "";
     rec = new SR();
     rec.lang = "fr-FR"; rec.continuous = true; rec.interimResults = true;
     let failed = false;
@@ -203,7 +208,7 @@ Laisse une rubrique vide ("") si la personne n'en parle pas. Chaque rubrique fai
       const text = ((recBase ? recBase + "\n" : "") + said).slice(0, 2000);
       saveNow(id, { comment: text });
       if (canTidy() && text.length >= 25) tidy(id, text);
-      else { hint(canTidy() ? "" : "Avis enregistré."); reopen(id); }
+      else { hint(canTidy() ? "" : "Texte gardé : touche « Enregistrer mon avis » pour le valider."); reopen(id); }
     };
     try { rec.start(); micUi(true); hint("Je t'écoute… dis ce que tu as pris, l'ambiance, le service. Touche « Arrêter » quand tu as fini."); }
     catch (e) { rec = null; keyboardFallback(); }
@@ -223,7 +228,7 @@ Avis :
   async function tidy(id, text) {
     if (!canTidy() || !text) return;
     if (typeof aiConsent === "function" && !aiConsent()) { reopen(id); return; }
-    hint("Je réécris ton avis… (ton texte est déjà enregistré)");
+    hint("Je réécris ton avis… (ton texte est gardé)");
     { const tb = document.querySelector("[data-av-tidy]"); if (tb) tb.textContent = "Je réécris…"; }
     document.querySelectorAll("[data-av-tidy],[data-av-mic]").forEach((b) => (b.disabled = true));
     // Le champ est bloqué pendant la réécriture : ce qu'on taperait pendant l'attente serait écrasé (jugement du 23/12/2026).
@@ -243,15 +248,15 @@ Avis :
       const p = S.places.find((x) => x.id === id) || {};
       // Peu de choses dites : une ou deux jolies phrases. Beaucoup : rangé par rubriques (plats, ambiance, service…).
       const long = text.length >= 180;
-      const patch = { comment: ((long && lines.length >= 2) || !propre ? lines.join("\n") : propre).slice(0, 1000) };
+      const patch = { comment: gfCoupe((long && lines.length >= 2) || !propre ? lines.join("\n") : propre, 1000) };
       if (!p.toOrder && clean(j.commander)) patch.toOrder = clean(j.commander).slice(0, 120);
       editing = null;
       libre();
       saveNow(id, patch);
       reopen(id);
-      toast("Avis réécrit");
+      toast("Avis réécrit : touche « Enregistrer mon avis » pour le valider");
     } catch (e) {
-      hint(e && e.slow ? "La réécriture prend trop de temps : ton avis est enregistré tel quel. Tu pourras réessayer plus tard."
+      hint(e && e.slow ? "La réécriture prend trop de temps : ton texte est gardé tel quel. Tu pourras réessayer plus tard."
         : typeof aiError === "function" ? aiError(e).replace("La lecture", "La réécriture") : "La réécriture a échoué, réessaie.");
       libre();
       document.querySelectorAll("[data-av-tidy],[data-av-mic]").forEach((b) => (b.disabled = false));
@@ -263,10 +268,10 @@ Avis :
     if (!t || !current) return;
     const id = current.id;
     if (t.hasAttribute("data-av-mic")) { if (mr) stopMr(); else if (rec) stopRec(); else startRec(); return; }
-    if (t.hasAttribute("data-av-tidy")) { const f = field(); const cur = (f && !f.hidden ? f.value : current.comment || "").trim();
+    if (t.hasAttribute("data-av-tidy")) { const f = field(); const cur = (f && !f.hidden ? f.value : avisTexte(current)).trim();
       // le texte tapé juste avant est enregistré tout de suite (sinon l'enregistrement différé écraserait la réécriture)
       if (typeof commentTimer !== "undefined") clearTimeout(commentTimer);
-      if (f && !f.hidden && cur !== (current.comment || "").trim()) saveNow(id, { comment: cur });
+      if (f && !f.hidden && cur !== avisTexte(current).trim()) saveNow(id, { comment: cur });
       tidy(id, parse(cur) && prev[id] ? prev[id] : cur); return; }
     if (t.hasAttribute("data-av-edit")) { editing = id; reopen(id); setTimeout(() => { const f = field(); if (f) f.focus(); }, 50); return; }
     if (t.hasAttribute("data-av-undo")) { const old = prev[id]; delete prev[id]; editing = null; saveNow(id, { comment: old }); reopen(id); }

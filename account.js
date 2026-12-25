@@ -11,8 +11,27 @@
   if (window.GF_NATIVE && window.GF_STORE_ACCT) Object.assign(C, window.GF_STORE_ACCT, { shared: false, guest: true });
   const AUTH_KEY = C.storageKey || "td.auth";
   if (!C.url || !C.key || !window.supabase) { window.Account = null; return; }
-  const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, storageKey: AUTH_KEY, detectSessionInUrl: true } });
+  /* Renouvellement de session : la bibliothèque efface la session sur toute erreur autre que 502/503/504 (un 500 ou un
+     429 du serveur déconnectait et vidait le téléphone). Seul un refus explicite compte ; le reste est présenté comme une
+     panne (503) : la session est gardée et on réessaiera. */
+  const REFUS = /^(bad_jwt|user_not_found|user_banned|session_not_found|session_expired|refresh_token_not_found|refresh_token_already_used|invalid_grant)$/;
+  // Demi-emoji (texte coupé au milieu) ou caractère nul : la base refuse tout l'envoi. On les retire de chaque requête,
+  // même pour une valeur déjà enregistrée sur le téléphone. (Une vraie barre oblique tapée est doublée dans le JSON : on n'y touche pas.)
+  const sain = (b) => { if (typeof b !== "string" || !/\\u(d[89a-f]|0000)/i.test(b)) return b; return b.replace(/\\\\|\\u(?:d[89a-f][0-9a-f]{2}|0000)/gi, (m) => (m === "\\\\" ? m : "")); };
+  async function authFetch(input, init) {
+    if (init && typeof init.body === "string") init = Object.assign({}, init, { body: sain(init.body) });
+    const r = await fetch(input, init);
+    if (r.ok || !/\/auth\/v1\/token\?.*grant_type=refresh_token/.test(String((input && input.url) || input))) return r;
+    let j = {}; try { j = (await r.clone().json()) || {}; } catch (e) {}
+    if ([400, 401, 403].includes(r.status) && [j.error_code, j.code, j.error].some((c) => REFUS.test(c))) return r;
+    return new Response('{"message":"Failed to fetch"}', { status: 503, headers: { "content-type": "application/json" } });
+  }
+  const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, storageKey: AUTH_KEY, detectSessionInUrl: true }, global: { fetch: authFetch } });
   const A = C.app + "/";
+  // Notifications coupées dans Réglages (« gfl.pushCoupe ») : l'appli réenregistre le téléphone à chaque ouverture
+  // (native.js), on arrête ici cet envoi.
+  const rpc = sb.rpc.bind(sb);
+  sb.rpc = (fn, ...a) => (fn === "push_register" && localStorage.getItem("gfl.pushCoupe") ? Promise.resolve({ data: null, error: { message: "coupées" } }) : rpc(fn, ...a));
   let user = null, readyRes;
   const ready = new Promise((r) => (readyRes = r));
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
@@ -104,7 +123,8 @@
   }
 
   /* ---------- envoi des modifications (avec file d'attente hors ligne) ---------- */
-  let flushing = null;
+  let flushing = null, dernierRefus = null;
+  const panne = (e) => !navigator.onLine || /network|fetch|load failed/i.test((e && (e.message || e)) + "");
   function push(key, val) {
     if (!user) { ready.then((u) => u && push(key, val)); return; }
     const ob = LS.get(okey(), {}); ob[key] = val === undefined ? { del: 1 } : { v: val }; LS.set(okey(), ob);
@@ -121,12 +141,15 @@
         // L'appli peut fusionner avec ce qui est déjà en ligne (window.GF_FUSION, voir plus.js).
         let v = op.v;
         const fusion = !op.del && window.GF_FUSION && window.GF_FUSION[key];
-        if (fusion) try { v = await fusion(v, lire); } catch (e) { break; }
+        if (fusion) try { v = await fusion(v, lire); } catch (e) { dernierRefus = e; break; }
         const r = op.del ? await sb.from("docs").delete().eq("path", path) : await sb.from("docs").upsert({ owner: user.id, path, col, data: v, updated_at: new Date().toISOString() });
-        if (r.error) break;
+        // Valeur refusée par la base (22xxx, 23xxx) : elle reste en attente, les autres partent quand même.
+        if (r.error) { dernierRefus = r.error; if (/^(22|23)/.test(r.error.code || "")) continue; break; }
+        dernierRefus = null;
         const cur = LS.get(okey(), {}); if (JSON.stringify(cur[key]) === JSON.stringify(op)) { delete cur[key]; LS.set(okey(), cur); }
       }
-    })().finally(() => { flushing = null; });
+      noter();
+    })().finally(() => { flushing = null; if (dernierRefus && !panne(dernierRefus)) verifier(); });
     return flushing;
   }
   async function pullAll() {
@@ -140,6 +163,52 @@
   const pending = () => Object.keys(LS.get(okey(), {}));
   const guestKey = () => "acct." + C.app + ".sansCompte";
   const syncedKey = () => "acct." + C.app + "." + (user ? user.id : "x") + ".synced";
+
+  /* ---------- session devenue invalide (compte supprimé depuis un autre téléphone, mot de passe changé…) ---------- */
+  const UIDK = "acct." + C.app + ".uid"; // le compte de ce téléphone, tant qu'on ne s'est pas déconnecté
+  const trace = (uid) => "acct." + C.app + "." + uid + ".empreinte";
+  // Ce que le téléphone contenait la dernière fois que tout était sur le compte : sert à ne jamais effacer du non envoyé.
+  const contenu = () => JSON.stringify(["custom", "edits", "colls", "gfHide"].map((k) => localStorage.getItem("gfl." + k)));
+  function noter() { if (user && !pending().length && LS.get(syncedKey(), false)) LS.set(trace(user.id), contenu()); }
+  const pageLue = new Promise((r) => (document.readyState === "complete" ? r() : addEventListener("load", r, { once: true })));
+  let partant = false;
+  async function partir(uid, supprime) {
+    if (partant) return; partant = true;
+    const attente = LS.get("acct." + C.app + "." + uid + ".outbox", {});
+    const toutEnvoye = !Object.keys(attente).length && LS.get(trace(uid), null) === contenu();
+    // Compte supprimé : on efface. Simple session perdue : on n'efface que ce qui est sûrement sur le compte.
+    const vider = supprime || toutEnvoye;
+    try { if (window.GFPush) await window.GFPush.forget(); } catch (e) {}
+    try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+    try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
+    LS.set(UIDK, undefined);
+    if (vider) {
+      try { if (window.gfViderPartages) await window.gfViderPartages(); } catch (e) {}
+      await pageLue;
+      if (window.GF_NETTOYER) window.GF_NETTOYER();
+      Object.keys(localStorage).filter((k) => k.startsWith("acct." + C.app + "." + uid)).forEach((k) => localStorage.removeItem(k));
+    }
+    try { sessionStorage.setItem("cs.message", supprime ? "Ce compte a été supprimé : tu es déconnecté et ses données ont été effacées de ce téléphone."
+      : vider ? "Ta connexion n'est plus valable : tu es déconnecté. Tes données sont sur ton compte, reconnecte-toi pour les retrouver."
+      : "Ta connexion n'est plus valable : tu es déconnecté. Ce qui est sur ce téléphone y reste : reconnecte-toi pour l'envoyer sur ton compte."); } catch (e) {}
+    location.reload();
+  }
+  // Vrai si la session ne vaut plus rien (et on s'est déconnecté). Une panne réseau ne compte jamais.
+  async function verifier() {
+    if (!user || partant) return false;
+    const uid = user.id;
+    try {
+      const { data, error } = await sb.auth.getUser();
+      if (!user || partant || !error || (data && data.user)) return false;
+      const code = error.code || "";
+      const supprime = code === "user_not_found" || /sub claim in JWT does not exist/i.test(error.message || "");
+      const invalide = supprime || (error.name === "AuthSessionMissingError" && !localStorage.getItem(AUTH_KEY))
+        || ((error.status === 401 || error.status === 403) && /^(session_not_found|session_expired|bad_jwt|user_banned)$/.test(code));
+      if (!invalide) return false;
+      await partir(uid, supprime);
+      return true;
+    } catch (e) { return false; }
+  }
 
   /* ---------- fichiers (photos) ---------- */
   const fpath = (id) => user.id + "/" + C.app + "/" + id;
@@ -160,6 +229,7 @@
 .ac-card label{font-size:.8125rem;font-weight:500;color:#626A87;display:grid;gap:4px}
 .ac-card input{font:inherit;font-size:1.0625rem;padding:12px 14px;min-height:48px;border-radius:12px;border:1px solid rgba(10,19,48,.16);background:#F4F5F8;color:#0A1330;width:100%;box-sizing:border-box}
 .ac-card button{font:inherit;font-weight:600;min-height:48px;padding:12px 20px;border-radius:12px;border:0;background:var(--ac-acc,#E9B949);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);color:var(--ac-on,#0A1330);cursor:pointer}
+.ac-card button:disabled{opacity:.45;cursor:default}
 .ac-card button.ghost{background:none;box-shadow:none;border:1px solid rgba(10,19,48,.16);font-weight:500}
 .ac-pw{position:relative;display:block} .ac-pw input{padding-right:92px}
 .ac-card button.ac-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:40px;padding:6px 12px;background:none;box-shadow:none;font-weight:500;font-size:.8125rem;color:#4A5270}
@@ -180,10 +250,11 @@
   let codeRecovery = false; // « mot de passe oublié » par code : l'écran du code demande lui-même le nouveau mot de passe
   const isMail = (m) => /.+@.+\..+/.test(m);
   const tooSoon = (m) => /security purposes|only request this after|rate limit|too many/i.test(m || "");
-  const offline = (m) => /network|fetch/i.test(m || "");
-  function login(later) {
+  const offline = (m) => /network|fetch|load failed/i.test(m || "");
+  const ATTENTE = 20000; // au-delà, on rend la main avec un bouton « Réessayer »
+  function login(later, why) {
     return new Promise((res) => {
-      const d = document.createElement("div"); d.className = "ac-ov";
+      const d = document.createElement("div"); d.className = "ac-ov"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", C.name ? "Compte " + C.name : "Compte");
       document.body.appendChild(d); try { window.mesure && mesure("ecran_connexion"); } catch (e) {} 
       const $ = (s) => d.querySelector(s);
       const sayer = () => { const err = $("#ac-err"); return (t, ok) => { err.textContent = t; err.className = "err" + (ok ? " ok" : ""); }; };
@@ -193,6 +264,7 @@
         // Croix en haut : on referme sans avoir à descendre jusqu'à « Plus tard » (sous l'écran sur un petit iPhone).
         d.innerHTML = `<div class="ac-card">${C.guest && later ? `<button class="ac-x" id="ac-x" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` : ""}${C.logo ? `<img src="${esc(C.logo)}" alt="">` : ""}<h1>${esc(C.name)}</h1>
         <p>${C.guest ? "Avec un compte gratuit, tu suis tes amis, tu partages tes adresses avec eux et tu retrouves tout sur tes autres appareils." : "Connecte-toi pour retrouver tes données sur tous tes appareils."}${C.shared === false ? "" : " Le même compte marche pour toutes les applis."}</p>
+        ${why ? `<p><b>${esc(why)}</b></p>` : ""}
         <div id="ac-soc" style="display:grid;gap:8px"></div>
         <label>E-mail<input id="ac-mail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" value="${esc(lastMail)}"></label>
         <label>Mot de passe<span class="ac-pw"><input id="ac-pass" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="current-password"><button type="button" class="ac-eye" id="ac-eye" aria-pressed="false" aria-controls="ac-pass">Afficher</button></span></label>
@@ -223,19 +295,35 @@
           }));
         });
         const creds = () => ({ email: $("#ac-mail").value.trim(), password: $("#ac-pass").value });
+        let enCours = false;
         const go = async (up) => {
+          if (enCours) return;
           const { email, password } = creds(); lastMail = email;
           if (!isMail(email)) return say("Entre ton adresse e-mail.");
           if (password.length < 6) return say("Mot de passe : 6 caractères minimum.");
           say("Un instant…", true);
-          const r = up ? await sb.auth.signUp({ email, password, options: { emailRedirectTo: C.link } }) : await sb.auth.signInWithPassword({ email, password });
+          const boutons = ["#ac-in", "#ac-up", "#ac-otp", "#ac-fg"].map($).filter(Boolean), bouton = $(up ? "#ac-up" : "#ac-in");
+          $("#ac-in").textContent = "Se connecter"; $("#ac-up").textContent = "Créer mon compte";
+          enCours = true; boutons.forEach((b) => (b.disabled = true));
+          const libre = () => { enCours = false; boutons.forEach((b) => (b.disabled = false)); };
+          const envoi = up ? sb.auth.signUp({ email, password, options: { emailRedirectTo: C.link } }) : sb.auth.signInWithPassword({ email, password });
+          let r;
+          try { r = await Promise.race([envoi, new Promise((ok) => setTimeout(() => ok(null), ATTENTE))]); } catch (e) { r = { error: e }; }
+          libre();
+          if (!r) {
+            say("Le serveur met trop de temps à répondre. Vérifie ta connexion puis touche « Réessayer ».");
+            bouton.textContent = "Réessayer";
+            // La réponse finit par arriver et elle est bonne : on entre.
+            envoi.then((x) => { if (d.isConnected && x && !x.error && x.data.session) finish(x.data.user); }).catch(() => {});
+            return;
+          }
           if (r.error) {
             const m = r.error.message || "";
             if (!up && /not confirmed/i.test(m)) { // compte jamais confirmé : on renvoie un code
               const s = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: C.link } });
               if (!s.error || tooSoon(s.error.message)) return codeStep("inscription", email);
             }
-            return say(/invalid login/i.test(m) ? "E-mail ou mot de passe incorrect. Pas sûr de ton mot de passe ? Touche « Me connecter sans mot de passe » : tu recevras un code par e-mail." : /already registered|already exists/i.test(m) ? "Ce compte existe déjà : connecte-toi." : /confirm/i.test(m) ? "Confirme d'abord ton e-mail avec le code reçu." : offline(m) ? "Pas de connexion. Réessaie avec du réseau." : m);
+            return say(/invalid login/i.test(m) ? "E-mail ou mot de passe incorrect. Pas sûr de ton mot de passe ? Touche « Me connecter sans mot de passe » : tu recevras un code par e-mail." : /already registered|already exists/i.test(m) ? "Ce compte existe déjà : connecte-toi." : /confirm/i.test(m) ? "Confirme d'abord ton e-mail avec le code reçu." : offline(m) ? "Pas de connexion. Réessaie avec du réseau." : "Impossible pour l'instant, réessaie.");
           }
           // adresse déjà inscrite : Supabase ne le dit pas et n'envoie rien
           if (up && r.data.user && Array.isArray(r.data.user.identities) && !r.data.user.identities.length) return say("Ce compte existe déjà : connecte-toi, ou reçois un code de connexion.");
@@ -317,26 +405,45 @@
     await retourAuLancement();
     const { data } = await sb.auth.getSession();
     user = data.session?.user || null;
+    // La session a disparu sans qu'on se déconnecte : le serveur l'a refusée au renouvellement.
+    const connu = LS.get(UIDK, null);
+    if (!user && connu && !localStorage.getItem(AUTH_KEY)) return partir(connu, false);
+    if (user) {
+      LS.set(UIDK, user.id);
+      await Promise.race([verifier(), new Promise((r) => setTimeout(r, 4000))]); // réseau lent : on n'attend pas plus
+      if (partant) return;
+    }
     // sans compte (appli des stores) : on ne redemande pas à chaque ouverture, le bouton reste dans Réglages et Mes amis
     // Appli des stores (compte facultatif) : on ouvre directement sur l'accueil, sans écran de connexion (choix de Tullio du 22/12/2026,
     // « en 3 secondes on comprend l'appli ») ; le compte se propose quand il sert (Réglages, Mes amis, publier).
-    if (!user && !C.guest) user = await login();
+    if (!user && !C.guest) { user = await login(); if (user) LS.set(UIDK, user.id); }
     readyRes(user);
   }
   // Se connecter plus tard, depuis l'appli : on recharge pour tout reprendre avec le compte (coches et notes du téléphone comprises).
-  async function signIn() {
+  async function signIn(why) {
     if (user) return user;
-    const u = await login(true);
+    const u = await login(true, why);
     if (u) { LS.set(guestKey(), undefined); location.reload(); }
     return u;
   }
   if (C.guest) document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-signin]"); if (b) { e.preventDefault(); signIn(); } });
   // Déconnexion. S'il reste des changements pas encore envoyés, on ne déconnecte pas (ils seraient perdus) : renvoie false.
+  // Renvoie "notifications" si on ne peut pas dire au serveur d'arrêter d'en envoyer à ce téléphone.
   async function signOut(clearLocal) {
     await flush(); if (pending().length) await flush();
-    if (pending().length) return false;
+    if (pending().length) return (await verifier()) ? true : false;
+    let jeton = null; try { jeton = JSON.parse(localStorage.getItem("gfl.push") || "{}").token; } catch (e) {}
+    if (jeton && window.GFPush) {
+      const platform = window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform();
+      const r = await sb.from("push_subs").delete().eq("endpoint", platform + ":" + jeton);
+      if (r.error && panne(r.error)) return "notifications";
+    }
+    partant = true;
+    try { if (window.GFPush) await window.GFPush.forget(); } catch (e) {}
+    try { if (window.gfViderPartages) await window.gfViderPartages(); } catch (e) {}
     try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
     try { localStorage.removeItem(AUTH_KEY); } catch (e) {} // hors ligne, signOut garde la session
+    LS.set(UIDK, undefined);
     if (clearLocal) await clearLocal();
     location.reload();
     return true;
@@ -383,25 +490,52 @@
       r = await fetch(GF_PUBLIER, { method: "POST", headers: { apikey: GF_CLE, authorization: `Bearer ${ses.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ action: "effacer_mes_publications" }) });
     } catch (e) { throw rate(); }
     // 404, ou 400 « table » (ancienne fonction qui ne connaît pas l'action) : pas encore déployée, on continue.
-    if (r.status === 404 || r.status === 400) return console.debug("effacer_mes_publications indisponible", r.status);
+    if (r.status === 404) return console.debug("effacer_mes_publications indisponible", r.status);
     if (!r.ok) throw rate();
   }
   async function deleteAccount(clearLocal) {
     if (!user) throw new Error("Pas connecté");
-    await appleRevoque();
-    // tous les fichiers, y compris ceux rangés directement à la racine (documents Jobello) et les partages Mijonote
-    await wipeDir("fichiers", user.id);
-    await wipeDir("mj-public", user.id);
-    await wipeDir("mj-envois", user.id);
-    await wipeDir("gf-photos", user.id); // photos Cozy Spots : lieux, profil d'influenceur, images de vidéo
-    const { data: fams } = await sb.from("mj_membres").select("famille").eq("membre", user.id); // table absente : rien
-    for (const f of fams || []) await wipeDir("mj-famille", f.famille + "/" + user.id);
-    await effacePublications();
-    const { error } = await sb.rpc("delete_my_account");
-    if (error) throw new Error(/function|schema cache/i.test(error.message) ? "La suppression n'est pas encore installée sur le serveur." : error.message);
+    const fait = [];
+    let photos = false, dernier = false;
+    try {
+      // Les publications d'abord : si ça échoue, rien n'a encore été effacé.
+      await effacePublications();
+      fait.push("tes adresses publiées");
+      // tous les fichiers, y compris ceux rangés directement à la racine (documents Jobello) et les partages Mijonote
+      photos = true;
+      await wipeDir("fichiers", user.id);
+      await wipeDir("mj-public", user.id);
+      await wipeDir("mj-envois", user.id);
+      await wipeDir("gf-photos", user.id); // photos Cozy Spots : lieux, profil d'influenceur, images de vidéo
+      const { data: fams } = await sb.from("mj_membres").select("famille").eq("membre", user.id); // table absente : rien
+      for (const f of fams || []) await wipeDir("mj-famille", f.famille + "/" + user.id);
+      photos = false;
+      fait.push("tes photos");
+      await appleRevoque();
+      partant = true; // la vérification de session ne doit pas passer devant
+      dernier = true;
+      const { error } = await sb.rpc("delete_my_account");
+      if (error) {
+        // Réponse perdue en route ? Si le compte n'existe plus, c'est fait.
+        const u = await sb.auth.getUser().catch(() => null);
+        if (!(u && u.error && u.error.code === "user_not_found")) throw error;
+      }
+    } catch (e) {
+      partant = false;
+      // Réponse perdue à la toute dernière étape, sans réseau pour vérifier : on ne peut pas savoir.
+      if (dernier && panne(e)) throw new Error((fait.length ? "Déjà effacé : " + fait.join(" et ") + ". " : "") + "Connexion coupée : on ne sait pas encore si ton compte est supprimé. Rouvre l'appli avec du réseau pour le savoir.");
+      const absent = /function|schema cache/i.test((e && e.message) || "") && !panne(e);
+      throw new Error((fait.length ? "Déjà effacé : " + fait.join(" et ") + (photos ? ", et peut-être une partie de tes photos" : "") + ". " : "")
+        + "Ton compte n'est pas encore supprimé" + (absent ? " (la suppression n'est pas installée sur le serveur)" : panne(e) ? " (pas de connexion)" : "")
+        + ". Réessaie, ou écris à contact@officinadisegni.fr.");
+    }
+    try { if (window.GFPush) await window.GFPush.forget(); } catch (e) {}
+    try { if (window.gfViderPartages) await window.gfViderPartages(); } catch (e) {}
     try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
     try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
+    LS.set(UIDK, undefined);
     if (clearLocal) await clearLocal();
+    try { sessionStorage.setItem("cs.message", "Compte supprimé."); } catch (e) {}
     location.reload();
   }
 
@@ -416,9 +550,11 @@
     shared: C.shared !== false, guest: !!C.guest,
     ready, push, flush, pullAll, pending, putBlob, getBlob, delBlob, listBlobs, signIn, signOut, deleteAccount, manage, sb,
     get user() { return user; },
-    isFirstSync: () => !LS.get(syncedKey(), false), markSynced: () => LS.set(syncedKey(), true),
+    isFirstSync: () => !LS.get(syncedKey(), false), markSynced: () => { LS.set(syncedKey(), true); noter(); },
+    verifier, horsLigne: () => !navigator.onLine || (!!dernierRefus && panne(dernierRefus)),
   };
   const go = () => { if (window.Gate && !window.Gate.allowed()) document.addEventListener("gate-open", start, { once: true }); else start(); };
   if (document.body) go(); else document.addEventListener("DOMContentLoaded", go);
   addEventListener("online", () => flush());
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") verifier(); });
 })();

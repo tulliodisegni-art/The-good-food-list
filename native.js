@@ -127,18 +127,39 @@
 
   /* ---------- retour (bouton d'Android, glissement depuis le bord sur iPhone) : ferme d'abord la fiche ou le panneau ouvert ---------- */
   const App = plugin("App");
-  const retour = () => { // vrai si quelque chose a été fermé
+  // Du dessus vers le dessous : fenêtres (compte, offre, photo), fiche ou panneau, carte (bulle, itinéraire),
+  // puis (Android) sous-écran de l'accueil et onglet. On ne quitte l'appli que depuis l'accueil nu.
+  const touche = (el) => { if (el) el.click(); return !!el; };
+  const retour = (android) => { // vrai si quelque chose a été fermé
+    const toastEl = document.getElementById("toast");
+    if (toastEl) toastEl.hidden = true; // un message passager ne « consomme » pas le retour
     const ov = document.querySelector(".gt-ov.light"); // fenêtre du propriétaire (pas l'écran du code d'invitation)
     if (ov) { ov.remove(); return true; }
+    if (touche(document.querySelector(".cpt-ov"))) return true; // toucher le fond ferme (compte.js)
+    const ac = document.querySelector(".ac-ov"); // connexion : « Retour » (écran du code), la croix ou « Plus tard »
+    if (ac) return touche(ac.querySelector("#ac-back") || ac.querySelector("#ac-x") || ac.querySelector("#ac-skip"));
+    const offre = document.querySelector(".offre-ecran");
+    if (offre) return touche(offre.querySelector("button[data-offre-fermer]"));
+    if (document.documentElement.classList.contains("gfull-on")) return touche(document.querySelector(".gslide.gfull .gframe-close"));
     const sheet = document.getElementById("sheet");
     if (sheet && !sheet.hidden) { (document.getElementById("backdrop") || sheet).click(); return true; }
-    return false;
+    const vue = typeof S !== "undefined" ? S.view : "";
+    if (vue === "carte") {
+      if (typeof map !== "undefined" && map && document.querySelector("#map .leaflet-popup")) { map.closePopup(); return true; }
+      const carte = document.getElementById("routeCard");
+      if (carte && !carte.hidden && typeof closeRoute === "function") { closeRoute(); return true; }
+    }
+    if (!android) return vue === "accueil" && touche(document.querySelector("#home [data-gf-back]"));
+    if (vue === "accueil") {
+      if (touche(document.querySelector("#home [data-gf-back]"))) return true; // recherche, puces, listes, « Tout voir »…
+      if (typeof GF === "undefined" || !GF.prec) return false; // accueil nu : on quitte
+    }
+    if (!vue) return false;
+    if (location.hash === "#accueil") show("accueil"); else location.hash = "accueil";
+    return true;
   };
   if (App && platform === "android") {
-    App.addListener("backButton", (ev) => {
-      if (retour()) return;
-      if (ev && ev.canGoBack) history.back(); else App.exitApp();
-    });
+    App.addListener("backButton", () => { if (!retour(true)) App.exitApp(); });
   }
 
   /* ---------- iPhone : glisser depuis le bord gauche ferme ce qui est ouvert (comme la croix),
@@ -147,14 +168,16 @@
     let bord = null;
     document.addEventListener("touchstart", (e) => {
       const t = e.touches.length === 1 && e.touches[0];
-      bord = t && t.clientX <= 24 ? { x: t.clientX, y: t.clientY, t: Date.now() } : null;
+      // sur la carte ou une rangée déjà défilée, ce glissement sert à faire défiler, pas à revenir
+      const defile = e.target.closest && (e.target.closest("#map") || [".rail", ".zrail", ".qf", ".cities", ".gal-track"].some((c) => { const r = e.target.closest(c); return r && r.scrollLeft > 0; }));
+      bord = t && t.clientX <= 24 && !defile ? { x: t.clientX, y: t.clientY, t: Date.now() } : null;
     }, { capture: true, passive: true });
     document.addEventListener("touchend", (e) => {
       const s = bord; bord = null;
       const t = s && e.changedTouches && e.changedTouches[0];
       if (!t) return;
       const dx = t.clientX - s.x, dy = Math.abs(t.clientY - s.y);
-      if (dx > 70 && dy < dx * 0.6 && Date.now() - s.t < 800) retour();
+      if (dx > 70 && dy < dx * 0.6 && Date.now() - s.t < 800) retour(false);
     }, { capture: true, passive: true });
     window.addEventListener("statusTap", () => {
       // la première zone qui défile sous le milieu de l'écran (une petite bulle par-dessus ne compte pas)
@@ -180,7 +203,9 @@
       if (x.host === "lieu" || x.host === "ouvrir") { if (x.host === "lieu") ouvrirLieu(x.searchParams.get("id")); return; }
       if (!x.search) return;
       try { if (auLancement && sessionStorage.getItem("partage.lu") === u) return; sessionStorage.setItem("partage.lu", u); } catch (e) {}
-      location.replace(location.pathname + x.search);
+      // iPhone : l'extension n'ouvre pas l'appli, ce lien vient donc d'ailleurs (page web…) : pas de lecture toute seule.
+      // Android : c'est le menu Partager (MainActivity.java), le seul à pouvoir ouvrir « partage ».
+      location.replace(location.pathname + x.search + (platform === "ios" ? "&dehors=1" : ""));
     };
     App.getLaunchUrl().then((r) => r && r.url && recevoir(r.url, true)).catch(() => {});
     App.addListener("appUrlOpen", (e) => e && e.url && recevoir(e.url, false));
@@ -192,7 +217,7 @@
      partage le perdrait, donc le suivant attend la prochaine ouverture. */
   const Pont = plugin("Widget");
   if (Pont && platform === "ios") {
-    let pris = false, enCours = false;
+    let pris = false, enCours = false, oublie = false; // oublie : après gfViderPartages, jusqu'au rechargement
     // Ce que la fenêtre Partager a déjà préparé (fiche finie, lecture comptée, accord IA, lecture en cours : fenetre.js) :
     // ajouté sans recharger la page, dès que la liste est prête (20 s au plus).
     const special = (t) => /^(fiche|lecture|accord|job):/.test(String(t || ""));
@@ -225,10 +250,21 @@
     // Ce dont la fenêtre a besoin pour ressembler à l'appli : l'accord pour l'IA, les lectures du mois, le thème.
     // Rangé dans le trousseau partagé (WidgetPont.swift › contexte) à l'ouverture et quand on quitte l'appli.
     const contexte = () => {
-      if (!Pont.contexte) return;
+      if (!Pont.contexte) return Promise.resolve();
       const o = {};
       for (const k of ["gfl.aiOk", "gfl.aiLectures", "gfl.theme"]) { try { const v = localStorage.getItem(k); if (v != null) o[k] = v; } catch (e) {} }
-      Pont.contexte({ texte: JSON.stringify(o) }).catch(() => {});
+      // Toujours dit, « non » par défaut : un accord retiré (ou un compte supprimé) ne reste pas dans la fenêtre.
+      if (!("gfl.aiOk" in o) || oublie) o["gfl.aiOk"] = "false";
+      return Pont.contexte({ texte: JSON.stringify(o) }).catch(() => {});
+    };
+    // Déconnexion ou suppression du compte (account.js) : ce qui attend dans le trousseau ne doit pas aller au compte suivant.
+    window.gfViderPartages = async () => {
+      try {
+        const liste = ((await Pont.partages()) || {}).liste || [];
+        for (const x of liste) if (x && x.id) await Pont.partageFait({ id: x.id });
+      } catch (e) {}
+      oublie = true;
+      await contexte();
     };
     addEventListener("load", () => setTimeout(contexte, 1500));
     if (App) App.addListener("appStateChange", (e) => { if (e && !e.isActive) contexte(); });

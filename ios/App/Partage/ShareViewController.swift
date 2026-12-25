@@ -15,6 +15,7 @@ import Security
 //   fenêtre a son propre stockage, pas celui de l'appli : elle n'écrit rien chez elle. Pas besoin de compte ici.
 // - L'appli nous laisse l'accord pour l'IA, les lectures du mois et le thème (service « partage-ctx », WidgetPont.swift).
 // - Fermer pendant une lecture : on garde son numéro (« job:{…} »), l'appli la reprend à l'ouverture (aiResume).
+//   Fermer sans avoir ajouté : le lien ou le texte partagé est gardé « à compléter » (« fiche:{…} »).
 // Sans les fichiers web (ancien build), on revient à la petite fenêtre d'avant : le lien est gardé pour la prochaine ouverture.
 class ShareViewController: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate {
     private var texte = ""
@@ -221,6 +222,9 @@ class ShareViewController: UIViewController, WKScriptMessageHandler, WKUIDelegat
             guard let f = o["fiche"] as? String, f.utf8.count < 200_000 else { return }
             let ok = garder("fiche:" + f) != nil
             termine(ok ? ((o["message"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "C'est gardé") : nil)
+        case "garder": // lien « à compléter » rangé sans fermer la fenêtre (lectures gratuites épuisées)
+            guard let f = o["fiche"] as? String, f.utf8.count < 200_000 else { return }
+            _ = garder("fiche:" + f)
         case "lecture":
             if let mois = o["mois"] as? String, mois.range(of: "^\\d{4}-\\d{2}$", options: .regularExpression) != nil { _ = garder("lecture:" + mois) }
         case "accord":
@@ -311,14 +315,14 @@ class ShareViewController: UIViewController, WKScriptMessageHandler, WKUIDelegat
         termine(garder(texte) != nil ? "Adresse gardée" : nil)
     }
 
-    // Fermer : si une lecture par l'IA est en cours, on garde son numéro pour que l'appli la reprenne.
+    // Fermer : la page dit quoi garder, la lecture en cours (« job:{…} ») ou le lien non ajouté (« fiche:{…} »).
     @objc private func fermer() {
         guard let w = web, !fini else { fin(); return }
         fini = true
         var parti = false
         let partir = { [weak self] in if !parti { parti = true; self?.fin() } }
         w.evaluateJavaScript("window.gfFenetreEtat ? window.gfFenetreEtat() : ''") { [weak self] r, _ in
-            if let s = r as? String, !s.isEmpty, s.utf8.count < 4000 { _ = self?.garder("job:" + s) }
+            if let s = r as? String, s.utf8.count < 100_000, s.hasPrefix("job:") || s.hasPrefix("fiche:") { _ = self?.garder(s) }
             partir()
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { partir() }

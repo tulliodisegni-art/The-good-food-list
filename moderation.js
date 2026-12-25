@@ -4,7 +4,7 @@
 (function () {
   const SITE = (window.GATE_CFG && window.GATE_CFG.link) || "https://tulliodisegni-art.github.io/The-good-food-list/";
   const CONTACT = "contact@officinadisegni.fr";
-  const PAGES = { confidentialite: SITE + "confidentialite.html", cgu: SITE + "cgu.html", suppression: SITE + "supprimer-compte.html" };
+  const PAGES = { confidentialite: SITE + "confidentialite.html", cgu: SITE + "cgu.html", suppression: SITE + "supprimer-compte.html", mentions: SITE + "mentions-legales.html" };
   const KEY = "gfl.signales";
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -16,7 +16,7 @@
   /* ---------- mots refusés avant publication (règle 1.2) ----------
      Petite liste d'insultes et de mots haineux évidents, en français et en anglais, comparée mot entier, sans
      accents ni majuscules (« canard », « dispute », « bâtard » le pain passent). Un filtre côté base suivra. */
-  const REFUS = ["connard", "connards", "connasse", "connasses", "conasse", "salope", "salopes", "salopard", "salaud", "salauds", "pute", "putes", "putain de ta", "fils de pute", "fdp", "ntm", "nique ta", "nique ton", "nique sa", "encule", "encules", "enculee", "enfoire", "trou du cul", "ta gueule", "pede", "pedes", "gouine", "gouines", "negre", "negres", "negresse", "bougnoule", "bougnoules", "youpin", "youpins", "youtre", "chinetoque", "chinetoques", "sale arabe", "sale juif", "sale juive", "sale noir", "sale noire",
+  const REFUS = ["connard", "connards", "connar", "connars", "konnard", "konnards", "konnar", "connasse", "connasses", "conasse", "salope", "salopes", "salopard", "salaud", "salauds", "pute", "putes", "putain de ta", "fils de pute", "filsdepute", "fils2pute", "tagueule", "fdp", "ntm", "nique ta", "nique ton", "nique sa", "encule", "encules", "enculee", "enfoire", "trou du cul", "ta gueule", "pede", "pedes", "gouine", "gouines", "negre", "negres", "negresse", "bougnoule", "bougnoules", "youpin", "youpins", "youtre", "chinetoque", "chinetoques", "sale arabe", "sale juif", "sale juive", "sale noir", "sale noire",
     "fuck you", "fucker", "motherfucker", "asshole", "assholes", "bitch", "bitches", "cunt", "cunts", "whore", "slut", "nigger", "niggers", "nigga", "faggot", "faggots", "kike", "heil hitler"];
   const REFUS_RE = new RegExp(`(^|[^a-z])(${REFUS.map((x) => x.replace(/ /g, "[^a-z]+")).join("|")})(?![a-z])`);
   // 2e passage sur une version « tassée » : chiffres lus comme des lettres (c0nn4rd) et lettres répétées réduites (connaaard).
@@ -25,10 +25,24 @@
   const REFUS_TASSE = new RegExp(`(^|[^a-z])(${REFUS.map((x) => tasse(x).replace(/ /g, "[^a-z]+")).join("|")})(?![a-z])`);
   // Lettres isolées recollées (« p.u.t.e », « f u c k »), seulement à partir de 3 à la suite.
   const recolle = (s) => s.replace(/(^|[^a-z0-9])([a-z](?:[\s.\-_*]+[a-z](?![a-z0-9])){2,})/g, (m, avant, suite) => avant + suite.replace(/[^a-z]/g, ""));
+  // Mot coupé ou masqué (« conn.ard », « co nnard », « c*nnard ») : seulement les mots d'au moins 6 lettres, en mot entier.
+  const COUPE = new RegExp(`(^|[^a-z])(${REFUS.filter((x) => x.length >= 6 && !x.includes(" ") && !x.startsWith("enfoir")) /* « en foire » est français */.map((x) => {
+    const l = [...tasse(x)];
+    return l.map((c, i) => (i === 0 || i === l.length - 1 ? `${c}+` : `(?:${c}|\\*)+`)).join("[.\\-_·•|+]*");
+  }).join("|")})(?![a-z])`);
+  // Insultes sans ambiguïté : refusées même collées à autre chose (« grosconnard »).
+  const COLLE = /connar|konnar|conasse|connasse|konnasse|filsdepute|niquetamere|encule(?:dta|tamere)/;
+  // Lettres cyrilliques et grecques qui ressemblent aux latines.
+  const SOSIES = { а: "a", в: "b", е: "e", ё: "e", к: "k", м: "m", н: "h", о: "o", р: "p", с: "c", т: "t", у: "y", х: "x", і: "i", ј: "j", ѕ: "s", ԁ: "d", ո: "n", α: "a", ε: "e", ι: "i", κ: "k", ν: "v", ο: "o", ρ: "p", τ: "t", υ: "u", χ: "x" };
+  const normal = (texte) => String(texte || "").normalize("NFKD")
+    .replace(/[\u0300-\u036f\u00ad\u034f\u180e\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufe00-\ufe0f\ufeff]/g, "")
+    .toLowerCase().replace(/[^\x00-\x7f]/g, (c) => SOSIES[c] || c).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const propre = (texte) => {
-    const t = String(texte || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const t = normal(texte);
+    // Espaces glissés dans le mot (« co nnard ») : seulement pour les insultes sans ambiguïté, sinon « ne gres » ou « youpi n oubliez » seraient refusés.
+    if (COLLE.test(t) || COLLE.test(t.replace(/(^|[^a-z])([a-z]{1,3})[\s.\-_*·•|+]+(?=[a-z])/g, "$1$2"))) return false;
     // Le chiffre 1 se lit « i » ou « l » (encu1é) : on essaie les deux.
-    return [t, recolle(t)].every((v) => !REFUS_RE.test(v) && !REFUS_TASSE.test(tasse(v)) && !REFUS_TASSE.test(tasse(v.replace(/1/g, "l"))));
+    return [t, recolle(t)].every((v) => !REFUS_RE.test(v) && !COUPE.test(v.replace(/[013457@$]/g, (c) => LEET[c])) && !REFUS_TASSE.test(tasse(v)) && !REFUS_TASSE.test(tasse(v.replace(/1/g, "l"))));
   };
   const MESSAGE_REFUS = "Ce texte contient un mot qui n'est pas accepté";
   // Vrai (et prévient) si l'un des textes est refusé.
@@ -45,7 +59,7 @@
     if (!a) { masquer(); if (hide) say("Masqué chez toi. Envoie l'e-mail qui s'ouvre pour qu'on le retire pour tous."); location.href = `mailto:${CONTACT}?subject=${encodeURIComponent("Signalement Cozy Spots")}&body=${encodeURIComponent(`Contenu signalé : ${label || target}\nRaison : `)}`; return; }
     const reason = prompt(`Pourquoi signales-tu ${label ? "« " + label + " »" : "ce contenu"} ?\n(choquant, faux, spam, harcèlement, erreur sur la fiche…)`, "");
     if (reason === null) return;
-    const { error } = await a.sb.from("gf_reports").insert({ kind, target: String(target).slice(0, 200), target_user: targetUser || null, label: String(label || "").slice(0, 200), reason: reason.trim().slice(0, 1000) });
+    const { error } = await a.sb.from("gf_reports").insert({ kind, target: gfCoupe(target, 200), target_user: targetUser || null, label: gfCoupe(label, 200), reason: gfCoupe(reason.trim(), 1000) });
     if (error) { say(`Signalement non envoyé : écris-nous à ${CONTACT}`); return; }
     masquer();
     say(hide ? "Merci, c'est signalé. Nous regardons sous 24 h, et ce contenu est masqué pour toi." : "Merci, c'est signalé. Nous regardons sous 24 h.");
@@ -67,7 +81,7 @@
     const { error } = await a.sb.rpc("gf_block", { p_user: uid });
     if (error) { say(/liste de base/.test(error.message) ? "La liste de base ne peut pas être bloquée." : "Blocage impossible, réessaie avec du réseau."); return; }
     bloques.add(uid);
-    say(`${name} est bloqué`);
+    say(`${gfNomCourt(name)} est bloqué`);
     if (window.Social && window.Social.reload) window.Social.reload();
     if (document.querySelector("[data-help]")) fillBlocked();
   }
@@ -89,7 +103,8 @@
     return `<section class="block" data-help><h3>Aide et confidentialité</h3>
       <p class="muted small">Une question, un problème, un contenu à signaler : <a href="mailto:${CONTACT}">${CONTACT}</a></p>
       <div class="row-actions"><a class="btn ghost small" href="${PAGES.confidentialite}" target="_blank" rel="noopener">Confidentialité</a>
-        <a class="btn ghost small" href="${PAGES.cgu}" target="_blank" rel="noopener">Conditions d'utilisation</a></div>
+        <a class="btn ghost small" href="${PAGES.cgu}" target="_blank" rel="noopener">Conditions d'utilisation</a>
+        <a class="btn ghost small" href="${PAGES.mentions}" target="_blank" rel="noopener">Mentions légales</a></div>
       <h4>Lecture par l'IA</h4>
       <p class="muted small">${ai ? "Autorisée" : "Pas autorisée"} : pour remplir une fiche, tes captures, le lien et le texte sont envoyés à un service d'IA (Google Gemini ou Anthropic Claude). Rien ne part sans ton accord.</p>
       <div class="row-actions"><button class="btn small" data-mod-ai="${ai ? "0" : "1"}">${ai ? "Retirer mon accord" : "Autoriser"}</button></div>

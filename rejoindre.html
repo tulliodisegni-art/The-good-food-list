@@ -27,11 +27,15 @@
   .lieu .k { font-size: .8125rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #1d3b78; }
   .lieu h2 { margin: 4px 0 6px; }
   .lieu p { margin: 0; }
+  .lieu ul { list-style: none; margin: 8px 0 0; padding: 0; }
+  .lieu .ouvrir { display: inline-block; margin-top: 12px; padding: 12px 16px; border-radius: 12px; background: #1d3b78; color: #fff; font-weight: 700; text-decoration: none; }
+  .lieu .aide { margin-top: 6px; font-size: .8125rem; }
+  .lieu li { padding: 10px 0; border-top: 1px solid var(--line); }
 </style>
 </head>
 <body>
 <main>
-<div class="hero"><img src="icons/icon-192.png" alt=""><div><h1 id="titre">Rejoins Cozy Spots</h1><p class="muted" style="margin:4px 0 0">Gratuit, sans publicité, sur iPhone et Android.</p></div></div>
+<div class="hero"><img src="icons/icon-192.png" alt=""><div><h1 id="titre">Rejoins Cozy Spots</h1><p class="muted" style="margin:4px 0 0">Gratuit sur iPhone et Android.</p></div></div>
 <div class="lieu" id="lieu" hidden></div>
 <p>Des restos, cafés et bars choisis un par un et triés par quartier et par envie : déjà près de 800 à Paris, et la liste grandit à New York et ailleurs. Tu gardes tes envies, tu notes ce que tu as testé, et tu découvres les adresses préférées de tes amis.</p>
 
@@ -40,8 +44,8 @@
     <li>Installe l'appli Cozy Spots :
       <div class="stores" id="stores"></div>
     </li>
-    <li>Ouvre-la et crée ton compte avec ton e-mail.</li>
-    <li id="ami" hidden>Va dans <b>Mes amis</b>, cherche <span class="pseudo" id="pseudo"></span> et appuie sur <b>Suivre</b>.</li>
+    <li>Ouvre-la : tout marche sans compte.</li>
+    <li id="ami" hidden>Crée ton compte (facultatif, utile pour les amis), va dans <b>Mes amis</b>, cherche <span class="pseudo" id="pseudo"></span> et appuie sur <b>Suivre</b>.</li>
   </ol>
 </div>
 
@@ -82,11 +86,39 @@
     const where = p.list !== "villes" && p.arr ? "Paris " + (p.arr === 1 ? "1er" : p.arr + "e") : p.city || "";
     tx.append(el("div", "k", [p.cuisine || p.cat, where].filter(Boolean).join(" · ")), el("h2", "", p.name), el("p", "muted", p.address || ""));
     if (p.summary) tx.append(el("p", "", p.summary));
+    // Qui a déjà l'appli l'ouvre sur cette adresse (native.js). Sans elle, le bouton ne fait rien : on le dit.
+    if (/iPhone|iPad|iPod|Android/.test(navigator.userAgent)) {
+      const a = el("a", "ouvrir", "Ouvrir dans l'appli");
+      a.href = "cozyspots://lieu?id=" + encodeURIComponent(p.id);
+      tx.append(a, el("p", "muted aide", "Rien ne s'ouvre ? L'appli n'est pas encore installée sur ce téléphone."));
+    }
     if (libre) box.append(ph);
     box.append(tx); box.hidden = false;
     $("titre").textContent = qui ? $("titre").textContent : "Une adresse pour toi";
     document.title = p.name + " · Cozy Spots";
   }).catch(() => {});
+  // Collection envoyée depuis l'appli (?collection=…) : son nom et ses adresses.
+  const coll = new URLSearchParams(location.search).get("collection");
+  if (coll) {
+    let o = null;
+    try { o = JSON.parse(decodeURIComponent(escape(atob(coll.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { return; }
+    if (!o || typeof o.n !== "string" || !Array.isArray(o.i)) return;
+    fetch("data/places.json").then((r) => r.json()).then((L) => {
+      const items = o.i.slice(0, 100).map((id) => L.find((x) => x.id === id)).filter(Boolean);
+      if (!items.length) return;
+      const box = $("lieu"), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+      const tx = el("div", "tx"), ul = el("ul");
+      tx.append(el("div", "k", "Collection · " + items.length + " adresse" + (items.length > 1 ? "s" : "")), el("h2", "", o.n.slice(0, 40)));
+      for (const p of items) {
+        const li = el("li"), where = p.list !== "villes" && p.arr ? "Paris " + (p.arr === 1 ? "1er" : p.arr + "e") : p.city || "";
+        li.append(el("b", "", p.name), el("p", "muted", [p.cuisine || p.cat, where].filter(Boolean).join(" · ")), el("p", "muted", p.address || ""));
+        ul.append(li);
+      }
+      tx.append(ul); box.append(tx); box.hidden = false;
+      $("titre").textContent = "Une collection pour toi";
+      document.title = o.n.slice(0, 40) + " · Cozy Spots";
+    }).catch(() => {});
+  }
 })();
 </script>
 </body>

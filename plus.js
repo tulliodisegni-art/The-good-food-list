@@ -3,6 +3,25 @@
    (store, esc, S, openSheet…) qu'au moment où elles sont appelées. */
 "use strict";
 
+/* ---------- Textes et liens saisis ---------- */
+// Un emoji compte pour deux « cases » : couper avec .slice() pouvait n'en garder qu'une moitié, que la base refuse.
+const gfSansDemi = (s) => { const t = String(s ?? ""); return /[\ud800-\udfff\u0000]/.test(t) ? Array.from(t).filter((c) => c !== "\u0000" && !(c.length === 1 && c >= "\ud800" && c <= "\udfff")).join("") : t; };
+const gfCoupe = (s, n) => Array.from(gfSansDemi(s)).slice(0, n).join("");
+// Nom raccourci dans les messages passagers (un nom énorme couvrait tout l'écran).
+const gfNomCourt = (s) => (Array.from(String(s ?? "")).length > 40 ? gfCoupe(s, 40).trim() + "…" : String(s ?? ""));
+// Lien tapé à la main : « www.x.fr » devient https://www.x.fr ; tout ce qui n'est pas http(s) est refusé (null).
+function gfLien(v) {
+  let t = gfSansDemi(v).trim();
+  if (!t) return "";
+  if (!/^https?:\/\//i.test(t)) {
+    t = t.replace(/^\/\//, "");
+    if (!/^[^\s\/:?#@]+\.[a-z\u00c0-\u024f]{2,}(:\d+)?([\/?#]|$)/i.test(t)) return null;
+    t = "https://" + t;
+  }
+  if (/[\s"<>]/.test(t)) t = t.replace(/\s/g, "%20").replace(/"/g, "%22").replace(/</g, "%3C").replace(/>/g, "%3E");
+  try { return /^https?:$/.test(new URL(t).protocol) ? t : null; } catch (e) { return null; }
+}
+
 /* ---------- Horaires ---------- */
 // p.oh = 7 jours, du lundi au dimanche : "12:00-14:30,19:00-22:30" ou "" (fermé). Rempli par OpenStreetMap ou le web.
 const OH_DAYS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
@@ -102,7 +121,7 @@ function saveColls(next) {
     if (add.length || rm.length || c.name !== p.name) c.updatedAt = t;
   }
   const ids = new Set(next.map((c) => c.id)), gone = [...prev.keys()].filter((id) => !ids.has(id));
-  if (gone.length) store.set("collsDel", [...new Set([...store.get("collsDel", []), ...gone])].slice(-500));
+  if (gone.length) { store.set("collsDel", [...new Set([...store.get("collsDel", []), ...gone])].slice(-500)); gfNoterSuppr("collsDel", gone, 1); }
   store.set("colls", next);
 }
 
@@ -136,17 +155,25 @@ function gfMergeHide(local, localAt, remote, remoteAt) {
   for (const [id, v] of Object.entries(at)) if (v > 0) on.add(id); else on.delete(id);
   return [...on];
 }
+// Ids supprimés (« customDel », « collsDel ») : réunion des deux côtés, moins ceux restaurés depuis (voir gfNoterSuppr).
+const gfSuppr = async (cle, v, lire) => gfMergeHide(v, store.get(cle + "At", {}), await lire("ls/" + cle), await lire("ls/" + cle + "At")).slice(-500);
 // Avant d'envoyer, le compte est relu et fusionné (voir flush dans account.js) : le dernier envoi n'écrase plus l'autre téléphone.
 window.GF_FUSION = {
   "ls/edits": async (v, lire) => mergeEdits(v, await lire("ls/edits")),
-  "ls/custom": async (v, lire) => mergeCustom(v, await lire("ls/custom"), new Set(gfUnion(store.get("customDel", []), await lire("ls/customDel")))),
-  "ls/customDel": async (v, lire) => gfUnion(await lire("ls/customDel"), v),
-  "ls/colls": async (v, lire) => gfMergeColls(v, await lire("ls/colls"), new Set(gfUnion(store.get("collsDel", []), await lire("ls/collsDel")))),
-  "ls/collsDel": async (v, lire) => gfUnion(await lire("ls/collsDel"), v),
+  "ls/custom": async (v, lire) => mergeCustom(v, await lire("ls/custom"), new Set(await gfSuppr("customDel", store.get("customDel", []), lire))),
+  "ls/customDel": (v, lire) => gfSuppr("customDel", v, lire),
+  "ls/customDelAt": async (v, lire) => gfRecent(await lire("ls/customDelAt"), v),
+  "ls/colls": async (v, lire) => gfMergeColls(v, await lire("ls/colls"), new Set(await gfSuppr("collsDel", store.get("collsDel", []), lire))),
+  "ls/collsDel": (v, lire) => gfSuppr("collsDel", v, lire),
+  "ls/collsDelAt": async (v, lire) => gfRecent(await lire("ls/collsDelAt"), v),
   "ls/gfHide": async (v, lire) => gfMergeHide(v, store.get("gfHideAt", {}), await lire("ls/gfHide"), await lire("ls/gfHideAt")),
   "ls/gfHideAt": async (v, lire) => gfRecent(await lire("ls/gfHideAt"), v),
 };
 const collOf = (id) => colls().find((c) => c.id === id);
+// Une adresse supprimée reste dans c.ids (elle peut revenir) : on ne compte que celles qui existent encore.
+const collNb = (c) => { const la = new Set(S.places.map((p) => p.id)); return c.ids.filter((x) => la.has(x)).length; };
+// Nom reçu par lien : filtré avant d'être affiché ou enregistré.
+const collNom = (n) => (window.Moderation && !window.Moderation.propre(n) ? "Collection" : n);
 function collLine(p) {
   const mine = colls().filter((c) => c.ids.includes(p.id));
   return `<div class="coll-line">${mine.map((c) => `<button class="coll-chip" data-coll-open="${esc(c.id)}">${esc(c.name)}</button>`).join("")}
@@ -155,34 +182,38 @@ function collLine(p) {
 }
 function collPickHtml(p) {
   const all = colls();
-  return `${all.length ? `<div class="coll-opts">${all.map((c) => `<button class="coll-opt ${c.ids.includes(p.id) ? "on" : ""}" data-coll-toggle="${esc(c.id)}" aria-pressed="${c.ids.includes(p.id)}">${esc(c.name)}<small>${c.ids.length}</small></button>`).join("")}</div>` : ""}
-    <form class="coll-new" id="collNew"><input name="n" maxlength="40" placeholder="Nouvelle collection : Date, Anniversaire…" autocomplete="off" enterkeyhint="done"><button class="btn" type="submit">Créer</button></form>`;
+  return `${all.length ? `<div class="coll-opts">${all.map((c) => `<button class="coll-opt ${c.ids.includes(p.id) ? "on" : ""}" data-coll-toggle="${esc(c.id)}" aria-pressed="${c.ids.includes(p.id)}">${esc(c.name)}<small>${collNb(c)}</small></button>`).join("")}</div>` : ""}
+    <form class="coll-new" id="collNew"><input name="n" maxlength="40" placeholder="Nouvelle collection" aria-label="Nom de la nouvelle collection" autocomplete="off" enterkeyhint="done"><button class="btn" type="submit">Créer</button></form>`;
 }
 // Collections, dans l'onglet « Mes listes ».
 function collRail(grid) {
   const all = colls();
-  return `<div class="coll-rail${grid ? " grid" : ""}">${all.map((c) => `<button class="coll-card" data-coll-open="${esc(c.id)}"><b>${esc(c.name)}</b><small>${c.ids.length} adresse${c.ids.length > 1 ? "s" : ""}</small></button>`).join("")}
-    ${all.length ? "" : `<p class="coll-hint">Range tes adresses en collections (Date, Anniversaire, Avec les parents…) depuis une fiche, puis envoie-les à un ami.</p>`}</div>`;
+  return `<div class="coll-rail${grid ? " grid" : ""}">${all.map((c) => `<button class="coll-card" data-coll-open="${esc(c.id)}"><b>${esc(c.name)}</b><small>${collNb(c)} adresse${collNb(c) > 1 ? "s" : ""}</small></button>`).join("")}
+    </div>${all.length ? "" : listeVide("Range tes adresses en collections (Date, Anniversaire, Avec les parents…) depuis une fiche, puis envoie-les à un ami.")}`;
 }
+// État vide d'un onglet de « Mes listes » : même présentation partout, avec de quoi démarrer.
+const listeVide = (texte) => `<div class="list-vide"><p>${texte}</p><button class="btn primary" data-lists-go>Explorer les adresses</button></div>`;
 // Onglet « Mes listes » : envies (cœurs), collections, et mon classement (adresses testées, par note).
 const LISTS_TABS = [["envies", "Envies"], ["colls", "Collections"], ["top", "Classement"]];
+// Mon classement, dans l'ordre affiché (et envoyé) : la note, puis le nom.
+const topTri = () => S.places.filter((p) => p.tested && p.rating).sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name));
 function listsBody(L, head) {
   const tab = L.tab || "envies";
   const seg = `<div class="lists-seg" role="tablist">${LISTS_TABS.map(([k, t]) => `<button role="tab" class="${k === tab ? "on" : ""}" aria-selected="${k === tab}" data-lists-tab="${k}">${t}</button>`).join("")}</div>`;
   let body = "";
   if (tab === "envies") {
     const items = S.places.filter((p) => p.want);
-    body = items.length ? gfGrouped(items) : `<p class="none">Touche le cœur d'une fiche pour la garder ici.</p>`;
+    body = items.length ? gfGrouped(items) : listeVide("Touche le cœur d'une fiche pour la garder ici.");
   } else if (tab === "colls") {
     body = collRail(true);
   } else {
-    const rated = S.places.filter((p) => p.tested && p.rating).sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name));
+    const rated = topTri();
     const unrated = S.places.filter((p) => p.tested && !p.rating).length;
     body = rated.length
       ? `<div class="top-acts"><button class="btn" data-top-share>${icon("share")}Envoyer mon top</button></div>
         <div class="cards top-list">${rated.map((p, i) => `<div class="top-item" style="--n:${p.rating}"><span class="top-n">${i + 1}</span><span class="top-s">${"★".repeat(p.rating)}</span>${gfCard(p)}</div>`).join("")}</div>
         ${unrated ? `<p class="none">${unrated} adresse${unrated > 1 ? "s" : ""} testée${unrated > 1 ? "s" : ""} sans note : ouvre leur fiche pour leur donner des étoiles.</p>` : ""}`
-      : `<p class="none">Note tes adresses testées avec les étoiles de leur fiche : ton classement se construit ici.</p>`;
+      : listeVide("Note tes adresses testées avec les étoiles de leur fiche&nbsp;: ton classement se construit ici.");
   }
   return head("Mes listes", seg) + body;
 }
@@ -191,7 +222,7 @@ function listsBody(L, head) {
 function collBody(L, head) {
   if (L.sharedColl) {
     const sc = L.sharedColl, items = sc.i.map((id) => S.places.find((p) => p.id === id)).filter(Boolean);
-    return head(esc(sc.n), `<p class="coll-sub">Collection reçue · ${items.length} adresse${items.length > 1 ? "s" : ""}</p>
+    return head(esc(collNom(sc.n)), `<p class="coll-sub">Collection reçue · ${items.length} adresse${items.length > 1 ? "s" : ""}</p>
       <div class="coll-acts"><button class="btn primary" data-coll-save>Enregistrer dans mes collections</button></div>`)
       + `<div class="cards" style="margin-top:14px">${items.map((p) => gfCard(p)).join("") || `<p class="none">Ces adresses ne sont pas dans ta liste.</p>`}</div>`;
   }
@@ -203,8 +234,21 @@ function collBody(L, head) {
     + `<div class="cards" style="margin-top:14px">${items.map((p) => gfCard(p)).join("") || `<p class="none">Ajoute des adresses depuis leur fiche (bouton « Ajouter à une collection »).</p>`}</div>`;
 }
 // Lien de partage : le nom et la liste des adresses, lisibles par n'importe qui ayant l'appli.
-const b64e = (s) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64e = (s) => btoa(unescape(encodeURIComponent(gfSansDemi(s)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const b64d = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
+// Envoie, sauf si des adresses doivent rester : on le dit d'abord, et un 2e toucher envoie
+// (un deuxième toucher plutôt qu'une question : la fenêtre de partage de l'iPhone exige un toucher direct).
+function envoyerColl(bouton, c, restent) {
+  const ids = c.ids.filter((id) => S.base.some((p) => p.id === id));
+  if (!ids.length) { toast(restent ? "Rien à envoyer : ces adresses ont été ajoutées à la main" : "Aucune adresse à envoyer"); return; }
+  if (restent && !bouton.dataset.confirm) {
+    bouton.dataset.confirm = "1";
+    bouton.textContent = `Envoyer les ${ids.length} autres`;
+    toast(`${restent} adresse${restent > 1 ? "s" : ""} ajoutée${restent > 1 ? "s" : ""} à la main ne ${restent > 1 ? "peuvent" : "peut"} pas être envoyée${restent > 1 ? "s" : ""}. Touche encore pour envoyer le reste.`);
+    return;
+  }
+  shareColl(c);
+}
 async function shareColl(c) {
   const ids = c.ids.filter((id) => S.base.some((p) => p.id === id)); // les adresses ajoutées sur ce téléphone seul ne voyagent pas
   const url = `${window.GF_NATIVE && window.GATE_CFG ? window.GATE_CFG.link : location.origin + location.pathname}?collection=${b64e(JSON.stringify({ n: c.name, i: ids }))}`;
@@ -223,7 +267,7 @@ function collFromLink(qs) {
     const o = JSON.parse(b64d(raw));
     if (!o || typeof o.n !== "string" || !Array.isArray(o.i)) throw new Error();
     show("accueil");
-    gfOpen({ sharedColl: { n: o.n.slice(0, 40), i: o.i.filter((x) => typeof x === "string").slice(0, 300) } });
+    gfOpen({ sharedColl: { n: gfCoupe(o.n, 40), i: o.i.filter((x) => typeof x === "string").slice(0, 300) } });
   } catch { show("accueil"); toast("Lien de collection illisible"); }
   return true;
 }
@@ -234,18 +278,18 @@ document.addEventListener("input", (e) => {
   if (e.target.id !== "toOrder" || !current) return;
   const id = current.id, v = e.target.value;
   clearTimeout(orderTimer);
-  orderTimer = setTimeout(() => { setEdit(id, { toOrder: v.trim() }); current = S.places.find((x) => x.id === id); }, 400);
+  orderTimer = setTimeout(() => { setEdit(id, { toOrder: v.trim() }); if (current && current.id === id) current = S.places.find((x) => x.id === id) || current; }, 400);
 });
 document.addEventListener("submit", (e) => {
   if (e.target.id !== "collNew" || !current) return;
   e.preventDefault();
   const name = e.target.n.value.trim();
-  if (!name) return;
+  if (!name || (window.Moderation && window.Moderation.refus(name))) return;
   const all = colls(), id = current.id;
   let c = all.find((x) => norm(x.name) === norm(name));
   if (!c) { c = { id: "c-" + Date.now().toString(36), name, ids: [] }; all.push(c); }
   if (!c.ids.includes(id)) c.ids.push(id);
-  saveColls(all); openSheet(id, true); toast(`Ajouté à « ${name} »`);
+  saveColls(all); openSheet(id, true); toast(`Ajouté à « ${gfNomCourt(c.name)} »`);
 });
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("button");
@@ -265,11 +309,15 @@ document.addEventListener("click", (e) => {
   }
   if (b.hasAttribute("data-notclosed") && current) { const id = current.id; setEdit(id, { closed: 0 }); renderAll(); openSheet(id, true); toast("Badge retiré"); return; }
   if (b.dataset.collOpen) { closeSheet(); if (S.view !== "accueil") location.hash = "accueil"; setTimeout(() => gfOpen({ coll: b.dataset.collOpen }), 0); return; }
-  if (b.dataset.collShare) { const c = collOf(b.dataset.collShare); if (c) shareColl(c); return; }
+  if (b.dataset.collShare) {
+    const c = collOf(b.dataset.collShare);
+    if (c) { const base = new Set(S.base.map((p) => p.id)); envoyerColl(b, c, S.places.filter((p) => c.ids.includes(p.id) && !base.has(p.id)).length); }
+    return;
+  }
   if (b.dataset.collRename) {
     const all = colls(), c = all.find((x) => x.id === b.dataset.collRename);
     const n = c && prompt("Nouveau nom de la collection", c.name);
-    if (n && n.trim()) { c.name = n.trim().slice(0, 40); saveColls(all); renderHome(); }
+    if (n && n.trim() && !(window.Moderation && window.Moderation.refus(n))) { c.name = gfCoupe(n.trim(), 40); saveColls(all); renderHome(); }
     return;
   }
   if (b.dataset.collDel) {
@@ -277,15 +325,17 @@ document.addEventListener("click", (e) => {
     else { b.dataset.confirm = "1"; b.textContent = "Touche encore pour confirmer"; }
     return;
   }
+  if (b.hasAttribute("data-lists-go")) { GF.list = null; if (location.hash === "#accueil") show("accueil"); else location.hash = "accueil"; window.scrollTo({ top: 0 }); return; }
   if (b.dataset.listsTab) { gfOpen({ want: 1, tab: b.dataset.listsTab }, true); return; }
   if (b.hasAttribute("data-top-share")) {
-    const top = S.places.filter((p) => p.tested && p.rating).sort((x, y) => y.rating - x.rating).slice(0, 20);
-    shareColl({ name: `Mon top ${top.length}`, ids: top.map((p) => p.id) });
+    // Les adresses ajoutées à la main sont retirées avant de prendre les 20 premières.
+    const base = new Set(S.base.map((p) => p.id)), tout = topTri(), top = tout.filter((p) => base.has(p.id)).slice(0, 20);
+    envoyerColl(b, { name: `Mon top ${top.length}`, ids: top.map((p) => p.id) }, tout.filter((p) => !base.has(p.id)).length);
     return;
   }
   if (b.hasAttribute("data-coll-save") && GF.list?.sharedColl) {
     const sc = GF.list.sharedColl, all = colls();
-    const c = { id: "c-" + Date.now().toString(36), name: all.some((x) => x.name === sc.n) ? `${sc.n} (reçue)` : sc.n, ids: sc.i.filter((id) => S.places.some((p) => p.id === id)) };
+    const c = { id: "c-" + Date.now().toString(36), name: all.some((x) => x.name === collNom(sc.n)) ? `${collNom(sc.n)} (reçue)` : collNom(sc.n), ids: sc.i.filter((id) => S.places.some((p) => p.id === id)) };
     all.push(c); saveColls(all); gfOpen({ coll: c.id }); toast("Collection enregistrée");
   }
 });

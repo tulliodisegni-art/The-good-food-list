@@ -66,7 +66,6 @@ body.gf-prec .gf .tag.open { color: #7fd8a0; border-color: #24563a; background: 
 .coll-card { flex: none; min-width: 128px; text-align: left; border: 1px solid var(--line); background: var(--card, var(--surface)); color: var(--ink); border-radius: 16px; padding: 12px 14px; font: inherit; cursor: pointer; box-shadow: var(--gshadow, none); }
 .coll-card b { display: block; font-size: 15px; }
 .coll-card small { color: var(--muted); font-size: 13px; }
-.coll-hint { margin: 0; color: var(--muted); font-size: 13px; }
 .coll-sub { margin: 0 0 8px; color: var(--muted); }
 .coll-acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .coll-acts .btn { display: inline-flex; align-items: center; gap: 6px; }
@@ -83,7 +82,8 @@ body.gf-prec .gf .tag.open { color: #7fd8a0; border-color: #24563a; background: 
 .lists-seg button.on { background: var(--card, var(--surface)); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
 .coll-rail.grid { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; }
 .coll-rail.grid .coll-card { min-width: 0; }
-.coll-rail.grid .coll-hint { grid-column: 1 / -1; }
+.gf .list-vide { text-align: center; padding: 28px 12px; }
+.gf .list-vide p { margin: 0 0 14px; color: var(--muted); }
 .top-acts { margin: 0 0 12px; }
 .top-acts .btn { display: inline-flex; align-items: center; gap: 6px; }
 .top-acts .ico { width: 16px; height: 16px; }

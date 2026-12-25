@@ -91,7 +91,7 @@
         const chk = await sb.auth.signInWithPassword({ email, password: cur });
         if (chk.error) return say(pmsg, net(chk.error.message) ? "Pas de connexion. Réessaie avec du réseau." : "Mot de passe actuel incorrect.");
         const r = await sb.auth.updateUser({ password: nw });
-        if (r.error) return say(pmsg, /weak|short|least/i.test(r.error.message) ? "Mot de passe trop simple, choisis-en un plus long." : /same|different/i.test(r.error.message) ? "Le nouveau mot de passe doit être différent." : "Impossible de changer le mot de passe : " + r.error.message);
+        if (r.error) return say(pmsg, /weak|short|least/i.test(r.error.message) ? "Mot de passe trop simple, choisis-en un plus long." : /same|different/i.test(r.error.message) ? "Le nouveau mot de passe doit être différent." : net(r.error.message) ? "Pas de connexion. Réessaie avec du réseau." : "Impossible de changer le mot de passe, réessaie.");
         $("#cpt-cur").value = ""; $("#cpt-new").value = "";
         say(pmsg, "C'est fait : utilise ce nouveau mot de passe" + (o.shared ? " dans toutes les applis." : "."), true);
       } finally { b.disabled = false; }
@@ -110,7 +110,7 @@
       const b = $("#cpt-mailok"); b.disabled = true; say(mmsg, "Un instant…", true);
       try {
         const r = await sb.auth.updateUser({ email: m }, { emailRedirectTo: o.link || location.origin + location.pathname });
-        if (r.error) return say(mmsg, /already|registered|exists/i.test(r.error.message) ? "Cette adresse a déjà un compte." : net(r.error.message) ? "Pas de connexion. Réessaie avec du réseau." : "Impossible : " + r.error.message);
+        if (r.error) return say(mmsg, /already|registered|exists/i.test(r.error.message) ? "Cette adresse a déjà un compte." : net(r.error.message) ? "Pas de connexion. Réessaie avec du réseau." : "Impossible pour l'instant, réessaie.");
         say(mmsg, "Presque fini : ouvre le lien de confirmation reçu par e-mail (regarde sur " + m + " et sur " + email + "). L'adresse change une fois confirmée.", true);
       } finally { b.disabled = false; }
     };
@@ -141,7 +141,7 @@
       if (a !== b) return say(msg, "Les deux mots de passe ne sont pas pareils.");
       say(msg, "Un instant…", true);
       const r = await sb.auth.updateUser({ password: a });
-      if (r.error) return say(msg, "Impossible de changer le mot de passe : " + r.error.message);
+      if (r.error) return say(msg, net(r.error.message) ? "Pas de connexion. Réessaie avec du réseau." : "Impossible de changer le mot de passe, réessaie.");
       say(msg, "Mot de passe changé ✓", true); setTimeout(close, 1400);
     };
     $("#cpt-rok").onclick = ok; $("#cpt-r2").onkeydown = (e) => { if (e.key === "Enter") ok(); };
