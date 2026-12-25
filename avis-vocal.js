@@ -229,7 +229,7 @@ Avis :
     if (!canTidy() || !text) return;
     if (typeof aiConsent === "function" && !aiConsent()) { reopen(id); return; }
     hint("Je réécris ton avis… (ton texte est gardé)");
-    { const tb = document.querySelector("[data-av-tidy]"); if (tb) tb.textContent = "Je réécris…"; }
+    { const tb = document.querySelector("[data-av-tidy]"); if (tb) { tb.textContent = "Je réécris…"; tb.classList.add("en-cours"); } }
     document.querySelectorAll("[data-av-tidy],[data-av-mic]").forEach((b) => (b.disabled = true));
     // Le champ est bloqué pendant la réécriture : ce qu'on taperait pendant l'attente serait écrasé (jugement du 23/12/2026).
     const champ = document.getElementById("comment"); if (champ) champ.readOnly = true;
