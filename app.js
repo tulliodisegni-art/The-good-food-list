@@ -2059,7 +2059,7 @@ const aiMoi = () => typeof isOwner === "function" && isOwner();
 const aiLus = () => ((store.get("aiLectures", {}) || {})[aiMois()] || 0);
 const aiLusAccueil = () => ((store.get("aiLuAccueil", {}) || {})[aiMois()] || 0);
 const aiReste = () => (!window.GF_NATIVE || aiMoi() ? Infinity : aiPlus() || aiAccueil() ? Math.max(0, AI_PLUS - aiLus()) : Math.max(0, AI_GRATUIT - Math.max(0, aiLus() - aiLusAccueil())));
-function aiCompteAccueil(m) { if (aiAccueil() && !aiPlus()) store.set("aiLuAccueil", { [m]: (((store.get("aiLuAccueil", {}) || {})[m]) || 0) + 1 }); }
+function aiCompteAccueil(m) { if (aiAccueil() || aiPlus()) store.set("aiLuAccueil", { [m]: (((store.get("aiLuAccueil", {}) || {})[m]) || 0) + 1 }); }
 window.gfAiCompteAccueil = aiCompteAccueil;
 function aiCompte() { if (!window.GF_NATIVE) return; const m = aiMois(); store.set("aiLectures", { [m]: aiLus() + 1 }); aiCompteAccueil(m); aiBouton(); if (window.GF_FENETRE) gfFenetre.poster({ type: "lecture", mois: m }); }
 function aiBouton() {
