@@ -235,3 +235,7 @@ body.gf-prec .gf .qf button.on { color: #0a0906; }
   .gf .acts { order: -1; width: 100%; justify-content: flex-end; flex-wrap: wrap; }
   .gf .brand { width: 100%; }
 }
+
+/* Grand texte du téléphone : le titre d’une rangée et « Tout voir » passent à la ligne au lieu d’élargir l’écran. */
+.gf .sec-h { flex-wrap: wrap; }
+.gf .sec-h > * { min-width: 0; }

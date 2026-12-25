@@ -375,7 +375,7 @@ function openPanel(html, cls = "") {
     <div class="panel ${cls}">${html}</div>`;
   // En faisant défiler, le titre du panneau reste affiché dans le bandeau (comme le nom sur une fiche).
   const titre = sheet.querySelector(".panel-title");
-  if (titre) { const t = document.createElement("div"); t.className = "top-nom"; t.setAttribute("aria-hidden", "true"); t.textContent = titre.textContent; sheet.querySelector(".sheet-top").appendChild(t); }
+  if (titre) { titre.id = "sheetName"; const t = document.createElement("div"); t.className = "top-nom"; t.setAttribute("aria-hidden", "true"); t.textContent = titre.textContent; sheet.querySelector(".sheet-top").appendChild(t); }
   sheet.hidden = false; $("#backdrop").hidden = false; sheet.scrollTop = 0;
 }
 function openListPanel(title, sub, items, meta) {
@@ -454,7 +454,7 @@ function openSettings() {
       <div class="row-actions"><button class="btn primary" data-signin>Me connecter ou créer mon compte</button></div></section>` : ""}
 
     <section class="block"><h3>Apparence</h3>
-      <div class="seg">${[["", "Auto"], ["light", "Clair"], ["dark", "Sombre"]].map(([k, l]) => `<button class="${theme === k ? "on" : ""}" data-theme-set="${k}">${l}</button>`).join("")}</div>
+      <div class="seg">${[["", "Auto"], ["light", "Clair"], ["dark", "Sombre"]].map(([k, l]) => `<button class="${theme === k ? "on" : ""}" data-theme-set="${k}" aria-pressed="${theme === k}">${l}</button>`).join("")}</div>
     </section>
 
     <section class="block"><h3>Mes villes</h3>
@@ -786,7 +786,7 @@ async function publierConnecte(table, row) {
   const ses = A && A.sb ? (await A.sb.auth.getSession()).data.session : null;
   if (!ses && A && A.guest) { A.signIn(); throw new Error("Crée ton compte pour publier"); }
   if (!ses) throw new Error("Connecte-toi à ton compte pour publier");
-  const r = await fetch(`${SB().url}/functions/v1/publier`, { method: "POST", headers: { apikey: SB().key, authorization: `Bearer ${ses.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ table, row }) });
+  const r = await fetch(`${SB().url}/functions/v1/publier`, { method: "POST", headers: { apikey: SB().key, authorization: `Bearer ${ses.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ table, row }, (k, v) => (typeof v === "string" ? gfSansDemi(v) : v)) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.message || (r.status === 401 ? "Connecte-toi à ton compte pour publier" : "Publication impossible, vérifie ta connexion"));
   return j.saved;
@@ -804,7 +804,7 @@ async function publishPlace(id, attempt = 0, quiet = false) {
       setEdit(id, { published: true });
       // Le propriétaire valide d'office ses propres adresses pour l'appli des stores.
       if (store.get("ghToken", "")) publishFix(id, { valide: true }, 0, true);
-      if (!quiet) toast(`${place.name} publié pour tous`);
+      if (!quiet) toast(`${gfNomCourt(place.name)} publié pour tous`);
       if (current?.id === id) openSheet(id, true);
     } catch (x) { toast(/Connecte-toi|Beaucoup/.test(x.message) ? x.message : "Publication impossible, vérifie ta connexion et réessaie depuis la fiche"); }
     return;
@@ -826,7 +826,7 @@ async function publishPlace(id, attempt = 0, quiet = false) {
     if ((put.status === 409 || put.status === 422) && attempt < 2) return publishPlace(id, attempt + 1);
     if (!put.ok) throw new Error(`Publication refusée (${put.status})`);
     setEdit(id, { published: true });
-    toast(`${place.name} publié pour tous`);
+    toast(`${gfNomCourt(place.name)} publié pour tous`);
     if (current?.id === id) openSheet(id, true);
   } catch (e) { toast(e.name === "Error" && e.message ? e.message : "Publication impossible, réessaie depuis la fiche"); }
 }
@@ -925,7 +925,7 @@ function openInstagram(h) {
 const NEED = {
   phone: { title: "Numéro de téléphone", ph: "01 23 45 67 89", type: "tel", help: "Le numéro est souvent sur la fiche Google Maps du lieu.",
     find: (p) => [["Fiche Google Maps", linkFor(p).call], ["Chercher sur Google", `https://www.google.com/search?q=${enc(`${p.name} ${p.city || "Paris"} téléphone`)}`]] },
-  booking: { title: "Lien de réservation", ph: "https://…", type: "url", help: "Ouvre la page où on réserve une table (TheFork, Zenchef, site du resto…), copie son adresse et colle-la ici.",
+  booking: { title: "Lien de réservation", ph: "https://…", type: "text", help: "Ouvre la page où on réserve une table (TheFork, Zenchef, site du resto…), copie son adresse et colle-la ici.",
     find: (p) => [["Chercher sur TheFork", `https://www.google.com/search?q=${enc(`site:thefork.fr ${p.name} ${p.city || "Paris"}`)}`],
       ["Chercher sur Google", `https://www.google.com/search?q=${enc(`${p.name} ${p.city || "Paris"} réserver une table`)}`], ["Fiche Google Maps", linkFor(p).call]] },
   instagram: { title: "Compte Instagram", ph: "@nomducompte ou lien du profil", type: "text", help: "Dans Instagram, ouvre le profil du resto, touche ••• puis Copier l'URL du profil, et colle-la ici.",
@@ -937,7 +937,7 @@ function openNeed(kind, id) {
   if (!p) return;
   needFor = { kind, id };
   openPanel(`<h2 class="panel-title">${n.title}</h2><p class="panel-sub">${esc(p.name)} n'en a pas encore. ${n.help}</p>
-    <form class="need-form" id="needForm"><input id="needVal" type="${n.type}" placeholder="${esc(n.ph)}" autocomplete="off" required>
+    <form class="need-form" id="needForm"><input id="needVal" type="${n.type}" maxlength="1000"${kind === "booking" ? ' inputmode="url" autocapitalize="off"' : ""} placeholder="${esc(n.ph)}" autocomplete="off" required>
       <div class="row-actions"><button class="btn primary" type="submit">Enregistrer</button><button class="btn ghost" type="button" data-need-back>Retour à la fiche</button></div></form>
     <div class="need-find">${n.find(p).map(([l, u]) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join("")}</div>
     `, "need");
@@ -947,7 +947,7 @@ function cleanNeed(kind, v) {
   v = v.trim();
   if (kind === "instagram") { const h = igHandle({ instagram: v }); return h || null; }
   if (kind === "phone") { const d = v.replace(/[^\d+]/g, ""); return d.length >= 8 ? v : null; }
-  if (kind === "booking") { const m = v.match(/https?:\/\/\S+/); return m ? m[0] : null; }
+  if (kind === "booking") { const m = v.match(/https?:\/\/\S+/); return gfLien(m ? m[0] : v) || null; }
   return v;
 }
 document.addEventListener("click", (e) => {
@@ -962,7 +962,7 @@ document.addEventListener("submit", (e) => {
   e.preventDefault();
   const { kind, id } = needFor;
   const v = cleanNeed(kind, $("#needVal").value);
-  if (!v) { toast(kind === "booking" ? "Colle un lien qui commence par https://" : kind === "instagram" ? "Compte Instagram non reconnu" : "Numéro non reconnu"); return; }
+  if (!v) { toast(kind === "booking" ? "Ce lien n'est pas valable : colle une adresse web (https://…)" : kind === "instagram" ? "Compte Instagram non reconnu" : "Numéro non reconnu"); return; }
   const patch = { [kind]: v };
   setEdit(id, patch); renderAll(); needFor = null; openSheet(id); toast("Ajouté à la fiche");
   shareFix(id, patch);
