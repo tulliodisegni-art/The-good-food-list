@@ -41697,5 +41697,30 @@
   "searched": 1,
   "enriched": 5,
   "bookingOk": 2
+ },
+ {
+  "id": "u-my2u0orbv2bh",
+  "cat": "Pâtisserie",
+  "city": "New York",
+  "list": "villes",
+  "menu": "https://moishesbakeshop.com/",
+  "name": "Moishe's Kosher Bakery",
+  "resa": "sans",
+  "phone": "+1 212-673-5832",
+  "price": 1,
+  "aiFill": 1,
+  "source": "https://www.instagram.com/reel/Dcb-23vKKJM/?avpt=MXFjdmYxNWgwMWhwbQ==",
+  "addedAt": "2026-12-25",
+  "address": "504 Grand St, New York, NY 10002, USA",
+  "summary": "Boulangerie-pâtisserie casher emblématique du Lower East Side à New York, connue pour ses babkas et ses douceurs traditionnelles dans une ambiance rétro.",
+  "website": "https://moishesbakeshop.com/",
+  "updatedAt": 1798193587710,
+  "shared": true,
+  "ogTry": 4,
+  "lat": 40.715059,
+  "lng": -73.981531,
+  "searched": 1,
+  "enriched": 5,
+  "bookingScan": 1
  }
 ]
