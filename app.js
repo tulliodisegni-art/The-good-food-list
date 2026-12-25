@@ -2120,7 +2120,7 @@ $("#aiForm").addEventListener("submit", async (e) => {
     go.classList.remove("busy"); aiBouton(); status.hidden = true;
     if (!aiServer() && window.GF_NATIVE) { status.hidden = false; status.className = "ai-status err"; status.textContent = "La lecture n'est pas prête (connexion trop lente ?). Touche « Lire avec l'IA » pour réessayer, ou « Garder juste le lien »."; return; }
   }
-  if (!aiImages.length && !text && !(link && aiServer())) { toast(link ? "Ajoute une capture, ou garde juste le lien" : "Colle un lien ou ajoute une capture"); return; }
+  if (!aiImages.length && !text && !(link && aiServer())) { toast(window.GF_FENETRE ? (link ? "Lecture impossible pour l'instant : garde juste le lien" : "Colle le lien ou le texte de la publication") : link ? "Ajoute une capture, ou garde juste le lien" : "Colle un lien ou ajoute une capture"); return; }
   if (!store.get("aiKey", "") && !aiServer()) { $("#aiKeyBox").open = true; $("#aiKey").focus(); toast("Ajoute d'abord la clé de l'IA"); return; }
   if (aiReste() <= 0) { status.hidden = false; status.className = "ai-status err"; status.textContent = `Tes ${AI_GRATUIT} lectures gratuites du mois sont utilisées. Remplis la fiche à la main juste au-dessus.`; return; }
   if (navigator.onLine === false) { status.hidden = false; status.className = "ai-status err"; status.textContent = HORS_LIGNE; return; }
@@ -2131,7 +2131,7 @@ $("#aiForm").addEventListener("submit", async (e) => {
   try {
     const r = await aiRead(link, text);
     if (!r.name && isFacebook(link) && !$("#aiText").value.trim() && !aiImages.length) throw new Error("FB");
-    if (!r.name) throw new Error(`lieu pas trouvé avec certitude${r.doubt ? ` (${r.doubt})` : ""}. Ajoute une capture où on voit le nom du lieu`);
+    if (!r.name) throw new Error(`lieu pas trouvé avec certitude${r.doubt ? ` (${r.doubt})` : ""}${window.GF_FENETRE ? ". Colle le texte de la publication où on voit le nom du lieu, ou garde juste le lien" : ". Ajoute une capture où on voit le nom du lieu"}`);
     fillFromAi(r, link);
     aiCompte();
     status.className = "ai-status ok";
@@ -2141,7 +2141,7 @@ $("#aiForm").addEventListener("submit", async (e) => {
   } catch (err) {
     status.className = "ai-status err";
     status.textContent = err?.message === "FB"
-      ? "Facebook ne laisse pas lire ses publications sans compte. Sur Facebook, copie le texte de la publication et colle-le dans « Texte de la légende » (ou ajoute une capture d'écran), puis touche encore « Lire avec l'IA ». Le lien reste en place."
+      ? "Facebook ne laisse pas lire ses publications sans compte. Sur Facebook, copie le texte de la publication et colle-le dans « Texte de la légende » " + (window.GF_FENETRE ? "" : "(ou ajoute une capture d'écran), ") + "puis touche encore « Lire avec l'IA ». Le lien reste en place."
       : aiError(err);
     if (err?.message === "FB") { $("#linkUrl").value = link; $("#aiText").focus(); }
   } finally {
