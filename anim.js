@@ -6,7 +6,7 @@
   const calme = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   /* ---------- 1. Maintenir pour supprimer ----------
-     Au doigt seulement : garder appuyé 0,8 s fait l'action directement. Un toucher plus court fait exactement comme avant
+     Au doigt seulement : garder appuyé 0,8 s remplit la jauge puis fait le même clic qu'un toucher (confirmations gardées). Un toucher plus court fait exactement comme avant
      (confirmations comprises), donc rien n'est jamais bloqué. Souris, clavier et lecteur d'écran : rien ne change.
      La suppression du compte n'est pas concernée. */
   const SUPPR = "[data-remove], [data-del], [data-coll-del]";
@@ -27,8 +27,8 @@
     appui.fait = true;
     el.classList.remove("plein");
     if (!el.isConnected || !el.getClientRects().length) return;
-    // Le maintien vaut le deuxième toucher de « Touche encore pour confirmer ».
-    if (el.hasAttribute("data-remove") || el.hasAttribute("data-coll-del")) el.dataset.confirm = "1";
+    // Le maintien ne remplace jamais une confirmation : il fait le même clic qu'un toucher, donc
+    // « Touche encore pour confirmer » s'affiche comme avant (défaut trouvé au tour 9 de Jobolino).
     el.click();
   }
   function bouge(e) {
