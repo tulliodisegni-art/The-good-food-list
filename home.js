@@ -543,7 +543,7 @@ function gfDealsBody(L, head) {
   const part = items.filter((d) => d.kind === "partenaire"), resto = items.filter((d) => d.kind === "resto"), autres = items.filter((d) => d.kind === "ami" || d.kind === "moi");
   if (part.length) window.Partenaires.guetter();
   const signedIn = !!(window.Account && window.Account.user);
-  const pro = `<div class="deal-pro"><b>Tu as un resto, un bar, un café ?</b><p>Mets ton offre en avant ici, gratuitement : ouvre la fiche de ton établissement et touche « C'est ton restaurant ? Publie tes offres ici ». Pour un partenariat&nbsp;: <a href="mailto:contact@officinadisegni.fr?subject=Partenariat%20Cozy%20Spots">contact@officinadisegni.fr</a>.</p></div>`;
+  const pro = `<div class="deal-pro"><b>Tu as un resto, un bar, un café ?</b><p>Publie tes offres ici : ouvre la fiche de ton établissement et touche « C'est ton restaurant ? Publie tes offres ici ». Après vérification, publier une offre ne coûte rien. Le partenariat (mise en avant avec le badge « Partenaire ») est payant, au mois&nbsp;: <a href="mailto:contact@officinadisegni.fr?subject=Partenariat%20Cozy%20Spots">contact@officinadisegni.fr</a>.</p></div>`;
   return head("Bons plans", `${bar}<p class="qnote">${items.length ? `<b>${items.length}</b> en ce moment` : "Rien pour l'instant ici."}</p>`)
     + (part.length ? `<div class="subhead" style="--sc:var(--accent)"><h3>Offres des partenaires</h3><i></i><span>${part.length}</span></div>${window.Partenaires.mention}<div class="deal-list">${part.map(gfDealCard).join("")}</div>` : "")
     + (resto.length ? `<div class="subhead" style="--sc:var(--accent)"><h3>Offres des restos</h3><i></i><span>${resto.length}</span></div><div class="deal-list">${resto.map(gfDealCard).join("")}</div>` : "")
@@ -675,12 +675,14 @@ function gfVilleRes(ville, v) {
     if (ville.dep) return !!z && z[0].startsWith(ville.dep);
     return (!!ville.cp && !!z && z[0] === ville.cp) || gfPlat(p.city || "") === cle || (` ${a} `).includes(` ${ville.cp} ${cle} `) || a.endsWith(` ${cle}`) && !/(^| )(rue|avenue|boulevard|place|porte|quai|route) /.test(a.slice(-cle.length - 20));
   };
-  const envie = (L) => { const w = gfWish(ville.reste || "", L); return w.labels.length ? w.res.map((x) => x.p) : L; };
+  // « resto près de Bobigny » : « resto » reste demandé, y compris parmi les plus proches.
+  const table = /\b(restos?|restaurants?|manger)\b/.test(ville.reste || "") && GF_ENVIES.find((f) => f.id === "e:manger").test;
+  const envie = (L) => { const w = gfWish(ville.reste || "", L); return w.labels.length ? w.res.map((x) => x.p) : table ? L.filter(table) : L; };
   const la = envie(tous.filter(dedans));
   if (la.length) return { res: la, labels: [ville.nom], ville };
   const centre = ville.lat ? ville : S.me;
   const proches = centre ? envie(tous.filter((p) => p.lat)).map((p) => [p, distM(centre, p)]).sort((a, b) => a[1] - b[1]).slice(0, 10) : [];
-  return { res: proches.map((x) => x[0]), dist: new Map(proches), labels: [], ville, aucune: true };
+  return { res: proches.map((x) => x[0]), dist: new Map(proches), labels: [], ville, aucune: true, autres: tous.some(dedans) };
 }
 function gfSearchRes(v) {
   let n = norm(v).trim().replace(/\bnyc\b/g, "new york"); if (!n) return { res: [], labels: [] };
@@ -726,13 +728,13 @@ function gfSearchRes(v) {
 }
 const gfNeedPos = `<p class="none">Pour voir ce qui est près de toi, autorise la position.</p><button class="btn" data-gf-quick-pos>Me localiser</button>`;
 function gfSearchBody(v, head) {
-  const { res, labels, partiel, needPos, loin, pres, ville, aucune, dist } = gfSearchRes(v);
+  const { res, labels, partiel, needPos, loin, pres, ville, aucune, autres, dist } = gfSearchRes(v);
   const top = head ? head(`« ${esc(v)} »`) : '<div style="height:24px"></div>';
   const note = `<p class="qnote"><b>${gfCount(res.length)}</b>${labels.length ? " · " + esc(labels.join(" · ")) : ""}${partiel ? " · rien ne coche tout à la fois, voici les plus proches" : ""}</p>`;
   if (needPos) return top + gfNeedPos;
   if (aucune) {
     const ou = ville.dep ? `dans ${esc(ville.nom)}` : `${/^\d/.test(ville.nom) ? "au" : "à"} ${esc(ville.nom)}`;
-    return top + `<p class="qnote"><b>Pas encore d'adresses ${ou}.</b>${res.length ? " Voici les plus proches." : ""}${ville.rue ? " Pour la rue à Paris, tape « rue Saint-Denis »." : ""}</p>`
+    return top + `<p class="qnote"><b>${autres ? `Rien de ce genre ${ou} pour l'instant.` : `Pas encore d'adresses ${ou}.`}</b>${res.length ? " Voici les plus proches." : ""}${ville.rue ? " Pour la rue à Paris, tape « rue Saint-Denis »." : ""}</p>`
       + `<div class="cards">${res.map((p) => gfCard(p, null, S.me ? distM(S.me, p) : dist.get(p))).join("")}</div>`;
   }
   if (!res.length && labels[0] === "Mes envies") return top + `<p class="none">${labels.length > 1 ? "Aucune de tes envies ne correspond." : "Pas encore d'envie : touche le cœur d'une fiche pour la garder."}</p>`;

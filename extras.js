@@ -964,7 +964,10 @@ document.addEventListener("submit", (e) => {
   const v = cleanNeed(kind, $("#needVal").value);
   if (!v) { toast(kind === "booking" ? "Ce lien n'est pas valable : colle une adresse web (https://…)" : kind === "instagram" ? "Compte Instagram non reconnu" : "Numéro non reconnu"); return; }
   const patch = { [kind]: v };
-  setEdit(id, patch); renderAll(); needFor = null; openSheet(id); toast("Ajouté à la fiche");
+  setEdit(id, patch); renderAll(); needFor = null; openSheet(id);
+  const envoi = $("#sheet .envoi-corr");
+  if (envoi) { envoi.closest("details").open = true; envoi.scrollIntoView({ block: "center" }); }
+  toast(envoi ? "Ajouté sur ton téléphone" : "Ajouté à la fiche");
   shareFix(id, patch);
 });
 

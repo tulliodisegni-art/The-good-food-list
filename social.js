@@ -607,10 +607,14 @@
       <button class="btn small" data-photo-add>+ Ajouter une photo</button>
       <div class="resto-zone">${claim && claim.status === "approved" ? `<h4>Espace resto</h4><form class="edit-info" data-offer-form><label>Ton offre ou ton bon plan</label><textarea name="t" rows="2" maxlength="300" required placeholder="Ex. -20 % sur l'addition du lundi au jeudi midi"></textarea><label>Jusqu'au (facultatif)</label><input type="date" name="until" min="${today()}"><div class="row-actions"><button class="btn primary small" type="submit">Publier l'offre</button><button class="btn ghost small" type="button" data-offer-photo>Avec une photo</button></div></form>
           <label class="share-comment"><input type="checkbox" data-photo-consent ${SO.consent.has(p.id) ? "checked" : ""}> J'autorise Cozy Spots à afficher sur ma fiche les photos de notre site internet</label>`
-        : isOwner() ? `<label class="share-comment"><input type="checkbox" data-photo-consent ${SO.consent.has(p.id) ? "checked" : ""}> Le resto a donné son accord pour ses photos (par écrit)</label><button class="linkish small" data-claim>C'est ton restaurant ? Publie tes offres ici</button>`
-        : claim ? `<p class="muted small">Espace resto : ta demande pour gérer cette fiche est en cours de vérification.</p>`
-        : `<button class="linkish small" data-claim>C'est ton restaurant ? Publie tes offres ici</button>`}</div>
+        : isOwner() ? `<label class="share-comment"><input type="checkbox" data-photo-consent ${SO.consent.has(p.id) ? "checked" : ""}> Le resto a donné son accord pour ses photos (par écrit)</label>` : ""}</div>
     </section>`;
+  }
+  // En haut de la fiche, même sans compte : la demande d'Espace resto (la page Bons plans dit d'y toucher).
+  function claimHtml(p) {
+    const c = Acc.user && myClaim(p.id);
+    if (c) return c.status === "approved" ? "" : `<p class="muted small">Espace resto : ta demande pour gérer cette fiche est en cours de vérification.</p>`;
+    return `<button class="link-btn" data-claim>C'est ton restaurant ? Publie tes offres ici</button>`;
   }
   function friendsLineComment(f) { return f.comment ? (window.AvisVocal ? window.AvisVocal.friendHtml(f.comment) : `<q>${h(f.comment.slice(0, 280))}</q>`) : ""; }
 
@@ -707,7 +711,10 @@
         setEdit(p.id, { deal: { t: gfCoupe(txt.trim(), 200), until } }); publish(); openSheet(p.id, true); toast("Bon plan ajouté : tes amis le voient"); return;
       }
       if (t.hasAttribute("data-deal-del")) { setEdit(p.id, { deal: null }); publish(); openSheet(p.id, true); return; }
-      if (t.hasAttribute("data-claim")) { await claimFlow(p); return; }
+      if (t.hasAttribute("data-claim")) {
+        if (!Acc.user) { await Acc.signIn(`Pour gérer la fiche «\u00a0${p.name}\u00a0», crée d'abord un compte gratuit. Ensuite, rouvre la fiche et touche à nouveau « C'est ton restaurant ? ».`); return; }
+        await claimFlow(p); return;
+      }
       if (t.dataset.offerDel) { if (!confirm("Retirer cette offre ?")) return; await sb.from("gf_offers").delete().eq("id", t.dataset.offerDel); await loadExtras(); openSheet(p.id, true); return; }
       if (t.hasAttribute("data-offer-photo")) { const form = t.closest("form"); if (!form.querySelector("[name=t]").value.trim()) { toast("Écris d'abord ton offre"); return; } pickPhoto((path) => postOffer(p, form, path), "resto"); return; }
     } catch (x) { toast(dire(x)); }
@@ -892,7 +899,7 @@
   /* ---------- démarrage ---------- */
   fromCache();
   ensureButton(); updateBadge();
-  window.Social = { publishNow, avisEtat, retirerAvis, videoUrl, videoHaut, echangesHtml, photoConsent: (id) => SO.consent.has(id), sheetMore, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length + SO.askPublic.length + videosAVoir().length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, friendReviews, shareBox, friendCount, showOnMap, renderBars, sheetHtml, settingsHtml, state: SO };
+  window.Social = { publishNow, avisEtat, retirerAvis, videoUrl, videoHaut, echangesHtml, photoConsent: (id) => SO.consent.has(id), sheetMore, claimHtml, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length + SO.askPublic.length + videosAVoir().length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, friendReviews, shareBox, friendCount, showOnMap, renderBars, sheetHtml, settingsHtml, state: SO };
   (async () => {
     await Acc.ready;
     if (!Acc.user) { const etat = () => JSON.stringify([SO.publics, SO.videos]), avant = etat(); await loadPublics().catch(() => {}); if (etat() !== avant) refresh(); }

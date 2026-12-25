@@ -979,7 +979,8 @@ function openSheet(id, keepScroll) {
       ${collLine(p)}
       ${closedBanner(p)}
 
-      ${p.summary || p.note ? `<section class="block lieu"><h3>Le lieu</h3>${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ""}${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}</section>` : ""}
+      ${p.summary || p.note ? `<section class="block lieu"><h3>Le lieu</h3>${p.summary ? `<p class="summary">${esc(p.summary)}</p>` : ""}${p.note ? `<p class="note">${esc(p.note)}</p>` : ""}${p.summary && p.aiFill && !custom ? `<p class="ia-note">Résumé rédigé automatiquement</p>` : ""}</section>` : ""}
+      ${custom ? "" : proHtml(p)}
 
       <section class="mon-avis" id="monAvis">
         <div class="block-head"><h3>Ton avis</h3><span class="rating-label">${r ? RATING_LABELS[r] : ""}</span></div>
@@ -1040,13 +1041,15 @@ function openSheet(id, keepScroll) {
         ${infoRow("insta", "Instagram", igHandle(p) ? "@" + igHandle(p) : p.noInsta ? "Pas de compte Instagram" : "", igHandle(p) ? L.insta : "")}
         ${p.source && p.source !== L.insta ? infoRow("insta", "Publication", "Voir la publication", p.source) : ""}
         ${infoRow("web", "Site web", p.website ? p.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") : "", p.website)}
+        ${corrHtml(p)}
         <form class="edit-info" id="editInfo" hidden>
           <label for="e-price">Budget</label><select id="e-price" name="price">${PRICES.map((l, i) => `<option value="${i}" ${(p.price || 0) === i ? "selected" : ""}>${i ? `${l} (${PRICE_HINT[i]})` : "Je ne sais pas"}</option>`).join("")}</select>
           ${editField("phone", "Téléphone", "tel", p.phone, "01 23 45 67 89")}
           ${editField("booking", "Lien de réservation", "url", p.booking, "https://www.thefork.fr/…")}
           ${editField("menu", "Lien du menu", "url", p.menu, "https://…")}
           ${editField("website", "Site web", "url", p.website, "https://…")}
-          ${editField("hours", "Horaires", "text", p.hours, "Mar–Sam 12h–14h30, 19h–23h")}
+          ${editField("hours", "Horaires", "text", p.hours || ohTexte(p), "Mar–Sam 12h–14h30, 19h–23h")}
+          ${ohTexte(p) ? `<p class="note">${p.hours ? "Ce texte remplace la ligne « Ouvert / Fermé ». Efface-le pour la retrouver." : "Si tu changes ce texte, la ligne « Ouvert / Fermé » disparaîtra de la fiche."}</p>` : ""}
           ${editField("instagram", "Compte Instagram", "text", p.instagram, "@nomdurestaurant")}
           ${editField("source", "Lien d'une publication", "url", p.source, "https://www.instagram.com/reel/…")}
           <div class="row-actions"><button class="btn primary" type="submit">Enregistrer</button><button class="btn ghost" type="button" data-canceledit>Annuler</button></div>
@@ -1153,9 +1156,50 @@ document.addEventListener("change", (e) => {
   f.querySelectorAll("[data-for]").forEach((d) => (d.hidden = d.dataset.for !== list));
   $("#c-cats").innerHTML = (list === "precieuses" ? PREC_CATS.map(([c]) => c) : [...new Set(S.places.filter((x) => x.list === list).map((x) => x.cat))]).map((c) => `<option value="${esc(c)}">`).join("");
 });
+// Les horaires affichés, écrits comme dans le champ « Horaires » (pour le préremplir).
+function ohTexte(p) {
+  if (!Array.isArray(p.oh) || p.oh.length !== 7) return "";
+  const j = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"], g = [];
+  p.oh.forEach((x, i) => { const t = ohDayTxt(x).replace("Fermé", "fermé"), d = g[g.length - 1]; if (d && d.t === t) d.b = i; else g.push({ a: i, b: i, t }); });
+  return g.map(({ a, b, t }) => `${j[a]}${b > a ? `–${j[b]}` : ""} ${t}`).join(" ; ");
+}
+// E-mail pré-rempli à Cozy Spots. Le texte est aussi copié : sans appli d'e-mail, on peut le coller ailleurs.
+const GF_CONTACT = "contact@officinadisegni.fr";
+function lienMail(label, sujet, corps, cls) {
+  return `<a class="${cls}" href="${esc(`mailto:${GF_CONTACT}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`)}" data-mail="${esc(`À : ${GF_CONTACT}\nObjet : ${sujet}\n\n${corps}`)}">${label}</a><p class="note mail-note" role="status" hidden></p>`;
+}
+document.addEventListener("click", async (e) => {
+  const a = e.target.closest && e.target.closest("a[data-mail]");
+  if (!a) return;
+  const note = a.nextElementSibling;
+  let copie = false;
+  try { await navigator.clipboard.writeText(a.dataset.mail); copie = true; } catch (x) {}
+  note.textContent = copie ? `Aucun e-mail ne s'ouvre ? Le texte est copié : colle-le dans un message à ${GF_CONTACT}.` : `Aucun e-mail ne s'ouvre ? Écris à ${GF_CONTACT} avec le nom du lieu.`;
+  note.hidden = false;
+});
+// Les infos changées ici sur une adresse de la liste fournie (elles ne changent rien pour les autres).
+const CHAMPS = { price: "Budget", phone: "Téléphone", booking: "Lien de réservation", menu: "Lien du menu", website: "Site web", hours: "Horaires", instagram: "Compte Instagram", source: "Lien d'une publication" };
+function corrections(p) {
+  if (store.get("ghToken", "") || store.get("custom", []).some((c) => c.id === p.id)) return [];
+  const e = store.get("edits", {})[p.id] || {}, base = S.base.find((x) => x.id === p.id);
+  if (!base) return [];
+  return Object.keys(CHAMPS).filter((k) => k in e && String(e[k] || "") !== String(base[k] || "") && !(k === "price" && !e[k] && !base[k]));
+}
+function corrHtml(p) {
+  const ks = corrections(p);
+  if (!ks.length) return "";
+  const val = (k) => (k === "price" ? (p.price ? PRICE_HINT[p.price] : "je ne sais pas") : p[k] || "(effacé)");
+  const corps = `Bonjour,\n\nVoici une correction pour la fiche « ${p.name} ».\nIdentifiant de la fiche : ${p.id}\n\n${ks.map((k) => `${CHAMPS[k]} : ${val(k)}`).join("\n")}\n`;
+  return `<div class="envoi-corr"><p class="note">Modifié sur ton téléphone (${ks.map((k) => CHAMPS[k]).join(", ")}) : les autres ne le voient pas.</p>${lienMail("Envoyer la correction à Cozy Spots", `Correction de fiche : ${p.name}`, corps, "btn wide")}</div>`;
+}
+// Sur une fiche de la liste : la demande d'Espace resto, et le moyen de faire corriger ou retirer la fiche.
+function proHtml(p) {
+  const corps = `Bonjour,\n\nJe suis responsable de ce lieu : ${p.name}\nIdentifiant de la fiche : ${p.id}\n\nMa demande (corriger ou retirer la fiche) : \n\nMon rôle et un téléphone pour vérifier : `;
+  return `<div class="pro-fiche">${window.Social && window.Social.claimHtml ? window.Social.claimHtml(p) : ""}${lienMail("Responsable de ce lieu ? Corriger ou retirer", `Fiche à corriger ou retirer : ${p.name}`, corps, "link-btn")}</div>`;
+}
 function editField(key, label, type, value, ph) {
   // Liens en champ texte : un champ « url » refusait « www.x.fr » avant qu'on puisse ajouter https://.
-  const max = { phone: 30, hours: 200, instagram: 100 }[key] || 1000;
+  const max = { phone: 30, hours: 300, instagram: 100 }[key] || 1000;
   return `<label for="e-${key}">${label}</label><input id="e-${key}" name="${key}" type="${type === "url" ? "text" : type}" maxlength="${max}" value="${esc(value || "")}" placeholder="${esc(ph)}" ${type === "url" ? 'inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"' : ""}>`;
 }
 function closeSheet() {
@@ -1240,14 +1284,18 @@ $("#sheet").addEventListener("submit", (e) => {
   if (e.target.id !== "editInfo" || !current) return;
   e.preventDefault();
   // On ne garde que ce qui a changé, pour ne pas masquer les infos ajoutées plus tard.
-  const patch = Object.fromEntries([...new FormData(e.target)].map(([k, v]) => [k, k === "price" ? +v : String(v).trim()]).filter(([k, v]) => v !== (current[k] || (k === "price" ? 0 : ""))));
+  const patch = Object.fromEntries([...new FormData(e.target)].map(([k, v]) => [k, k === "price" ? +v : String(v).trim()]).filter(([k, v]) => v !== (current[k] || (k === "price" ? 0 : "")) && !(k === "hours" && !current.hours && v === ohTexte(current))));
   for (const k of ["booking", "menu", "website", "source"]) if (k in patch) {
     const u = gfLien(patch[k]);
     if (u === null) { toast("Ce lien n'est pas valable : il doit ressembler à https://www.exemple.fr"); e.target.elements[k].focus(); return; }
     patch[k] = u;
   }
+  if (!Object.keys(patch).length) { e.target.hidden = true; return; }
   if ("price" in patch) patch.priceSrc = "moi";
-  setEdit(current.id, patch); renderAll(); openSheet(current.id, true); toast("Fiche mise à jour");
+  setEdit(current.id, patch); renderAll(); openSheet(current.id, true);
+  const envoi = $("#sheet .envoi-corr");
+  toast(envoi ? "Modifié sur ton téléphone" : "Fiche mise à jour");
+  envoi?.scrollIntoView({ block: "center" });
   shareFix(current.id, patch);
 });
 
@@ -1341,7 +1389,9 @@ $("#sheet").addEventListener("click", async (e) => {
       if (mine && !mine.published) { store.set("custom", store.get("custom", []).filter((c) => c.id !== id)); forgetCustom([id]); }
       else setEdit(id, { removed: true });
       if (store.get("ghToken", "") && (!mine || mine.published)) publishFix(id, { removed: true });
-      rebuild(); closeSheet(); renderAll(); toast(`${gfNomCourt(name)} supprimé`);
+      // « supprimé » seulement quand c'est vrai : sa propre adresse jamais publiée, ou la clé de publication.
+      const vrai = store.get("ghToken", "") || (mine && !mine.published);
+      rebuild(); closeSheet(); renderAll(); toast(`${gfNomCourt(name)} ${vrai ? "supprimé" : "masquée chez toi"}`);
     } else { t.dataset.confirm = "1"; t.textContent = "Touche encore pour confirmer"; }
   }
 });
@@ -2460,7 +2510,14 @@ async function boot() {
       if (Array.isArray(local) && local.length) { S.base = local; mergeShared([]); rebuild(); renderAll(); start(); shown = true; }
     } catch { /* pas de copie lisible : on attend le site */ }
   }
-  const fresh = await freshBase();
+  // Site, toute première visite : la liste du site s'affiche dès qu'elle arrive, sans attendre les ajouts partagés.
+  // (Pas pour un lien direct « ?… » : l'adresse demandée peut être un ajout partagé.)
+  const arrivee = freshBase();
+  if (!shown && !location.search) {
+    const f = await arrivee;
+    if (f) { S.base = f.list; mergeShared([]); rebuild(); renderAll(); start(); shown = true; f.same = true; }
+  }
+  const fresh = await arrivee;
   loadGallery(); // photos des lieux (~gros fichier) : après la liste, pour qu'elle arrive en premier
   if (fresh) S.base = fresh.list; else if (!shown) S.base = [];
   const before = localStorage.getItem("gfl.sharedCache") + localStorage.getItem("gfl.masques");

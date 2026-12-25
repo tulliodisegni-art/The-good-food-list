@@ -252,7 +252,7 @@
   const tooSoon = (m) => /security purposes|only request this after|rate limit|too many/i.test(m || "");
   const offline = (m) => /network|fetch|load failed/i.test(m || "");
   const ATTENTE = 20000; // au-delà, on rend la main avec un bouton « Réessayer »
-  function login(later) {
+  function login(later, why) {
     return new Promise((res) => {
       const d = document.createElement("div"); d.className = "ac-ov"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", C.name ? "Compte " + C.name : "Compte");
       document.body.appendChild(d); try { window.mesure && mesure("ecran_connexion"); } catch (e) {} 
@@ -264,6 +264,7 @@
         // Croix en haut : on referme sans avoir à descendre jusqu'à « Plus tard » (sous l'écran sur un petit iPhone).
         d.innerHTML = `<div class="ac-card">${C.guest && later ? `<button class="ac-x" id="ac-x" aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>` : ""}${C.logo ? `<img src="${esc(C.logo)}" alt="">` : ""}<h1>${esc(C.name)}</h1>
         <p>${C.guest ? "Avec un compte gratuit, tu suis tes amis, tu partages tes adresses avec eux et tu retrouves tout sur tes autres appareils." : "Connecte-toi pour retrouver tes données sur tous tes appareils."}${C.shared === false ? "" : " Le même compte marche pour toutes les applis."}</p>
+        ${why ? `<p><b>${esc(why)}</b></p>` : ""}
         <div id="ac-soc" style="display:grid;gap:8px"></div>
         <label>E-mail<input id="ac-mail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" value="${esc(lastMail)}"></label>
         <label>Mot de passe<span class="ac-pw"><input id="ac-pass" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="current-password"><button type="button" class="ac-eye" id="ac-eye" aria-pressed="false" aria-controls="ac-pass">Afficher</button></span></label>
@@ -419,9 +420,9 @@
     readyRes(user);
   }
   // Se connecter plus tard, depuis l'appli : on recharge pour tout reprendre avec le compte (coches et notes du téléphone comprises).
-  async function signIn() {
+  async function signIn(why) {
     if (user) return user;
-    const u = await login(true);
+    const u = await login(true, why);
     if (u) { LS.set(guestKey(), undefined); location.reload(); }
     return u;
   }

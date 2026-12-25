@@ -4,7 +4,7 @@
 (function () {
   const SITE = (window.GATE_CFG && window.GATE_CFG.link) || "https://tulliodisegni-art.github.io/The-good-food-list/";
   const CONTACT = "contact@officinadisegni.fr";
-  const PAGES = { confidentialite: SITE + "confidentialite.html", cgu: SITE + "cgu.html", suppression: SITE + "supprimer-compte.html" };
+  const PAGES = { confidentialite: SITE + "confidentialite.html", cgu: SITE + "cgu.html", suppression: SITE + "supprimer-compte.html", mentions: SITE + "mentions-legales.html" };
   const KEY = "gfl.signales";
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -102,7 +102,8 @@
     return `<section class="block" data-help><h3>Aide et confidentialité</h3>
       <p class="muted small">Une question, un problème, un contenu à signaler : <a href="mailto:${CONTACT}">${CONTACT}</a></p>
       <div class="row-actions"><a class="btn ghost small" href="${PAGES.confidentialite}" target="_blank" rel="noopener">Confidentialité</a>
-        <a class="btn ghost small" href="${PAGES.cgu}" target="_blank" rel="noopener">Conditions d'utilisation</a></div>
+        <a class="btn ghost small" href="${PAGES.cgu}" target="_blank" rel="noopener">Conditions d'utilisation</a>
+        <a class="btn ghost small" href="${PAGES.mentions}" target="_blank" rel="noopener">Mentions légales</a></div>
       <h4>Lecture par l'IA</h4>
       <p class="muted small">${ai ? "Autorisée" : "Pas autorisée"} : pour remplir une fiche, tes captures, le lien et le texte sont envoyés à un service d'IA (Google Gemini ou Anthropic Claude). Rien ne part sans ton accord.</p>
       <div class="row-actions"><button class="btn small" data-mod-ai="${ai ? "0" : "1"}">${ai ? "Retirer mon accord" : "Autoriser"}</button></div>
