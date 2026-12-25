@@ -73,8 +73,8 @@
       try {
         pr = await fetch(PROJETS.appli[0] + "/functions/v1/publier", { method: "POST", headers: { apikey: PROJETS.appli[1], authorization: "Bearer " + data.session.access_token, "content-type": "application/json" }, body: JSON.stringify({ action: "effacer_mes_publications" }) });
       } catch (e2) { throw new Error(rate); }
-      // 404, ou 400 (ancienne fonction qui ne connaît pas l'action) : pas encore déployée, on continue.
-      if (pr.status === 404 || pr.status === 400) console.debug("effacer_mes_publications indisponible", pr.status);
+      // 404 : fonction absente, on continue. La fonction en ligne (v7) connaît l'action : un 400 est une vraie erreur.
+      if (pr.status === 404) console.debug("effacer_mes_publications indisponible", pr.status);
       else if (!pr.ok) throw new Error(rate);
       say("Suppression des photos et documents…", true);
       const wipeDir = async (bucket, prefix) => {

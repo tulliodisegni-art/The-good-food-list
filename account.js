@@ -490,7 +490,7 @@
       r = await fetch(GF_PUBLIER, { method: "POST", headers: { apikey: GF_CLE, authorization: `Bearer ${ses.access_token}`, "content-type": "application/json" }, body: JSON.stringify({ action: "effacer_mes_publications" }) });
     } catch (e) { throw rate(); }
     // 404, ou 400 « table » (ancienne fonction qui ne connaît pas l'action) : pas encore déployée, on continue.
-    if (r.status === 404 || r.status === 400) return console.debug("effacer_mes_publications indisponible", r.status);
+    if (r.status === 404) return console.debug("effacer_mes_publications indisponible", r.status);
     if (!r.ok) throw rate();
   }
   async function deleteAccount(clearLocal) {
