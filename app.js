@@ -156,7 +156,7 @@ const arrNum = (n) => { n = Math.round(Number(n)); return n >= 1 && n <= 20 ? n 
 const arrLabel = (n) => (arrNum(n) === 1 ? "1er" : `${arrNum(n)}e`);
 const arrHtml = (n) => (arrNum(n) === 1 ? "1<sup>er</sup>" : `${arrNum(n)}<sup>e</sup>`);
 const street = (a) => String(a || "").replace(/,?\s*750\d\d\s*Paris\s*$/i, "");
-const enc = encodeURIComponent;
+const enc = (s) => encodeURIComponent(gfSansDemi(s));
 // Adresses venues d'ailleurs (publiées pour tous, adresses des amis) : n'importe qui peut en écrire.
 // On ne garde que des liens web, des nombres là où il faut des nombres et du texte simple, pour qu'une
 // fiche piégée ne puisse ni lancer de code au toucher d'un lien, ni glisser du HTML dans la liste.
@@ -181,12 +181,12 @@ function cleanPlace(p) {
     if (k === "phone") { if (typeof v === "string") { const t = v.replace(/[^\d+ ().-]/g, "").slice(0, 30); if (t) out[k] = t; } continue; }
     if (k === "oh") { if (Array.isArray(v) && v.length === 7) out[k] = v.map((x) => String(x ?? "").replace(/[^\d:,-]/g, "").slice(0, 60)); continue; }
     // « À compléter » : le texte partagé sans lien et la fiche déjà lue par l'IA, plus longs que les autres champs.
-    if (k === "texteRecu" || k === "lu") { if (typeof v === "string") out[k] = v.slice(0, 40000); continue; }
-    if (TEXT_KEYS.has(k)) { if (typeof v === "string") out[k] = v.slice(0, 2000); continue; }
+    if (k === "texteRecu" || k === "lu") { if (typeof v === "string") out[k] = gfCoupe(v, 40000); continue; }
+    if (TEXT_KEYS.has(k)) { if (typeof v === "string") out[k] = gfCoupe(v, 2000); continue; }
     if (NOMBRE_KEYS.has(k)) { if (Number.isFinite(v)) out[k] = v; continue; }
     if (typeof v === "boolean") out[k] = v;
     else if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
-    else if (typeof v === "string") out[k] = v.slice(0, 2000);
+    else if (typeof v === "string") out[k] = gfCoupe(v, 2000);
   }
   return out.id && out.name && out.name.trim() ? out : null;
 }
@@ -321,6 +321,8 @@ function rebuild() {
     // Ces coches viennent de la note du propriétaire : elles ne comptent que sur son téléphone.
     if (p.tested === undefined) p.tested = TESTED.has(p.mark) && owner;
     if (TESTED.has(p.mark)) p.mark = "";
+    // Lien déjà enregistré sans « https:// » (ou d'un autre genre) : réparé, ou retiré de la fiche.
+    for (const k of ["menu", "booking", "website", "source"]) if (p[k]) { const u = gfLien(p[k]); if (u) p[k] = u; else delete p[k]; }
     if (p.photo && !photoOk(p.photo, p.id, p.website)) delete p.photo; // S.places est une copie : la liste d'origine n'est pas touchée
     const g = p.address && S.geo[p.address];
     if (!p.lat && g) { p.lat = g[0]; p.lng = g[1]; }
@@ -996,7 +998,7 @@ function openSheet(id, keepScroll) {
           </div>
           <p class="avis-q">Ton commentaire <span class="muted small">(facultatif)</span></p>
           <label class="sr" for="comment">Ton commentaire</label>
-          <textarea id="comment" rows="3" placeholder="Ce que tu as aimé, les plats à prendre, l'ambiance… (le micro 🎤 du clavier marche aussi)"${window.AvisVocal && window.AvisVocal.hideField(p) ? " hidden" : ""}>${esc(avisTexte(p))}</textarea>
+          <textarea id="comment" rows="3" maxlength="1000" placeholder="Ce que tu as aimé, les plats à prendre, l'ambiance… (le micro 🎤 du clavier marche aussi)"${window.AvisVocal && window.AvisVocal.hideField(p) ? " hidden" : ""}>${esc(avisTexte(p))}</textarea>
           ${window.AvisVocal ? window.AvisVocal.sheetHtml(p) : ""}
           ${window.Social && window.Social.shareBox ? window.Social.shareBox(p) : ""}
           <button class="btn primary wide" data-avis-save>Enregistrer mon avis</button>
@@ -1105,7 +1107,8 @@ function avisStatus(p) {
   const etat = window.Social && window.Social.avisEtat ? window.Social.avisEtat(p.id) : "attente";
   if (etat === "envoye") return ok(p.comment && !e.shareComment ? "tes amis voient ta note, ton commentaire reste privé" : "tes amis le voient");
   if (etat === "pseudo") return ok("choisis un pseudo dans « Amis » pour que tes amis le voient");
-  return `<p class="avis-status off" id="avisStatus">Enregistré sur ton téléphone · ${etat === "envoi" ? "envoi à tes amis…" : "partira à tes amis au retour du réseau"}</p>`;
+  const suite = { envoi: "envoi à tes amis…", refuse: "tes amis ne l'ont pas reçu : modifie le texte puis enregistre à nouveau", erreur: "pas encore parti chez tes amis, nouvel essai un peu plus tard" }[etat] || "partira à tes amis au retour du réseau";
+  return `<p class="avis-status off" id="avisStatus">Enregistré sur ton téléphone · ${suite}</p>`;
 }
 // Les adresses les plus proches de ce lieu, toutes listes confondues.
 function nearbyHtml(p) {
@@ -1132,9 +1135,9 @@ function classifyForm(p) {
     <select id="c-list" name="list">${opt("paris", "Paris", p.list)}${opt("precieuses", "Précieuses (haut de gamme)", p.list)}${opt("sorties", "Sorties & activités", p.list)}${opt("villes", "Autre ville", p.list)}</select>
     <div data-for="paris" ${p.list !== "paris" ? "hidden" : ""}><label for="c-arr">Arrondissement</label>
       <select id="c-arr" name="arr">${opt("", "Choisir", "")}${Array.from({ length: 20 }, (_, i) => opt(String(i + 1), `${arrLabel(i + 1)} arrondissement`, String(p.arr || ""))).join("")}</select></div>
-    <div data-for="villes" ${p.list !== "villes" ? "hidden" : ""}><label for="c-city">Ville</label><input id="c-city" name="city" value="${esc(p.city || "")}" placeholder="Ex. New York"></div>
+    <div data-for="villes" ${p.list !== "villes" ? "hidden" : ""}><label for="c-city">Ville</label><input id="c-city" name="city" maxlength="60" value="${esc(p.city || "")}" placeholder="Ex. New York"></div>
     <label for="c-cat">Type</label>
-    <input id="c-cat" name="cat" value="${esc(p.cat || "")}" list="c-cats" placeholder="Ex. Italien, Japonais…">
+    <input id="c-cat" name="cat" maxlength="40" value="${esc(p.cat || "")}" list="c-cats" placeholder="Ex. Italien, Japonais…">
     <datalist id="c-cats">${(p.list === "precieuses" ? PREC_CATS.map(([c]) => c) : cats).map((c) => `<option value="${esc(c)}">`).join("")}</datalist>
     <div data-for="paris" ${p.list !== "paris" ? "hidden" : ""}><label for="c-prec">Aussi dans les Précieuses</label>
       <select id="c-prec" name="prec">${opt("", "Non", p.prec || "")}${PREC_CATS.map(([c, l]) => opt(c, l, p.prec || "")).join("")}</select></div>
@@ -1151,7 +1154,9 @@ document.addEventListener("change", (e) => {
   $("#c-cats").innerHTML = (list === "precieuses" ? PREC_CATS.map(([c]) => c) : [...new Set(S.places.filter((x) => x.list === list).map((x) => x.cat))]).map((c) => `<option value="${esc(c)}">`).join("");
 });
 function editField(key, label, type, value, ph) {
-  return `<label for="e-${key}">${label}</label><input id="e-${key}" name="${key}" type="${type}" value="${esc(value || "")}" placeholder="${esc(ph)}" ${type === "url" ? 'inputmode="url"' : ""}>`;
+  // Liens en champ texte : un champ « url » refusait « www.x.fr » avant qu'on puisse ajouter https://.
+  const max = { phone: 30, hours: 200, instagram: 100 }[key] || 1000;
+  return `<label for="e-${key}">${label}</label><input id="e-${key}" name="${key}" type="${type === "url" ? "text" : type}" maxlength="${max}" value="${esc(value || "")}" placeholder="${esc(ph)}" ${type === "url" ? 'inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"' : ""}>`;
 }
 function closeSheet() {
   const sheet = $("#sheet");
@@ -1236,6 +1241,11 @@ $("#sheet").addEventListener("submit", (e) => {
   e.preventDefault();
   // On ne garde que ce qui a changé, pour ne pas masquer les infos ajoutées plus tard.
   const patch = Object.fromEntries([...new FormData(e.target)].map(([k, v]) => [k, k === "price" ? +v : String(v).trim()]).filter(([k, v]) => v !== (current[k] || (k === "price" ? 0 : ""))));
+  for (const k of ["booking", "menu", "website", "source"]) if (k in patch) {
+    const u = gfLien(patch[k]);
+    if (u === null) { toast("Ce lien n'est pas valable : il doit ressembler à https://www.exemple.fr"); e.target.elements[k].focus(); return; }
+    patch[k] = u;
+  }
   if ("price" in patch) patch.priceSrc = "moi";
   setEdit(current.id, patch); renderAll(); openSheet(current.id, true); toast("Fiche mise à jour");
   shareFix(current.id, patch);
@@ -1282,6 +1292,8 @@ $("#sheet").addEventListener("click", async (e) => {
     const etat = window.Social.avisEtat(id);
     toast(etat === "envoye" ? (p.comment && !p.shareComment ? "Avis enregistré, commentaire gardé privé" : "Avis enregistré, tes amis le voient")
       : etat === "pseudo" ? "Avis enregistré. Choisis un pseudo dans « Amis » pour le partager"
+      : etat === "refuse" ? "Avis enregistré sur ton téléphone, mais il n'a pas pu être envoyé : modifie le texte"
+      : etat === "erreur" || (etat === "envoi" && navigator.onLine) ? "Avis enregistré sur ton téléphone · il partira à tes amis un peu plus tard"
       : "Enregistré sur ton téléphone · partira à tes amis au retour du réseau");
     return;
   }
@@ -1294,7 +1306,7 @@ $("#sheet").addEventListener("click", async (e) => {
     openSheet(id, true); renderPlusTard();
     if (window.Account && window.Account.user && window.Social && window.Social.retirerAvis) {
       const parti = await window.Social.retirerAvis(id, video);
-      toast(parti ? "Avis supprimé" : "Avis supprimé ici · il sera retiré chez tes amis au retour du réseau");
+      toast(parti ? "Avis supprimé" : navigator.onLine ? "Avis supprimé ici · il sera retiré chez tes amis un peu plus tard" : "Avis supprimé ici · il sera retiré chez tes amis au retour du réseau");
     } else toast("Avis supprimé");
     return;
   }
@@ -1329,7 +1341,7 @@ $("#sheet").addEventListener("click", async (e) => {
       if (mine && !mine.published) { store.set("custom", store.get("custom", []).filter((c) => c.id !== id)); forgetCustom([id]); }
       else setEdit(id, { removed: true });
       if (store.get("ghToken", "") && (!mine || mine.published)) publishFix(id, { removed: true });
-      rebuild(); closeSheet(); renderAll(); toast(`${name} supprimé`);
+      rebuild(); closeSheet(); renderAll(); toast(`${gfNomCourt(name)} supprimé`);
     } else { t.dataset.confirm = "1"; t.textContent = "Touche encore pour confirmer"; }
   }
 });
@@ -1349,7 +1361,7 @@ function toggleTested(id, btn) {
   }
   if (btn) { btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop"); }
   try { navigator.vibrate?.(12); } catch { /* pas de vibration */ }
-  toast(now ? `${p.name} : testé` : `${p.name} : pas encore testé`);
+  toast(now ? `${gfNomCourt(p.name)} : testé` : `${gfNomCourt(p.name)} : pas encore testé`);
   if (S.fav.paris || S.fav.precieuses) setTimeout(renderAll, 450);
   else if (map) refreshMarkers();
 }
@@ -1359,7 +1371,7 @@ let toastTimer;
 function toast(msg) {
   // « … À compléter » : un toucher sur le message y mène.
   const vers = !window.GF_FENETRE && msg.includes("À compléter");
-  const t = $("#toast"); t.textContent = vers ? `${msg} · Voir ›` : msg; t.hidden = false;
+  const t = $("#toast"); t.hidden = false; t.textContent = vers ? `${msg} · Voir ›` : msg; // visible d'abord : le lecteur d'écran l'annonce
   t.style.cursor = vers ? "pointer" : "";
   t.onclick = vers ? () => { t.hidden = true; voirAttente(); } : null;
   clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), vers ? 5000 : 2600);
@@ -2262,10 +2274,15 @@ $("#placeForm").addEventListener("submit", (e) => {
   let address = $("#fAddress").value.trim();
   const arr = +$("#fArr").value || null;
   if (address && list === "paris" && arr && !/750\d\d/.test(address)) address += `, 750${String(arr).padStart(2, "0")} Paris`;
+  for (const f of ["#fMenu", "#fSource", "#fPhoto"]) {
+    const u = gfLien($(f).value);
+    // Une fiche « à compléter » peut avoir été gardée avec un lien bizarre : on ne bloque que ce qui est tapé ici.
+    if (u === null) { toast("Ce lien n'est pas valable : il doit ressembler à https://www.exemple.fr"); $(f).focus(); return; }
+  }
   const p = {
     id, list, name: $("#fName").value.trim(), address, arr: list === "villes" ? null : arr,
     cat: $("#fCat").value.trim() || "Restaurant", city: list === "villes" ? $("#fCity").value.trim() : undefined,
-    menu: $("#fMenu").value.trim(), source: $("#fSource").value.trim(), photo: $("#fPhoto").value.trim(),
+    menu: gfLien($("#fMenu").value), source: gfLien($("#fSource").value), photo: gfLien($("#fPhoto").value),
     summary: $("#fSummary").value.trim(), mark: "", createdAt: Date.now(),
     price: +$("#fPrice").value || undefined,
   };
@@ -2329,7 +2346,7 @@ $("#placeForm").addEventListener("submit", (e) => {
   const restes = cle && !window.GF_FENETRE ? custom.filter((x) => x.list === "pending" && (!x.lu || x.name === p.name) && gfCleLien(x.source) === cle).map((x) => x.id) : [];
   // Fenêtre « Partager » (extension iPhone) : la fiche part dans le trousseau partagé, l'appli l'ajoute à sa prochaine ouverture.
   if (window.GF_FENETRE) {
-    gfFenetre.envoyer({ places: [p, ...extra], modif: !!(prev && prev.list !== "pending") }, extra.length ? `${p.name} ajouté avec ses ${extra.length + 1} adresses` : `${p.name} ajouté`);
+    gfFenetre.envoyer({ places: [p, ...extra], modif: !!(prev && prev.list !== "pending") }, extra.length ? `${gfNomCourt(p.name)} ajouté avec ses ${extra.length + 1} adresses` : `${gfNomCourt(p.name)} ajouté`);
     return;
   }
   store.set("custom", custom.filter((x) => !restes.includes(x.id)));
@@ -2338,7 +2355,7 @@ $("#placeForm").addEventListener("submit", (e) => {
   if (map) geocodeMissing();
   if (!(prev && prev.list !== "pending")) window.mesure && mesure("adresse_ajoutee", { source: "formulaire" });
   const sansCompte = window.Account && window.Account.guest && !window.Account.user;
-  toast((prev && prev.list !== "pending" ? "Adresse modifiée" : extra.length ? `${p.name} ajouté avec ses ${extra.length + 1} adresses` : `${p.name} ajouté`) + (sansCompte && !(prev && prev.list !== "pending") ? " sur ce téléphone. Crée ton compte (dans Réglages) pour le garder partout." : ""));
+  toast((prev && prev.list !== "pending" ? "Adresse modifiée" : extra.length ? `${gfNomCourt(p.name)} ajouté avec ses ${extra.length + 1} adresses` : `${gfNomCourt(p.name)} ajouté`) + (sansCompte && !(prev && prev.list !== "pending") ? " sur ce téléphone. Crée ton compte (dans Réglages) pour le garder partout." : ""));
   if (canPublish()) setTimeout(() => { publishPlace(id); extra.forEach((b, i) => setTimeout(() => publishPlace(b.id), 400 * (i + 1))); }, 1200);
   // Nouvelle adresse : on cherche tout seul ce qui manque (numéro, site, Insta, résa, photo…).
   if (!(prev && prev.list !== "pending")) completePlace([id, ...extra.map((b) => b.id)]);

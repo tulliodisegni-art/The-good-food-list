@@ -164,7 +164,7 @@ Laisse une rubrique vide ("") si la personne n'en parle pas. Chaque rubrique fai
       const base = avisTexte(p).trim();
       const raw = ((base && !parse(base) ? base + "\n" : "") + said).slice(0, 2000);
       const lines = RUBS.map(([k, l]) => (clean(j[k]) ? `${l} : ${clean(j[k])}` : "")).filter(Boolean);
-      const patch = { comment: lines.length >= 2 && !(base && !parse(base)) ? lines.join("\n").slice(0, 1000) : raw };
+      const patch = { comment: lines.length >= 2 && !(base && !parse(base)) ? gfCoupe(lines.join("\n"), 1000) : raw };
       if (patch.comment !== raw) prev[id] = raw;
       if (!p.toOrder && clean(j.commander)) patch.toOrder = clean(j.commander).slice(0, 120);
       editing = null; saveNow(id, patch); reopen(id);
@@ -248,7 +248,7 @@ Avis :
       const p = S.places.find((x) => x.id === id) || {};
       // Peu de choses dites : une ou deux jolies phrases. Beaucoup : rangé par rubriques (plats, ambiance, service…).
       const long = text.length >= 180;
-      const patch = { comment: ((long && lines.length >= 2) || !propre ? lines.join("\n") : propre).slice(0, 1000) };
+      const patch = { comment: gfCoupe((long && lines.length >= 2) || !propre ? lines.join("\n") : propre, 1000) };
       if (!p.toOrder && clean(j.commander)) patch.toOrder = clean(j.commander).slice(0, 120);
       editing = null;
       libre();

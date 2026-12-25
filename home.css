@@ -239,3 +239,6 @@ body.gf-prec .gf .qf button.on { color: #0a0906; }
 /* « Mes listes » : la page peut toujours remonter jusqu'au titre, même avec une liste courte (iPad). */
 .gf .gf-main:has(.lists-seg) { min-height: 100vh; }
 .gf .gf-main:has(.lists-seg) .list-h { scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 12px); }
+/* Grand texte du téléphone : le titre d’une rangée et « Tout voir » passent à la ligne au lieu d’élargir l’écran. */
+.gf .sec-h { flex-wrap: wrap; }
+.gf .sec-h > * { min-width: 0; }

@@ -84,7 +84,7 @@
     const p = current, t = f.elements.t.value.trim(), b = f.querySelector("button"); if (!t) return;
     if (window.Moderation && window.Moderation.refus(t)) return;
     b.disabled = true;
-    const { error } = await sb.from("gf_reponses").insert({ owner: f.dataset.owner, place_id: p.id, fan: f.dataset.fan, lieu: String(p.name).slice(0, 80), texte: t });
+    const { error } = await sb.from("gf_reponses").insert({ owner: f.dataset.owner, place_id: p.id, fan: f.dataset.fan, lieu: gfCoupe(p.name, 80), texte: gfSansDemi(t) });
     if (error) { b.disabled = false; toast(/trop de/.test(error.message) ? "Trop de réponses d'un coup, réessaie plus tard" : "Réponse non envoyée, réessaie"); return; }
     window.mesure && mesure("reponse_ami");
     await loadEchanges().catch(() => {}); redessiner(p.id);
@@ -283,7 +283,7 @@
       if (!p && fp) { delete fp.comment; delete fp.commentDraft; delete fp.toOrder; p = { ...fp, id: r.id, fromFriend: r.owner, tested: false, rating: 0, want: false, mine: false, friends: [] }; places.push(p); by.set(r.id, p); }
       const fr = Math.round(Number(r.data.rating) || 0);
       if (p) p.friends.push({ uid: r.owner, tested: !!r.data.tested, rating: fr >= 0 && fr <= 5 ? fr : 0, added: !!r.data.place, collab: r.data.collab === true, video: videoUrl(r.data.video),
-        comment: typeof r.data.comment === "string" ? r.data.comment.slice(0, 1000) : "", deal: r.data.deal && typeof r.data.deal.t === "string" ? { t: r.data.deal.t.slice(0, 200), until: /^\d{4}-\d{2}-\d{2}$/.test(r.data.deal.until || "") ? r.data.deal.until : null } : null,
+        comment: typeof r.data.comment === "string" ? gfCoupe(r.data.comment, 1000) : "", deal: r.data.deal && typeof r.data.deal.t === "string" ? { t: gfCoupe(r.data.deal.t, 200), until: /^\d{4}-\d{2}-\d{2}$/.test(r.data.deal.until || "") ? r.data.deal.until : null } : null,
         photos: Array.isArray(r.data.photos) ? r.data.photos.filter(okPath).slice(0, 6) : [] });
     }
   }
@@ -322,7 +322,8 @@
   /* ---------- ce que je partage ---------- */
   const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "deal", "shareComment", "toOrder", "collab", "video", "videoPhoto", "commentDraft", "ft"];
   let pubT = null;
-  let chaine = Promise.resolve(), echec = false;
+  let chaine = Promise.resolve(), echec = false, panneReseau = false;
+  const refuses = new Map(); // id → contenu que la base a refusé (message honnête, sans bloquer les autres avis)
   function publish() { clearTimeout(pubT); pubT = setTimeout(publishNow, 1500); }
   // Un envoi à la fois ; vrai quand tout est chez les amis (15 s au plus, l'envoi continue derrière).
   function publishNow() {
@@ -340,7 +341,7 @@
       if (p.fromFriend || p.hidden) continue;
       const isCustom = custom.has(p.id), e = isCustom ? custom.get(p.id) : (ed[p.id] || {});
       const ok = (t) => !window.Moderation || window.Moderation.propre(t);
-      const ph = (e.myPhotos || []).filter(okPath), deal = e.deal && e.deal.t && ok(e.deal.t) ? { t: String(e.deal.t).slice(0, 200), until: e.deal.until || null } : null, com = e.shareComment && e.comment && ok(e.comment) ? String(e.comment).slice(0, 1000) : "", vid = SO.me.public_status === "oui" ? videoUrl(e.video) : "";
+      const ph = (e.myPhotos || []).filter(okPath), deal = e.deal && e.deal.t && ok(e.deal.t) ? { t: gfCoupe(e.deal.t, 200), until: e.deal.until || null } : null, com = e.shareComment && e.comment && ok(e.comment) ? gfCoupe(e.comment, 1000) : "", vid = SO.me.public_status === "oui" ? videoUrl(e.video) : "";
       if (!isCustom && !e.tested && !e.rating && !ph.length && !deal && !com && !vid) continue;
       const d = { tested: !!e.tested, rating: e.rating || 0 };
       if (ph.length) d.photos = ph; if (deal) d.deal = deal; if (com) d.comment = com; if (e.collab) d.collab = true; if (vid) d.video = vid; if (vid && okPath(e.videoPhoto)) d.videoPhoto = e.videoPhoto;
@@ -352,8 +353,11 @@
   // Où en est l'avis de cette adresse : « envoye », « envoi », « attente » (réseau) ou « pseudo » (pas encore choisi).
   function avisEtat(id) {
     if (!SO.me) return SO.meChecked && navigator.onLine ? "pseudo" : "attente";
-    if (JSON.stringify(aPartager()[id]) === JSON.stringify(dejaEnvoye()[id])) return "envoye";
-    return !navigator.onLine || echec ? "attente" : "envoi";
+    const voulu = JSON.stringify(aPartager()[id]);
+    if (voulu === JSON.stringify(dejaEnvoye()[id])) return "envoye";
+    if (!navigator.onLine || (echec && panneReseau)) return "attente";
+    if (voulu !== undefined && refuses.get(id) === voulu) return "refuse";
+    return echec ? "erreur" : "envoi";
   }
   function majStatut() {
     const st = document.getElementById("avisStatus"), p = typeof current !== "undefined" && current && S.places.find((x) => x.id === current.id);
@@ -364,12 +368,32 @@
     const out = aPartager(), prev = dejaEnvoye();
     const up = Object.entries(out).filter(([id, d]) => JSON.stringify(prev[id]) !== JSON.stringify(d)).map(([id, data]) => ({ owner: me, id, data, updated_at: new Date().toISOString() }));
     const del = Object.keys(prev).filter((id) => !out[id]);
+    // Ce qui est arrivé est noté au fur et à mesure.
+    const fait = { ...prev };
+    const noter = () => localStorage.setItem("gfl.socialPushed." + me, JSON.stringify(fait));
+    let refus = 0;
     try {
-      for (let i = 0; i < up.length; i += 200) { const r = await sb.from("gf_shared").upsert(up.slice(i, i + 200)); if (r.error) throw r.error; }
-      if (del.length) { const r = await sb.from("gf_shared").delete().eq("owner", me).in("id", del); if (r.error) throw r.error; }
-      localStorage.setItem("gfl.socialPushed." + me, JSON.stringify(out));
-      echec = false; majStatut(); return true;
-    } catch (e) { echec = true; majStatut(); return false; /* réessai au retour du réseau ou au prochain changement */ }
+      for (let i = 0; i < up.length; i += 200) {
+        const lot = up.slice(i, i + 200), r = await sb.from("gf_shared").upsert(lot);
+        if (r.error) {
+          // Une valeur refusée (400, 22xxx, 23xxx) : on envoie un par un pour que les autres passent.
+          if (!(r.status === 400 || /^(22|23)/.test(r.error.code || ""))) throw r.error;
+          for (const ligne of lot) {
+            const u = await sb.from("gf_shared").upsert([ligne]);
+            if (!u.error) { fait[ligne.id] = out[ligne.id]; refuses.delete(ligne.id); }
+            else if (u.status === 400 || /^(22|23)/.test(u.error.code || "")) { refus++; refuses.set(ligne.id, JSON.stringify(out[ligne.id])); }
+            else throw u.error;
+          }
+        } else for (const ligne of lot) { fait[ligne.id] = out[ligne.id]; refuses.delete(ligne.id); }
+        noter();
+      }
+      if (del.length) { const r = await sb.from("gf_shared").delete().eq("owner", me).in("id", del); if (r.error) throw r.error; for (const id of del) delete fait[id]; }
+      noter();
+      echec = false; majStatut(); return !refus;
+    } catch (e) {
+      try { noter(); } catch (x) {}
+      echec = true; panneReseau = sansReseau(e); majStatut(); return false; /* réessai au retour du réseau ou au prochain changement */
+    }
   }
   // « Supprimer mon avis » : on note que l'adresse est encore chez les amis, même si ce téléphone ne le savait pas,
   // pour que l'effacement parte (maintenant, ou au retour du réseau).
@@ -378,7 +402,8 @@
     const prev = dejaEnvoye(); prev[id] = { retrait: Date.now() };
     try { localStorage.setItem("gfl.socialPushed." + me, JSON.stringify(prev)); } catch (e) {}
     if (okPath(videoPhoto)) sb.storage.from(BUCKET).remove([videoPhoto]).catch(() => {});
-    return publishNow();
+    await publishNow();
+    return !(id in dejaEnvoye());
   }
   // Retour du réseau : ce qui n'est pas parti repart tout seul.
   addEventListener("online", async () => {
@@ -402,9 +427,9 @@
   async function setHandle(raw, name) {
     const handle = toHandle(raw); if (!handleOk(handle)) throw new Error("Pseudo : 3 à 20 lettres, chiffres, points ou _.");
     // Nom affiché : 30 caractères au plus, et pas de « Cozy Spots » ni « officiel » (même règle dans la base).
-    name = String(name || "").trim().slice(0, 30); if (/cozy ?spots|officiel/i.test(name) && !(SO.me && SO.me.is_owner)) name = "";
+    name = gfCoupe(String(name || "").trim(), 30); if (/cozy ?spots|officiel/i.test(name) && !(SO.me && SO.me.is_owner)) name = "";
     if (window.Moderation && !(window.Moderation.propre(handle) && window.Moderation.propre(name))) throw new Error(window.Moderation.MESSAGE_REFUS + ".");
-    const r = SO.me ? await sb.from("gf_profiles").update({ handle, name: name || (SO.me.name || "").slice(0, 30) || null }).eq("user_id", meId()) : await sb.from("gf_profiles").insert({ handle, name: name || null });
+    const r = SO.me ? await sb.from("gf_profiles").update({ handle, name: name || gfCoupe(SO.me.name, 30) || null }).eq("user_id", meId()) : await sb.from("gf_profiles").insert({ handle, name: name || null });
     if (r.error) throw new Error(sansReseau(r.error) ? PAS_DE_RESEAU : /duplicate|unique/i.test(r.error.message) ? "Ce pseudo est déjà pris." : "Impossible d'enregistrer le pseudo.");
     rememberHandle(handle);
     await load().catch(() => {}); publish(); refresh();
@@ -609,7 +634,7 @@
   async function claimFlow(p) {
     const role = prompt(`Tu gères ${p.name} ? Indique ton rôle (gérant, propriétaire, chef…)`, ""); if (!role) return;
     const contact = prompt("Un téléphone ou un e-mail professionnel pour vérifier que c'est bien toi", ""); if (!contact) return;
-    const { error } = await sb.from("gf_venue_claims").insert({ place_id: p.id, place_name: p.name, role: role.slice(0, 80), contact: contact.slice(0, 200) });
+    const { error } = await sb.from("gf_venue_claims").insert({ place_id: p.id, place_name: p.name, role: gfCoupe(role, 80), contact: gfCoupe(contact, 200) });
     if (error) throw new Error(/does not exist|relation/i.test(error.message) ? "L'Espace resto s'activera dès que la base sera mise à jour." : "Demande non envoyée, réessaie.");
     await loadExtras(); toast("Demande envoyée : on te recontacte pour vérifier, puis tu pourras publier tes offres"); openSheet(p.id, true);
   }
@@ -617,7 +642,7 @@
     const t = form.querySelector("[name=t]").value.trim(), until = form.querySelector("[name=until]").value || null;
     if (t.length < 3) throw new Error("Écris ton offre");
     if (window.Moderation && !window.Moderation.propre(t)) throw new Error(window.Moderation.MESSAGE_REFUS);
-    const { error } = await sb.from("gf_offers").insert({ place_id: p.id, place_name: p.name, text: t.slice(0, 300), until, photo: photo || null });
+    const { error } = await sb.from("gf_offers").insert({ place_id: p.id, place_name: p.name, text: gfCoupe(t, 300), until, photo: photo || null });
     if (error) throw new Error("Offre non publiée, réessaie.");
     await loadExtras(); toast("Offre publiée : tous les membres la voient sur la fiche"); openSheet(p.id, true);
   }
@@ -679,7 +704,7 @@
         const m = /^(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?$/.exec((until || "").trim());
         if (m) { const y = m[3] ? (m[3].length === 2 ? "20" + m[3] : m[3]) : String(new Date().getFullYear() + (Number(m[2]) < new Date().getMonth() + 1 ? 1 : 0)); until = `${y}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`; } else until = null;
         if (window.Moderation && window.Moderation.refus(txt)) return;
-        setEdit(p.id, { deal: { t: txt.trim().slice(0, 200), until } }); publish(); openSheet(p.id, true); toast("Bon plan ajouté : tes amis le voient"); return;
+        setEdit(p.id, { deal: { t: gfCoupe(txt.trim(), 200), until } }); publish(); openSheet(p.id, true); toast("Bon plan ajouté : tes amis le voient"); return;
       }
       if (t.hasAttribute("data-deal-del")) { setEdit(p.id, { deal: null }); publish(); openSheet(p.id, true); return; }
       if (t.hasAttribute("data-claim")) { await claimFlow(p); return; }
@@ -751,7 +776,7 @@
   function search(raw) {
     clearTimeout(findT);
     const out = document.getElementById("socialFound"); if (!out) return;
-    const q = String(raw || "").trim().replace(/^@/, "").replace(/[^\p{L}\p{N}._ -]/gu, "").slice(0, 30);
+    const q = String(raw || "").trim().replace(/^@/, "").replace(/[^\p{L}\p{N}._ -]/gu, "");
     if (q.length < 2) { out.innerHTML = ""; return; }
     findT = setTimeout(async () => {
       const seq = ++findSeq;

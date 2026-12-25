@@ -15,7 +15,11 @@
      429 du serveur déconnectait et vidait le téléphone). Seul un refus explicite compte ; le reste est présenté comme une
      panne (503) : la session est gardée et on réessaiera. */
   const REFUS = /^(bad_jwt|user_not_found|user_banned|session_not_found|session_expired|refresh_token_not_found|refresh_token_already_used|invalid_grant)$/;
+  // Demi-emoji (texte coupé au milieu) ou caractère nul : la base refuse tout l'envoi. On les retire de chaque requête,
+  // même pour une valeur déjà enregistrée sur le téléphone. (Une vraie barre oblique tapée est doublée dans le JSON : on n'y touche pas.)
+  const sain = (b) => { if (typeof b !== "string" || !/\\u(d[89a-f]|0000)/i.test(b)) return b; return b.replace(/\\\\|\\u(?:d[89a-f][0-9a-f]{2}|0000)/gi, (m) => (m === "\\\\" ? m : "")); };
   async function authFetch(input, init) {
+    if (init && typeof init.body === "string") init = Object.assign({}, init, { body: sain(init.body) });
     const r = await fetch(input, init);
     if (r.ok || !/\/auth\/v1\/token\?.*grant_type=refresh_token/.test(String((input && input.url) || input))) return r;
     let j = {}; try { j = (await r.clone().json()) || {}; } catch (e) {}
@@ -139,7 +143,8 @@
         const fusion = !op.del && window.GF_FUSION && window.GF_FUSION[key];
         if (fusion) try { v = await fusion(v, lire); } catch (e) { dernierRefus = e; break; }
         const r = op.del ? await sb.from("docs").delete().eq("path", path) : await sb.from("docs").upsert({ owner: user.id, path, col, data: v, updated_at: new Date().toISOString() });
-        if (r.error) { dernierRefus = r.error; break; }
+        // Valeur refusée par la base (22xxx, 23xxx) : elle reste en attente, les autres partent quand même.
+        if (r.error) { dernierRefus = r.error; if (/^(22|23)/.test(r.error.code || "")) continue; break; }
         dernierRefus = null;
         const cur = LS.get(okey(), {}); if (JSON.stringify(cur[key]) === JSON.stringify(op)) { delete cur[key]; LS.set(okey(), cur); }
       }
@@ -249,7 +254,7 @@
   const ATTENTE = 20000; // au-delà, on rend la main avec un bouton « Réessayer »
   function login(later) {
     return new Promise((res) => {
-      const d = document.createElement("div"); d.className = "ac-ov";
+      const d = document.createElement("div"); d.className = "ac-ov"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", C.name ? "Compte " + C.name : "Compte");
       document.body.appendChild(d); try { window.mesure && mesure("ecran_connexion"); } catch (e) {} 
       const $ = (s) => d.querySelector(s);
       const sayer = () => { const err = $("#ac-err"); return (t, ok) => { err.textContent = t; err.className = "err" + (ok ? " ok" : ""); }; };
