@@ -252,11 +252,13 @@
     const contexte = () => {
       if (!Pont.contexte) return Promise.resolve();
       const o = {};
-      for (const k of ["gfl.aiOk", "gfl.aiLectures", "gfl.theme", "gfl.owner"]) { try { const v = localStorage.getItem(k); if (v != null) o[k] = v; } catch (e) {} }
+      for (const k of ["gfl.aiOk", "gfl.aiLectures", "gfl.theme", "gfl.owner", "gfl.plus", "gfl.aiDebut"]) { try { const v = localStorage.getItem(k); if (v != null) o[k] = v; } catch (e) {} }
       // Toujours dit, « non » par défaut : un accord retiré (ou un compte supprimé) ne reste pas dans la fenêtre.
       if (!("gfl.aiOk" in o) || oublie) o["gfl.aiOk"] = "false";
       // Propriétaire (lectures IA sans limite, choix de Tullio 25/12) : seulement s'il est reconnu dans l'appli.
       if (o["gfl.owner"] !== "true" || oublie) o["gfl.owner"] = "false";
+      // Cozy+ (cozyplus.js) : pareil, « oui » seulement quand l'appli le sait.
+      if (o["gfl.plus"] !== "true" || oublie) o["gfl.plus"] = "false";
       return Pont.contexte({ texte: JSON.stringify(o) }).catch(() => {});
     };
     // Déconnexion ou suppression du compte (account.js) : ce qui attend dans le trousseau ne doit pas aller au compte suivant.
@@ -268,6 +270,7 @@
       oublie = true;
       await contexte();
     };
+    window.gfContexte = contexte; // appelé aussi quand l'abonnement Cozy+ change
     addEventListener("load", () => setTimeout(contexte, 1500));
     if (App) App.addListener("appStateChange", (e) => { if (e && !e.isActive) contexte(); });
   }
@@ -337,6 +340,48 @@
       else if (essais > 60) clearInterval(t);
     }, 250);
   }
+
+  /* ---------- achats Cozy+ (abonnement Apple / Google, via RevenueCat) ----------
+     cozyplus.js décide quand s'en servir (seulement si une clé est posée) et appelle
+     window.gfAchats.{ preparer, info, ecouter, produits, acheter, restaurer }. Le droit ouvert s'appelle « cozyplus ». */
+  const Purchases = plugin("Purchases");
+  window.gfAchats = Purchases && {
+    // cle : la clé PUBLIQUE de la plateforme ; uid : le compte connecté, sinon rien (identifiant anonyme de RevenueCat).
+    // La page est rechargée à la connexion et à la déconnexion, RevenueCat reste configuré : on change juste de personne.
+    async preparer(cle, uid) {
+      const deja = ((await Purchases.isConfigured()) || {}).isConfigured;
+      if (!deja) return Purchases.configure(uid ? { apiKey: cle, appUserID: uid } : { apiKey: cle });
+      const actuel = String(((await Purchases.getAppUserID()) || {}).appUserID || "");
+      if (uid && actuel !== uid) await Purchases.logIn({ appUserID: uid });
+      else if (!uid && actuel && !actuel.startsWith("$RCAnonymousID:")) await Purchases.logOut();
+    },
+    async info() { return (await Purchases.getCustomerInfo()).customerInfo; },
+    ecouter(fn) {
+      try { Promise.resolve(Purchases.addCustomerInfoUpdateListener((x) => x && fn(x.customerInfo || x))).catch(() => {}); } catch (e) {}
+    },
+    // [{ id, prix (texte du store, ex. « 1,99 € »), essai (jours, 0 sans essai), essaiSur (la personne y a droit) }]
+    async produits(ids) {
+      const { products } = await Purchases.getProducts({ productIdentifiers: ids, type: "SUBSCRIPTION" });
+      let droit = {};
+      // Apple : un essai par personne. Google ne renvoie que les offres auxquelles elle a droit.
+      if (platform === "ios") try { droit = (await Purchases.checkTrialOrIntroductoryPriceEligibility({ productIdentifiers: ids })) || {}; } catch (e) {}
+      const jours = (n, unite) => (+n || 0) * ({ DAY: 1, WEEK: 7, MONTH: 30 }[unite] || 0);
+      return (products || []).map((p) => {
+        const id = String(p.identifier).split(":")[0]; // Google Play : « cozyplus_mensuel:base »
+        let essai = 0, essaiSur = false;
+        if (platform === "ios") {
+          const i = p.introPrice, s = (droit[p.identifier] || {}).status; // 1 : pas droit, 2 : droit, 3 : pas d'essai, 0 : inconnu
+          if (i && i.price === 0 && s !== 1 && s !== 3) { essai = jours(i.periodNumberOfUnits, i.periodUnit); essaiSur = s === 2; }
+        } else {
+          const f = p.defaultOption && p.defaultOption.freePhase;
+          if (f && f.billingPeriod) { essai = jours(f.billingPeriod.value, f.billingPeriod.unit); essaiSur = true; }
+        }
+        return { id, prix: p.priceString, essai, essaiSur, brut: p };
+      });
+    },
+    async acheter(produit) { return (await Purchases.purchaseStoreProduct({ product: produit.brut })).customerInfo; },
+    async restaurer() { return (await Purchases.restorePurchases()).customerInfo; },
+  };
 
   /* ---------- barre d'état assortie au thème ---------- */
   const Bar = plugin("StatusBar");

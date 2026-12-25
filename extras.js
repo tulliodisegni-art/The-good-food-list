@@ -453,6 +453,8 @@ function openSettings() {
       <p class="muted small">Tu utilises Cozy Spots sans compte : tes coches, notes et envies restent sur ce téléphone. Avec un compte gratuit, tu suis tes amis, tu partages tes adresses avec eux et tu retrouves tout sur tes autres appareils.</p>
       <div class="row-actions"><button class="btn primary" data-signin>Me connecter ou créer mon compte</button></div></section>` : ""}
 
+    ${window.gfCozy ? window.gfCozy.reglages() : ""}
+
     <section class="block"><h3>Apparence</h3>
       <div class="seg">${[["", "Auto"], ["light", "Clair"], ["dark", "Sombre"]].map(([k, l]) => `<button class="${theme === k ? "on" : ""}" data-theme-set="${k}" aria-pressed="${theme === k}">${l}</button>`).join("")}</div>
     </section>

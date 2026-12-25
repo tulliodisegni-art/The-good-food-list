@@ -9,8 +9,11 @@ const GF_CITIES = [
 ];
 // Villes en pause pour le lancement (choix de Tullio, 17/12/2026) : Tel-Aviv et Jérusalem (et leurs villes voisines)
 // ne s'affichent pas. Leurs adresses restent dans data/places.json : pour les remettre, vider cette liste.
+// Le propriétaire, lui, les voit toujours (choix de Tullio 25/12 : « pour moi, je les veux ») ; personne d'autre, compte
+// de revue Apple / Google compris.
 const GF_PAUSE = new Set(["tlv", "jer"]);
-const gfPaused = (p) => GF_PAUSE.has(gfCityOf(p));
+const gfPauseOn = () => !(typeof isOwner === "function" && isOwner());
+const gfPaused = (p) => gfPauseOn() && GF_PAUSE.has(gfCityOf(p));
 const GF_CREDIT = { paris: "Photo NonOmnisMoriar, CC BY-SA 3.0", ny: "Photo King of Hearts, CC BY-SA 4.0", tlv: "Photo Shaulinb, CC BY-SA 3.0", jer: "Photo Radosław Botev, CC BY 3.0", nuit: "Photo Pierre Blaché, CC0" };
 const GF_PAL = ["#1d3b78", "#2c7a4b", "#c23b3b", "#d0782a", "#7a4ea3", "#0f7c8a", "#a86a1f", "#b03a6f"];
 const GF_OUT = { "Resto festif": "Restos festifs", "Soirée": "Soirées", "Rooftop": "Rooftops", "Boire un verre": "Bars", "Stand-up": "Stand-up", "Activité": "Activités", "Salon de thé": "Salons de thé", "Café": "Cafés", "À tester": "À tester" };
@@ -77,7 +80,7 @@ function gfCities(toutes) {
   const nb = {};
   for (const p of S.places) { const id = gfCityOf(p); if (id.startsWith("v:") && !p.closed && p.list !== "pending") nb[id] = (nb[id] || 0) + 1; }
   const extra = Object.keys(nb).filter((id) => toutes || nb[id] >= GF_VILLE_MIN).sort((a, b) => a.localeCompare(b, "fr"));
-  return [...GF_CITIES.filter((c) => !GF_PAUSE.has(c.id)), ...extra.map((id) => ({ id, name: id.slice(2), kick: `À ${id.slice(2)}`, zoneTitle: "Par quartier", other: true }))];
+  return [...GF_CITIES.filter((c) => !(gfPauseOn() && GF_PAUSE.has(c.id))), ...extra.map((id) => ({ id, name: id.slice(2), kick: `À ${id.slice(2)}`, zoneTitle: "Par quartier", other: true }))];
 }
 // Villes masquées (celles où on ne compte pas aller) : elles disparaissent de l'accueil et de la recherche,
 // sans rien effacer. On les réaffiche quand on veut depuis « Villes ».
