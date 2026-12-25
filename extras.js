@@ -887,7 +887,7 @@ function avisBlock(p) {
   const oldLi = (a) => `<li><div class="avis-top"><b>${esc(a.author)}</b>${stars(a.rating)}<span class="muted small">${ago(a.created_at)}</span>${window.Moderation && a.id ? window.Moderation.reportBtn("avis", a.id, `Avis de ${a.author} sur ${p.name}`, "", true) : ""}</div>
       ${a.comment ? `<p>${esc(a.comment)}</p>` : ""}</li>`;
   return `<section class="block avis">
-    <div class="block-head"><h3>Avis des amis</h3>${n ? `<span class="rating-label">${rated.length ? `<span class="avis-stars">★</span> ${avg.toFixed(1).replace(".", ",")} · ` : ""}${n} avis</span>` : ""}</div>
+    <div class="block-head"><h3>${fr.some((f) => f.me) ? "Avis (toi et tes amis)" : "Avis des amis"}</h3>${n ? `<span class="rating-label">${rated.length ? `<span class="avis-stars">★</span> ${avg.toFixed(1).replace(".", ",")} · ` : ""}${n} avis</span>` : ""}</div>
     ${n ? `<ul class="avis-list">${fr.map(friendLi).join("")}${old.map(oldLi).join("")}</ul>` : `<p class="muted small">Aucun de tes amis n'a encore donné son avis ici.</p>`}
   </section>`;
 }
@@ -1149,12 +1149,12 @@ function renderRouteCard() {
     card.classList.add("guiding"); card.hidden = false; return;
   }
   card.classList.remove("guiding");
-  card.innerHTML = `<div class="rt-head"><div><b>${esc(p.name)}</b><span>${r ? `${r.km.toFixed(1).replace(".", ",")} km${r.est ? " · estimation, horaires exacts dans Citymapper" : ""}` : "Calcul du trajet…"}</span></div>
+  card.innerHTML = `<div class="rt-head"><div><b>${esc(p.name)}</b><span>${r ? `${r.km.toFixed(1).replace(".", ",")} km${r.est ? " · estimation, horaires exacts dans Citymapper" : ""}` : r === null ? "Trajet indisponible pour l'instant" : "Calcul du trajet…"}</span></div>
       <button class="rt-close" data-route-close aria-label="Fermer l'itinéraire"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="rt-modes">${MODES.map(([k, l, e]) => `<button class="${k === RT.mode ? "on" : ""}" data-route-mode="${k}"><span>${e}</span><b>${time(k)}</b><small>${l}</small></button>`).join("")}</div>
-    ${RT.mode === "car" ? rushNote(r) : ""}
-    ${S.me ? `<button class="rt-guide" data-route-guide><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 19 21 12 17 5 21Z"/></svg>Me guider sur la carte</button>` : ""}
-    <div class="rt-go"><span>Y aller avec</span>${goLinks(p, RT.mode).map(([l, u, c]) => `<a class="nav-app ${c}" href="${esc(u)}" target="_blank" rel="noopener"><span class="app-dot"></span>${l}</a>`).join("")}</div>`;
+    ${RT.mode === "car" && r !== null ? rushNote(r) : ""}
+    ${S.me && r !== null ? `<button class="rt-guide" data-route-guide><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 19 21 12 17 5 21Z"/></svg>Me guider sur la carte</button>` : ""}
+    <div class="rt-go${r === null ? " seul" : ""}"><span>Y aller avec</span>${goLinks(p, RT.mode).map(([l, u, c]) => `<a class="nav-app ${c}" href="${esc(u)}" target="_blank" rel="noopener"><span class="app-dot"></span>${l}</a>`).join("")}</div>`;
   card.hidden = false;
 }
 async function showRoute(id) {
@@ -1168,6 +1168,13 @@ async function showRoute(id) {
   map.invalidateSize();
   RT.id = id; RT.res = {}; RT.follow = false;
   renderRouteCard();
+  // Au bout de 12 s (position comprise) sans réponse, on le dit (une réponse plus tardive s'affiche quand même).
+  const res = RT.res;
+  const trop = setTimeout(() => {
+    if (RT.res !== res || RT.id !== id) return;
+    for (const m of ["car", "transit", "foot", "bike"]) if (res[m] === undefined) res[m] = null;
+    renderRouteCard();
+  }, 12000);
   try { await locateMe(true); } catch { RT.id = null; $("#routeCard").hidden = true; return; }
   if (RT.id !== id) return;
   showMe();
@@ -1175,7 +1182,9 @@ async function showRoute(id) {
   renderRouteCard();
   RT.alt = false;
   await Promise.all(["car", "foot", "bike"].map(async (m) => {
-    RT.res[m] = (m === "car" && await trafic(a, p)) || await osrm(m, a, p);
+    const trajet = (m === "car" && await trafic(a, p)) || await osrm(m, a, p);
+    if (RT.res !== res) return; // un autre itinéraire a été demandé entre-temps
+    RT.res[m] = trajet;
     // OSRM ne connaît pas la circulation : en ville, on ajoute 30 % au temps en voiture.
     if (m === "car" && RT.res.car && !RT.res.car.live) RT.res.car.min *= 1.3;
     // Transports en commun : estimation à partir du trajet à pied (marche + attente + métro).
@@ -1187,7 +1196,9 @@ async function showRoute(id) {
     renderRouteCard();
     if (m === RT.mode || (RT.mode === "transit" && m === "foot")) drawRoute();
   }));
-  if (RT.res.transit === undefined) RT.res.transit = null;
+  clearTimeout(trop);
+  if (RT.res !== res) return;
+  if (!RT.res.transit && !RT.res.foot) RT.res.transit = null;
   renderRouteCard();
 }
 function closeRoute() {

@@ -933,6 +933,8 @@ button.q { border: 0; cursor: pointer; font: inherit; font-size: 13px; font-weig
   /* écran bas (paysage) : la carte d'itinéraire reste sous le bandeau et défile, la croix reste touchable */
   max-height: calc(100dvh - var(--map-top, 110px) - var(--tabs-h) - env(safe-area-inset-bottom, 0px) - 20px); overflow-y: auto; overscroll-behavior: contain;
 }
+/* Trajet non calculé : les autres applis passent en avant. */
+.rt-go.seul .nav-app { border-color: var(--plaque); box-shadow: inset 0 0 0 1px var(--plaque); background: color-mix(in srgb, var(--plaque) 10%, var(--surface)); }
 .rt-head { position: sticky; top: -14px; z-index: 1; background: var(--surface); margin-top: -14px; padding-top: 14px; }
 .rt-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
 .rt-head b { display: block; font-size: 17px; }
@@ -951,7 +953,8 @@ button.q { border: 0; cursor: pointer; font: inherit; font-size: 13px; font-weig
 .rt-go > span { width: 100%; font-size: 13px; font-weight: 600; color: var(--muted); }
 .rt-go .nav-app { flex: 1 1 auto; min-width: 0; justify-content: center; padding: 10px 8px; font-size: 13px; white-space: nowrap; }
 .q.off { background: transparent; color: var(--muted); border: 1.5px solid var(--line); cursor: default; }
-.q i { font-style: normal; font-size: 11px; font-weight: 600; margin-top: -4px; opacity: .8; }
+.q i { font-style: normal; font-size: 11px; font-weight: 600; margin-top: -4px; opacity: .8; text-align: center; }
+@media (max-width: 340px) { .q i { font-size: 10px; white-space: nowrap; } }
 
 .rt-note { margin: 8px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
 .rt-note b { color: var(--ink, inherit); }
@@ -1176,6 +1179,8 @@ html.fenetre .toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
 .ia-note { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
 /* Carte d'itinéraire ouverte : les messages passent en haut, pour ne pas la couvrir. */
 body:has(#routeCard:not([hidden])) .toast { top: calc(env(safe-area-inset-top, 0px) + 8px); bottom: auto; }
+/* Fiche ouverte : au-dessus d'elle, pour ne pas couvrir le bouton qu'on vient de toucher. */
+@media (max-width: 999px) { html:not(.fenetre) body:has(#sheet:not([hidden])) .toast { top: calc(env(safe-area-inset-top, 0px) + 8px); bottom: auto; } }
 /* Petits écrans (320 px) : « La carte » tient sur une ligne. */
 @media (max-width: 340px) { .brand h1 { font-size: 25px; } .brand-kicker { font-size: 12px; } .top-actions { gap: 4px; } .brand-row { gap: 8px; } }
 /* Note des amis sous le nom de la fiche */

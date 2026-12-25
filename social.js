@@ -506,11 +506,13 @@
     else if (SO.mapWho) toast(`Aucune adresse de ${nameOf(SO.mapWho)} à placer sur la carte ici`);
   }
   function sheetHtml(p) {
+    const pub = SO.me && SO.me.public_status === "oui", qui = pub ? "mes abonnés" : "mes amis", Qui = pub ? "Mes abonnés" : "Mes amis";
     const mineLine = !p.fromFriend && meId() && (p.tested || p.rating || store.get("custom", []).some((c) => c.id === p.id))
-      ? `<button class="btn ghost small" data-share-toggle="${h(p.id)}">${p.hidden ? '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Masquée pour mes abonnés · la montrer' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Mes abonnés la voient · la masquer'}</button>` : "";
+      ? `<button class="btn ghost small" data-share-toggle="${h(p.id)}">${p.hidden ? '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Masquée pour ' + qui + ' · la montrer' : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> ' + Qui + ' la voient · la masquer'}</button>` : "";
     // Les notes et commentaires des amis sont dans « Avis des amis » (avisBlock, extras.js).
     if (!mineLine && !p.fromFriend) return "";
-    return `<div class="friends-box">${p.fromFriend ? `<p class="muted small">Adresse de <b>${h(nameOf(p.fromFriend))}</b>.${window.Moderation && p.fromFriend !== SO.ownerId ? window.Moderation.blockBtn(p.fromFriend, nameOf(p.fromFriend)) : ""}</p>` : ""}${mineLine}</div>`;
+    // Mon bouton a déjà son contour : pas de second cadre autour.
+    return p.fromFriend ? `<div class="friends-box"><p class="muted small">Adresse de <b>${h(nameOf(p.fromFriend))}</b>.${window.Moderation && p.fromFriend !== SO.ownerId ? window.Moderation.blockBtn(p.fromFriend, nameOf(p.fromFriend)) : ""}</p></div>` : `<div>${mineLine}</div>`;
   }
   const avisMasque = (uid, pid) => !!(window.Moderation && window.Moderation.isHidden("avis", "ami:" + uid + ":" + pid));
   // Avis des amis : chaque ami qui a noté, testé, ajouté ou commenté l'adresse.
@@ -616,7 +618,7 @@
   function claimHtml(p) {
     const c = Acc.user && myClaim(p.id);
     if (c) return c.status === "approved" ? "" : `<p class="muted small">Espace resto : ta demande pour gérer cette fiche est en cours de vérification.</p>`;
-    return `<button class="link-btn" data-claim>C'est ton restaurant ? Publie tes offres ici</button>`;
+    return `<button class="link-btn" data-claim>C'est ton établissement ? Publie tes offres ici</button>`;
   }
   function friendsLineComment(f) { return f.comment ? (window.AvisVocal ? window.AvisVocal.friendHtml(f.comment) : `<q>${h(f.comment.slice(0, 280))}</q>`) : ""; }
 
@@ -714,7 +716,7 @@
       }
       if (t.hasAttribute("data-deal-del")) { setEdit(p.id, { deal: null }); publish(); openSheet(p.id, true); return; }
       if (t.hasAttribute("data-claim")) {
-        if (!Acc.user) { await Acc.signIn(`Pour gérer la fiche «\u00a0${p.name}\u00a0», crée d'abord un compte gratuit. Ensuite, rouvre la fiche et touche à nouveau « C'est ton restaurant ? ».`); return; }
+        if (!Acc.user) { await Acc.signIn(`Pour gérer la fiche «\u00a0${p.name}\u00a0», crée d'abord un compte gratuit. Ensuite, rouvre la fiche et touche à nouveau « C'est ton établissement ? ».`); return; }
         await claimFlow(p); return;
       }
       if (t.dataset.offerDel) { if (!confirm("Retirer cette offre ?")) return; await sb.from("gf_offers").delete().eq("id", t.dataset.offerDel); await loadExtras(); openSheet(p.id, true); return; }
@@ -741,7 +743,7 @@
     if (!Acc.user) return `<section class="block" data-social><p class="muted small">${Acc.guest ? "Avec un compte gratuit, tu suis tes amis et tu vois leurs adresses préférées." : "Connecte-toi pour retrouver tes amis."}</p>${Acc.guest ? `<div class="row-actions"><button class="btn primary" data-signin>Me connecter ou créer mon compte</button></div>` : ""}</section>`;
     return `<div data-social>
       ${req.length ? `<section class="block fr-req"><h3>${req.length === 1 ? "1 personne veut te suivre" : req.length + " personnes veulent te suivre"}</h3><ul class="social-list">${req.map((f) => `<li>${avatar(f.follower)}<span class="fr-name">${h(nameOf(f.follower))}</span><span class="fr-act"><button class="btn primary small" data-social-ok="${f.follower}" data-also="1">Accepter</button><button class="btn ghost small" data-social-no="${f.follower}">Refuser</button>${block(f.follower)}</span></li>`).join("")}</ul>
-        <p class="muted small">En acceptant, vous vous suivez&nbsp;: chacun voit les adresses de l'autre.</p></section>` : ""}
+        <p class="muted small">En acceptant, il voit tes adresses, et une demande lui est envoyée en retour.</p></section>` : ""}
       ${ownerClaims().length ? `<section class="block fr-req"><h3>Restos à vérifier</h3><ul class="social-list">${ownerClaims().map((c) => `<li><span class="fr-name">${h(c.place_name)}<small class="muted">${h(nameOf(c.user_id) === "?" ? "" : nameOf(c.user_id) + " · ")}${h(c.role)} · ${h(c.contact)}</small></span><span class="fr-act"><button class="btn primary small" data-claim-ok="${h(c.place_id)}|${h(c.user_id)}">Valider</button><button class="btn ghost small" data-claim-no="${h(c.place_id)}|${h(c.user_id)}">Refuser</button></span></li>`).join("")}</ul>
         <p class="muted small">Appelle ou écris au contact pour vérifier que c'est bien le resto, puis valide : il pourra publier ses offres sur sa fiche.</p></section>` : ""}
       ${askBlock()}

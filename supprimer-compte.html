@@ -96,7 +96,15 @@
       for (const f of fams || []) await wipeDir("mj-famille", f.famille + "/" + uid);
       say("Suppression du compte…", true);
       const { error: de } = await sb.rpc("delete_my_account");
-      if (de) throw new Error("Vos adresses publiées et vos photos ont été effacées, mais votre compte n'est pas encore supprimé. Réessayez, ou écrivez-nous à contact@officinadisegni.fr.");
+      if (de) {
+        // Réponse perdue en route ? Si le compte n'existe plus, c'est fait. Sans réseau, on ne peut pas savoir.
+        const u = await sb.auth.getUser().catch((x) => ({ error: x }));
+        if (!(u.error && u.error.code === "user_not_found")) {
+          const coupe = (x) => /fetch|network|load failed|abort|timeout/i.test((x && (x.name + " " + x.message)) || "");
+          if (u.error && (coupe(de) || coupe(u.error))) throw new Error("Connexion coupée : on ne sait pas encore si votre compte est supprimé. Rechargez la page avec du réseau pour le savoir.");
+          throw new Error("Vos adresses publiées et vos photos ont été effacées, mais votre compte n'est pas encore supprimé. Réessayez, ou écrivez-nous à contact@officinadisegni.fr.");
+        }
+      }
       await sb.auth.signOut({ scope: "local" }).catch(() => {});
       $("del").reset(); say("Votre compte et toutes ses données ont été supprimés.", true);
     } catch (x) { say(x.message || "Erreur, réessayez."); $("go").disabled = false; }

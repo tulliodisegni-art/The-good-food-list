@@ -960,7 +960,7 @@ function openSheet(id, keepScroll) {
 
       <div class="quick">
         ${p.phone ? `<a class="q" href="${esc(L.call)}">${icon("phone")}<span>Appeler</span></a>`
-          : p.noPhone ? `<span class="q off">${icon("phone")}<span>Appeler</span><i>pas de numéro</i></span>`
+          : p.noPhone ? `<span class="q off">${icon("phone")}<span>Appeler</span><i>sans numéro</i></span>`
           : p.closed ? `<span class="q off">${icon("phone")}<span>Appeler</span></span>`
           : `<button class="q missing" data-need="phone">${icon("phone")}<span>Appeler</span><i>+ numéro</i></button>`}
         ${p.booking ? `<a class="q" href="${esc(bookUrl(p.booking))}" target="_blank" rel="noopener">${icon("book")}<span>Réserver</span></a>`
@@ -1088,7 +1088,7 @@ function noteAmis(p) {
   const notes = (window.Social && window.Social.friendReviews ? window.Social.friendReviews(p) : []).filter((r) => r.rating);
   if (!notes.length) return "";
   const moy = notes.reduce((s, r) => s + r.rating, 0) / notes.length;
-  return `<button class="amis-note" data-voir-avis><b><span aria-hidden="true">★</span> ${moy.toFixed(1).replace(".", ",")}</b> · ${notes.length} avis d'amis</button>`;
+  return `<button class="amis-note" data-voir-avis><b><span aria-hidden="true">★</span> ${moy.toFixed(1).replace(".", ",")}</b> · ${notes.length} avis d'ami${notes.length > 1 ? "s" : ""}</button>`;
 }
 // La liste cachée derrière la fiche (jusqu'à 600 cartes) se redessine après elle : le toucher répond tout de suite.
 let redessinPrevu = false;
