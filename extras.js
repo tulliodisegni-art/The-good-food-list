@@ -370,6 +370,7 @@ function renderSearch(q) {
 function openPanel(html, cls = "") {
   const sheet = $("#sheet");
   current = null;
+  localStorage.removeItem("gfl.avisEnCours");
   sheet.innerHTML = `<div class="sheet-top"><span class="grab"></span><button class="close" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="panel ${cls}">${html}</div>`;
   sheet.hidden = false; $("#backdrop").hidden = false; sheet.scrollTop = 0;
@@ -468,10 +469,11 @@ function openSettings() {
 
     ${window.GFPush && window.GFPush.available && window.Account && window.Account.user ? `<section class="block" data-push-block><h3>Notifications</h3>
       <p class="muted small">Quand quelqu'un veut te suivre, accepte ta demande ou ajoute une adresse.</p>
-      <div class="row-actions"><button class="btn" data-push-on>Activer les notifications</button><button class="btn ghost" data-push-test>M'envoyer un essai</button></div></section>` : ""}
+      <p class="small" data-push-etat role="status">…</p>
+      <div class="row-actions"><button class="btn" data-push-on hidden>Activer les notifications</button><button class="btn ghost" data-push-off hidden>Couper les notifications</button><button class="btn ghost" data-push-test hidden>M'envoyer un essai</button></div></section>` : ""}
     ${window.Social ? window.Social.settingsHtml() : ""}
     <section class="block"><h3>Sauvegarde</h3>
-      <p class="muted small">Tes coches, notes, commentaires, envies et adresses ajoutées sont gardés sur ce téléphone. Exporte-les de temps en temps, ou pour les passer sur un autre appareil.</p>
+      <p class="muted small">L'export contient tes adresses ajoutées, coches, notes, commentaires, envies, pense-bêtes, collections, villes masquées, ton nom et ton pseudo. Il ne contient ni tes photos, ni tes amis, ni vos échanges (ils sont liés à ton compte). « Restaurer » ajoute le fichier à ce qu'il y a déjà.</p>
       <div class="row-actions"><button class="btn primary" data-backup>Exporter mes notes</button>
         <label class="btn" for="restoreFile">Restaurer</label><input id="restoreFile" type="file" accept="application/json,.json" hidden></div>
     </section>
@@ -491,10 +493,42 @@ function openSettings() {
 
     ${isOwner() || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ? "" : `<button class="btn ghost small" data-owner-code style="opacity:.6;border:0">Propriétaire ?</button>`}
     <p class="muted small credits">Cartes © OpenStreetMap, Protomaps, CARTO. Infos complétées depuis les sites des restaurants, OpenStreetMap et Google.</p>`, "settings");
+  etatNotifs();
+}
+// Activées, refusées par le téléphone, ou pas activées (jamais demandées, ou coupées ici).
+async function etatNotifs() {
+  const bloc = $("#sheet [data-push-block]"); if (!bloc) return;
+  let droit = "indisponible", jeton = null;
+  try { droit = await window.GFPush.status(); } catch (e) {}
+  try { jeton = JSON.parse(localStorage.getItem("gfl.push") || "{}").token; } catch (e) {}
+  const coupe = !!localStorage.getItem("gfl.pushCoupe"), oui = droit === "granted" && !!jeton && !coupe, refus = droit === "denied";
+  bloc.querySelector("[data-push-etat]").textContent = refus ? "Refusées par le téléphone : autorise-les dans les Réglages du téléphone."
+    : oui ? "✓ Activées sur ce téléphone." : "Non activées sur ce téléphone.";
+  bloc.querySelector("[data-push-on]").hidden = oui || refus;
+  bloc.querySelector("[data-push-off]").hidden = !oui;
+  bloc.querySelector("[data-push-test]").hidden = !oui;
+}
+async function activerNotifs() {
+  localStorage.removeItem("gfl.pushCoupe");
+  try {
+    const r = await window.GFPush.enable();
+    toast(r === "ok" ? "Notifications activées" : r === "refusee" ? "Notifications refusées : active-les dans les Réglages du téléphone" : "Notifications indisponibles sur ce téléphone");
+  } catch (e) { toast("Notifications indisponibles"); }
+  setTimeout(etatNotifs, 1500); // le jeton du téléphone arrive un instant après
+  etatNotifs();
+}
+async function couperNotifs() {
+  if (!navigator.onLine) { toast("Pas de connexion, réessaie"); return; }
+  localStorage.setItem("gfl.pushCoupe", "1");
+  try { await window.GFPush.forget(); } catch (e) {}
+  toast("Notifications coupées"); etatNotifs();
 }
 
 async function backup() {
-  const data = { app: "good-food-list", v: 1, date: new Date().toISOString(), custom: store.get("custom", []), edits: store.get("edits", {}) };
+  const moi = window.Social && window.Social.state && window.Social.state.me;
+  const data = { app: "good-food-list", v: 2, date: new Date().toISOString(), custom: store.get("custom", []), edits: store.get("edits", {}),
+    colls: store.get("colls", []), gfHide: store.get("gfHide", []), gfHideAt: store.get("gfHideAt", {}),
+    name: store.get("name", ""), pseudo: (moi && moi.handle) || "", handles: store.get("handles", {}) };
   const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
   // Appli iPhone / Android : le téléchargement par lien n'y fait rien, on passe par la feuille de partage.
   if (window.GF_NATIVE) {
@@ -509,13 +543,40 @@ async function backup() {
   toast("Sauvegarde téléchargée");
 }
 async function restore(file) {
+  let data;
   try {
-    const data = JSON.parse(await file.text());
+    data = JSON.parse(await file.text());
     if (data.app !== "good-food-list") throw new Error("format");
-    store.set("custom", data.custom || []); store.set("edits", data.edits || {});
-    rebuild(); renderAll(); openSettings(); toast("Notes restaurées");
-  } catch { toast("Ce fichier n'est pas une sauvegarde de l'appli"); }
+  } catch { toast("Ce fichier n'est pas une sauvegarde de l'appli"); return; }
+  // La sauvegarde s'ajoute à ce qu'il y a déjà (même règle qu'entre deux téléphones) : un vieux fichier n'efface rien.
+  const bon = (p) => p && typeof p.id === "string" && typeof p.name === "string";
+  const custom = (Array.isArray(data.custom) ? data.custom : []).filter(bon).map((p) => Object.fromEntries(Object.entries(p).filter(([k, v]) => !TEXT_KEYS.has(k) || typeof v === "string" || v === null)));
+  const obj = (o) => (o && typeof o === "object" && !Array.isArray(o) ? o : {});
+  store.set("custom", mergeCustom(store.get("custom", []), custom, new Set()));
+  store.set("edits", mergeEdits(store.get("edits", {}), obj(data.edits)));
+  const colls2 = (Array.isArray(data.colls) ? data.colls : []).filter((c) => c && typeof c.id === "string" && typeof c.name === "string" && Array.isArray(c.ids));
+  if (colls2.length) store.set("colls", gfMergeColls(store.get("colls", []), colls2, new Set()));
+  if (Array.isArray(data.gfHide)) {
+    const at = store.get("gfHideAt", {}), rat = obj(data.gfHideAt);
+    store.set("gfHide", gfMergeHide(store.get("gfHide", []), at, data.gfHide, rat)); store.set("gfHideAt", gfRecent(rat, at));
+  }
+  if (typeof data.name === "string" && !store.get("name", "")) store.set("name", data.name.slice(0, 30));
+  if (data.handles) store.set("handles", { ...obj(data.handles), ...store.get("handles", {}) });
+  rebuild(); renderAll(); openSettings(); toast("Sauvegarde restaurée");
 }
+
+// Ce qui appartient au compte sur ce téléphone, à effacer quand on le quitte.
+function gfNettoyer() {
+  for (const k of [...GSYNC, "gfCity", "pick", "me", "avisCache", "aiOk", "aiJob", "suivre", "avisEnCours"]) localStorage.removeItem("gfl." + k);
+  for (const k of Object.keys(localStorage)) if (/^(acct\.goodfood|gfl\.social|gfl\.reponsesVues|gfl\.handle)/.test(k)) localStorage.removeItem(k);
+  localStorage.removeItem("widget.pos");
+}
+window.GF_NETTOYER = gfNettoyer;
+// Message laissé avant un rechargement (compte supprimé, session refusée).
+addEventListener("load", () => setTimeout(() => {
+  let m = ""; try { m = sessionStorage.getItem("cs.message") || ""; sessionStorage.removeItem("cs.message"); } catch (e) {}
+  if (m) alert(m);
+}, 300));
 
 // Suppression du compte depuis l'appli (obligatoire sur l'App Store et Google Play).
 async function deleteAccount() {
@@ -525,17 +586,20 @@ async function deleteAccount() {
   if (prompt("Pour confirmer, écris SUPPRIMER") !== "SUPPRIMER") { toast("Suppression annulée"); return; }
   toast("Suppression en cours…");
   try {
-    if (window.GFPush) await window.GFPush.forget();
     await A.deleteAccount(async () => {
       for (const k of Object.keys(localStorage)) if (k.startsWith("gfl.") || k.startsWith("acct.")) localStorage.removeItem(k);
+      localStorage.removeItem("widget.pos");
     });
-  } catch (e) { toast(e.message || "Suppression impossible, réessaie avec du réseau"); }
+  } catch (e) { alert(e.message || "Ton compte n'est pas encore supprimé. Réessaie avec du réseau."); }
 }
 
 // Déconnexion : on efface de ce téléphone les notes du compte (elles restent en ligne), puis l'écran de connexion revient.
 function gfSignOut() {
-  return window.Account.signOut(async () => { for (const k of [...GSYNC, "gfCity", "pick", "me", "avisCache"]) localStorage.removeItem("gfl." + k); for (const k of Object.keys(localStorage)) if (/^(acct\.goodfood|gfl\.social|gfl\.reponsesVues|gfl\.socialPushed)/.test(k)) localStorage.removeItem(k); })
-    .then((ok) => { if (ok === false) alert("Tu es hors ligne : reconnecte-toi à internet pour ne rien perdre, puis réessaie"); });
+  return window.Account.signOut(async () => gfNettoyer()).then((ok) => {
+    if (ok === "notifications") alert("Tu es hors ligne : reconnecte-toi à internet pour que ce téléphone ne reçoive plus les notifications de ton compte, puis réessaie");
+    else if (ok === false) alert(window.Account.horsLigne() ? "Tu es hors ligne : reconnecte-toi à internet pour ne rien perdre, puis réessaie"
+      : "Tes dernières modifications n'ont pas pu être enregistrées sur ton compte. Pour ne rien perdre, réessaie dans un moment.");
+  });
 }
 // « Mon compte » (compte.js, le même écran dans Jobello, Mijonote et Repz)
 function openCompte() {
@@ -601,10 +665,8 @@ document.addEventListener("click", (e) => {
   if (t.closest("[data-gh-forget]")) { store.set("ghToken", ""); toast("Clé oubliée sur ce téléphone"); openSettings(); return; }
   if (t.closest("[data-share-app]")) { shareApp(); return; }
   if (t.closest("[data-delete-account]")) { deleteAccount(); return; }
-  if (t.closest("[data-push-on]")) {
-    window.GFPush.enable().then((r) => toast(r === "ok" ? "Notifications activées" : r === "refusee" ? "Notifications refusées : active-les dans les Réglages du téléphone" : "Notifications indisponibles sur ce téléphone")).catch(() => toast("Notifications indisponibles"));
-    return;
-  }
+  if (t.closest("[data-push-on]")) { activerNotifs(); return; }
+  if (t.closest("[data-push-off]")) { couperNotifs(); return; }
   if (t.closest("[data-push-test]")) { window.GFPush.test().then(() => toast("Essai envoyé : il arrive dans la minute")).catch(() => toast("Envoi impossible")); return; }
   if (t.closest("[data-signout]")) { if (confirm("Te déconnecter ? Tes notes restent sauvegardées sur ton compte.")) gfSignOut(); return; }
   if (t.closest("[data-compte]")) { openCompte(); return; }
@@ -642,7 +704,7 @@ async function checkToken(k) {
     if (r.status === 401) throw new Error("Clé refusée par GitHub");
     if (!r.ok && r.status !== 404) throw new Error(`GitHub répond ${r.status}`);
     store.set("ghToken", k); toast("Clé enregistrée : tes ajouts seront publiés pour tous"); openSettings();
-  } catch (e) { toast(e.message || "GitHub injoignable"); }
+  } catch (e) { toast(e.name === "Error" ? e.message : "Pas de connexion, réessaie"); }
 }
 
 /* Partage de l'appli réservé au propriétaire : reconnu par sa clé GitHub de publication, ou par le code propriétaire. */
@@ -701,10 +763,10 @@ async function publishFix(id, fix, attempt = 0, quiet = false) {
     if ((put.status === 409 || put.status === 422) && attempt < 2) return publishFix(id, fix, attempt + 1, quiet);
     if (!put.ok) throw new Error(`Publication refusée (${put.status})`);
     if (!quiet) toast("Modification publiée pour tous");
-  } catch (e) { toast(e.message || "Modification gardée sur ce téléphone seulement"); }
+  } catch (e) { toast(e.name === "Error" && e.message ? e.message : "Modification gardée sur ce téléphone seulement"); }
 }
 
-const PERSONAL = ["tested", "rating", "comment", "want", "published", "createdAt", "mark"];
+const PERSONAL = ["tested", "rating", "comment", "commentDraft", "toOrder", "ft", "want", "published", "createdAt", "mark"];
 // Publier ne demande plus de clé : l'adresse part dans la base Supabase (table « ajouts »),
 // tout le monde la voit au prochain chargement, et la mise en ligne l'enrichit (carte, photo…).
 // Publier pour tout le monde passe par la fonction « publier », qui vérifie que la personne est connectée
@@ -756,7 +818,7 @@ async function publishPlace(id, attempt = 0, quiet = false) {
     setEdit(id, { published: true });
     toast(`${place.name} publié pour tous`);
     if (current?.id === id) openSheet(id, true);
-  } catch (e) { toast(e.message || "Publication impossible, réessaie depuis la fiche"); }
+  } catch (e) { toast(e.name === "Error" && e.message ? e.message : "Publication impossible, réessaie depuis la fiche"); }
 }
 
 // ---------- Avis des amis ----------

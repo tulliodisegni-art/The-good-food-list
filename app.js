@@ -21,31 +21,86 @@ function forgetCustom(ids) {
   ids.forEach((id) => del.add(id));
   store.set("customDel", [...del].slice(-500));
 }
+/* ---------- Fusion entre deux téléphones, champ par champ ----------
+   Chaque fiche garde « ft » : la date de chaque champ réellement changé. Avant, la fiche entière la plus récente gagnait :
+   un téléphone resté hors ligne effaçait la note et le commentaire écrits sur l'autre.
+   ft._ = date de tous les champs non datés (l'ancienne date globale), ft._m = date de la fiche à la dernière fusion.
+   Une fiche sans « ft » (avant cette version) vaut sa date globale (« updatedAt » ou « at ») : rien à convertir. */
+const gfTexte = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x));
+const gfSansValeur = (v) => v === undefined || v === null || v === "";
+const gfDernierFt = (p) => Math.max(0, ...Object.entries(p.ft || {}).filter(([k]) => k !== "_").map(([, v]) => +v || 0));
+// Date les champs « champs » qui diffèrent de « prev » (et « next » prend la date). Rien de changé : la date reste celle d'avant.
+function gfDater(prev, next, champs, cle) {
+  const change = champs.filter((k) => !["id", "ft", "at", "updatedAt", "createdAt", "lat", "lng"].includes(k)
+    && !(gfSansValeur(prev[k]) && gfSansValeur(next[k])) && gfTexte(prev[k]) !== gfTexte(next[k]));
+  if (!change.length) return false;
+  const t = Date.now(), d = prev[cle] || (cle === "updatedAt" && prev.createdAt) || 0, ft = { ...(prev.ft || {}) };
+  // Première date par champ, ou fiche modifiée depuis par une version d'avant : les autres champs gardent sa date.
+  if (!prev.ft || d > gfDernierFt(prev)) ft._ = d;
+  for (const k of change) ft[k] = t;
+  next.ft = ft; next[cle] = t;
+  return true;
+}
+/* « a » = l'autre version, « b » = celle de ce téléphone (elle gagne à date égale).
+   cle = « updatedAt » (adresses ajoutées) ou « at » (coches et notes sur la liste, fiches « creuses » : un champ présent
+   et vide y est un retrait voulu). Adresses ajoutées : un champ vide ne remplace un champ rempli que s'il a été
+   réellement vidé (daté) après. */
+function gfMergeFiche(a, b, cle) {
+  if (gfTexte(a) === gfTexte(b)) return b;
+  const creux = cle === "at";
+  const date = (p) => p[cle] || (!creux && p.createdAt) || 0;
+  const dA = date(a), dB = date(b);
+  const socleDe = (p, d) => (!p.ft || d > gfDernierFt(p) ? d : +p.ft._ || 0);
+  const bA = socleDe(a, dA), bB = socleDe(b, dB), socle = Math.min(bA, bB), ft = {}, out = {};
+  const HORS = ["id", "ft", "createdAt", "_", "_m", cle, ...(creux ? [] : ["lat", "lng"])];
+  const cles = new Set([a, b, a.ft || {}, b.ft || {}].flatMap((o) => Object.keys(o)).filter((k) => !HORS.includes(k)));
+  const vide = creux ? (v) => v === undefined : (v) => gfSansValeur(v) || v === 0 || v === false || (Array.isArray(v) && !v.length);
+  for (const k of cles) {
+    const fa = a.ft && a.ft[k], fb = b.ft && b.ft[k], ea = fa ?? bA, eb = fb ?? bB;
+    let prendB = eb > ea || (eb === ea && dB >= dA);
+    const va = vide(a[k]), vb = vide(b[k]);
+    if (va !== vb) {
+      const dateVide = va ? fa : fb, plein = va ? eb : ea;
+      const videGagne = dateVide !== undefined && (dateVide > plein || (dateVide === plein && (va ? dA > dB : dB > dA)));
+      prendB = videGagne ? vb : va;
+    }
+    const v = prendB ? b[k] : a[k], d = prendB ? eb : ea;
+    if (v !== undefined) out[k] = v;
+    if (d !== socle) ft[k] = d;
+  }
+  // La position va avec l'adresse : jamais les coordonnées d'une ancienne adresse sur la nouvelle.
+  if (!creux) { const s = [b, a].find((p) => p.lat != null && (p.address || "") === (out.address || "")); if (s) { out.lat = s.lat; out.lng = s.lng; } }
+  if (b.id !== undefined) out.id = b.id;
+  const crees = [a.createdAt, b.createdAt].filter(Boolean);
+  if (crees.length) out.createdAt = Math.min(...crees);
+  const fin = Math.max(dA, dB);
+  if (fin) out[cle] = fin;
+  // Deux fiches d'avant, et la plus récente dit déjà tout : on la garde telle quelle.
+  const corps = (p) => gfTexte({ ...p, ft: undefined, createdAt: undefined, [cle]: undefined });
+  const recente = dB >= dA ? b : a;
+  if (!a.ft && !b.ft && corps(recente) === corps(out)) return recente;
+  out.ft = { _: socle, ...ft, _m: fin };
+  return out;
+}
 // Fusionne deux versions de la liste « custom » (ce téléphone et le compte) adresse par adresse :
-// une adresse ajoutée d'un côté n'efface jamais celle ajoutée de l'autre ; la version la plus récente gagne.
+// une adresse ajoutée d'un côté n'efface jamais celle ajoutée de l'autre.
 function mergeCustom(local, remote, deleted) {
-  const at = (p) => p.updatedAt || p.createdAt || 0;
   const out = new Map();
   for (const p of [...(remote || []), ...(local || [])]) {
     if (!p || !p.id || deleted.has(p.id)) continue;
     const q = out.get(p.id);
-    if (!q || at(p) > at(q)) out.set(p.id, p);
+    out.set(p.id, q ? gfMergeFiche(q, p, "updatedAt") : p);
   }
   return [...out.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 }
 
 // Cœurs, notes, avis sur les adresses de la liste (« edits ») : fusion fiche par fiche entre le téléphone et le compte.
-// Avant, le bloc entier du dernier appareil remplaçait l'autre (deux téléphones, ou connexion après usage sans compte).
-// Champ par champ : la fiche la plus récente (« at ») passe par-dessus l'ancienne, sans effacer les champs qu'elle n'a pas
-// (cœur sur un téléphone, note sur l'autre). Un retrait est enregistré (false, 0, ""), il passe donc bien.
-// Deux anciennes fiches sans date : le téléphone par-dessus.
+// Même règle champ par champ : un cœur mis sur un téléphone ne remet pas l'ancienne note par-dessus la nouvelle.
 function mergeEdits(local, remote) {
   const out = { ...(remote || {}) };
   for (const [id, l] of Object.entries(local || {})) {
     const r = out[id];
-    if (!r || typeof r !== "object") { out[id] = l; continue; }
-    const la = (l && l.at) || 0, ra = r.at || 0;
-    out[id] = la >= ra ? { ...r, ...l } : { ...l, ...r };
+    out[id] = !r || typeof r !== "object" || !l || typeof l !== "object" ? l : gfMergeFiche(r, l, "at");
   }
   return out;
 }
@@ -64,6 +119,12 @@ const enc = encodeURIComponent;
 // fiche piégée ne puisse ni lancer de code au toucher d'un lien, ni glisser du HTML dans la liste.
 const URL_KEYS = ["menu", "booking", "website", "source", "photo", "closedSrc", "gmaps"];
 const NUM_KEYS = { arr: [1, 20, true], price: [1, 4, true], gRating: [0, 5, false], lat: [-90, 90, false], lng: [-180, 180, false], rating: [0, 5, true] };
+// Champs qui ne sont jamais que du texte : un nombre à la place (« cat »: 5, envoyé à la main par un autre compte)
+// faisait planter tous les tris, et plus aucune adresse ne s'affichait.
+const TEXT_KEYS = new Set(["id", "name", "cat", "cuisine", "address", "city", "country", "zone", "chain", "summary", "note",
+  "comment", "commentDraft", "instagram", "toOrder", "list", "mark", "prec", "hours", "resa", "menuSrc", "priceSrc",
+  "photoSrc", "ohSrc", "ohAt", "addedAt", "author"]);
+const NOMBRE_KEYS = new Set(["createdAt", "updatedAt", "at"]);
 function cleanPlace(p) {
   if (!p || typeof p !== "object") return null;
   const out = {};
@@ -76,11 +137,13 @@ function cleanPlace(p) {
     }
     if (k === "phone") { if (typeof v === "string") { const t = v.replace(/[^\d+ ().-]/g, "").slice(0, 30); if (t) out[k] = t; } continue; }
     if (k === "oh") { if (Array.isArray(v) && v.length === 7) out[k] = v.map((x) => String(x ?? "").replace(/[^\d:,-]/g, "").slice(0, 60)); continue; }
+    if (TEXT_KEYS.has(k)) { if (typeof v === "string") out[k] = v.slice(0, 2000); continue; }
+    if (NOMBRE_KEYS.has(k)) { if (Number.isFinite(v)) out[k] = v; continue; }
     if (typeof v === "boolean") out[k] = v;
     else if (typeof v === "number" && Number.isFinite(v)) out[k] = v;
     else if (typeof v === "string") out[k] = v.slice(0, 2000);
   }
-  return out.id && out.name ? out : null;
+  return out.id && out.name && out.name.trim() ? out : null;
 }
 window.gfCleanPlace = cleanPlace;
 // Dernier filet : un lien qui n'est ni web, ni téléphone, ni e-mail ne s'ouvre jamais (ex. « javascript: »).
@@ -185,7 +248,7 @@ function rebuild() {
   const edits = store.get("edits", {});
   if (custom.some((p) => ids.has(p.id))) {
     for (const p of custom.filter((c) => ids.has(c.id))) {
-      const mine = Object.fromEntries(["tested", "rating", "comment", "want", "toOrder"].filter((k) => p[k] !== undefined).map((k) => [k, p[k]]));
+      const mine = Object.fromEntries(["tested", "rating", "comment", "commentDraft", "want", "toOrder"].filter((k) => p[k] !== undefined).map((k) => [k, p[k]]));
       edits[p.id] = { ...mine, ...(edits[p.id] || {}) };
     }
     forgetCustom(custom.filter((p) => ids.has(p.id)).map((p) => p.id)); // sinon la synchro la reprend du compte, en boucle
@@ -227,8 +290,9 @@ function setEdit(id, patch) {
     const prev = i >= 0 ? custom[i] : (store.get("edits", {})[id] || {});
     if (prev.shareComment === undefined && !prev.comment) patch = { ...patch, shareComment: true };
   }
-  if (i >= 0) { custom[i] = { ...custom[i], ...patch, updatedAt: Date.now() }; store.set("custom", custom); }
-  else { const edits = store.get("edits", {}); edits[id] = { ...(edits[id] || {}), ...patch, at: Date.now() }; store.set("edits", edits); }
+  // Seuls les champs réellement changés sont datés (voir gfMergeFiche).
+  if (i >= 0) { const n = { ...custom[i], ...patch }; if (gfDater(custom[i], n, Object.keys(patch), "updatedAt")) { custom[i] = n; store.set("custom", custom); } }
+  else { const edits = store.get("edits", {}), prev = edits[id] || {}, n = { ...prev, ...patch }; if (gfDater(prev, n, Object.keys(patch), "at")) { edits[id] = n; store.set("edits", edits); } }
   rebuild();
 }
 
@@ -865,18 +929,19 @@ function openSheet(id, keepScroll) {
           </button>
           <button class="want-btn ${p.want ? "on" : ""}" data-want aria-pressed="${!!p.want}">${HEART}<span>${p.want ? "Envie notée" : "Envie"}</span></button>
         </div>
-        <div class="avis-step"${p.tested || r || p.comment ? "" : " hidden"}>
+        <div class="avis-step"${p.tested || r || avisTexte(p) ? "" : " hidden"}>
           <p class="avis-q">Ta note</p>
           <div class="stars" role="radiogroup" aria-label="Ma note">
             ${[1, 2, 3, 4, 5].map((n) => `<button class="star ${n <= r ? "on" : ""}" data-rate="${n}" role="radio" aria-checked="${n === r}" aria-label="${n} sur 5, ${RATING_LABELS[n]}">${STAR}</button>`).join("")}
           </div>
           <p class="avis-q">Ton commentaire <span class="muted small">(facultatif)</span></p>
           <label class="sr" for="comment">Ton commentaire</label>
-          <textarea id="comment" rows="3" placeholder="Ce que tu as aimé, les plats à prendre, l'ambiance… (le micro 🎤 du clavier marche aussi)"${window.AvisVocal && window.AvisVocal.hideField(p) ? " hidden" : ""}>${esc(p.comment || "")}</textarea>
+          <textarea id="comment" rows="3" placeholder="Ce que tu as aimé, les plats à prendre, l'ambiance… (le micro 🎤 du clavier marche aussi)"${window.AvisVocal && window.AvisVocal.hideField(p) ? " hidden" : ""}>${esc(avisTexte(p))}</textarea>
           ${window.AvisVocal ? window.AvisVocal.sheetHtml(p) : ""}
           ${window.Social && window.Social.shareBox ? window.Social.shareBox(p) : ""}
           <button class="btn primary wide" data-avis-save>Enregistrer mon avis</button>
           ${avisStatus(p)}
+          ${p.tested || r || avisTexte(p) ? `<button type="button" class="link-btn" data-avis-del>Supprimer mon avis</button>` : ""}
         </div>
         <details class="fold to-order-fold" data-fold="order"${p.toOrder ? " open" : ""}><summary>Pense-bête : ce que je veux commander</summary>
           <label class="to-order"><span class="sr">À commander</span><input id="toOrder" value="${esc(p.toOrder || "")}" placeholder="la burrata, le tiramisu…" autocomplete="off" enterkeyhint="done"></label></details>
@@ -949,16 +1014,24 @@ function openSheet(id, keepScroll) {
   sheet.hidden = false; $("#backdrop").hidden = false;
   sheet.scrollTop = keepScroll ? prevScroll : 0;
 }
+// Le commentaire en cours d'écriture (« commentDraft ») reste un brouillon : seul « comment » part chez les amis,
+// quand on touche « Enregistrer mon avis ». Avant, une demi-phrase partait à la première pause de frappe.
+const avisTexte = (p) => String(p.commentDraft ?? p.comment ?? "");
+const avisBrouillon = (p) => p.commentDraft != null && p.commentDraft !== (p.comment || "");
 // Sous « Enregistrer mon avis » : ce qui est gardé, et qui le voit. Toujours visible, pour ne pas se demander si c'est parti.
 function avisStatus(p) {
+  if (avisBrouillon(p)) return `<p class="avis-status off" id="avisStatus">Brouillon gardé : touche « Enregistrer mon avis » pour le valider.</p>`;
   if (!p.tested && !p.rating && !p.comment) return `<p class="avis-status off" id="avisStatus">Rien d'enregistré pour l'instant.</p>`;
   const acc = window.Account && window.Account.user;
   const e = store.get("custom", []).find((c) => c.id === p.id) || store.get("edits", {})[p.id] || {};
-  const who = !acc ? "gardé sur ce téléphone (connecte-toi pour le montrer à tes amis)"
-    : p.hidden ? "visible par toi seul (adresse masquée pour tes amis)"
-    : p.comment && !e.shareComment ? "tes amis voient ta note, ton commentaire reste privé"
-    : "tes amis le voient";
-  return `<p class="avis-status" id="avisStatus"><span aria-hidden="true">✓</span> Avis enregistré · ${who}</p>`;
+  const ok = (who) => `<p class="avis-status" id="avisStatus"><span aria-hidden="true">✓</span> Avis enregistré · ${who}</p>`;
+  if (!acc) return ok("gardé sur ce téléphone (connecte-toi pour le montrer à tes amis)");
+  if (p.hidden) return ok("visible par toi seul (adresse masquée pour tes amis)");
+  if (p.fromFriend) return ok("visible par toi seul");
+  const etat = window.Social && window.Social.avisEtat ? window.Social.avisEtat(p.id) : "attente";
+  if (etat === "envoye") return ok(p.comment && !e.shareComment ? "tes amis voient ta note, ton commentaire reste privé" : "tes amis le voient");
+  if (etat === "pseudo") return ok("choisis un pseudo dans « Amis » pour que tes amis le voient");
+  return `<p class="avis-status off" id="avisStatus">Enregistré sur ton téléphone · ${etat === "envoi" ? "envoi à tes amis…" : "partira à tes amis au retour du réseau"}</p>`;
 }
 // Les adresses les plus proches de ce lieu, toutes listes confondues.
 function nearbyHtml(p) {
@@ -978,7 +1051,7 @@ function infoRow(ic, label, value, href) {
   return `<div class="info-row">${icon(ic)}<span class="info-label">${label}</span>${v}</div>`;
 }
 function classifyForm(p) {
-  const cats = [...new Set(S.places.filter((x) => x.list !== "precieuses").map((x) => x.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+  const cats = [...new Set(S.places.filter((x) => x.list !== "precieuses").map((x) => x.cat).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), "fr"));
   const opt = (v, l, cur) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${esc(l)}</option>`;
   return `<form class="edit-info class-form" id="classForm" hidden>
     <label for="c-list">Liste</label>
@@ -1011,6 +1084,7 @@ function closeSheet() {
   sheet.hidden = true; sheet.style.transform = ""; sheet.style.transition = "";
   document.documentElement.classList.remove("gfull-on");
   $("#backdrop").hidden = true; $("#backdrop").style.opacity = ""; current = null;
+  try { localStorage.removeItem("gfl.avisEnCours"); } catch (e) {}
 }
 
 // Glisser la fiche vers le bas pour la fermer (quand elle est déjà en haut de son contenu).
@@ -1055,9 +1129,16 @@ $("#sheet").addEventListener("input", (e) => {
   if (e.target.id !== "comment" || !current) return;
   const id = current.id, text = e.target.value;
   clearTimeout(commentTimer);
+  // Si le téléphone ferme l'appli en arrière-plan, on rouvrira cette fiche (le brouillon est gardé).
+  try { localStorage.setItem("gfl.avisEnCours", JSON.stringify({ id, at: Date.now() })); } catch (x) {}
   commentTimer = setTimeout(() => {
-    setEdit(id, { comment: text }); current = S.places.find((x) => x.id === id);
-    const st = $("#avisStatus"); if (st && current) st.outerHTML = avisStatus(current);
+    const p = S.places.find((x) => x.id === id);
+    if (!p) return;
+    setEdit(id, { commentDraft: text === (p.comment || "") ? null : text });
+    // La fiche a pu être fermée ou remplacée entre-temps : on ne la « rouvre » pas.
+    if (!current || current.id !== id) return;
+    current = S.places.find((x) => x.id === id) || current;
+    const st = $("#avisStatus"); if (st) st.outerHTML = avisStatus(current);
   }, 400);
 });
 $("#sheet").addEventListener("submit", (e) => {
@@ -1106,18 +1187,40 @@ $("#sheet").addEventListener("click", async (e) => {
     return;
   }
   if (t.hasAttribute("data-avis-save")) {
-    // Tout s'enregistre déjà en écrivant ; le bouton le fait tout de suite et le confirme.
+    // Le texte tapé n'est qu'un brouillon : c'est ce bouton qui le valide et l'envoie aux amis.
     const id = current.id, c = $("#comment"), badVideo = $('[data-avis-video][aria-invalid="true"]');
     if (badVideo) { badVideo.focus(); toast("Vérifie le lien de ta vidéo"); return; }
     clearTimeout(commentTimer);
-    if (c && c.value !== (current.comment || "")) setEdit(id, { comment: c.value });
-    if (!current.tested && (current.rating || (c && c.value.trim()))) setEdit(id, { tested: true });
-    current = S.places.find((x) => x.id === id);
-    if (!current.tested && !current.rating && !current.comment) { toast("Donne une note ou écris un petit mot"); return; }
-    if (window.Social && window.Social.publish) window.Social.publish();
+    const texte = c ? c.value : avisTexte(current);
+    if (!current.tested && !current.rating && !texte.trim() && !current.comment) { toast("Donne une note ou écris un petit mot"); return; }
+    const patch = {};
+    if (texte !== (current.comment || "")) patch.comment = texte;
+    if (current.commentDraft != null) patch.commentDraft = null;
+    if (!current.tested && (current.rating || texte.trim())) patch.tested = true;
+    setEdit(id, patch);
+    try { localStorage.removeItem("gfl.avisEnCours"); } catch (e) {}
     renderAll(); openSheet(id, true);
-    const acc = window.Account && window.Account.user;
-    toast(acc ? "Avis enregistré, tes amis le voient" : "Avis enregistré sur ce téléphone");
+    const acc = window.Account && window.Account.user, p = current;
+    if (!acc) { toast("Avis enregistré sur ce téléphone"); return; }
+    if (!window.Social || !window.Social.publishNow || p.hidden || p.fromFriend) { toast("Avis enregistré"); return; }
+    await window.Social.publishNow();
+    const etat = window.Social.avisEtat(id);
+    toast(etat === "envoye" ? (p.comment && !p.shareComment ? "Avis enregistré, commentaire gardé privé" : "Avis enregistré, tes amis le voient")
+      : etat === "pseudo" ? "Avis enregistré. Choisis un pseudo dans « Amis » pour le partager"
+      : "Enregistré sur ton téléphone · partira à tes amis au retour du réseau");
+    return;
+  }
+  if (t.hasAttribute("data-avis-del")) {
+    const id = current.id, video = current.videoPhoto;
+    if (!confirm("Supprimer ton avis (note, « testé » et commentaire) ? Tes amis ne le verront plus.")) return;
+    clearTimeout(commentTimer);
+    setEdit(id, { tested: false, rating: 0, comment: "", commentDraft: null, shareComment: undefined, collab: false, video: "", videoPhoto: "" });
+    try { localStorage.removeItem("gfl.avisEnCours"); } catch (e) {}
+    renderAll(); openSheet(id, true);
+    if (window.Account && window.Account.user && window.Social && window.Social.retirerAvis) {
+      const parti = await window.Social.retirerAvis(id, video);
+      toast(parti ? "Avis supprimé" : "Avis supprimé ici · il sera retiré chez tes amis au retour du réseau");
+    } else toast("Avis supprimé");
     return;
   }
   if (t.dataset.rate) {
@@ -1418,7 +1521,7 @@ function initTraficLayer(tries = 0) {
 
 function fillMapCats() {
   const list = S.mapList;
-  const cats = [...new Set(S.places.filter((p) => list === "all" ? p.list !== "pending" : p.list === list).map((p) => p.cat))].sort((a, b) => a.localeCompare(b, "fr"));
+  const cats = [...new Set(S.places.filter((p) => list === "all" ? p.list !== "pending" : p.list === list).map((p) => p.cat))].sort((a, b) => String(a).localeCompare(String(b), "fr"));
   if (!cats.includes(S.mapCat)) S.mapCat = "";
   $("#mapCat").innerHTML = `<option value="">Tous les types</option>` + cats.map((c) => `<option ${c === S.mapCat ? "selected" : ""}>${esc(c)}</option>`).join("");
 }
@@ -1570,7 +1673,7 @@ async function geocodeMissing() {
 const fArr = $("#fArr");
 fArr.innerHTML = `<option value="">—</option>` + Array.from({ length: 20 }, (_, i) => `<option value="${i + 1}">${arrLabel(i + 1)}</option>`).join("");
 function fillCatOptions() {
-  $("#catOptions").innerHTML = [...new Set(S.places.map((p) => p.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr")).map((c) => `<option value="${esc(c)}">`).join("");
+  $("#catOptions").innerHTML = [...new Set(S.places.map((p) => p.cat).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), "fr")).map((c) => `<option value="${esc(c)}">`).join("");
 }
 $("#fAddress").addEventListener("input", (e) => {
   const m = e.target.value.match(/750(\d\d)/);
@@ -1684,7 +1787,7 @@ function aiError(e) {
   if (st === 400 && /credit/i.test(e.message)) return "Plus de crédit sur le compte Anthropic";
   if (st === 429) return "Trop de demandes, réessaie dans une minute";
   if (st >= 500) return "Le service de l'IA est indisponible, réessaie";
-  if (!navigator.onLine) return "Pas de connexion";
+  if (!navigator.onLine || /failed to fetch|load failed|networkerror/i.test(e?.message || "")) return "Pas de connexion, réessaie";
   return "La lecture a échoué : " + (e?.message || "erreur inconnue");
 }
 
@@ -1928,6 +2031,10 @@ function resetForm() {
   $("#formDoubt").hidden = true;
   $("#fCity").hidden = true; $("#fCityLabel").hidden = true;
 }
+// Ce que montrait le formulaire à l'ouverture de « Modifier » : un champ non touché garde la valeur actuelle de la
+// fiche (elle a pu changer entre-temps, sur l'autre téléphone) et n'est pas daté.
+const FORM_CHAMPS = { fName: "name", fAddress: "address", fList: "list", fArr: "arr", fCat: "cat", fCity: "city", fMenu: "menu", fSource: "source", fPhoto: "photo", fSummary: "summary", fPrice: "price" };
+let formAvant = null;
 function editPlace(id) {
   const p = store.get("custom", []).find((x) => x.id === id);
   if (!p) return;
@@ -1937,6 +2044,7 @@ function editPlace(id) {
   $("#fCity").value = p.city || ""; $("#fMenu").value = p.menu || ""; $("#fSource").value = p.source || "";
   $("#fPhoto").value = p.photo || ""; $("#fSummary").value = p.summary || ""; $("#fPrice").value = p.price || "";
   $("#fCity").hidden = p.list !== "villes"; $("#fCityLabel").hidden = p.list !== "villes";
+  formAvant = { id: p.id, v: Object.fromEntries(Object.keys(FORM_CHAMPS).map((f) => [f, $("#" + f).value])) };
   $("#formTitle").textContent = "Modifier l'adresse"; $("#fSubmit").textContent = "Enregistrer"; $("#fCancel").hidden = false;
   setTimeout(() => $("#placeForm").scrollIntoView({ behavior: "smooth" }), 50);
 }
@@ -1985,10 +2093,21 @@ $("#placeForm").addEventListener("submit", (e) => {
   }
   // Modifier une fiche ne garde du formulaire que ses propres champs : la note, le commentaire, le cœur,
   // le téléphone, la position, les photos, le bon plan et la vidéo restent (jugement du 23/12/2026).
-  if (prev && prev.list !== "pending") Object.assign(p, { ...prev, ...p, mark: prev.mark || "", tested: !!prev.tested, createdAt: prev.createdAt });
+  const touches = [];
+  if (prev && prev.list !== "pending") {
+    const listeChangee = !formAvant || $("#fList").value !== formAvant.v.fList;
+    for (const [f, k] of Object.entries(FORM_CHAMPS)) {
+      if (formAvant && formAvant.id === id && $("#" + f).value === formAvant.v[f] && !((k === "arr" || k === "city") && listeChangee)) {
+        if (prev[k] === undefined) delete p[k]; else p[k] = prev[k];
+      } else touches.push(k);
+    }
+    for (const k of ["phone", "website", "booking", "instagram"]) if (aiExtra && aiExtra[k]) touches.push(k);
+    Object.assign(p, { ...prev, ...p, mark: prev.mark || "", tested: !!prev.tested, createdAt: prev.createdAt });
+  }
   // Adresse changée : l'ancienne position ne vaut plus, elle sera recherchée à nouveau.
   if (prev && (prev.address || "") !== p.address) { delete p.lat; delete p.lng; }
-  p.updatedAt = Date.now();
+  if (prev && prev.list !== "pending") { p.updatedAt = prev.updatedAt; gfDater(prev, p, touches, "updatedAt"); }
+  else p.updatedAt = Date.now();
   custom.unshift(p);
   // Chaîne : une fiche par adresse, chacune dans son arrondissement.
   const norm = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -2068,7 +2187,7 @@ Réponds uniquement avec un objet JSON : {"address": "", "phone": "", "website":
     if (!x.phone) x.noPhone = 1;
     if (!x.instagram && !/instagram\.com/.test(x.source || "")) x.noInsta = 1;
     if (!x.menu && !x.website) x.noMenu = 1;
-    x.aiFill = 1; x.updatedAt = Date.now(); changed = true;
+    x.aiFill = 1; changed = true; // non daté : ce que la personne écrit (daté) passe toujours devant
   }
   if (!changed) return;
   store.set("custom", custom);
@@ -2128,6 +2247,14 @@ function pendingShare(v) {
   } catch { return ""; }
 }
 window.gfShareBusy = () => !!pendingShare() || !!$("#aiGo")?.classList.contains("busy");
+// Appli fermée par le téléphone pendant qu'on écrivait un avis (moins d'une heure) : on rouvre la fiche.
+function reprendreAvis() {
+  let v = null; try { v = JSON.parse(localStorage.getItem("gfl.avisEnCours") || "null"); localStorage.removeItem("gfl.avisEnCours"); } catch (e) {}
+  if (v && Date.now() - v.at < 3600000 && $("#sheet").hidden && S.places.some((p) => p.id === v.id)) {
+    openSheet(v.id); try { localStorage.setItem("gfl.avisEnCours", JSON.stringify(v)); } catch (e) {}
+    setTimeout(() => $("#comment")?.scrollIntoView({ block: "center" }), 100);
+  }
+}
 function start() {
   // L'appli s'ouvre toujours sur l'accueil, sauf lien direct vers la carte ou l'ajout.
   const h0 = location.hash.slice(1);
@@ -2157,7 +2284,9 @@ function start() {
       if (url || rest) setTimeout(() => $("#aiForm").requestSubmit(), 300);
     }
   } else {
+    const enCours = localStorage.getItem("gfl.avisEnCours"); // « show » ferme la fiche et l'oublierait
     show(["carte", "ajouter", "precieuses", "envies"].includes(h0) ? h0 : "accueil");
+    if (enCours) { localStorage.setItem("gfl.avisEnCours", enCours); reprendreAvis(); }
     aiResume();
   }
   aiBouton();

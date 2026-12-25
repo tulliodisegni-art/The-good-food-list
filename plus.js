@@ -234,7 +234,7 @@ document.addEventListener("input", (e) => {
   if (e.target.id !== "toOrder" || !current) return;
   const id = current.id, v = e.target.value;
   clearTimeout(orderTimer);
-  orderTimer = setTimeout(() => { setEdit(id, { toOrder: v.trim() }); current = S.places.find((x) => x.id === id); }, 400);
+  orderTimer = setTimeout(() => { setEdit(id, { toOrder: v.trim() }); if (current && current.id === id) current = S.places.find((x) => x.id === id) || current; }, 400);
 });
 document.addEventListener("submit", (e) => {
   if (e.target.id !== "collNew" || !current) return;

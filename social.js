@@ -208,7 +208,7 @@
     if (!e.target.matches("[data-video-photo]") || !current) return;
     const id = current.id, f = e.target.files && e.target.files[0]; if (!f) return;
     toast("Envoi de l'image…");
-    try { setVideoPhoto(id, await upload(f)); toast("Image ajoutée"); } catch (x) { toast(x.message || "Image non envoyée"); }
+    try { setVideoPhoto(id, await upload(f)); toast("Image ajoutée"); } catch (x) { toast(dire(x, "Image non envoyée")); }
   });
   document.addEventListener("click", (e) => { if (e.target.closest("[data-video-photo-del]") && current) setVideoPhoto(current.id, ""); });
   /* Dans « Mes amis » : demander un profil public, ou l'arrêter. */
@@ -231,7 +231,7 @@
       const photo = await upload(f.elements.photo.files[0]);
       const { error } = await sb.rpc("gf_demande_public", { p_bio: bio, p_insta: insta, p_photo: photo });
       if (error) throw new Error("Demande non envoyée, réessaie");
-    } catch (x) { b.disabled = false; toast(x.message); return; }
+    } catch (x) { b.disabled = false; toast(dire(x, "Demande non envoyée, réessaie")); return; }
     try { await load(); } catch (x) {} refresh(); toast("Demande envoyée");
   });
   document.addEventListener("click", async (e) => {
@@ -255,7 +255,7 @@
         await load(); refresh(); toast(d.infOk ? "Profil public : il apparaît sur l'accueil" : "C'est fait");
       }
       if (open) await openPublic(open.dataset.infPanel);
-    } catch (x) { t.disabled = false; toast(x.message || "Pas de connexion"); }
+    } catch (x) { t.disabled = false; toast(dire(x)); }
   });
   function fromCache() {
     // Le cache des amis n'est relu que pour le compte encore connecté sur ce téléphone (jugement du 23/12/2026) :
@@ -280,7 +280,7 @@
       if (r.owner === meId() || !r.data || (window.Moderation && window.Moderation.isHidden("adresse", r.id))) continue;
       let p = by.get(r.id);
       const fp = r.data.place && window.gfCleanPlace ? window.gfCleanPlace({ ...r.data.place, id: String(r.id) }) : null;
-      if (!p && fp) { p = { ...fp, id: r.id, fromFriend: r.owner, tested: false, rating: 0, want: false, mine: false, friends: [] }; places.push(p); by.set(r.id, p); }
+      if (!p && fp) { delete fp.comment; delete fp.commentDraft; delete fp.toOrder; p = { ...fp, id: r.id, fromFriend: r.owner, tested: false, rating: 0, want: false, mine: false, friends: [] }; places.push(p); by.set(r.id, p); }
       const fr = Math.round(Number(r.data.rating) || 0);
       if (p) p.friends.push({ uid: r.owner, tested: !!r.data.tested, rating: fr >= 0 && fr <= 5 ? fr : 0, added: !!r.data.place, collab: r.data.collab === true, video: videoUrl(r.data.video),
         comment: typeof r.data.comment === "string" ? r.data.comment.slice(0, 1000) : "", deal: r.data.deal && typeof r.data.deal.t === "string" ? { t: r.data.deal.t.slice(0, 200), until: /^\d{4}-\d{2}-\d{2}$/.test(r.data.deal.until || "") ? r.data.deal.until : null } : null,
@@ -320,11 +320,19 @@
   }
 
   /* ---------- ce que je partage ---------- */
-  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "deal", "shareComment", "toOrder", "collab", "video", "videoPhoto"];
+  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "deal", "shareComment", "toOrder", "collab", "video", "videoPhoto", "commentDraft", "ft"];
   let pubT = null;
-  function publish() { clearTimeout(pubT); pubT = setTimeout(doPublish, 1500); }
-  async function doPublish() {
-    const me = meId(); if (!me || !SO.me) return;
+  let chaine = Promise.resolve(), echec = false;
+  function publish() { clearTimeout(pubT); pubT = setTimeout(publishNow, 1500); }
+  // Un envoi à la fois ; vrai quand tout est chez les amis (15 s au plus, l'envoi continue derrière).
+  function publishNow() {
+    clearTimeout(pubT);
+    chaine = chaine.then(doPublish).catch(() => false);
+    return Promise.race([chaine, new Promise((r) => setTimeout(() => r(false), 15000))]);
+  }
+  const dejaEnvoye = () => { try { return JSON.parse(localStorage.getItem("gfl.socialPushed." + meId()) || "{}"); } catch (e) { return {}; } };
+  // Ce que mes amis doivent voir, adresse par adresse.
+  function aPartager() {
     const custom = new Map(store.get("custom", []).map((p) => [p.id, p]));
     const out = {};
     const ed = store.get("edits", {});
@@ -339,47 +347,86 @@
       if (isCustom) { const c = { ...custom.get(p.id) }; for (const k of STRIP) delete c[k]; d.place = c; }
       out[p.id] = d;
     }
-    let prev = {}; try { prev = JSON.parse(localStorage.getItem("gfl.socialPushed." + me) || "{}"); } catch (e) {}
+    return out;
+  }
+  // Où en est l'avis de cette adresse : « envoye », « envoi », « attente » (réseau) ou « pseudo » (pas encore choisi).
+  function avisEtat(id) {
+    if (!SO.me) return SO.meChecked && navigator.onLine ? "pseudo" : "attente";
+    if (JSON.stringify(aPartager()[id]) === JSON.stringify(dejaEnvoye()[id])) return "envoye";
+    return !navigator.onLine || echec ? "attente" : "envoi";
+  }
+  function majStatut() {
+    const st = document.getElementById("avisStatus"), p = typeof current !== "undefined" && current && S.places.find((x) => x.id === current.id);
+    if (st && p && typeof avisStatus === "function") st.outerHTML = avisStatus(p);
+  }
+  async function doPublish() {
+    const me = meId(); if (!me || !SO.me || !S.base.length) return false;
+    const out = aPartager(), prev = dejaEnvoye();
     const up = Object.entries(out).filter(([id, d]) => JSON.stringify(prev[id]) !== JSON.stringify(d)).map(([id, data]) => ({ owner: me, id, data, updated_at: new Date().toISOString() }));
     const del = Object.keys(prev).filter((id) => !out[id]);
     try {
       for (let i = 0; i < up.length; i += 200) { const r = await sb.from("gf_shared").upsert(up.slice(i, i + 200)); if (r.error) throw r.error; }
       if (del.length) { const r = await sb.from("gf_shared").delete().eq("owner", me).in("id", del); if (r.error) throw r.error; }
       localStorage.setItem("gfl.socialPushed." + me, JSON.stringify(out));
-    } catch (e) { /* réessai au prochain changement */ }
+      echec = false; majStatut(); return true;
+    } catch (e) { echec = true; majStatut(); return false; /* réessai au retour du réseau ou au prochain changement */ }
   }
+  // « Supprimer mon avis » : on note que l'adresse est encore chez les amis, même si ce téléphone ne le savait pas,
+  // pour que l'effacement parte (maintenant, ou au retour du réseau).
+  async function retirerAvis(id, videoPhoto) {
+    const me = meId(); if (!me) return false;
+    const prev = dejaEnvoye(); prev[id] = { retrait: Date.now() };
+    try { localStorage.setItem("gfl.socialPushed." + me, JSON.stringify(prev)); } catch (e) {}
+    if (okPath(videoPhoto)) sb.storage.from(BUCKET).remove([videoPhoto]).catch(() => {});
+    return publishNow();
+  }
+  // Retour du réseau : ce qui n'est pas parti repart tout seul.
+  addEventListener("online", async () => {
+    if (!meId()) return;
+    const attendait = echec;
+    try { await load(); } catch (e) {}
+    echec = false; if (!S.base.length) return;
+    refresh();
+    if (await publishNow()) { if (attendait) toast("Envoyé à tes amis"); }
+    else setTimeout(publishNow, 5000);
+  });
 
   /* ---------- actions ---------- */
   const handleOk = (x) => /^[a-z0-9._]{3,20}$/.test(x);
   const toHandle = (x) => String(x || "").trim().toLowerCase().replace(/^@/, "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9._]/g, "");
+  // Une panne réseau se dit en français ; un message technique ne s'affiche jamais.
+  const sansReseau = (e) => !navigator.onLine || /failed to fetch|load failed|networkerror|network request failed/i.test((e && (e.message || e)) + "");
+  const PAS_DE_RESEAU = "Pas de connexion, réessaie";
+  const dire = (e, sinon) => (sansReseau(e) ? PAS_DE_RESEAU : e && e.name === "Error" && e.message ? e.message : sinon || "Impossible pour l'instant, réessaie");
+  const verifie = (r, sinon) => { if (r.error) throw new Error(sansReseau(r.error) ? PAS_DE_RESEAU : sinon || "Impossible pour l'instant, réessaie"); return r; };
   async function setHandle(raw, name) {
     const handle = toHandle(raw); if (!handleOk(handle)) throw new Error("Pseudo : 3 à 20 lettres, chiffres, points ou _.");
     // Nom affiché : 30 caractères au plus, et pas de « Cozy Spots » ni « officiel » (même règle dans la base).
     name = String(name || "").trim().slice(0, 30); if (/cozy ?spots|officiel/i.test(name) && !(SO.me && SO.me.is_owner)) name = "";
     if (window.Moderation && !(window.Moderation.propre(handle) && window.Moderation.propre(name))) throw new Error(window.Moderation.MESSAGE_REFUS + ".");
     const r = SO.me ? await sb.from("gf_profiles").update({ handle, name: name || (SO.me.name || "").slice(0, 30) || null }).eq("user_id", meId()) : await sb.from("gf_profiles").insert({ handle, name: name || null });
-    if (r.error) throw new Error(/duplicate|unique/i.test(r.error.message) ? "Ce pseudo est déjà pris." : "Impossible d'enregistrer le pseudo.");
+    if (r.error) throw new Error(sansReseau(r.error) ? PAS_DE_RESEAU : /duplicate|unique/i.test(r.error.message) ? "Ce pseudo est déjà pris." : "Impossible d'enregistrer le pseudo.");
     rememberHandle(handle);
-    await load(); publish(); refresh();
+    await load().catch(() => {}); publish(); refresh();
   }
   async function follow(raw) {
     const handle = toHandle(raw); if (!handleOk(handle)) throw new Error("Pseudo invalide.");
-    const { data: p } = await sb.from("gf_profiles").select("user_id,handle,name").eq("handle", handle).maybeSingle();
+    const { data: p } = verifie(await sb.from("gf_profiles").select("user_id,handle,name").eq("handle", handle).maybeSingle());
     if (!p) throw new Error("Personne avec ce pseudo.");
     if (p.user_id === meId()) throw new Error("C'est toi !");
     const r = await sb.from("gf_follows").insert({ follower: meId(), followee: p.user_id });
-    if (r.error && !/duplicate/i.test(r.error.message)) throw new Error("Demande impossible.");
+    if (r.error && !/duplicate/i.test(r.error.message)) verifie(r, "Demande impossible.");
     window.mesure && mesure("ami_suivi");
-    await load(); refresh(); return p;
+    await load().catch(() => {}); refresh(); return p;
   }
   const followed = (p) => (accepted().includes(p.user_id) ? `Tu suis ${p.name || "@" + p.handle}` : `Demande envoyée à ${p.name || "@" + p.handle}`);
   async function answer(follower, ok) {
-    if (ok) await sb.from("gf_follows").update({ status: "accepted" }).eq("follower", follower).eq("followee", meId());
-    else await sb.from("gf_follows").delete().eq("follower", follower).eq("followee", meId());
-    await load(); refresh();
+    verifie(ok ? await sb.from("gf_follows").update({ status: "accepted" }).eq("follower", follower).eq("followee", meId())
+      : await sb.from("gf_follows").delete().eq("follower", follower).eq("followee", meId()));
+    await load().catch(() => {}); refresh();
   }
-  async function unfollow(uid) { await sb.from("gf_follows").delete().eq("follower", meId()).eq("followee", uid); if (SO.who === uid) SO.who = ""; await load(); refresh(); }
-  async function removeFollower(uid) { await sb.from("gf_follows").delete().eq("follower", uid).eq("followee", meId()); await load(); refresh(); }
+  async function unfollow(uid) { verifie(await sb.from("gf_follows").delete().eq("follower", meId()).eq("followee", uid)); if (SO.who === uid) SO.who = ""; await load().catch(() => {}); refresh(); }
+  async function removeFollower(uid) { verifie(await sb.from("gf_follows").delete().eq("follower", uid).eq("followee", meId())); await load().catch(() => {}); refresh(); }
 
   function refresh() { if (!S.base.length) return; rebuild(); renderAll(); if (document.querySelector("[data-social]")) { const s = document.querySelector("[data-social]"); const v = document.getElementById("socialFollow")?.value; s.outerHTML = panelHtml(); if (v) { const i = document.getElementById("socialFollow"); i.value = v; search(v); } } const sh = document.querySelector("[data-social-short]"); if (sh) sh.outerHTML = settingsHtml(); updateBadge(); }
 
@@ -500,7 +547,7 @@
     const ok = confirm(who === "resto" ? "Tu confirmes que cette photo appartient à ton restaurant et autorises Cozy Spots à l'afficher sur ta fiche ?" : "Tu confirmes avoir pris cette photo toi-même ? Elle sera visible par tes amis sur la fiche, et tu pourras la retirer quand tu veux.");
     if (!ok) return;
     const i = document.createElement("input"); i.type = "file"; i.accept = "image/*";
-    i.onchange = async () => { const f = i.files && i.files[0]; if (!f) return; toast("Envoi de la photo…"); try { await cb(await upload(f)); } catch (x) { toast(x.message || "Photo non envoyée"); } };
+    i.onchange = async () => { const f = i.files && i.files[0]; if (!f) return; toast("Envoi de la photo…"); try { await cb(await upload(f)); } catch (x) { toast(dire(x, "Photo non envoyée")); } };
     i.click();
   }
 
@@ -611,7 +658,7 @@
   });
   document.addEventListener("submit", async (e) => {
     if (!e.target.matches("[data-offer-form]") || !current) return; e.preventDefault();
-    try { await postOffer(current, e.target, null); } catch (x) { toast(x.message); }
+    try { await postOffer(current, e.target, null); } catch (x) { toast(dire(x)); }
   });
   document.addEventListener("click", async (e) => {
     const t = e.target.closest("[data-photo-add],[data-photo-del],[data-deal-add],[data-deal-del],[data-claim],[data-offer-del],[data-offer-photo],[data-claim-ok],[data-claim-no]"); if (!t) return;
@@ -638,7 +685,7 @@
       if (t.hasAttribute("data-claim")) { await claimFlow(p); return; }
       if (t.dataset.offerDel) { if (!confirm("Retirer cette offre ?")) return; await sb.from("gf_offers").delete().eq("id", t.dataset.offerDel); await loadExtras(); openSheet(p.id, true); return; }
       if (t.hasAttribute("data-offer-photo")) { const form = t.closest("form"); if (!form.querySelector("[name=t]").value.trim()) { toast("Écris d'abord ton offre"); return; } pickPhoto((path) => postOffer(p, form, path), "resto"); return; }
-    } catch (x) { toast(x.message || "Pas de connexion"); }
+    } catch (x) { toast(dire(x)); }
   });
 
   // L'appli des stores n'a pas d'adresse web, et le site est sur invitation : elle envoie la page « Rejoindre » du site
@@ -808,19 +855,19 @@
       if (t.hasAttribute("data-social-follow")) { const i = document.getElementById("socialFollow"); const p = await follow(i.value); toast(followed(p)); return; }
       if (t.dataset.socialSee) { closeSheet(); if (typeof gfOpen === "function") { if (location.hash && location.hash !== "#accueil") location.hash = "accueil"; gfOpen({ who: t.dataset.socialSee }); } return; }
       if (t.dataset.socialFollowid) { instant("Envoyé ✓"); const p = await follow(t.dataset.socialFollowid); toast(followed(p)); return; }
-      if (t.dataset.socialOk) { const uid = t.dataset.socialOk; await answer(uid, true); let back = false; if (t.dataset.also && !SO.follows.some((g) => g.follower === meId() && g.followee === uid)) { const pr = SO.profiles.get(uid); if (pr) try { await follow(pr.handle); back = true; } catch (x) {} } toast(back ? `Vous êtes amis avec ${nameOf(uid)}` : "Demande acceptée"); return; }
+      if (t.dataset.socialOk) { const uid = t.dataset.socialOk; await answer(uid, true); let back = false; if (t.dataset.also && !SO.follows.some((g) => g.follower === meId() && g.followee === uid)) { const pr = SO.profiles.get(uid); if (pr) try { await follow(pr.handle); back = true; } catch (x) {} } toast(accepted().includes(uid) ? `Vous êtes amis avec ${nameOf(uid)}` : back ? `Demande acceptée. Demande envoyée en retour à ${nameOf(uid)}` : "Demande acceptée"); return; }
       if (t.dataset.socialNo) { await answer(t.dataset.socialNo, false); return; }
       if (t.dataset.socialUnfollow) { await unfollow(t.dataset.socialUnfollow); return; }
       if (t.dataset.socialFollowback) { const pr = SO.profiles.get(t.dataset.socialFollowback); if (!pr) return; instant("Demande envoyée ✓"); await follow(pr.handle); toast(SO.follows.some((g) => g.follower === meId() && g.followee === pr.user_id && g.status === "accepted") ? `Vous êtes amis avec ${pr.name || "@" + pr.handle}` : `Demande envoyée à ${pr.name || "@" + pr.handle}`); return; }
       if (t.dataset.socialRemove) { await removeFollower(t.dataset.socialRemove); return; }
       if (t.dataset.socialLink) { const url = t.dataset.socialLink, text = window.GF_NATIVE && SO.me ? `Rejoins-moi sur Cozy Spots : installe l'appli, puis cherche @${SO.me.handle} dans Mes amis.` : "Suis-moi sur Cozy Spots pour voir mes adresses :"; try { if (navigator.share) { await navigator.share({ title: "Mon profil", text, url }); return; } } catch (x) { if (x && x.name === "AbortError") return; } try { await navigator.clipboard.writeText(text + " " + url); toast("Lien copié"); } catch (x) { prompt("Lien de ton profil", url); } return; }
-    } catch (x) { if (undo) undo(); if (quick) quick.hidden = false; toast(x.message || "Pas de connexion"); }
+    } catch (x) { if (undo) undo(); if (quick) quick.hidden = false; toast(dire(x)); }
   });
 
   /* ---------- démarrage ---------- */
   fromCache();
   ensureButton(); updateBadge();
-  window.Social = { videoUrl, videoHaut, echangesHtml, photoConsent: (id) => SO.consent.has(id), sheetMore, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length + SO.askPublic.length + videosAVoir().length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, friendReviews, shareBox, friendCount, showOnMap, renderBars, sheetHtml, settingsHtml, state: SO };
+  window.Social = { publishNow, avisEtat, retirerAvis, videoUrl, videoHaut, echangesHtml, photoConsent: (id) => SO.consent.has(id), sheetMore, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length + SO.askPublic.length + videosAVoir().length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, friendReviews, shareBox, friendCount, showOnMap, renderBars, sheetHtml, settingsHtml, state: SO };
   (async () => {
     await Acc.ready;
     if (!Acc.user) { const etat = () => JSON.stringify([SO.publics, SO.videos]), avant = etat(); await loadPublics().catch(() => {}); if (etat() !== avant) refresh(); }
@@ -836,7 +883,7 @@
       else if (!localStorage.getItem(skipKey)) {
         const sug = toHandle(store.get("name", "") || (Acc.user.email || "").split("@")[0]).slice(0, 20);
         const v = prompt("Choisis ton pseudo pour que tes amis puissent te suivre (lettres, chiffres, points)", handleOk(sug) ? sug : "");
-        if (v) try { await setHandle(v); } catch (x) { toast(x.message + " Tu pourras le choisir dans Réglages › Mes amis."); }
+        if (v) try { await setHandle(v); } catch (x) { toast(dire(x) + " Tu pourras le choisir dans Réglages › Mes amis."); }
         try { localStorage.setItem(skipKey, "1"); } catch (e) {}
       }
     }
@@ -846,9 +893,9 @@
     // Sans compte : on garde le pseudo et on propose de créer un compte ; le suivi est proposé après la connexion.
     if (q && !Acc.user) { const hq = toHandle(q); if (hq) { try { localStorage.setItem("gfl.suivre", hq); } catch (x) {} if (confirm(`Pour suivre @${hq}, crée ton compte gratuit (ou connecte-toi). Continuer ?`) && Acc.signIn) await Acc.signIn(); } q = null; }
     else if (Acc.user) { try { q = q || localStorage.getItem("gfl.suivre"); localStorage.removeItem("gfl.suivre"); } catch (x) {} }
-    if (q) { const hq = toHandle(q); if (hq && hq !== (SO.me && SO.me.handle) && confirm(`Suivre @${hq} ? Tu verras ses adresses dès son accord. Cette personne ne verra les tiennes que si tu acceptes à ton tour sa demande.`)) { try { const p = await follow(hq); toast(accepted().includes(p.user_id) ? followed(p) : `${followed(p)} : ses adresses apparaîtront dès son accord`); } catch (x) { toast(x.message); } openFriends(); } }
+    if (q) { const hq = toHandle(q); if (hq && hq !== (SO.me && SO.me.handle) && confirm(`Suivre @${hq} ? Tu verras ses adresses dès son accord. Cette personne ne verra les tiennes que si tu acceptes à ton tour sa demande.`)) { try { const p = await follow(hq); toast(accepted().includes(p.user_id) ? followed(p) : `${followed(p)} : ses adresses apparaîtront dès son accord`); } catch (x) { toast(dire(x)); } openFriends(); } }
     const n = requests().length; if (n) toast(n === 1 ? `${nameOf(requests()[0].follower)} veut te suivre : touche le bouton Amis en haut` : `${n} demandes d'amis : touche le bouton Amis en haut`);
-    refresh(); publish(); ouvrirAvis();
+    refresh(); publish(); majStatut(); ouvrirAvis();
     try { if (sessionStorage.getItem("gfl.ouvrirAmis")) { sessionStorage.removeItem("gfl.ouvrirAmis"); openFriends(); } } catch (x) {}
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") load().then(refresh).catch(() => {}); });
   })();
