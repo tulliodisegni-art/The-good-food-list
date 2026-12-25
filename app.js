@@ -1876,11 +1876,12 @@ function aiAttente({ link = "", texte = "", r = null, id = uid() }) {
   return p;
 }
 // Range l'entrée dans l'appli, une seule fois par lien (ou par texte) : la fiche lue remplace le simple lien.
-function rangerAttente(p) {
+// « ancien » : le brouillon que cette nouvelle lecture du même partage remplace, quel que soit son nom.
+function rangerAttente(p, ancien) {
   const custom = store.get("custom", []), cle = gfCleLien(p.source);
   const double = (x) => x.list === "pending" && x.id !== p.id && (!x.lu || (!!p.lu && x.name === p.name))
     && (cle ? gfCleLien(x.source) === cle : !p.source && !x.source && !!p.texteRecu && x.texteRecu === p.texteRecu);
-  const vieux = custom.filter(double).map((x) => x.id);
+  const vieux = custom.filter((x) => (x.id === ancien && x.list === "pending" && x.id !== p.id) || double(x)).map((x) => x.id);
   store.set("custom", [p, ...custom.filter((x) => x.id !== p.id && !vieux.includes(x.id))]);
   if (vieux.length) forgetCustom(vieux);
   rebuild(); renderAll();
@@ -1901,12 +1902,26 @@ function aiGarde(link, texte) {
   toast(`${cle ? "Lien" : "Texte"} gardé dans « À compléter »`);
   return true;
 }
+// Nouvelle lecture alors que le formulaire est encore lié à un brouillon : est-ce le même partage (lieu mal lu, relu) ?
+// Même lien ; sans lien d'un des deux côtés, même texte (ou complété) ou même adresse. Au moindre doute, non : le
+// brouillon d'un autre partage n'est jamais supprimé. Rend aussi le lien et le texte à garder avec la nouvelle fiche.
+function aiSuite(r, link, texte) {
+  if (window.GF_FENETRE) return gfFenetre.suite(link, texte);
+  const id = $("#fId").value, d = id && store.get("custom", []).find((x) => x.id === id && x.list === "pending");
+  if (!d) return { link, texte };
+  const a = gfCleLien(link), b = gfCleLien(d.source);
+  const net = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  let avant = ""; try { avant = net(JSON.parse(d.lu || "null")?.address); } catch (e) { /* illisible */ }
+  const t = String(texte || "").trim().slice(0, 6000), vieux = d.texteRecu || "";
+  const meme = a && b ? a === b : (!!vieux && (t === vieux || (vieux.length >= 20 && t.includes(vieux)))) || (/\d/.test(avant) && avant === net(r.address));
+  return meme ? { link: link || (b ? d.source : ""), texte: t || vieux, ancien: id } : { link, texte };
+}
 // Fiche remplie par l'IA : gardée dans « À compléter » jusqu'à « Ajouter » (appli fermée, fenêtre fermée : la lecture
 // comptée n'est pas perdue). Le formulaire reprend son numéro : « Ajouter » remplace le brouillon.
-function aiBrouillon(r, link, texte) {
+function aiBrouillon(r, { link, texte, ancien }) {
   let p;
-  if (window.GF_FENETRE) p = gfFenetre.brouillon(r, link, texte);
-  else { p = aiAttente({ link, texte, r }); rangerAttente(p); }
+  if (window.GF_FENETRE) p = gfFenetre.brouillon(r, link, texte, ancien);
+  else { p = aiAttente({ link, texte, r }); rangerAttente(p, ancien); }
   $("#fId").value = p.id;
 }
 $("#keepLink").addEventListener("click", () => {
@@ -2184,8 +2199,9 @@ async function aiResume() {
     // Au-delà de 3 minutes, le résultat est peut-être déjà là : on le demande encore quelques fois.
     const r = aiParse(await aiWait(p.job, Math.max(p.at, Date.now() - 165000), p.rate));
     if (!r.name) { oublie(); throw new Error("aucun lieu reconnu"); }
-    fillFromAi(r, p.link);
-    aiBrouillon(r, p.link, p.texte);
+    const suite = aiSuite(r, p.link, p.texte); // avant de remplir : fillFromAi délie le formulaire
+    fillFromAi(r, suite.link);
+    aiBrouillon(r, suite);
     oublie();
     aiCompte();
     status.className = "ai-status ok";
@@ -2253,8 +2269,9 @@ $("#aiForm").addEventListener("submit", async (e) => {
     const r = await aiRead(link, text);
     if (!r.name && isFacebook(link) && !$("#aiText").value.trim() && !aiImages.length) throw new Error("FB");
     if (!r.name) throw new Error(`lieu pas trouvé avec certitude${r.doubt ? ` (${r.doubt})` : ""}${window.GF_FENETRE ? ". Colle le texte de la publication où on voit le nom du lieu, ou garde juste le lien" : ". Ajoute une capture où on voit le nom du lieu"}`);
-    fillFromAi(r, link);
-    aiBrouillon(r, link, text);
+    const suite = aiSuite(r, link, text); // avant de remplir : fillFromAi délie le formulaire
+    fillFromAi(r, suite.link);
+    aiBrouillon(r, suite);
     aiCompte();
     status.className = "ai-status ok";
     status.textContent = r.doubt ? `Fiche remplie. À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";

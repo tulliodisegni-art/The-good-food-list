@@ -14,7 +14,10 @@
   const recu = window.GF_FENETRE ? (new URLSearchParams(location.search).get("texte") || "") : "";
   const lien = (recu.match(/https?:\/\/\S+/) || [""])[0].slice(0, 2000);
   let parti = false;
-  let idGarde = "", brouillon = null; // ce qui est déjà rangé « à compléter » pendant cette fenêtre
+  let brouillon = null; // ce qui est déjà rangé « à compléter » pendant cette fenêtre : la fiche lue…
+  const gardes = []; // … et les liens ou textes pas encore lus
+  // Deux liens différents = deux partages ; sans lien d'un côté, c'est celui de la fenêtre.
+  const memePartage = (a, b) => { const x = gfCleLien(a), y = gfCleLien(b); return !x || !y || x === y; };
   window.gfFenetre = {
     poster,
     // fiche : { places: [...] } (nouvelle adresse ou lien à compléter) ou { envie: id } (déjà dans Cozy Spots)
@@ -22,21 +25,30 @@
       parti = true;
       // La vraie fiche remplace ce qui a été rangé en attendant (le brouillon a le même numéro qu'elle).
       const reelle = fiche.envie || (fiche.places || []).some((p) => p.list !== "pending");
-      const remplace = reelle ? [idGarde, fiche.envie && brouillon && brouillon.id].filter(Boolean) : [];
+      const source = (fiche.places && fiche.places[0] && fiche.places[0].source) || (brouillon && brouillon.source);
+      const remplace = reelle ? [...gardes.filter((g, i) => i === gardes.length - 1 || memePartage(g.source, source)).map((g) => g.id), fiche.envie && brouillon && brouillon.id].filter(Boolean) : [];
       poster({ type: "fiche", fiche: JSON.stringify(remplace.length ? { ...fiche, remplace } : fiche), message: message || "" });
     },
     // Garder le lien « à compléter » sans fermer la fenêtre : on peut encore remplir la fiche à la main.
     garder(url, texte) {
       parti = true;
-      const p = aiAttente({ link: url, texte }); idGarde = p.id;
+      if (brouillon && memePartage(url, brouillon.source)) return; // relecture ratée : la fiche déjà lue reste gardée
+      const p = aiAttente({ link: url, texte }); gardes.push(p);
       poster({ type: "garder", fiche: JSON.stringify({ places: [p] }) });
     },
+    // Relecture dans la même fenêtre : le lien partagé reste avec la fiche, et la fiche précédente est remplacée.
+    suite(link, texte) {
+      const d = brouillon && document.getElementById("fId").value === brouillon.id && memePartage(link, brouillon.source) ? brouillon : null;
+      return { link: link || (brouillon && brouillon.source) || lien, texte: texte || (d && d.texteRecu) || "", ancien: d ? d.id : "" };
+    },
     // Fiche lue : rangée tout de suite, sans attendre « Fermer » (l'iPhone peut fermer la fenêtre sans prévenir).
-    brouillon(r, link, texte) {
+    brouillon(r, link, texte, ancien) {
       parti = true;
       const meme = brouillon && brouillon.name === String(r.name).slice(0, 120) && brouillon.source === link;
       brouillon = aiAttente({ link, texte, r, ...(meme ? { id: brouillon.id } : {}) });
-      poster({ type: "garder", fiche: JSON.stringify({ places: [brouillon], remplace: idGarde ? [idGarde] : [] }) });
+      const remplace = gardes.filter((g) => memePartage(g.source, link)).map((g) => g.id);
+      if (ancien && ancien !== brouillon.id) remplace.push(ancien);
+      poster({ type: "garder", fiche: JSON.stringify({ places: [brouillon], remplace }) });
       return brouillon;
     },
   };

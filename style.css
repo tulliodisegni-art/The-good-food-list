@@ -173,6 +173,8 @@ main { max-width: 760px; margin: 0 auto; padding-bottom: calc(var(--tabs-h) + en
 }
 .map-ui > * { pointer-events: auto; }
 .seg-float, #mapCat { box-shadow: var(--shadow); }
+/* Grand texte sur petit écran : les listes de la carte se font défiler au lieu de sortir de l'écran. */
+.seg-float { max-width: 100%; overflow-x: auto; }
 #mapCat {
   border: 0; background: var(--surface); border-radius: 12px; padding: 0 10px; height: 38px; font-weight: 600; font-size: 13px;
   max-width: 48vw;
@@ -369,8 +371,10 @@ html.gfull-on .tabs, html.gfull-on .sheet-top { visibility: hidden; }
 .stack input, .stack select, .stack textarea {
   width: 100%; border: 1px solid var(--line); background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: 17px;
 }
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.row2 > div { display: grid; gap: 6px; min-width: 0; }
+/* Deux champs côte à côte ; en grand texte sur petit écran, le second passe à la ligne au lieu de déborder. */
+.row2 { display: flex; flex-wrap: wrap; gap: 10px; }
+.row2 > div { display: grid; gap: 6px; flex: 1 1 calc(50% - 5px); max-width: 100%; }
+.row2 select { width: 100%; min-width: 0; }
 .row-actions { display: flex; gap: 8px; margin-top: 10px; }
 .row-actions .btn { flex: 1; }
 .muted { color: var(--muted); }
