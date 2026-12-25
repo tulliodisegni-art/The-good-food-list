@@ -886,9 +886,10 @@ function openSheet(id, keepScroll) {
       ${window.Social && window.Social.videoHaut ? window.Social.videoHaut(p) : ""}
       <div>
         <h2 id="sheetName">${esc(p.name)}</h2>
+        ${noteAmis(p)}
         <div class="sheet-sub"><span class="tag" style="--tc:${catVar(p.cat)}">${esc(p.cat || "Sans type")}</span>
           ${p.arr ? `<span>${arrLabel(p.arr)} arrondissement</span>` : ""}
-          ${p.price ? `<span class="price-tag" title="${PRICE_HINT[p.price]}${p.priceSrc === "estim" ? " (estimation)" : ""}">${euros(p.price)}<i>${"€".repeat(4 - p.price)}</i></span>` : ""}
+          ${p.price ? `<span class="price-tag">${euros(p.price)} · ${PRICE_HINT[p.price]}${p.priceSrc === "estim" ? " (estimation)" : ""}</span>` : ""}
           ${p.gRating ? `<span class="g-rating">${STAR}${esc(p.gRating)} Google</span>` : ""}</div>
         ${ohLine(p)}
         ${window.Partenaires ? window.Partenaires.bloc(p) : ""}
@@ -902,15 +903,18 @@ function openSheet(id, keepScroll) {
       <div class="quick">
         ${p.phone ? `<a class="q" href="${esc(L.call)}">${icon("phone")}<span>Appeler</span></a>`
           : p.noPhone ? `<span class="q off">${icon("phone")}<span>Appeler</span><i>pas de numéro</i></span>`
+          : p.closed ? `<span class="q off">${icon("phone")}<span>Appeler</span></span>`
           : `<button class="q missing" data-need="phone">${icon("phone")}<span>Appeler</span><i>+ numéro</i></button>`}
         ${p.booking ? `<a class="q" href="${esc(bookUrl(p.booking))}" target="_blank" rel="noopener">${icon("book")}<span>Réserver</span></a>`
           : p.resa === "sans" ? `<span class="q off">${icon("book")}<span>Sans résa</span><i>premier arrivé</i></span>`
           : (p.resa === "telephone" || p.resa === "inconnu") && p.phone ? `<a class="q" href="${esc(L.call)}">${icon("book")}<span>Réserver</span><i>par tél.</i></a>`
+          : p.closed ? `<span class="q off">${icon("book")}<span>Réserver</span></span>`
           : `<button class="q missing" data-need="booking">${icon("book")}<span>Réserver</span><i>+ lien</i></button>`}
         <a class="q" href="${esc(L.menu)}" target="_blank" rel="noopener">${icon("menu")}<span>Menu</span></a>
         ${igHandle(p) ? `<button class="q" data-ig="${esc(igHandle(p))}">${icon("insta")}<span>Instagram</span></button>`
           : /instagram\.com/.test(p.source || "") ? `<a class="q" href="${esc(p.source)}" target="_blank" rel="noopener">${icon("insta")}<span>Instagram</span></a>`
           : p.noInsta ? `<span class="q off">${icon("insta")}<span>Instagram</span><i>pas de compte</i></span>`
+          : p.closed ? `<span class="q off">${icon("insta")}<span>Instagram</span></span>`
           : `<button class="q missing" data-need="instagram">${icon("insta")}<span>Instagram</span><i>+ compte</i></button>`}
       </div>
 
@@ -924,7 +928,7 @@ function openSheet(id, keepScroll) {
         <div class="status-row">
           <button class="tested-btn ${p.tested ? "on" : ""}" data-tested aria-pressed="${p.tested}">
             <span class="check big ${p.tested ? "on" : ""}">${CHECK_SVG}</span>
-            <span class="tb-text"><strong>${p.tested ? "J'y suis allé" : "Tu y es allé ?"}</strong>
+            <span class="tb-text"><strong>${p.tested ? "Déjà testé" : "Déjà testé ?"}</strong>
             <small>${p.tested ? "Touche pour annuler" : "Touche ici, puis donne ta note"}</small></span>
           </button>
           <button class="want-btn ${p.want ? "on" : ""}" data-want aria-pressed="${!!p.want}">${HEART}<span>${p.want ? "Envie notée" : "Envie"}</span></button>
@@ -1018,6 +1022,20 @@ function openSheet(id, keepScroll) {
 // quand on touche « Enregistrer mon avis ». Avant, une demi-phrase partait à la première pause de frappe.
 const avisTexte = (p) => String(p.commentDraft ?? p.comment ?? "");
 const avisBrouillon = (p) => p.commentDraft != null && p.commentDraft !== (p.comment || "");
+// Note moyenne des amis, sous le nom : toucher fait descendre jusqu'à leurs avis.
+function noteAmis(p) {
+  const notes = (window.Social && window.Social.friendReviews ? window.Social.friendReviews(p) : []).filter((r) => r.rating);
+  if (!notes.length) return "";
+  const moy = notes.reduce((s, r) => s + r.rating, 0) / notes.length;
+  return `<button class="amis-note" data-voir-avis><b><span aria-hidden="true">★</span> ${moy.toFixed(1).replace(".", ",")}</b> · ${notes.length} avis d'amis</button>`;
+}
+// La liste cachée derrière la fiche (jusqu'à 600 cartes) se redessine après elle : le toucher répond tout de suite.
+let redessinPrevu = false;
+function renderPlusTard() {
+  if (redessinPrevu) return;
+  redessinPrevu = true;
+  requestAnimationFrame(() => setTimeout(() => { redessinPrevu = false; renderAll(); }, 0));
+}
 // Sous « Enregistrer mon avis » : ce qui est gardé, et qui le voit. Toujours visible, pour ne pas se demander si c'est parti.
 function avisStatus(p) {
   if (avisBrouillon(p)) return `<p class="avis-status off" id="avisStatus">Brouillon gardé : touche « Enregistrer mon avis » pour le valider.</p>`;
@@ -1172,10 +1190,11 @@ $("#sheet").addEventListener("click", async (e) => {
   if (!t) return;
   if (t.hasAttribute("data-close")) return closeSheet();
   if (t.dataset.goto) { openSheet(t.dataset.goto); return; }
+  if (t.hasAttribute("data-voir-avis")) { $("#sheet .block.avis")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (!current) return;
   if (t.hasAttribute("data-want")) {
     const id = current.id, now = !current.want;
-    setEdit(id, { want: now }); renderAll(); openSheet(id, true);
+    setEdit(id, { want: now }); openSheet(id, true); renderPlusTard();
     if (now) window.mesure && mesure("envie_ajoutee");
     $("#sheet .want-btn")?.classList.add("pop");
     toast(now ? "Ajouté à tes envies" : "Retiré de tes envies");
@@ -1199,7 +1218,7 @@ $("#sheet").addEventListener("click", async (e) => {
     if (!current.tested && (current.rating || texte.trim())) patch.tested = true;
     setEdit(id, patch);
     try { localStorage.removeItem("gfl.avisEnCours"); } catch (e) {}
-    renderAll(); openSheet(id, true);
+    openSheet(id, true); renderPlusTard();
     const acc = window.Account && window.Account.user, p = current;
     if (!acc) { toast("Avis enregistré sur ce téléphone"); return; }
     if (!window.Social || !window.Social.publishNow || p.hidden || p.fromFriend) { toast("Avis enregistré"); return; }
@@ -1216,7 +1235,7 @@ $("#sheet").addEventListener("click", async (e) => {
     clearTimeout(commentTimer);
     setEdit(id, { tested: false, rating: 0, comment: "", commentDraft: null, shareComment: undefined, collab: false, video: "", videoPhoto: "" });
     try { localStorage.removeItem("gfl.avisEnCours"); } catch (e) {}
-    renderAll(); openSheet(id, true);
+    openSheet(id, true); renderPlusTard();
     if (window.Account && window.Account.user && window.Social && window.Social.retirerAvis) {
       const parti = await window.Social.retirerAvis(id, video);
       toast(parti ? "Avis supprimé" : "Avis supprimé ici · il sera retiré chez tes amis au retour du réseau");
@@ -1227,7 +1246,7 @@ $("#sheet").addEventListener("click", async (e) => {
     const n = +t.dataset.rate;
     const next = current.rating === n ? 0 : n;
     // Une note veut dire qu'on y est allé.
-    setEdit(current.id, next && !current.tested ? { rating: next, tested: true } : { rating: next }); renderAll(); openSheet(current.id, true);
+    setEdit(current.id, next && !current.tested ? { rating: next, tested: true } : { rating: next }); openSheet(current.id, true); renderPlusTard();
     $$("#sheet .star.on").forEach((st, i) => { st.style.animationDelay = `${i * 40}ms`; st.classList.add("pop"); });
     return;
   }
@@ -1238,7 +1257,7 @@ $("#sheet").addEventListener("click", async (e) => {
   if (t.hasAttribute("data-tested")) {
     const id = current.id;
     toggleTested(id, null);
-    renderAll(); openSheet(id, true);
+    openSheet(id, true); renderPlusTard();
     $("#sheet .check.big")?.classList.add("pop");
     if (current && current.tested && !current.rating) $("#sheet .avis-step .stars")?.scrollIntoView({ behavior: "smooth", block: "center" });
     return;
@@ -1483,6 +1502,7 @@ function initMap() {
   cluster = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 42, disableClusteringAtZoom: 16 });
   map.addLayer(cluster);
   map.on("zoomend moveend", scheduleLabels);
+  map.on("moveend", carteVide);
   cluster.on("animationend", scheduleLabels);
   map.on("layeradd", scheduleLabels); // points qui apparaissent en faisant glisser la carte
   // Glisser la carte arrête le mode « Me guider » (comme dans Plans).
@@ -1561,6 +1581,29 @@ function refreshMarkers() {
   }
   cluster.addLayers(ms);
   scheduleLabels();
+  carteVide();
+}
+// Rien à voir dans la zone affichée (ex. « Brunch » avec la carte zoomée ailleurs) : on le dit, et on propose d'y aller.
+function carteVide() {
+  if (!map) return;
+  let box = $("#mapVide");
+  if (!box) {
+    box = document.createElement("div"); box.id = "mapVide"; box.className = "map-vide"; box.setAttribute("role", "status");
+    box.innerHTML = `<b></b><button type="button" class="btn primary"></button>`;
+    $("#view-carte").appendChild(box);
+    box.querySelector("button").onclick = recadrer;
+  }
+  const zone = map.getBounds(), tous = [...markers.values()];
+  box.hidden = tous.some((m) => zone.contains(m.getLatLng()));
+  box.querySelector("b").textContent = tous.length ? "Aucune adresse ici" : "Aucune adresse avec ce filtre";
+  const b = box.querySelector("button");
+  b.hidden = !tous.length; b.textContent = tous.length > 1 ? "Voir les résultats" : "Voir le résultat";
+}
+// L'adresse la plus proche du centre et ses voisines à moins de 30 km (pas un zoom arrière jusqu'à New York).
+function recadrer() {
+  const c = map.getCenter(), pts = [...markers.values()].map((m) => m.getLatLng()).sort((a, b) => c.distanceTo(a) - c.distanceTo(b));
+  if (!pts.length) return;
+  map.fitBounds(L.latLngBounds(pts.filter((x) => pts[0].distanceTo(x) < 30000)), { paddingTopLeft: [30, 170], paddingBottomRight: [30, 100], maxZoom: 16 });
 }
 
 // Noms des lieux à côté des points : à partir du zoom LABEL_ZOOM, et sans qu'ils se chevauchent
@@ -1650,7 +1693,7 @@ async function geocodeMissing() {
   geocoding = true;
   const status = $("#geoStatus");
   let done = 0, failed = false;
-  const tick = () => { status.hidden = false; status.textContent = `Placement des pins : ${done}/${todo.length}`; };
+  const tick = () => { status.hidden = false; status.textContent = `Placement des repères : ${done}/${todo.length}`; };
   tick();
   const worker = async () => {
     while (todo.length) {
@@ -1664,7 +1707,7 @@ async function geocodeMissing() {
   const total = todo.length;
   await Promise.all([worker(), worker(), worker(), worker()]);
   store.set("geo", S.geo); rebuild(); refreshMarkers();
-  status.textContent = failed ? "Connexion faible, les pins manquants seront placés plus tard" + (navigator.onLine === false ? ". Le fond de carte s'affichera quand la connexion reviendra." : "") : `${total} adresses placées sur la carte`;
+  status.textContent = failed ? "Connexion faible, les repères manquants seront placés plus tard" + (navigator.onLine === false ? ". Le fond de carte s'affichera quand la connexion reviendra." : "") : `${total} adresses placées sur la carte`;
   setTimeout(() => (status.hidden = true), 3500);
   geocoding = false;
 }

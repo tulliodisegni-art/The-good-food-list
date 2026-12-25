@@ -24,6 +24,9 @@
   const ownerMail = () => { try { const a = JSON.parse(localStorage.getItem("td.auth") || "null"); return !!(a && a.user && a.user.id === OWNER_ID); } catch (e) { return false; } };
   const isOwner = () => !!adminKey() || ownerMail() || (typeof C.isOwner === "function" && (() => { try { return !!C.isOwner(); } catch (e) { return false; } })());
   const allowed = () => isOwner() || ls.get("ok") === "1";
+  // Lien de partage reçu par quelqu'un sans invitation (ex. ?collection=…) : au lieu du mur, la page de présentation
+  // publique, comme pour les liens d'adresse (rejoindre.html?lieu=…). Lu tout de suite : l'appli efface ensuite l'adresse.
+  const partage = C.share && new URLSearchParams(location.search).get(C.share.param);
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   /* ---------- styles ---------- */
@@ -157,12 +160,13 @@
   window.Gate = { isOwner, invite, ownerLogin, allowed };
 
   /* ---------- démarrage ---------- */
+  const refuser = () => { if (partage) location.replace(C.share.page + "?" + C.share.param + "=" + encodeURIComponent(partage)); else lock(); };
   const start = () => {
     if (!C.url || !C.key) return;           // pas de serveur configuré : pas de verrou
     if (!allowed()) {
       // tant que les invitations ne sont pas installées sur le serveur (fonction absente), on ne verrouille pas
-      rpc("app_check", { p_app: C.app, p_device: dev() }).then((ok) => { if (ok === true) { ls.set("ok", "1"); return; } lock(); })
-        .catch((e) => { if (e && (e.status === 404 || /PGRST202|Could not find the function/i.test(e.message))) return; lock(); });
+      rpc("app_check", { p_app: C.app, p_device: dev() }).then((ok) => { if (ok === true) { ls.set("ok", "1"); return; } refuser(); })
+        .catch((e) => { if (e && (e.status === 404 || /PGRST202|Could not find the function/i.test(e.message))) return; refuser(); });
       return;
     }
     if (isOwner() || !navigator.onLine) return;

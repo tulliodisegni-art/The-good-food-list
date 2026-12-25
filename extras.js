@@ -373,6 +373,9 @@ function openPanel(html, cls = "") {
   localStorage.removeItem("gfl.avisEnCours");
   sheet.innerHTML = `<div class="sheet-top"><span class="grab"></span><button class="close" data-close aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="panel ${cls}">${html}</div>`;
+  // En faisant défiler, le titre du panneau reste affiché dans le bandeau (comme le nom sur une fiche).
+  const titre = sheet.querySelector(".panel-title");
+  if (titre) { const t = document.createElement("div"); t.className = "top-nom"; t.setAttribute("aria-hidden", "true"); t.textContent = titre.textContent; sheet.querySelector(".sheet-top").appendChild(t); }
   sheet.hidden = false; $("#backdrop").hidden = false; sheet.scrollTop = 0;
 }
 function openListPanel(title, sub, items, meta) {
@@ -443,7 +446,7 @@ function openSettings() {
     <div class="stats">${stats.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("")}</div>
 
     ${window.Account && window.Account.user ? `<section class="block"><h3>Mon compte</h3>
-      <p class="muted small">Connecté : <b>${esc(window.Account.user.email)}</b>. Tes adresses ajoutées, coches et notes sont sauvegardées et se retrouvent sur tes autres appareils.</p>
+      <p class="muted small">Compte : <b>${esc(window.Account.user.email)}</b>. Tes adresses ajoutées, coches et notes sont sauvegardées et se retrouvent sur tes autres appareils.</p>
       <div class="row-actions"><button class="btn primary" data-compte>Gérer mon compte</button><button class="btn" data-signout>Se déconnecter</button></div>
       <p class="muted small">Mot de passe, adresse e-mail, changer de compte ou le supprimer : tout est dans « Gérer mon compte ».</p></section>`
       : window.Account && window.Account.guest ? `<section class="block"><h3>Mon compte</h3>
