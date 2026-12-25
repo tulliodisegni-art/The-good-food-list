@@ -30,6 +30,8 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="cozyspots" android:host="connexion" />
+                <!-- « Ouvrir dans l'appli » de rejoindre.html : cozyspots://lieu?id=… (native.js) -->
+                <data android:scheme="cozyspots" android:host="lieu" />
             </intent-filter>
         </activity>
 

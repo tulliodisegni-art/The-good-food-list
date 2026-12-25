@@ -15,7 +15,7 @@ import Security
 //   fenêtre a son propre stockage, pas celui de l'appli : elle n'écrit rien chez elle. Pas besoin de compte ici.
 // - L'appli nous laisse l'accord pour l'IA, les lectures du mois et le thème (service « partage-ctx », WidgetPont.swift).
 // - Fermer pendant une lecture : on garde son numéro (« job:{…} »), l'appli la reprend à l'ouverture (aiResume).
-//   Fermer sans avoir ajouté : le lien partagé est gardé « à compléter » (« fiche:{…} »).
+//   Fermer sans avoir ajouté : le lien ou le texte partagé est gardé « à compléter » (« fiche:{…} »).
 // Sans les fichiers web (ancien build), on revient à la petite fenêtre d'avant : le lien est gardé pour la prochaine ouverture.
 class ShareViewController: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate {
     private var texte = ""
@@ -322,7 +322,7 @@ class ShareViewController: UIViewController, WKScriptMessageHandler, WKUIDelegat
         var parti = false
         let partir = { [weak self] in if !parti { parti = true; self?.fin() } }
         w.evaluateJavaScript("window.gfFenetreEtat ? window.gfFenetreEtat() : ''") { [weak self] r, _ in
-            if let s = r as? String, s.utf8.count < 8000, s.hasPrefix("job:") || s.hasPrefix("fiche:") { _ = self?.garder(s) }
+            if let s = r as? String, s.utf8.count < 100_000, s.hasPrefix("job:") || s.hasPrefix("fiche:") { _ = self?.garder(s) }
             partir()
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { partir() }
