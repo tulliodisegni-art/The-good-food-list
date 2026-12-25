@@ -798,6 +798,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .nav-apps { grid-template-columns: repeat(6, 1fr); }
 .nav-app { grid-column: span 2; white-space: nowrap; min-width: 0; }
 @media (max-width: 420px) { .nav-apps .nav-app { padding-left: 6px; padding-right: 6px; gap: 6px; font-size: 13px; } }
+@media (max-width: 340px) { .nav-apps .nav-app { padding-left: 4px; padding-right: 4px; gap: 4px; font-size: 12px; } }
 .nav-app.citymapper, .nav-app.uber { grid-column: span 3; }
 .nav-app.citymapper .app-dot { background: #1fd15a; border-radius: 50%; box-shadow: inset 0 0 0 4px #1fd15a, inset 0 0 0 9px #fff; }
 .nav-app.uber .app-dot { background: #000; border-radius: 6px; box-shadow: inset 0 0 0 5px #000, inset 0 0 0 9px #fff; }

@@ -238,12 +238,14 @@ function gfWish(q, P) {
   // « resto anniversaire », « anniversaire de ma femme » : un repas, pas un bowling.
   const repas = /resta?u|\bresto|\bdiner\b|\bdejeuner\b|\bmanger\b/.test(n.replace(/petit.dejeuner/g, ""));
   const couple = /amoureu|romanti|\bfemme\b|\bmari\b|\bcopine\b|\bcopain\b|\bcheri|en couple/.test(n);
-  if (/anniversaire/.test(n) && (repas || couple)) {
+  // « anniversaire » seul (sans « jeux », « activité », « en groupe »…) : on fête autour d'une table.
+  const anniTable = /anniversaire/.test(n) && !/activit|\bjeux\b|en groupe|insolite|bowling|karaoke|escape|billard|\bverre\b|\bbar\b|soiree|\bfete|danse/.test(n);
+  if (/anniversaire/.test(n) && (repas || couple || anniTable)) {
     hit = hit.filter((c) => c.label !== "activité" || c.w.test(n.replace(/anniversaire/g, "")));
     if (couple && !hit.some((c) => c.label === "romantique")) hit.push(GF_CONCEPTS.find((c) => c.label === "romantique"));
   }
   // « resto … » ou « dîner … » : pas de café, glacier ni activité, sauf si on les demande aussi.
-  const table = (repas || (couple && /anniversaire/.test(n))) && !hit.some((c) => /activité|bowling|karaoké|escape|billard|cinéma|musée|réalité|glace|un verre|café|soirée|brunch|sucré|terrasse/.test(c.label))
+  const table = (repas || anniTable || (couple && /anniversaire/.test(n))) && !hit.some((c) => /activité|bowling|karaoké|escape|billard|cinéma|musée|réalité|glace|un verre|café|soirée|brunch|sucré|terrasse/.test(c.label))
     && GF_ENVIES.find((f) => f.id === "e:manger").test;
   // « 16e », « 1er », « 16eme » ou un code postal « 75016 »
   const arr = ((n.match(/\b(\d{1,2})\s*(e|eme|er)\b/) || [])[1] || (n.match(/\b750(\d\d)\b/) || [])[1] || "").replace(/^0/, "") || undefined;
