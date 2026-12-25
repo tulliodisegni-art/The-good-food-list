@@ -1,0 +1,50 @@
+/* Petites animations (voir anim.js). Seulement transform / opacity, et rien du tout si le téléphone
+   demande de réduire les animations : tout est sous « no-preference ». */
+@media (prefers-reduced-motion: no-preference) {
+
+  /* 1. Maintenir pour supprimer : la jauge se remplit sous le doigt, se vide si on lâche. */
+  .maintien { position: relative; isolation: isolate; overflow: hidden; touch-action: manipulation;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .maintien::before { content: ""; position: absolute; inset: 0; z-index: -1; background: currentColor; opacity: .2;
+    transform: scaleX(0); transform-origin: left; transition: transform .18s ease-out; pointer-events: none; }
+  .maintien.plein::before { transform: scaleX(1); transition: transform .8s linear; }
+
+  /* 2. Cœur « Envie » qui se remplit comme un verre. */
+  .want-btn { position: relative; }
+  .want-btn.verre svg { animation: none; }
+  .want-btn.verre > svg { fill: transparent; }
+  .coeur-verre { position: absolute; width: 24px; height: 24px; overflow: hidden; pointer-events: none;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20.5s-7.5-4.6-9.2-9.4C1.7 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.4 0 5.6 3.3 4.5 6.6-1.7 4.8-9.2 9.4-9.2 9.4z'/%3E%3C/svg%3E") center / 24px no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20.5s-7.5-4.6-9.2-9.4C1.7 7.8 3.9 4.5 7.3 4.5c2 0 3.6 1.1 4.7 2.7 1.1-1.6 2.7-2.7 4.7-2.7 3.4 0 5.6 3.3 4.5 6.6-1.7 4.8-9.2 9.4-9.2 9.4z'/%3E%3C/svg%3E") center / 24px no-repeat; }
+  /* Le liquide : une surface en vague, deux fois plus large que le cœur, qui glisse de côté en montant. */
+  .want-btn .coeur-verre svg { position: absolute; left: 0; top: 0; width: 48px; height: 28px; fill: #e0475b; stroke: none; }
+  .coeur-verre.monte svg { animation: verre-monte .5s cubic-bezier(.33, .6, .4, 1) both; }
+  .coeur-verre.vide svg { animation: verre-vide .2s ease-in both; }
+  @keyframes verre-monte {
+    0% { transform: translate(0, 22px); }
+    70% { transform: translate(-18px, 4px); }
+    100% { transform: translate(-24px, -1px); }
+  }
+  @keyframes verre-vide { from { transform: translate(0, -1px); } to { transform: translate(-6px, 22px); } }
+
+  /* 3. Pendant l'attente, le bouton devient une barre de progression (« Lire avec l'IA », « Réécrire »). */
+  #aiGo.busy, .av-rewrite.en-cours:disabled { position: relative; color: transparent; background: transparent; border-color: transparent; opacity: 1; }
+  #aiGo.busy::before, #aiGo.busy::after, .av-rewrite.en-cours:disabled::before, .av-rewrite.en-cours:disabled::after {
+    content: ""; position: absolute; left: 0; right: 0; top: 50%; width: auto; height: 8px; margin: -4px 0 0; border: 0; border-radius: 999px; }
+  #aiGo.busy::before, .av-rewrite.en-cours:disabled::before { background: var(--link); opacity: .2; animation: barre-forme .25s ease-out both; }
+  /* On ne connaît pas la durée : la barre avance vite au début puis de moins en moins, sans jamais finir seule. */
+  #aiGo.busy::after, .av-rewrite.en-cours:disabled::after { background: var(--link); transform-origin: left;
+    animation: barre-avance 30s cubic-bezier(.08, .7, .2, 1) .1s both; }
+  .av-rewrite.en-cours:disabled { min-width: 110px; }
+  .av-rewrite.en-cours:disabled::after { animation-duration: 20s; }
+  @keyframes barre-forme { from { transform: scaleY(5); opacity: 0; } }
+  @keyframes barre-avance { from { transform: scaleX(0); } to { transform: scaleX(.95); } }
+
+  /* 4. Pastille de l'onglet actif, qui glisse (barre du bas des téléphones et tablettes en portrait). */
+  @media (max-width: 999px) {
+    .tabs.a-pastille a { position: relative; z-index: 1; }
+    .pastille { position: absolute; left: 0; top: 0; pointer-events: none; }
+    .pastille i { position: absolute; left: 0; top: 0; transform-origin: left; background: color-mix(in srgb, var(--link) 13%, var(--surface)); }
+    body.gf-prec .pastille i { background: #2a2418; }
+  }
+}
