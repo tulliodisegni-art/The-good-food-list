@@ -439,7 +439,7 @@ function openSettings() {
   const all = S.places.filter((p) => p.list !== "pending");
   const theme = store.get("theme", "");
   const stats = [
-    [all.length, "adresses"], [all.filter((p) => p.tested).length, "testées"],
+    [all.length, "adresses au total"], [all.filter((p) => p.tested).length, "testées"],
     [all.filter((p) => p.rating).length, "notées"], [all.filter((p) => p.want).length, "envies"],
   ];
   openPanel(`<h2 class="panel-title">Réglages</h2>
@@ -555,9 +555,16 @@ async function restore(file) {
   const bon = (p) => p && typeof p.id === "string" && typeof p.name === "string";
   const custom = (Array.isArray(data.custom) ? data.custom : []).filter(bon).map((p) => Object.fromEntries(Object.entries(p).filter(([k, v]) => !TEXT_KEYS.has(k) || typeof v === "string" || v === null)));
   const obj = (o) => (o && typeof o === "object" && !Array.isArray(o) ? o : {});
+  // Ce qu'on restaure n'est plus « supprimé », ici et sur le compte (sinon la synchro suivante l'effaçait à nouveau).
+  const restaurer = (cle, ids) => {
+    store.set(cle, store.get(cle, []).filter((id) => !ids.includes(id)));
+    gfNoterSuppr(cle, ids, -1);
+  };
+  restaurer("customDel", custom.map((p) => p.id));
   store.set("custom", mergeCustom(store.get("custom", []), custom, new Set()));
   store.set("edits", mergeEdits(store.get("edits", {}), obj(data.edits)));
   const colls2 = (Array.isArray(data.colls) ? data.colls : []).filter((c) => c && typeof c.id === "string" && typeof c.name === "string" && Array.isArray(c.ids));
+  restaurer("collsDel", colls2.map((c) => c.id));
   if (colls2.length) store.set("colls", gfMergeColls(store.get("colls", []), colls2, new Set()));
   if (Array.isArray(data.gfHide)) {
     const at = store.get("gfHideAt", {}), rat = obj(data.gfHideAt);
@@ -1246,7 +1253,7 @@ function mergeShared(rows) {
 // ---------- Compte : récupère ce qui a été fait sur un autre appareil ----------
 // gfCity et pick sont des états d'écran : chaque téléphone garde les siens. On ajoute les dates et suppressions de la fusion.
 for (const k of ["gfCity", "pick"]) if (GSYNC.includes(k)) GSYNC.splice(GSYNC.indexOf(k), 1);
-GSYNC.push("collsDel", "gfHideAt");
+GSYNC.push("collsDel", "gfHideAt", "customDelAt", "collsDelAt");
 // Texte identique quel que soit l'ordre des champs (la base les range autrement).
 const gfStable = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x));
 // Range une valeur fusionnée : renvoyée au compte seulement si elle diffère de la sienne. Vrai si le téléphone a changé.
@@ -1267,7 +1274,9 @@ function gfSync() {
     // Adresses ajoutées : fusion adresse par adresse. Avant, la liste du compte remplaçait celle du téléphone,
     // et un ajout fait juste avant (ou dans l'autre appli : Safari / écran d'accueil) pouvait disparaître.
     if (rmap.has("ls/custom") || rmap.has("ls/customDel")) {
-      const del = new Set([...store.get("customDel", []), ...(rmap.get("ls/customDel") || [])]);
+      const at = store.get("customDelAt", {}), rat = rmap.get("ls/customDelAt");
+      const del = new Set(gfMergeHide(store.get("customDel", []), at, rmap.get("ls/customDel"), rat));
+      gfPose("customDelAt", gfRecent(rat, at), rat, {});
       const local = store.get("custom", []), merged = mergeCustom(local, rmap.get("ls/custom") || [], del);
       const mj = JSON.stringify(merged), dl = [...del].slice(-500);
       if (JSON.stringify(rmap.get("ls/custom") || []) !== mj) store.set("custom", merged); else localStorage.setItem("gfl.custom", mj);
@@ -1281,7 +1290,9 @@ function gfSync() {
     }
     // Collections et villes masquées : fusion aussi (voir plus.js).
     if (rmap.has("ls/colls") || rmap.has("ls/collsDel")) {
-      const del = gfUnion(store.get("collsDel", []), rmap.get("ls/collsDel"));
+      const at = store.get("collsDelAt", {}), rat = rmap.get("ls/collsDelAt");
+      const del = gfMergeHide(store.get("collsDel", []), at, rmap.get("ls/collsDel"), rat).slice(-500);
+      gfPose("collsDelAt", gfRecent(rat, at), rat, {});
       if (gfPose("colls", gfMergeColls(store.get("colls", []), rmap.get("ls/colls"), new Set(del)), rmap.get("ls/colls"), [])) lists = true;
       gfPose("collsDel", del, rmap.get("ls/collsDel"), []);
     }
@@ -1290,7 +1301,7 @@ function gfSync() {
       if (gfPose("gfHide", gfMergeHide(store.get("gfHide", []), at, rmap.get("ls/gfHide"), rat), rmap.get("ls/gfHide"), [])) lists = true;
       gfPose("gfHideAt", gfRecent(rat, at), rat, {});
     }
-    const fusionnes = ["custom", "customDel", "edits", "colls", "collsDel", "gfHide", "gfHideAt"];
+    const fusionnes = ["custom", "customDel", "customDelAt", "edits", "colls", "collsDel", "collsDelAt", "gfHide", "gfHideAt"];
     for (const [k, v] of rmap) {
       const n = k.slice(3);
       if (!k.startsWith("ls/") || !GSYNC.includes(n) || fusionnes.includes(n) || pend.has(k)) continue;
@@ -1299,7 +1310,14 @@ function gfSync() {
     }
     Acc.markSynced();
     // Tout se met à jour sans recharger la page : une fiche ouverte ou en cours de remplissage n'est pas perdue.
-    if (lists) { rebuild(); renderAll(); }
+    if (lists) {
+      const ouverte = current && !$("#sheet").hidden ? current : null;
+      rebuild(); renderAll();
+      // Fiche ouverte dont le vieux brouillon vient d'être remplacé : on la redessine (sauf si on est en train d'y taper),
+      // pour que « Enregistrer » ne renvoie pas le texte resté à l'écran.
+      const neuve = ouverte && ouverte.commentDraft != null && S.places.find((x) => x.id === ouverte.id);
+      if (neuve && neuve.commentDraft == null && !(document.activeElement && document.activeElement.closest("#sheet input, #sheet textarea"))) openSheet(neuve.id, true);
+    }
   })().catch(() => {}).finally(() => { gfSyncing = null; });
   return gfSyncing;
 }

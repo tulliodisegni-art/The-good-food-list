@@ -20,6 +20,15 @@ function forgetCustom(ids) {
   const del = new Set(store.get("customDel", []));
   ids.forEach((id) => del.add(id));
   store.set("customDel", [...del].slice(-500));
+  gfNoterSuppr("customDel", ids, 1);
+}
+/* « customDel » et « collsDel » se réunissent d'un téléphone à l'autre : sans date, un « Restaurer » était annulé à la
+   synchro suivante. « …At » garde le dernier geste par id : date positive = supprimé, négative = restauré. */
+function gfNoterSuppr(cle, ids, sens) {
+  if (!ids.length) return;
+  const at = { ...store.get(cle + "At", {}) };
+  for (const id of ids) at[id] = sens * Math.max(Date.now(), Math.abs(at[id] || 0) + 1);
+  store.set(cle + "At", Object.fromEntries(Object.entries(at).sort((a, b) => Math.abs(a[1]) - Math.abs(b[1])).slice(-500)));
 }
 /* ---------- Fusion entre deux téléphones, champ par champ ----------
    Chaque fiche garde « ft » : la date de chaque champ réellement changé. Avant, la fiche entière la plus récente gagnait :
@@ -28,17 +37,23 @@ function forgetCustom(ids) {
    Une fiche sans « ft » (avant cette version) vaut sa date globale (« updatedAt » ou « at ») : rien à convertir. */
 const gfTexte = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x));
 const gfSansValeur = (v) => v === undefined || v === null || v === "";
+const GESTES = ["want", "rating", "comment", "toOrder"];
 const gfDernierFt = (p) => Math.max(0, ...Object.entries(p.ft || {}).filter(([k]) => k !== "_").map(([, v]) => +v || 0));
 // Date les champs « champs » qui diffèrent de « prev » (et « next » prend la date). Rien de changé : la date reste celle d'avant.
-function gfDater(prev, next, champs, cle) {
+function gfDater(prev, next, champs, cle, forcer = []) {
   const change = champs.filter((k) => !["id", "ft", "at", "updatedAt", "createdAt", "lat", "lng"].includes(k)
-    && !(gfSansValeur(prev[k]) && gfSansValeur(next[k])) && gfTexte(prev[k]) !== gfTexte(next[k]));
+    && (forcer.includes(k) || (!(gfSansValeur(prev[k]) && gfSansValeur(next[k])) && gfTexte(prev[k]) !== gfTexte(next[k]))));
   if (!change.length) return false;
-  const t = Date.now(), d = prev[cle] || (cle === "updatedAt" && prev.createdAt) || 0, ft = { ...(prev.ft || {}) };
+  const now = Date.now(), d = prev[cle] || (cle === "updatedAt" && prev.createdAt) || 0, ft = { ...(prev.ft || {}) };
   // Première date par champ, ou fiche modifiée depuis par une version d'avant : les autres champs gardent sa date.
   if (!prev.ft || d > gfDernierFt(prev)) ft._ = d;
-  for (const k of change) ft[k] = t;
-  next.ft = ft; next[cle] = t;
+  // Jamais plus ancienne que la date déjà connue du champ : un téléphone dont l'horloge retarde (ou un autre qui avance)
+  // ne doit pas voir sa dernière modification annulée à la synchro.
+  for (const k of change) ft[k] = Math.max(now, (+(ft[k] ?? ft._) || 0) + 1);
+  // « _m » : jusqu'où cette version a écrit la fiche (une date plus récente vient d'une version d'avant).
+  const fin = Math.max(now, d + 1, ...change.map((k) => ft[k]));
+  ft._m = fin;
+  next.ft = ft; next[cle] = fin;
   return true;
 }
 /* « a » = l'autre version, « b » = celle de ce téléphone (elle gagne à date égale).
@@ -50,30 +65,58 @@ function gfMergeFiche(a, b, cle) {
   const creux = cle === "at";
   const date = (p) => p[cle] || (!creux && p.createdAt) || 0;
   const dA = date(a), dB = date(b);
-  const socleDe = (p, d) => (!p.ft || d > gfDernierFt(p) ? d : +p.ft._ || 0);
+  // Fiche à « ft » dont la date dépasse tout ce que cette version a écrit : un téléphone resté sur la version d'avant
+  // l'a modifiée. On ne sait pas quels champs : voir « vieux » plus bas.
+  const vieux = (p, d) => !!p.ft && d > gfDernierFt(p);
+  const vA = vieux(a, dA), vB = vieux(b, dB);
+  const socleDe = (p, d) => (!p.ft ? d : +p.ft._ || 0);
   const bA = socleDe(a, dA), bB = socleDe(b, dB), socle = Math.min(bA, bB), ft = {}, out = {};
+  let brouillonDe = null;
   const HORS = ["id", "ft", "createdAt", "_", "_m", cle, ...(creux ? [] : ["lat", "lng"])];
   const cles = new Set([a, b, a.ft || {}, b.ft || {}].flatMap((o) => Object.keys(o)).filter((k) => !HORS.includes(k)));
   const vide = creux ? (v) => v === undefined : (v) => gfSansValeur(v) || v === 0 || v === false || (Array.isArray(v) && !v.length);
   for (const k of cles) {
-    const fa = a.ft && a.ft[k], fb = b.ft && b.ft[k], ea = fa ?? bA, eb = fb ?? bB;
+    let fa = a.ft && a.ft[k], fb = b.ft && b.ft[k], ea = fa ?? bA, eb = fb ?? bB;
+    // Version d'avant : son champ différent prend la date de la fiche, sauf si l'autre côté a changé ce champ après la
+    // dernière écriture que les deux connaissent (sa valeur à elle peut alors n'être qu'une vieille copie).
+    if (gfTexte(a[k]) !== gfTexte(b[k])) {
+      // Face à une fiche sans « ft » (autre version d'avant), la plus récente des deux gagne, comme avant.
+      const ga = vA && a[k] !== undefined && (eb <= gfDernierFt(a) || (!b.ft && dB < dA));
+      const gb = vB && b[k] !== undefined && (ea <= gfDernierFt(b) || (!a.ft && dA < dB));
+      // Daté aussi quand il est vide : un cœur, une note ou un avis retiré sur l'ancienne version reste retiré.
+      if (ga) ea = fa = dA;
+      if (gb) eb = fb = dB;
+    }
     let prendB = eb > ea || (eb === ea && dB >= dA);
     const va = vide(a[k]), vb = vide(b[k]);
     if (va !== vb) {
-      const dateVide = va ? fa : fb, plein = va ? eb : ea;
+      // Cœur, note, avis, pense-bête écrits vides dans une fiche d'avant (sans « ft ») : ce sont des retraits faits à la
+      // main, à la date de la fiche. Pas « testé » : l'ancien formulaire l'écrivait à « non » même sans retrait.
+      const p = va ? a : b;
+      const dateVide = (va ? fa : fb) ?? (!p.ft && GESTES.includes(k) && p[k] !== undefined ? (va ? dA : dB) : undefined), plein = va ? eb : ea;
       const videGagne = dateVide !== undefined && (dateVide > plein || (dateVide === plein && (va ? dA > dB : dB > dA)));
       prendB = videGagne ? vb : va;
     }
     const v = prendB ? b[k] : a[k], d = prendB ? eb : ea;
     if (v !== undefined) out[k] = v;
     if (d !== socle) ft[k] = d;
+    if (k === "commentDraft") brouillonDe = prendB ? b : a;
+  }
+  // Brouillon plus vieux que l'avis validé (ou supprimé) sur l'autre téléphone, et tapé sans le connaître : on le retire,
+  // avec la date de l'avis, sinon « Enregistrer » remettait le vieux texte par-dessus.
+  if (out.commentDraft != null && (ft.comment ?? socle) > (ft.commentDraft ?? socle) && (brouillonDe.comment || "") !== (out.comment || "")) {
+    out.commentDraft = null;
+    ft.commentDraft = ft.comment ?? socle;
   }
   // La position va avec l'adresse : jamais les coordonnées d'une ancienne adresse sur la nouvelle.
   if (!creux) { const s = [b, a].find((p) => p.lat != null && (p.address || "") === (out.address || "")); if (s) { out.lat = s.lat; out.lng = s.lng; } }
   if (b.id !== undefined) out.id = b.id;
   const crees = [a.createdAt, b.createdAt].filter(Boolean);
   if (crees.length) out.createdAt = Math.min(...crees);
-  const fin = Math.max(dA, dB);
+  let fin = Math.max(dA, dB);
+  // Changement venu d'une version d'avant : la fiche fusionnée doit être strictement plus récente que la sienne, sinon
+  // ce téléphone garde à égalité son vieux « ft » et son changement suivant ne se voit plus.
+  if ((vA && dA === fin) || (vB && dB === fin)) fin++;
   if (fin) out[cle] = fin;
   // Deux fiches d'avant, et la plus récente dit déjà tout : on la garde telle quelle.
   const corps = (p) => gfTexte({ ...p, ft: undefined, createdAt: undefined, [cle]: undefined });
@@ -290,7 +333,8 @@ function rebuild() {
   if (window.Social) { window.Social.decorate(S.places); window.Social.publish(); }
 }
 
-function setEdit(id, patch) {
+// « forcer » : champs à dater même vides des deux côtés ici (un brouillon peut exister sur un autre téléphone).
+function setEdit(id, patch, forcer = []) {
   const custom = store.get("custom", []);
   const i = custom.findIndex((p) => p.id === id);
   // Un premier commentaire est partagé avec les amis d'office (case « Mes amis voient mon commentaire »).
@@ -300,8 +344,8 @@ function setEdit(id, patch) {
     if (prev.shareComment === undefined && !prev.comment) patch = { ...patch, shareComment: true };
   }
   // Seuls les champs réellement changés sont datés (voir gfMergeFiche).
-  if (i >= 0) { const n = { ...custom[i], ...patch }; if (gfDater(custom[i], n, Object.keys(patch), "updatedAt")) { custom[i] = n; store.set("custom", custom); } }
-  else { const edits = store.get("edits", {}), prev = edits[id] || {}, n = { ...prev, ...patch }; if (gfDater(prev, n, Object.keys(patch), "at")) { edits[id] = n; store.set("edits", edits); } }
+  if (i >= 0) { const n = { ...custom[i], ...patch }; if (gfDater(custom[i], n, Object.keys(patch), "updatedAt", forcer)) { custom[i] = n; store.set("custom", custom); } }
+  else { const edits = store.get("edits", {}), prev = edits[id] || {}, n = { ...prev, ...patch }; if (gfDater(prev, n, Object.keys(patch), "at", forcer)) { edits[id] = n; store.set("edits", edits); } }
   rebuild();
 }
 
@@ -1243,7 +1287,7 @@ $("#sheet").addEventListener("click", async (e) => {
     const id = current.id, video = current.videoPhoto;
     if (!confirm("Supprimer ton avis (note, « testé » et commentaire) ? Tes amis ne le verront plus.")) return;
     clearTimeout(commentTimer);
-    setEdit(id, { tested: false, rating: 0, comment: "", commentDraft: null, shareComment: undefined, collab: false, video: "", videoPhoto: "" });
+    setEdit(id, { tested: false, rating: 0, comment: "", commentDraft: null, shareComment: undefined, collab: false, video: "", videoPhoto: "" }, ["commentDraft"]);
     try { localStorage.removeItem("gfl.avisEnCours"); } catch (e) {}
     openSheet(id, true); renderPlusTard();
     if (window.Account && window.Account.user && window.Social && window.Social.retirerAvis) {

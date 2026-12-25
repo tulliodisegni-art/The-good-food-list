@@ -11,7 +11,18 @@
   if (window.GF_NATIVE && window.GF_STORE_ACCT) Object.assign(C, window.GF_STORE_ACCT, { shared: false, guest: true });
   const AUTH_KEY = C.storageKey || "td.auth";
   if (!C.url || !C.key || !window.supabase) { window.Account = null; return; }
-  const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, storageKey: AUTH_KEY, detectSessionInUrl: true } });
+  /* Renouvellement de session : la bibliothèque efface la session sur toute erreur autre que 502/503/504 (un 500 ou un
+     429 du serveur déconnectait et vidait le téléphone). Seul un refus explicite compte ; le reste est présenté comme une
+     panne (503) : la session est gardée et on réessaiera. */
+  const REFUS = /^(bad_jwt|user_not_found|user_banned|session_not_found|session_expired|refresh_token_not_found|refresh_token_already_used|invalid_grant)$/;
+  async function authFetch(input, init) {
+    const r = await fetch(input, init);
+    if (r.ok || !/\/auth\/v1\/token\?.*grant_type=refresh_token/.test(String((input && input.url) || input))) return r;
+    let j = {}; try { j = (await r.clone().json()) || {}; } catch (e) {}
+    if ([400, 401, 403].includes(r.status) && [j.error_code, j.code, j.error].some((c) => REFUS.test(c))) return r;
+    return new Response('{"message":"Failed to fetch"}', { status: 503, headers: { "content-type": "application/json" } });
+  }
+  const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, storageKey: AUTH_KEY, detectSessionInUrl: true }, global: { fetch: authFetch } });
   const A = C.app + "/";
   // Notifications coupées dans Réglages (« gfl.pushCoupe ») : l'appli réenregistre le téléphone à chaque ouverture
   // (native.js), on arrête ici cet envoi.

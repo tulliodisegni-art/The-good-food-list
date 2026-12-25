@@ -24,6 +24,10 @@
 
   if (window.GF_FENETRE) {
     document.documentElement.classList.add("fenetre");
+    // L'extension iPhone n'a accès ni à l'appareil photo ni aux photos : pas de captures ici (zone cachée en CSS).
+    document.getElementById("aiFiles").disabled = true;
+    const intro = document.getElementById("aiForm").parentElement.querySelector("p.muted:not(.app-only)");
+    if (intro) intro.textContent = "L'IA lit le lien et remplit la fiche « Ajouter à la main » : tu n'as plus qu'à vérifier.";
     store.set("aiJob", null); // reste d'une fenêtre précédente : ne pas le renvoyer
     // Swift le demande quand on touche « Fermer ». Lecture en cours : « job:{…} », l'appli la reprendra. Sinon, rien
     // d'ajouté : le lien part « à compléter » (« fiche:{…} »). Swift range le texte tel quel dans le trousseau.
@@ -43,13 +47,31 @@
   // ---------- côté appli : ce que la fenêtre a rangé ----------
   const prete = () => typeof S !== "undefined" && S.shown && Array.isArray(S.places) && typeof rebuild === "function";
   window.gfPartagePret = prete;
+  // Deux adresses clairement différentes (2e établissement, homonyme d'une autre ville) : autre code postal, autre numéro,
+  // ou autre rue. Au moindre doute, non (une écriture différente de la même adresse ne fait pas un 2e lieu).
+  const VOIES = /^(rue|r|avenue|av|boulevard|bd|bld|place|pl|passage|impasse|allee|quai|cours|chemin|route|square|villa|cite|faubourg|fbg|saint|st|sainte|ste|de|du|des|d|la|le|les|l|aux|au|bis|ter|paris|france)$/;
+  const lireAdresse = (a) => {
+    const t = String(a || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const voie = t.split(",").find((s) => /^\s*\d{1,4}(?!\d)/.test(s)) || t.split(",")[0];
+    return { cp: ((t.match(/\b\d{5}\b/) || [""])[0]).replace(/^75116$/, "75016"), num: (voie.match(/^\s*(\d{1,4})(?!\d)/) || [])[1] || "",
+      mots: voie.split(/[^a-z0-9]+/).filter((m) => m && !/^\d+$/.test(m) && !VOIES.test(m)) };
+  };
+  const autreAdresse = (p, x) => {
+    if (!p.address || !x.address) return false;
+    const a = lireAdresse(p.address), b = lireAdresse(x.address);
+    if (a.cp && b.cp && a.cp !== b.cp) return true;
+    if (a.num && b.num && a.num !== b.num) return true;
+    // Autre rue : seulement avec un numéro des deux côtés, ou quand rien d'autre ne situe le lieu (ni arrondissement ni ville).
+    const rueComparable = (a.num && b.num) || (!p.arr && !p.city);
+    return !!(rueComparable && a.mots.length && b.mots.length && !a.mots.some((m) => b.mots.includes(m)));
+  };
   // Même nom au même arrondissement (ou même ville) ; ou même lien et noms proches (un reel peut citer plusieurs lieux).
   const nk = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
   const memeLieu = (p, x) => {
     const l = gfCleLien(p.source), memeLien = !!l && l === gfCleLien(x.source);
     if (p.list === "pending") return memeLien;
     const n = nk(p.name), m = nk(x.name);
-    if (x.list === "pending" || !n || !m) return false;
+    if (x.list === "pending" || !n || !m || autreAdresse(p, x)) return false;
     if (n === m && (p.arr ? +x.arr === +p.arr : nk(x.city) === nk(p.city))) return true;
     const ailleurs = (p.arr && x.arr && +p.arr !== +x.arr) || (p.city && x.city && nk(p.city) !== nk(x.city));
     return memeLien && !ailleurs && (n.includes(m) || m.includes(n));

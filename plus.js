@@ -102,7 +102,7 @@ function saveColls(next) {
     if (add.length || rm.length || c.name !== p.name) c.updatedAt = t;
   }
   const ids = new Set(next.map((c) => c.id)), gone = [...prev.keys()].filter((id) => !ids.has(id));
-  if (gone.length) store.set("collsDel", [...new Set([...store.get("collsDel", []), ...gone])].slice(-500));
+  if (gone.length) { store.set("collsDel", [...new Set([...store.get("collsDel", []), ...gone])].slice(-500)); gfNoterSuppr("collsDel", gone, 1); }
   store.set("colls", next);
 }
 
@@ -136,13 +136,17 @@ function gfMergeHide(local, localAt, remote, remoteAt) {
   for (const [id, v] of Object.entries(at)) if (v > 0) on.add(id); else on.delete(id);
   return [...on];
 }
+// Ids supprimés (« customDel », « collsDel ») : réunion des deux côtés, moins ceux restaurés depuis (voir gfNoterSuppr).
+const gfSuppr = async (cle, v, lire) => gfMergeHide(v, store.get(cle + "At", {}), await lire("ls/" + cle), await lire("ls/" + cle + "At")).slice(-500);
 // Avant d'envoyer, le compte est relu et fusionné (voir flush dans account.js) : le dernier envoi n'écrase plus l'autre téléphone.
 window.GF_FUSION = {
   "ls/edits": async (v, lire) => mergeEdits(v, await lire("ls/edits")),
-  "ls/custom": async (v, lire) => mergeCustom(v, await lire("ls/custom"), new Set(gfUnion(store.get("customDel", []), await lire("ls/customDel")))),
-  "ls/customDel": async (v, lire) => gfUnion(await lire("ls/customDel"), v),
-  "ls/colls": async (v, lire) => gfMergeColls(v, await lire("ls/colls"), new Set(gfUnion(store.get("collsDel", []), await lire("ls/collsDel")))),
-  "ls/collsDel": async (v, lire) => gfUnion(await lire("ls/collsDel"), v),
+  "ls/custom": async (v, lire) => mergeCustom(v, await lire("ls/custom"), new Set(await gfSuppr("customDel", store.get("customDel", []), lire))),
+  "ls/customDel": (v, lire) => gfSuppr("customDel", v, lire),
+  "ls/customDelAt": async (v, lire) => gfRecent(await lire("ls/customDelAt"), v),
+  "ls/colls": async (v, lire) => gfMergeColls(v, await lire("ls/colls"), new Set(await gfSuppr("collsDel", store.get("collsDel", []), lire))),
+  "ls/collsDel": (v, lire) => gfSuppr("collsDel", v, lire),
+  "ls/collsDelAt": async (v, lire) => gfRecent(await lire("ls/collsDelAt"), v),
   "ls/gfHide": async (v, lire) => gfMergeHide(v, store.get("gfHideAt", {}), await lire("ls/gfHide"), await lire("ls/gfHideAt")),
   "ls/gfHideAt": async (v, lire) => gfRecent(await lire("ls/gfHideAt"), v),
 };

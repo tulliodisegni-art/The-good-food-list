@@ -827,7 +827,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .stats div { display: grid; justify-items: center; padding: 12px 4px; border-radius: 12px; background: var(--surface-2); }
 .stats b { font: 400 24px/1 var(--display); }
-.stats span { font-size: 13px; color: var(--muted); font-weight: 600; }
+.stats span { font-size: 13px; color: var(--muted); font-weight: 600; text-align: center; }
 .settings .seg { justify-self: start; }
 .settings .btn { justify-self: start; text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
 .credits { margin: 6px 0 0; }
@@ -1152,7 +1152,8 @@ body { overflow-wrap: break-word; }
 /* Fenêtre « Partager › Cozy Spots » de l'iPhone (fenetre.js) : seulement l'écran Ajouter, la lecture IA en premier.
    La fenêtre a sa propre barre (titre, Fermer) : pas de bandeau, d'onglets ni d'aide pour installer le partage. */
 html.fenetre .top, html.fenetre .tabs, html.fenetre .share-help, html.fenetre .app-only,
-html.fenetre #aiKeyBox, html.fenetre #addNote, html.fenetre #listPending { display: none !important; }
+html.fenetre #aiKeyBox, html.fenetre #addNote, html.fenetre #listPending,
+html.fenetre #aiDrop, html.fenetre #aiThumbs { display: none !important; }
 html.fenetre main { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); }
 html.fenetre #view-ajouter { display: flex; flex-direction: column; }
 html.fenetre #view-ajouter[hidden] { display: none; }
