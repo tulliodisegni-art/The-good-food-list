@@ -83,6 +83,15 @@ function cleanPlace(p) {
   return out.id && out.name ? out : null;
 }
 window.gfCleanPlace = cleanPlace;
+// Un même lien partagé deux fois ne diffère souvent que par son suivi (?igsh=, utm_…) : on le compare sans.
+function gfCleLien(u) {
+  try {
+    const x = new URL(String(u || "").trim());
+    if (!/^https?:$/.test(x.protocol)) return "";
+    for (const k of [...x.searchParams.keys()]) if (/^(igsh|igshid|cnvx|utm_\w+|fbclid|gclid|si|mibextid|_r|_t|is_from_webapp|sender_device|share_id)$/i.test(k)) x.searchParams.delete(k);
+    return x.hostname.replace(/^(www|m)\./, "") + x.pathname.replace(/\/+$/, "") + x.search;
+  } catch { return ""; }
+}
 // Dernier filet : un lien qui n'est ni web, ni téléphone, ni e-mail ne s'ouvre jamais (ex. « javascript: »).
 document.addEventListener("click", (e) => {
   const a = e.target.closest && e.target.closest("a[href]");
@@ -550,6 +559,7 @@ function renderPending() {
 }
 
 function renderAll() {
+  if (window.GF_FENETRE) { fillCatOptions(); return; } // fenêtre « Partager » : seul l'écran Ajouter est montré
   if (window.Social) window.Social.renderBars();
   renderParis(); renderPrec(); renderVilles(); renderPending(); fillCatOptions();
   if (window.renderHome) renderHome();
@@ -1589,6 +1599,16 @@ function keepLink(url) {
   window.mesure && mesure("adresse_ajoutee", { source: "lien" });
   rebuild(); renderPending();
 }
+// Lecture qui n'aboutit pas, ou plus de lecture gratuite : le lien partagé ne se perd pas, il va dans « À compléter »
+// (une seule fois). Dans la fenêtre « Partager », Swift le range sans fermer la fenêtre. Rend false sans lien à garder.
+function aiGarde(link) {
+  const cle = gfCleLien(link);
+  if (!cle) return false;
+  if ([...store.get("custom", []), ...(S.places || [])].some((p) => !p.removed && gfCleLien(p.source) === cle)) { toast("Ce lien est déjà dans tes adresses"); return "deja"; }
+  if (window.GF_FENETRE) gfFenetre.garder(link); else keepLink(link);
+  toast("Lien gardé dans « À compléter »");
+  return true;
+}
 $("#keepLink").addEventListener("click", () => {
   const url = $("#linkUrl").value.trim();
   if (!url) { toast("Colle d'abord un lien"); return; }
@@ -1734,6 +1754,9 @@ async function aiAsk(prompt, images = [], web = true, extra = {}) {
 async function aiRead(link, text) {
   if (aiServer()) {
     // Le serveur range aussi le résultat sous ce numéro : si on quitte l'appli, on le récupère au retour.
+    // Une lecture restée en plan (page rechargée) va être remplacée : son lien est gardé.
+    const avant = store.get("aiJob", null);
+    if (avant && avant.job !== aiReprise && gfCleLien(avant.link) !== gfCleLien(link)) aiGarde(avant.link);
     const job = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2));
     store.set("aiJob", { job, link, at: Date.now() });
     let out;
@@ -1823,28 +1846,44 @@ async function aiWait(job, since = Date.now(), envoiRate = false) {
   store.set("aiJob", null);
   throw aiErreur("La lecture n'a pas abouti. Réessaie.");
 }
+// Attend que la config (adresse du serveur, data/config.json) soit lue ; téléphone lent : 10 s au plus.
+async function aiPret(max = 10000) {
+  if (typeof AVIS === "undefined") return;
+  await Promise.race([new Promise((r) => setTimeout(r, max)), (async () => {
+    await AVIS.pret;
+    if (!AVIS.url) Object.assign(AVIS, (await (await fetch("data/config.json", { cache: "no-cache" })).json()).avis || {});
+  })().catch(() => {})]);
+}
 // Une lecture lancée avant de quitter l'appli : on la reprend à l'ouverture.
+let aiReprise = ""; // numéro de la lecture en cours de reprise : jamais deux fois à la fois (donc comptée une fois)
 async function aiResume() {
   const p = store.get("aiJob", null);
-  if (!p) return;
-  // À la réouverture, la config (adresse du serveur) peut ne pas être lue encore : on l'attend (10 s au plus) avant de juger.
-  if (!aiServer() && typeof AVIS !== "undefined" && AVIS.pret) await Promise.race([AVIS.pret, new Promise((r) => setTimeout(r, 10000))]);
-  if (Date.now() - p.at > 180000) { store.set("aiJob", null); return; }
-  if (!aiServer()) return; // config toujours absente : on garde la demande pour la prochaine ouverture
+  if (!p || aiReprise === p.job) return;
+  aiReprise = p.job;
+  const oublie = () => { if (store.get("aiJob", null)?.job === p.job) store.set("aiJob", null); };
+  // À la réouverture, la config (adresse du serveur) peut ne pas être lue encore : on l'attend avant de juger.
+  if (!aiServer()) await aiPret();
+  if (Date.now() - p.at > 180000) {
+    oublie(); aiReprise = "";
+    if (!aiGarde(p.link)) toast("Une lecture n'a pas abouti : partage à nouveau le lieu");
+    return;
+  }
+  if (!aiServer()) { aiReprise = ""; return; } // config toujours absente : on garde la demande pour la prochaine ouverture
   const status = $("#aiStatus");
   location.hash = "ajouter"; show("ajouter");
   status.hidden = false; status.className = "ai-status"; status.textContent = "Je récupère la lecture lancée tout à l'heure…";
   const fini = aiSurveille(status);
   try {
     const r = aiParse(await aiWait(p.job, p.at, p.rate));
-    store.set("aiJob", null);
+    oublie();
     if (!r.name) throw new Error("aucun lieu reconnu");
     fillFromAi(r, p.link);
+    aiCompte();
     status.className = "ai-status ok";
     status.textContent = r.doubt ? `Fiche remplie. À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";
     setTimeout(() => $(r.doubt ? "#formTitle" : "#placeForm").scrollIntoView({ behavior: "smooth" }), 80);
-  } catch (err) { status.className = "ai-status err"; status.textContent = aiError(err); }
-  finally { fini(); }
+  } catch (err) { status.className = "ai-status err"; status.textContent = aiError(err); aiGarde(p.link); }
+  finally { fini(); aiReprise = ""; }
 }
 
 function fillFromAi(r, link) {
@@ -1882,13 +1921,22 @@ $("#aiForm").addEventListener("submit", async (e) => {
   const around = found ? raw.replace(found, "").trim() : link ? "" : raw;
   const text = [$("#aiText").value.trim(), around].filter(Boolean).join("\n");
   const status = $("#aiStatus"), go = $("#aiGo");
+  if (go.classList.contains("busy")) return;
+  // Téléphone lent : la config n'est peut-être pas encore lue (lecture lancée toute seule après un partage).
+  if (!store.get("aiKey", "") && !aiServer() && (link || text || aiImages.length)) {
+    go.disabled = true; go.classList.add("busy");
+    status.hidden = false; status.className = "ai-status"; status.textContent = "Préparation de la lecture…";
+    await aiPret();
+    go.classList.remove("busy"); aiBouton(); status.hidden = true;
+    if (!aiServer() && window.GF_NATIVE) { status.hidden = false; status.className = "ai-status err"; status.textContent = "La lecture n'est pas prête (connexion trop lente ?). Touche « Lire avec l'IA » pour réessayer, ou « Garder juste le lien »."; return; }
+  }
   if (!aiImages.length && !text && !(link && aiServer())) { toast(link ? "Ajoute une capture, ou garde juste le lien" : "Colle un lien ou ajoute une capture"); return; }
   if (!store.get("aiKey", "") && !aiServer()) { $("#aiKeyBox").open = true; $("#aiKey").focus(); toast("Ajoute d'abord la clé de l'IA"); return; }
   if (aiReste() <= 0) { status.hidden = false; status.className = "ai-status err"; status.textContent = `Tes ${AI_GRATUIT} lectures gratuites du mois sont utilisées. Remplis la fiche à la main juste au-dessus.`; return; }
   if (navigator.onLine === false) { status.hidden = false; status.className = "ai-status err"; status.textContent = HORS_LIGNE; return; }
   if (!aiConsent()) return;
   go.disabled = true; go.classList.add("busy");
-  status.hidden = false; status.className = "ai-status"; status.textContent = "Lecture des captures et recherche de l'adresse…";
+  status.hidden = false; status.className = "ai-status"; status.textContent = `Lecture ${aiImages.length ? "des captures" : link ? "du lien" : "du texte"} et recherche de l'adresse…`;
   const fini = aiSurveille(status);
   try {
     const r = await aiRead(link, text);
@@ -1998,12 +2046,16 @@ $("#placeForm").addEventListener("submit", (e) => {
     return { ...p, id: `${id}-${i + 2}`, address: b.address, arr: p.list === "villes" ? null : a2 };
   }).filter((b) => list !== "paris" || b.arr);
   custom.unshift(...extra);
+  // Le lien était aussi gardé « à compléter » (lecture impossible) : la vraie fiche le remplace.
+  const cle = list !== "pending" && gfCleLien(p.source);
+  const restes = cle && !window.GF_FENETRE ? custom.filter((x) => x.list === "pending" && gfCleLien(x.source) === cle).map((x) => x.id) : [];
   // Fenêtre « Partager » (extension iPhone) : la fiche part dans le trousseau partagé, l'appli l'ajoute à sa prochaine ouverture.
   if (window.GF_FENETRE) {
     gfFenetre.envoyer({ places: [p, ...extra], modif: !!(prev && prev.list !== "pending") }, extra.length ? `${p.name} ajouté avec ses ${extra.length + 1} adresses` : `${p.name} ajouté`);
     return;
   }
-  store.set("custom", custom);
+  store.set("custom", custom.filter((x) => !restes.includes(x.id)));
+  if (restes.length) forgetCustom(restes);
   rebuild(); renderAll(); resetForm();
   if (map) geocodeMissing();
   if (!(prev && prev.list !== "pending")) window.mesure && mesure("adresse_ajoutee", { source: "formulaire" });
@@ -2093,6 +2145,12 @@ async function freshBase() {
   } catch { return null; }
 }
 async function boot() {
+  if (window.GF_FENETRE) {
+    // Fenêtre « Partager » : rien que la liste livrée (pour repérer un doublon), sans photos ni accueil.
+    try { S.base = await (await fetch(new URL("data/places.json", location.href).href)).json(); } catch { S.base = []; }
+    mergeShared([]); rebuild(); renderAll(); start();
+    return;
+  }
   loadConsent(); loadGoogleIds();
   const cached = store.get("baseCache", []);
   let shown = false;
@@ -2138,6 +2196,12 @@ function start() {
   let shared = [qs.get("lien"), qs.get("texte"), qs.get("titre")].filter(Boolean).join(" ").trim();
   // Le lien partagé est aussi gardé dans l'onglet : si la page se recharge juste après l'ouverture
   // (synchro du compte au premier lancement), on le reprend au lieu de le perdre.
+  // « dehors » (native.js) : lien cozyspots:// ouvert par une page web sur iPhone. On pré-remplit, sans lancer la lecture.
+  let dehors = false;
+  try {
+    if (qs.has("dehors")) sessionStorage.setItem("gfl.dehors", "1"); else if (shared) sessionStorage.removeItem("gfl.dehors");
+    dehors = sessionStorage.getItem("gfl.dehors") === "1";
+  } catch { dehors = qs.has("dehors"); }
   if (shared) pendingShare(shared);
   else if (!qs.toString()) shared = pendingShare() || "";
   if (collFromLink(qs)) { /* collection reçue par lien */ }
@@ -2149,12 +2213,14 @@ function start() {
     if (aiReste() <= 0) {
       // Plus de lecture gratuite ce mois-ci : le lien partagé va dans la fiche à la main au lieu d'une lecture refusée.
       pendingShare(null);
-      if (url) $("#fSource").value = url;
+      if (url) { $("#fSource").value = url; $("#linkUrl").value = url; }
       setTimeout(() => { $("#placeForm").scrollIntoView({ block: "start" }); $("#fName").focus(); }, 300);
-      toast(`Lectures gratuites du mois utilisées. ${url ? "Lien gardé : ajoute" : "Ajoute"} le nom et l'adresse du lieu, puis touche Ajouter.`);
+      const garde = !dehors && aiGarde(url);
+      toast(`Lectures gratuites du mois utilisées. ${garde === "deja" ? "Ce lien est déjà dans tes adresses." : `${garde ? "Lien gardé dans « À compléter ». " : ""}Tu peux remplir la fiche à la main, puis toucher Ajouter.`}`);
     } else {
       $("#linkUrl").value = url; $("#aiText").value = rest;
-      if (url || rest) setTimeout(() => $("#aiForm").requestSubmit(), 300);
+      if (dehors) toast("Vérifie le lien, puis touche « Lire avec l'IA »");
+      else if (url || rest) setTimeout(() => $("#aiForm").requestSubmit(), 300);
     }
   } else {
     show(["carte", "ajouter", "precieuses", "envies"].includes(h0) ? h0 : "accueil");

@@ -180,7 +180,9 @@
       if (x.host === "lieu" || x.host === "ouvrir") { if (x.host === "lieu") ouvrirLieu(x.searchParams.get("id")); return; }
       if (!x.search) return;
       try { if (auLancement && sessionStorage.getItem("partage.lu") === u) return; sessionStorage.setItem("partage.lu", u); } catch (e) {}
-      location.replace(location.pathname + x.search);
+      // iPhone : l'extension n'ouvre pas l'appli, ce lien vient donc d'ailleurs (page web…) : pas de lecture toute seule.
+      // Android : c'est le menu Partager (MainActivity.java), le seul à pouvoir ouvrir « partage ».
+      location.replace(location.pathname + x.search + (platform === "ios" ? "&dehors=1" : ""));
     };
     App.getLaunchUrl().then((r) => r && r.url && recevoir(r.url, true)).catch(() => {});
     App.addListener("appUrlOpen", (e) => e && e.url && recevoir(e.url, false));
@@ -192,7 +194,7 @@
      partage le perdrait, donc le suivant attend la prochaine ouverture. */
   const Pont = plugin("Widget");
   if (Pont && platform === "ios") {
-    let pris = false, enCours = false;
+    let pris = false, enCours = false, oublie = false; // oublie : après gfViderPartages, jusqu'au rechargement
     // Ce que la fenêtre Partager a déjà préparé (fiche finie, lecture comptée, accord IA, lecture en cours : fenetre.js) :
     // ajouté sans recharger la page, dès que la liste est prête (20 s au plus).
     const special = (t) => /^(fiche|lecture|accord|job):/.test(String(t || ""));
@@ -225,10 +227,21 @@
     // Ce dont la fenêtre a besoin pour ressembler à l'appli : l'accord pour l'IA, les lectures du mois, le thème.
     // Rangé dans le trousseau partagé (WidgetPont.swift › contexte) à l'ouverture et quand on quitte l'appli.
     const contexte = () => {
-      if (!Pont.contexte) return;
+      if (!Pont.contexte) return Promise.resolve();
       const o = {};
       for (const k of ["gfl.aiOk", "gfl.aiLectures", "gfl.theme"]) { try { const v = localStorage.getItem(k); if (v != null) o[k] = v; } catch (e) {} }
-      Pont.contexte({ texte: JSON.stringify(o) }).catch(() => {});
+      // Toujours dit, « non » par défaut : un accord retiré (ou un compte supprimé) ne reste pas dans la fenêtre.
+      if (!("gfl.aiOk" in o) || oublie) o["gfl.aiOk"] = "false";
+      return Pont.contexte({ texte: JSON.stringify(o) }).catch(() => {});
+    };
+    // Déconnexion ou suppression du compte (account.js) : ce qui attend dans le trousseau ne doit pas aller au compte suivant.
+    window.gfViderPartages = async () => {
+      try {
+        const liste = ((await Pont.partages()) || {}).liste || [];
+        for (const x of liste) if (x && x.id) await Pont.partageFait({ id: x.id });
+      } catch (e) {}
+      oublie = true;
+      await contexte();
     };
     addEventListener("load", () => setTimeout(contexte, 1500));
     if (App) App.addListener("appStateChange", (e) => { if (e && !e.isActive) contexte(); });
