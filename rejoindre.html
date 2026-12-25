@@ -73,11 +73,17 @@
     $("titre").textContent = "@" + qui + " t'invite sur Cozy Spots";
     document.title = "@" + qui + " t'invite sur Cozy Spots";
   }
+  // Tel-Aviv, Jérusalem et leurs villes voisines sont en pause (comme GF_PAUSE dans home.js) : rien à montrer ici.
+  const enPause = (p) => {
+    if (!p || p.list !== "villes") return false;
+    const c = String(p.city || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9']+/g, " ").trim();
+    return /tel ?aviv|^tlv$|jerusal|yerushala|jaffa|yafo|rishon|ramat ?gan|herzliya|holon|bat ?yam|givatayim|petah|petach|bnei ?brak|ramat hasharon|or yehuda|givat ?shmuel|yehud\b|kiryat ono|hod ?hasharon|ra'?anana|kfar ?saba|be'?er ?ya'?akov|rosh ?haayin|nes ?ziona|\blod\b|ramla|airport city|ramat ?efal|mevaseret|ma'?ale adumim/.test(c);
+  };
   // Adresse partagée depuis l'appli (?lieu=identifiant) : on la présente en haut de la page.
   const lieu = new URLSearchParams(location.search).get("lieu");
   if (lieu) fetch("data/places.json").then((r) => r.json()).then((L) => {
     const p = L.find((x) => x.id === lieu);
-    if (!p) return;
+    if (!p || enPause(p)) return;
     const box = $("lieu"), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
     const ph = el("div", "ph");
     const libre = /^https:\/\/upload\.wikimedia\.org\//.test(p.photo || ""); // seules les photos libres de droits
@@ -104,7 +110,7 @@
     try { o = JSON.parse(decodeURIComponent(escape(atob(coll.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { return; }
     if (!o || typeof o.n !== "string" || !Array.isArray(o.i)) return;
     fetch("data/places.json").then((r) => r.json()).then((L) => {
-      const items = o.i.slice(0, 100).map((id) => L.find((x) => x.id === id)).filter(Boolean);
+      const items = o.i.slice(0, 100).map((id) => L.find((x) => x.id === id)).filter((p) => p && !enPause(p));
       if (!items.length) return;
       const box = $("lieu"), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
       const tx = el("div", "tx"), ul = el("ul");

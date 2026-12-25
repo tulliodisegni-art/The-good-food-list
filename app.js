@@ -1485,7 +1485,10 @@ window.addEventListener("hashchange", () => show(location.hash.slice(1)));
   const PAR_DESSUS = ".sheet,.sheet-backdrop,.note-view,.ac-ov,.cpt-ov,.gt-ov,dialog,[role=dialog]";
   document.addEventListener("touchstart", (e) => {
     const t = e.touches && e.touches.length === 1 && e.touches[0];
-    start = t && dedans(nav.getBoundingClientRect(), t.clientX, t.clientY) ? { x: t.clientX, y: t.clientY } : null;
+    // Doigt posé sur une fiche ou une fenêtre (ex. maintenir « Supprimer ») : même si elle se ferme avant qu'il se lève,
+    // ce n'est pas un toucher d'onglet.
+    const dessus = e.target && e.target.closest && e.target.closest(PAR_DESSUS);
+    start = t && !dessus && dedans(nav.getBoundingClientRect(), t.clientX, t.clientY) ? { x: t.clientX, y: t.clientY } : null;
   }, { capture: true, passive: true });
   document.addEventListener("touchend", (e) => {
     const s = start; start = null;
@@ -2048,11 +2051,11 @@ const AI_PLUS = 200; // abonnés Cozy+ : « illimité », avec ce garde-fou cont
 const aiPlus = () => !!(window.gfCozy && window.gfCozy.abonne());
 const aiFini = () => (aiPlus() || (window.GF_NATIVE && aiAccueil()) ? "Tu as atteint le maximum de lectures de ce mois-ci" : `Tes ${AI_GRATUIT} lectures gratuites du mois sont utilisées`);
 const aiPropose = () => (window.gfCozy ? window.gfCozy.propose() : "");
-const aiMois = () => new Date().toISOString().slice(0, 7);
+const aiMois = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }; // mois de Paris, pas UTC
 // Bienvenue (choix de Tullio 25/12, comme Mijonote) : les 7 premiers jours, lectures sans compter pour remplir sa liste,
 // avec le même garde-fou que Cozy+ (AI_PLUS par mois). Le jour de départ est gardé une fois pour toutes sur le téléphone.
 const AI_ACCUEIL_J = 7;
-const aiDebut = () => { let d = +store.get("aiDebut", 0); if (!d && window.GF_NATIVE) { d = Date.now(); store.set("aiDebut", d); } return d; };
+const aiDebut = () => { let d = +store.get("aiDebut", 0); if ((!d && window.GF_NATIVE) || d > Date.now()) { d = Date.now(); store.set("aiDebut", d); } return d; }; // horloge reculée : pas de jours en plus
 const aiAccueil = () => { const d = aiDebut(); return d ? Math.max(0, Math.ceil((d + AI_ACCUEIL_J * 864e5 - Date.now()) / 864e5)) : 0; };
 const aiMoi = () => typeof isOwner === "function" && isOwner();
 // Les lectures faites pendant les 7 jours de bienvenue ne mangent pas les 5 du mois (« aiLuAccueil », par mois).
@@ -2076,9 +2079,14 @@ function aiBouton() {
   let bienvenue = $("#aiAccueil");
   if (!bienvenue) { bienvenue = document.createElement("p"); bienvenue.id = "aiAccueil"; bienvenue.className = "muted small"; plus.after(bienvenue); }
   bienvenue.hidden = !(accueil && n);
-  bienvenue.textContent = accueil && n ? `Profites-en : lectures illimitées ${accueil > 1 ? `pendant encore ${accueil} jours` : "jusqu'à demain"} pour remplir ta liste. Ensuite, ${AI_GRATUIT} par mois${aiPropose() ? ", ou sans limite avec Cozy+" : ""}.` : "";
+  bienvenue.textContent = accueil && n ? `Profites-en : lectures illimitées ${accueil > 1 ? `pendant encore ${accueil} jours` : aiFinAccueil()} pour remplir ta liste. Ensuite, ${AI_GRATUIT} par mois${aiPropose() ? ", ou sans limite avec Cozy+" : ""}.` : "";
 }
 window.gfAiReste = aiReste;
+// Dernier jour de bienvenue : « jusqu'à demain » ou, si ça finit aujourd'hui, l'heure exacte.
+function aiFinAccueil() {
+  const f = new Date(aiDebut() + AI_ACCUEIL_J * 864e5);
+  return f.toDateString() === new Date().toDateString() ? `jusqu'à ${f.getHours()} h ${String(f.getMinutes()).padStart(2, "0")}` : "jusqu'à demain";
+}
 // Accord avant le premier envoi à l'IA (App Store 5.1.2, RGPD) : rien ne part sans lui. Révocable dans Réglages › Aide et confidentialité.
 function aiConsent() {
   if (store.get("aiOk", false)) return true;
@@ -2278,8 +2286,10 @@ function rafraichirAutres() {
 }
 // Les fiches des lieux cochés : une par lieu, et une par adresse pour une chaîne. « envies » : déjà dans Cozy Spots
 // (gardées dans Mes listes) ; « attente » : à Paris sans arrondissement, gardées dans « À compléter ».
-function autresFiches(lieux, source) {
+function autresFiches(lieux, source, deja = []) {
   const fiches = [], groupes = [], envies = new Set(), attente = [], now = Date.now();
+  // Une adresse déjà préparée (lieu principal, ses adresses, ou un autre lieu) n'est pas refaite.
+  const prises = new Set(deja.map((x) => gfNk(x.name) + "|" + gfNk(x.address)));
   for (const a of lieux) {
     const base = uid(), vues = new Set(), ids = [];
     let connu = false;
@@ -2299,8 +2309,10 @@ function autresFiches(lieux, source) {
         menu: a.website, source, summary: a.summary, mark: "", createdAt: now, updatedAt: now, price: a.price || undefined, want: true };
       if (a.website) q.website = a.website;
       if (a.instagram) q.instagram = a.instagram;
+      const cle = gfNk(q.name) + "|" + gfNk(q.address);
+      if (gfNk(q.address) && prises.has(cle)) { connu = true; continue; }
       const deja = dejaLa(q);
-      if (deja) { envies.add(deja.id); connu = true; } else { fiches.push(q); ids.push(q.id); }
+      if (deja) { envies.add(deja.id); connu = true; } else { fiches.push(q); ids.push(q.id); prises.add(cle); }
     }
     if (ids.length) groupes.push(ids);
     else if (!connu) attente.push(aiAttente({ link: source, r: a }));
@@ -2512,7 +2524,7 @@ $("#placeForm").addEventListener("submit", (e) => {
     return { ...p, id: `${id}-${i + 2}`, address: b.address, arr: p.list === "villes" ? null : a2 };
   }).filter((b) => list !== "paris" || b.arr);
   custom.unshift(...extra);
-  const plus = autresFiches(autres, p.source);
+  const plus = autresFiches(autres, p.source, connu ? [] : [p, ...extra]);
   const envies = [...new Set([...(connu ? [connu.id] : []), ...plus.envies])];
   // Le lien était aussi gardé « à compléter » (lecture impossible) : la vraie fiche le remplace.
   const cle = list !== "pending" && gfCleLien(p.source);
