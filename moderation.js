@@ -28,7 +28,7 @@
   // Mot coupé ou masqué (« conn.ard », « co nnard », « c*nnard ») : seulement les mots d'au moins 6 lettres, en mot entier.
   const COUPE = new RegExp(`(^|[^a-z])(${REFUS.filter((x) => x.length >= 6 && !x.includes(" ") && !x.startsWith("enfoir")) /* « en foire » est français */.map((x) => {
     const l = [...tasse(x)];
-    return l.map((c, i) => (i === 0 || i === l.length - 1 ? `${c}+` : `(?:${c}|\\*)+`)).join("[\\s.\\-_·•|+]*");
+    return l.map((c, i) => (i === 0 || i === l.length - 1 ? `${c}+` : `(?:${c}|\\*)+`)).join("[.\\-_·•|+]*");
   }).join("|")})(?![a-z])`);
   // Insultes sans ambiguïté : refusées même collées à autre chose (« grosconnard »).
   const COLLE = /connar|konnar|conasse|connasse|konnasse|filsdepute|niquetamere|encule(?:dta|tamere)/;
@@ -39,7 +39,8 @@
     .toLowerCase().replace(/[^\x00-\x7f]/g, (c) => SOSIES[c] || c).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const propre = (texte) => {
     const t = normal(texte);
-    if (COLLE.test(t)) return false;
+    // Espaces glissés dans le mot (« co nnard ») : seulement pour les insultes sans ambiguïté, sinon « ne gres » ou « youpi n oubliez » seraient refusés.
+    if (COLLE.test(t) || COLLE.test(t.replace(/(^|[^a-z])([a-z]{1,3})[\s.\-_*·•|+]+(?=[a-z])/g, "$1$2"))) return false;
     // Le chiffre 1 se lit « i » ou « l » (encu1é) : on essaie les deux.
     return [t, recolle(t)].every((v) => !REFUS_RE.test(v) && !COUPE.test(v.replace(/[013457@$]/g, (c) => LEET[c])) && !REFUS_TASSE.test(tasse(v)) && !REFUS_TASSE.test(tasse(v.replace(/1/g, "l"))));
   };
