@@ -648,6 +648,13 @@ button { -webkit-tap-highlight-color: transparent; }
 #formTitle { scroll-margin-top: calc(var(--head-h, 140px) + 10px); }
 .ai-status.ok { background: color-mix(in srgb, var(--ok) 12%, var(--surface)); }
 .ai-status.err { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger); }
+/* Les autres lieux d'un même reel, à cocher au-dessus de la fiche. */
+#formAutres { margin: 8px 0; }
+#formAutres p { margin: 0 0 4px; font-weight: 700; font-size: 14px; }
+#formAutres label { display: flex; align-items: flex-start; gap: 10px; padding: 6px 0; font-size: 15px; }
+#formAutres input { width: 20px; height: 20px; flex: none; margin: 2px 0 0; }
+#formAutres span { min-width: 0; overflow-wrap: anywhere; }
+#formAutres small { display: block; color: var(--muted); font-size: 13px; }
 .btn.busy { opacity: .7; pointer-events: none; }
 .btn.busy::after { content: ""; display: inline-block; width: 12px; height: 12px; margin-left: 8px; vertical-align: -1px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
