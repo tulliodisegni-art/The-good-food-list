@@ -579,7 +579,7 @@ async function restore(file) {
 
 // Ce qui appartient au compte sur ce téléphone, à effacer quand on le quitte.
 function gfNettoyer() {
-  for (const k of [...GSYNC, "gfCity", "pick", "me", "avisCache", "aiOk", "aiJob", "suivre", "avisEnCours"]) localStorage.removeItem("gfl." + k);
+  for (const k of [...GSYNC, "gfCity", "pick", "me", "avisCache", "aiOk", "aiJob", "suivre", "avisEnCours", "owner", "plus"]) localStorage.removeItem("gfl." + k);
   for (const k of Object.keys(localStorage)) if (/^(acct\.goodfood|gfl\.social|gfl\.reponsesVues|gfl\.handle)/.test(k)) localStorage.removeItem(k);
   localStorage.removeItem("widget.pos");
   // Coordonnées gardées pour les adresses ajoutées par ce compte : on ne garde que celles de la liste commune.
