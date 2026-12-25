@@ -171,7 +171,8 @@ class ShareViewController: UIViewController, WKScriptMessageHandler, WKUIDelegat
               var a = {}, b = {}; try { a = JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) {} try { b = JSON.parse(c[k]) || {}; } catch (e) {}
               var m = new Date().toISOString().slice(0, 7), n = Math.max(+a[m] || 0, +b[m] || 0), o = {}; o[m] = n;
               localStorage.setItem(k, JSON.stringify(o));
-            } else if (/^gfl\\.(aiOk|theme|owner)$/.test(k)) localStorage.setItem(k, c[k]);
+            } else if (/^gfl\\.(aiOk|theme|owner|plus)$/.test(k)) localStorage.setItem(k, c[k]);
+            else if (k === "gfl.aiDebut" && +c[k] > 0) { var d0 = +localStorage.getItem(k) || 0; localStorage.setItem(k, String(d0 ? Math.min(d0, +c[k]) : +c[k])); }
           }
         } catch (e) {} })(\(ctx));
         """

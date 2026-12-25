@@ -180,10 +180,13 @@ function collLine(p) {
     <button class="link-btn" data-coll-pick>${mine.length ? "Modifier" : "＋ Ajouter à une collection"}</button></div>
     <div class="coll-pick" id="collPick" hidden></div>`;
 }
+// Sans Cozy+ (seulement quand il est ouvert) : 3 collections au plus. Celles qui existent déjà restent toutes.
+const collPleines = () => !!(window.gfLimite && window.gfLimite("collections")) && colls().length >= 3;
 function collPickHtml(p) {
   const all = colls();
   return `${all.length ? `<div class="coll-opts">${all.map((c) => `<button class="coll-opt ${c.ids.includes(p.id) ? "on" : ""}" data-coll-toggle="${esc(c.id)}" aria-pressed="${c.ids.includes(p.id)}">${esc(c.name)}<small>${collNb(c)}</small></button>`).join("")}</div>` : ""}
-    <form class="coll-new" id="collNew"><input name="n" maxlength="40" placeholder="Nouvelle collection" aria-label="Nom de la nouvelle collection" autocomplete="off" enterkeyhint="done"><button class="btn" type="submit">Créer</button></form>`;
+    ${collPleines() ? window.gfCozy.invite(window.gfCozy.COLLS)
+    : `<form class="coll-new" id="collNew"><input name="n" maxlength="40" placeholder="Nouvelle collection" aria-label="Nom de la nouvelle collection" autocomplete="off" enterkeyhint="done"><button class="btn" type="submit">Créer</button></form>`}`;
 }
 // Collections, dans l'onglet « Mes listes ».
 function collRail(grid) {
@@ -287,6 +290,7 @@ document.addEventListener("submit", (e) => {
   if (!name || (window.Moderation && window.Moderation.refus(name))) return;
   const all = colls(), id = current.id;
   let c = all.find((x) => norm(x.name) === norm(name));
+  if (!c && collPleines()) { window.gfCozy.ouvrir(window.gfCozy.COLLS); return; }
   if (!c) { c = { id: "c-" + Date.now().toString(36), name, ids: [] }; all.push(c); }
   if (!c.ids.includes(id)) c.ids.push(id);
   saveColls(all); openSheet(id, true); toast(`Ajouté à « ${gfNomCourt(c.name)} »`);
@@ -334,6 +338,7 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (b.hasAttribute("data-coll-save") && GF.list?.sharedColl) {
+    if (collPleines()) { window.gfCozy.ouvrir(window.gfCozy.COLLS); return; }
     const sc = GF.list.sharedColl, all = colls();
     const c = { id: "c-" + Date.now().toString(36), name: all.some((x) => x.name === collNom(sc.n)) ? `${collNom(sc.n)} (reçue)` : collNom(sc.n), ids: sc.i.filter((id) => S.places.some((p) => p.id === id)) };
     all.push(c); saveColls(all); gfOpen({ coll: c.id }); toast("Collection enregistrée");

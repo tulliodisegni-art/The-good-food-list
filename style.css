@@ -655,6 +655,18 @@ button { -webkit-tap-highlight-color: transparent; }
 #formAutres input { width: 20px; height: 20px; flex: none; margin: 2px 0 0; }
 #formAutres span { min-width: 0; overflow-wrap: anywhere; }
 #formAutres small { display: block; color: var(--muted); font-size: 13px; }
+#formAutres input:disabled ~ span { opacity: .6; }
+/* Cozy+ (cozyplus.js) : la proposition dans les écrans, et la feuille d'abonnement. */
+.cozy-invite { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--plaque) 8%, var(--surface)); }
+.cozy-invite p, #formAutres .cozy-invite p { margin: 0 0 8px; font-size: 14px; font-weight: 600; }
+.cozy-invite p:last-child, #formAutres .cozy-invite p:last-child { margin: 0; }
+.cozy-invite p.muted, #formAutres .cozy-invite p.muted { font-weight: 400; }
+.cozy-liste { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.cozy-offres { display: grid; gap: 10px; }
+.cozy-offres .btn { display: grid; justify-items: center; gap: 2px; height: auto; padding: 12px 14px; text-align: center; white-space: normal; }
+.cozy-offres small { font-size: 13px; font-weight: 400; }
+.cozy-actif { margin: 0; font-weight: 700; }
+.cozy-actions { flex-wrap: wrap; margin-top: 0; }
 .btn.busy { opacity: .7; pointer-events: none; }
 .btn.busy::after { content: ""; display: inline-block; width: 12px; height: 12px; margin-left: 8px; vertical-align: -1px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }

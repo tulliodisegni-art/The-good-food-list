@@ -119,7 +119,7 @@
     try {
       if (t.startsWith("lecture:")) {
         const m = t.slice(8, 15);
-        if (m === aiMois()) store.set("aiLectures", { [m]: (((store.get("aiLectures", {}) || {})[m]) || 0) + 1 });
+        if (m === aiMois()) { store.set("aiLectures", { [m]: (((store.get("aiLectures", {}) || {})[m]) || 0) + 1 }); if (window.gfAiCompteAccueil) window.gfAiCompteAccueil(m); }
         aiBouton();
         return true;
       }
