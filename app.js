@@ -1872,7 +1872,14 @@ function aiAttente({ link = "", texte = "", r = null, id = uid() }) {
   const nom = r ? String(r.name).slice(0, 120) : link ? "Lien à compléter" : mots ? (mots.length > 40 ? mots.slice(0, 40).replace(/\s+\S*$/, "") + "…" : mots) : "Texte à compléter";
   const p = { id, list: "pending", name: nom, source: link, createdAt: Date.now() };
   if (t) p.texteRecu = t;
-  if (r) p.lu = JSON.stringify({ ...r, summary: String(r.summary || "").slice(0, 1000), doubt: String(r.doubt || "").slice(0, 500), branches: (Array.isArray(r.branches) ? r.branches : []).slice(0, 30) });
+  if (r) {
+    const liste = (v, n) => (Array.isArray(v) ? v : []).slice(0, n);
+    const lu = { ...r, summary: String(r.summary || "").slice(0, 1000), doubt: String(r.doubt || "").slice(0, 500), branches: liste(r.branches, 30) };
+    if (r.autres) lu.autres = liste(r.autres, 10).filter(Boolean).map((a) => ({ ...a, summary: String(a.summary || "").slice(0, 400), branches: liste(a.branches, 30) }));
+    // « lu » est coupé à 40 000 caractères (cleanPlace) : un JSON coupé serait illisible, on raccourcit les chaînes avant.
+    for (let n = 16; lu.autres && n && JSON.stringify(lu).length > 39000; n >>= 1) lu.autres.forEach((a) => { a.branches = a.branches.slice(0, n); });
+    p.lu = JSON.stringify(lu);
+  }
   return p;
 }
 // Range l'entrée dans l'appli, une seule fois par lien (ou par texte) : la fiche lue remplace le simple lien.
@@ -2006,7 +2013,8 @@ Choix de la liste :
 Types déjà utilisés (réutilise-en un si ça colle) : ${cats}.
 
 Réponds uniquement avec un objet JSON, sans texte autour :
-{"name": "", "address": "adresse complète avec code postal et ville", "list": "paris|precieuses|sorties|villes", "arr": 0, "city": "", "cat": "", "price": "budget par personne : 1 = moins de 20 €, 2 = 20 à 40 €, 3 = 40 à 80 €, 4 = plus de 80 €", "summary": "1 à 2 phrases en français : ce qu'il faut y goûter, l'ambiance", "menu": "lien du menu ou du site si trouvé", "phone": "", "website": "", "instagram": "compte Instagram du lieu, sans @", "booking": "lien direct de réservation (TheFork, Zenchef, page Réserver du site…) si trouvé", "doubt": "ce qui reste incertain, sinon vide", "branches": [{"address": "", "arr": 0}]}
+{"name": "", "address": "adresse complète avec code postal et ville", "list": "paris|precieuses|sorties|villes", "arr": 0, "city": "", "cat": "", "price": "budget par personne : 1 = moins de 20 €, 2 = 20 à 40 €, 3 = 40 à 80 €, 4 = plus de 80 €", "summary": "1 à 2 phrases en français : ce qu'il faut y goûter, l'ambiance", "menu": "lien du menu ou du site si trouvé", "phone": "", "website": "", "instagram": "compte Instagram du lieu, sans @", "booking": "lien direct de réservation (TheFork, Zenchef, page Réserver du site…) si trouvé", "doubt": "ce qui reste incertain, sinon vide", "branches": [{"address": "", "arr": 0}], "autres": []}
+"autres" : si la publication présente plusieurs lieux DIFFÉRENTS (top, sélection, tournée), mets le premier dans les champs du haut et TOUS les autres dans "autres" (10 maximum), chacun sous la forme {"name": "", "address": "", "list": "", "arr": 0, "city": "", "cat": "", "price": 0, "summary": "", "instagram": "", "website": "", "branches": []}, avec les mêmes règles (cherche l'adresse, n'invente rien, "branches" si c'est une chaîne). Un seul lieu : [].
 "branches" : vérifie si c'est une chaîne. S'il y a plusieurs adresses dans la même ville, liste-les TOUTES (adresse complète, arrondissement pour Paris), y compris celle de "address". Sinon laisse [].
 "arr" est le numéro d'arrondissement (1 à 20) pour Paris, sinon 0.`;
 }
@@ -2025,23 +2033,24 @@ function aiError(e) {
 
 // Sans clé sur le téléphone, la lecture passe par la fonction « ia » de Supabase, qui garde la clé côté serveur.
 // Appli des stores (App Store, Google Play) : règles du lancement public.
-// - lecture des captures et des reels : pour tous, propriétaire compris, avec AI_GRATUIT lectures par mois et par téléphone
-//   pendant la bêta (choix de Tullio du 22/12/2026 : l'appli marche entièrement sans IA, la lecture automatique sera le « plus »
+// - lecture des captures et des reels : pour tous, avec AI_GRATUIT lectures par mois et par téléphone (sans limite pour
+//   le propriétaire) pendant la bêta (choix de Tullio du 22/12/2026 : l'appli marche entièrement sans IA, la lecture automatique sera le « plus »
 //   payant Cozy+ au lancement public, par l'achat intégré d'Apple / Google). « Réécrire » un avis reste libre pour tous ;
 // - « Publier pour tous » y est réservé au propriétaire, et seules les adresses validées par lui y apparaissent.
 // (Les photos suivent la même règle partout, site et appli : voir photoOk.)
 const storeMember = () => !!window.GF_NATIVE && !(typeof isOwner === "function" && isOwner());
 window.gfStoreMember = storeMember;
 const aiServer = () => !store.get("aiKey", "") && typeof AVIS !== "undefined" && AVIS.url;
-// Lectures gratuites du mois dans l'appli des stores (le site, lui, n'est pas compté). Les plafonds du serveur restent en place.
+// Lectures gratuites du mois dans l'appli des stores (le site, lui, n'est pas compté, et le propriétaire n'est pas compté,
+// choix de Tullio 25/12). Les plafonds du serveur restent en place.
 const AI_GRATUIT = 5;
 const aiMois = () => new Date().toISOString().slice(0, 7);
-const aiReste = () => (window.GF_NATIVE ? Math.max(0, AI_GRATUIT - ((store.get("aiLectures", {}) || {})[aiMois()] || 0)) : Infinity);
+const aiReste = () => (window.GF_NATIVE && !(typeof isOwner === "function" && isOwner()) ? Math.max(0, AI_GRATUIT - ((store.get("aiLectures", {}) || {})[aiMois()] || 0)) : Infinity);
 function aiCompte() { if (!window.GF_NATIVE) return; const m = aiMois(); store.set("aiLectures", { [m]: (((store.get("aiLectures", {}) || {})[m]) || 0) + 1 }); aiBouton(); if (window.GF_FENETRE) gfFenetre.poster({ type: "lecture", mois: m }); }
 function aiBouton() {
   const go = $("#aiGo"); if (!go) return;
   const n = aiReste();
-  go.textContent = n === Infinity ? "Lire avec l'IA" : n ? `Lire avec l'IA (${n} gratuite${n > 1 ? "s" : ""})` : "Lectures gratuites du mois utilisées";
+  go.textContent = n === Infinity ? "Lire avec l'IA" : n ? `Lire avec l'IA · encore ${n} ce mois-ci` : "Lectures gratuites du mois utilisées";
   go.disabled = n === 0;
 }
 window.gfAiReste = aiReste;
@@ -2211,6 +2220,61 @@ async function aiResume() {
   finally { fini(); aiReprise = ""; }
 }
 
+// ---------- Plusieurs lieux dans un même reel (« 5 restos à tester ») : une fiche par lieu ----------
+const gfNk = (x) => norm(x).replace(/[^a-z0-9]/g, "");
+const gfAutres = (n) => (n > 1 ? `${n} autres lieux` : "1 autre lieu");
+// Adresse déjà dans Cozy Spots : même nom au même arrondissement (ou même ville).
+const dejaLa = (p) => gfNk(p.name) && S.places.find((x) => x.list !== "pending" && !x.fromFriend && gfNk(x.name) === gfNk(p.name) && (p.arr ? x.arr === p.arr : gfNk(x.city) === gfNk(p.city)));
+// Les autres lieux lus par l'IA, remis au propre (sans le lieu principal ni les répétitions).
+function autresLieux(r) {
+  const t = (v, n) => String(v || "").trim().slice(0, n), vus = new Set([gfNk(r.name) + "|" + gfNk(r.address), gfNk(r.name) + "|"]);
+  return (Array.isArray(r.autres) ? r.autres : []).filter((a) => a && t(a.name, 80)).map((a) => ({
+    name: t(a.name, 80), address: t(a.address, 200), list: ["paris", "precieuses", "sorties", "villes"].includes(a.list) ? a.list : "paris",
+    arr: arrNum(a.arr), city: t(a.city, 60), cat: t(a.cat, 40), price: a.price >= 1 && a.price <= 4 ? Math.round(a.price) : 0,
+    summary: t(a.summary, 400), instagram: igHandle({ instagram: a.instagram }),
+    website: /^https?:\/\/[^\s"'<>]+$/i.test(t(a.website, 1000)) ? t(a.website, 1000) : "",
+    branches: (Array.isArray(a.branches) ? a.branches : []).filter((b) => b && t(b.address, 200)).slice(0, 30).map((b) => ({ address: t(b.address, 200), arr: arrNum(b.arr) })),
+  })).filter((a) => { const k = gfNk(a.name) + "|" + gfNk(a.address); if (vus.has(k)) return false; vus.add(k); return true; }).slice(0, 10);
+}
+// La liste à cocher sous le doute, en haut de la fiche (tout est coché).
+function montrerAutres(lieux) {
+  let bloc = $("#formAutres");
+  if (!bloc) { bloc = document.createElement("div"); bloc.id = "formAutres"; $("#formDoubt").after(bloc); }
+  bloc.hidden = !lieux.length;
+  bloc.innerHTML = lieux.length ? `<p>Ce reel montre aussi :</p>` + lieux.map((a, i) => `<label><input type="checkbox" data-autre="${i}" checked><span><b>${esc(a.name)}</b><small>${esc(a.address || "adresse à vérifier")}${a.branches.length > 1 ? ` (${a.branches.length} adresses)` : ""}</small></span></label>`).join("") : "";
+}
+// Les fiches des lieux cochés : une par lieu, et une par adresse pour une chaîne. « envies » : déjà dans Cozy Spots
+// (gardées dans Mes listes) ; « attente » : à Paris sans arrondissement, gardées dans « À compléter ».
+function autresFiches(lieux, source) {
+  const fiches = [], groupes = [], envies = new Set(), attente = [], now = Date.now();
+  for (const a of lieux) {
+    const base = uid(), vues = new Set(), ids = [];
+    let connu = false;
+    for (const b of [{ address: a.address, arr: a.arr }, ...a.branches]) {
+      const k = gfNk(b.address);
+      if (vues.has(k) || (!k && a.branches.length)) continue;
+      vues.add(k);
+      let list = a.list, address = b.address, city = list === "villes" ? a.city : undefined;
+      const zip = address.match(/\b750(\d\d)\b|\b75(116)\b/);
+      let arr = list === "villes" ? null : b.arr || arrNum(zip && (zip[2] ? 16 : zip[1])) || null;
+      if (list === "paris" && !arr) {
+        if (!/\b(77|78|91|92|93|94|95)\d{3}\b/.test(address)) continue;
+        list = "villes"; city = "Autour de Paris";
+      }
+      if (address && list === "paris" && !zip) address += `, 750${String(arr).padStart(2, "0")} Paris`;
+      const q = { id: ids.length ? `${base}-${ids.length + 1}` : base, list, name: a.name, address, arr, cat: a.cat || "Restaurant", city,
+        menu: a.website, source, summary: a.summary, mark: "", createdAt: now, updatedAt: now, price: a.price || undefined, want: true };
+      if (a.website) q.website = a.website;
+      if (a.instagram) q.instagram = a.instagram;
+      const deja = dejaLa(q);
+      if (deja) { envies.add(deja.id); connu = true; } else { fiches.push(q); ids.push(q.id); }
+    }
+    if (ids.length) groupes.push(ids);
+    else if (!connu) attente.push(aiAttente({ link: source, r: a }));
+  }
+  return { fiches, groupes, envies: [...envies], attente };
+}
+
 function fillFromAi(r, link) {
   resetForm();
   const list = ["paris", "precieuses", "sorties", "villes"].includes(r.list) ? r.list : "paris";
@@ -2225,9 +2289,10 @@ function fillFromAi(r, link) {
   const url = (u) => (/^https?:/.test(u || "") ? u : "");
   if (r.price >= 1 && r.price <= 4) $("#fPrice").value = String(r.price);
   aiExtra = { phone: r.phone || "", website: url(r.website), booking: url(r.booking), instagram: igHandle({ instagram: r.instagram }),
-    branches: Array.isArray(r.branches) ? r.branches.filter((b) => b && b.address) : [] };
-  if (aiExtra.branches.length > 1) $("#formTitle").textContent = `Vérifie la fiche · chaîne de ${aiExtra.branches.length} adresses`;
-  if (!(aiExtra.branches.length > 1)) $("#formTitle").textContent = "Vérifie la fiche";
+    branches: Array.isArray(r.branches) ? r.branches.filter((b) => b && b.address) : [], autres: autresLieux(r) };
+  const n = aiExtra.autres.length;
+  $("#formTitle").textContent = "Vérifie la fiche" + (aiExtra.branches.length > 1 ? ` · chaîne de ${aiExtra.branches.length} adresses` : "") + (n ? ` · + ${gfAutres(n)}` : "");
+  montrerAutres(aiExtra.autres);
   // Le doute de l'IA s'affiche en haut de la fiche : en bas de l'écran (#aiStatus) on ne le voit pas.
   $("#formDoubt").textContent = r.doubt ? `À vérifier : ${r.doubt}` : ""; $("#formDoubt").hidden = !r.doubt;
   $("#fCancel").hidden = false;
@@ -2314,6 +2379,7 @@ function resetForm() {
   $("#placeForm").reset(); $("#fId").value = ""; aiExtra = null;
   $("#formTitle").textContent = "Ajouter à la main"; $("#fSubmit").textContent = "Ajouter"; $("#fCancel").hidden = true;
   $("#formDoubt").hidden = true;
+  montrerAutres([]);
   $("#fCity").hidden = true; $("#fCityLabel").hidden = true;
 }
 // Ce que montrait le formulaire à l'ouverture de « Modifier » : un champ non touché garde la valeur actuelle de la
@@ -2369,13 +2435,18 @@ $("#placeForm").addEventListener("submit", (e) => {
   if (aiExtra) { if (aiExtra.phone) p.phone = aiExtra.phone; if (aiExtra.website) p.website = aiExtra.website; if (aiExtra.booking) p.booking = aiExtra.booking; if (aiExtra.instagram) p.instagram = aiExtra.instagram; }
   const custom = store.get("custom", []).filter((x) => x.id !== id);
   const prev = store.get("custom", []).find((x) => x.id === id);
+  // Les autres lieux du reel restés cochés (nouvelle adresse seulement, jamais en modifiant une fiche).
+  const autres = !prev || prev.list === "pending" ? $$("#formAutres input:checked").map((c) => aiExtra.autres[+c.dataset.autre]) : [];
+  let connu = null; // lieu principal déjà dans Cozy Spots, à garder dans Mes listes pendant qu'on ajoute les autres
   // Adresse déjà dans Cozy Spots : on propose d'ouvrir sa fiche plutôt que d'en créer une 2e (jugement du 23/12/2026).
   if (!prev || prev.list === "pending") {
-    const nk = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const deja = nk(p.name) && S.places.find((x) => x.list !== "pending" && !x.fromFriend && nk(x.name) === nk(p.name) && (p.arr ? x.arr === p.arr : nk(x.city) === nk(p.city)));
-    if (deja && window.GF_FENETRE) {
-      // Fenêtre « Partager » : pas de fiche à ouvrir ici, on la garde dans Mes listes (l'appli le fera à sa prochaine ouverture).
-      if (confirm(`${deja.name} est déjà dans Cozy Spots. La garder dans Mes listes au lieu d'en créer une autre ?`)) { gfFenetre.envoyer({ envie: deja.id }, `${deja.name} gardée dans Mes listes`); return; }
+    const deja = dejaLa(p);
+    if (deja && (window.GF_FENETRE || autres.length)) {
+      // Fenêtre « Partager » (ou d'autres lieux à ajouter) : pas de fiche à ouvrir, on la garde dans Mes listes.
+      if (confirm(`${deja.name} est déjà dans Cozy Spots. La garder dans Mes listes au lieu d'en créer une autre ?`)) {
+        if (!autres.length) { gfFenetre.envoyer({ envie: deja.id }, `${deja.name} gardée dans Mes listes`); return; }
+        connu = deja;
+      }
     } else if (deja && confirm(`${deja.name} est déjà dans Cozy Spots. Ouvrir sa fiche au lieu d'en créer une autre ?`)) {
       if (prev) { store.set("custom", custom); forgetCustom([id]); rebuild(); renderAll(); }
       setEdit(deja.id, { want: true }); resetForm(); openSheet(deja.id); toast("Gardée dans Mes listes"); return;
@@ -2399,37 +2470,51 @@ $("#placeForm").addEventListener("submit", (e) => {
   if (prev && (prev.address || "") !== p.address) { delete p.lat; delete p.lng; }
   if (prev && prev.list !== "pending") { p.updatedAt = prev.updatedAt; gfDater(prev, p, touches, "updatedAt"); }
   else p.updatedAt = Date.now();
-  custom.unshift(p);
+  if (!connu) custom.unshift(p);
   // Chaîne : une fiche par adresse, chacune dans son arrondissement.
   const norm = (x) => String(x || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  const extra = (aiExtra?.branches || []).filter((b) => norm(b.address) !== norm(p.address)).map((b, i) => {
+  const extra = (connu ? [] : aiExtra?.branches || []).filter((b) => norm(b.address) !== norm(p.address)).map((b, i) => {
     const zip = String(b.address).match(/750(\d\d)/);
     const a2 = b.arr >= 1 && b.arr <= 20 ? +b.arr : zip ? +zip[1] : null;
     return { ...p, id: `${id}-${i + 2}`, address: b.address, arr: p.list === "villes" ? null : a2 };
   }).filter((b) => list !== "paris" || b.arr);
   custom.unshift(...extra);
+  const plus = autresFiches(autres, p.source);
+  const envies = [...new Set([...(connu ? [connu.id] : []), ...plus.envies])];
   // Le lien était aussi gardé « à compléter » (lecture impossible) : la vraie fiche le remplace.
   const cle = list !== "pending" && gfCleLien(p.source);
   const restes = cle && !window.GF_FENETRE ? custom.filter((x) => x.list === "pending" && (!x.lu || x.name === p.name) && gfCleLien(x.source) === cle).map((x) => x.id) : [];
-  // Fenêtre « Partager » (extension iPhone) : la fiche part dans le trousseau partagé, l'appli l'ajoute à sa prochaine ouverture.
+  const modif = !!(prev && prev.list !== "pending");
+  const nouvelles = [...(connu ? [] : [p, ...extra]), ...plus.fiches];
+  const n = plus.groupes.length, attente = plus.attente.length;
+  const message = (connu ? `${gfNomCourt(connu.name)} gardé dans Mes listes` : modif ? "Adresse modifiée" : extra.length ? `${gfNomCourt(p.name)} ajouté avec ses ${extra.length + 1} adresses` : `${gfNomCourt(p.name)} ajouté`)
+    + (n ? ` + ${gfAutres(n)}` : "") + (plus.envies.length ? ` · ${plus.envies.length} déjà là, dans Mes listes` : "") + (attente ? ` · ${attente} dans « À compléter »` : "");
+  // Fenêtre « Partager » (extension iPhone) : tout part en une fois dans le trousseau partagé, l'appli l'ajoute à sa prochaine ouverture.
   if (window.GF_FENETRE) {
-    gfFenetre.envoyer({ places: [p, ...extra], modif: !!(prev && prev.list !== "pending") }, extra.length ? `${gfNomCourt(p.name)} ajouté avec ses ${extra.length + 1} adresses` : `${gfNomCourt(p.name)} ajouté`);
+    gfFenetre.envoyer({ places: [...nouvelles, ...plus.attente], modif, ...(envies.length ? { envies } : {}) }, message);
     return;
   }
-  store.set("custom", custom.filter((x) => !restes.includes(x.id)));
+  // Lieu principal déjà là : son brouillon « À compléter » ne sert plus.
+  if (connu && prev) restes.push(id);
+  // Le même lieu déjà en attente pour ce lien n'est pas gardé deux fois.
+  restes.push(...custom.filter((x) => x.list === "pending" && x.lu && plus.attente.some((q) => q.name === x.name && gfCleLien(q.source) === gfCleLien(x.source))).map((x) => x.id));
+  store.set("custom", [...plus.fiches, ...plus.attente, ...custom.filter((x) => !restes.includes(x.id))]);
   if (restes.length) forgetCustom(restes);
+  envies.forEach((i) => setEdit(i, { want: true }));
   rebuild(); renderAll(); resetForm();
   if (map) geocodeMissing();
-  if (!(prev && prev.list !== "pending")) window.mesure && mesure("adresse_ajoutee", { source: "formulaire" });
+  if (!modif && nouvelles.length) window.mesure && mesure("adresse_ajoutee", { source: "formulaire" });
   const sansCompte = window.Account && window.Account.guest && !window.Account.user;
-  toast((prev && prev.list !== "pending" ? "Adresse modifiée" : extra.length ? `${gfNomCourt(p.name)} ajouté avec ses ${extra.length + 1} adresses` : `${gfNomCourt(p.name)} ajouté`) + (sansCompte && !(prev && prev.list !== "pending") ? " sur ce téléphone. Crée ton compte (dans Réglages) pour le garder partout." : ""));
-  if (canPublish()) setTimeout(() => { publishPlace(id); extra.forEach((b, i) => setTimeout(() => publishPlace(b.id), 400 * (i + 1))); }, 1200);
-  // Nouvelle adresse : on cherche tout seul ce qui manque (numéro, site, Insta, résa, photo…).
-  if (!(prev && prev.list !== "pending")) completePlace([id, ...extra.map((b) => b.id)]);
+  toast(message + (sansCompte && !modif && nouvelles.length ? " sur ce téléphone. Crée ton compte (dans Réglages) pour le garder partout." : ""));
+  if (canPublish()) setTimeout(() => (modif ? [p, ...extra] : nouvelles).forEach((b, i) => setTimeout(() => publishPlace(b.id), 400 * i)), 1200);
+  // Nouvelle adresse : on cherche tout seul ce qui manque (numéro, site, Insta, résa, photo…), un lieu après l'autre.
+  if (!modif) (async () => { for (const g of [...(connu ? [] : [[id, ...extra.map((b) => b.id)]]), ...plus.groupes]) await completePlace(g); })();
+  const cible = connu ? plus.fiches[0] : p;
+  if (!cible) { const vers = envies.length ? "envies" : "ajouter"; location.hash = vers; show(vers); return; }
   // On ouvre l'accueil sur la ville de l'adresse : elle y apparaît tout de suite.
-  if (typeof gfCityOf === "function") { GF.city = gfCityOf(p); store.set("gfCity", GF.city); if (typeof gfSetHidden === "function") gfSetHidden(GF.city, false); }
-  location.hash = p.list; show(p.list);
-  setTimeout(() => openSheet(id), 60);
+  if (typeof gfCityOf === "function") { GF.city = gfCityOf(cible); store.set("gfCity", GF.city); if (typeof gfSetHidden === "function") gfSetHidden(GF.city, false); }
+  location.hash = cible.list; show(cible.list);
+  setTimeout(() => openSheet(cible.id), 60);
 });
 
 // ---------- Compléter une nouvelle fiche ----------

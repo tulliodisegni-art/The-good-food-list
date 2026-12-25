@@ -20,13 +20,14 @@
   const memePartage = (a, b) => { const x = gfCleLien(a), y = gfCleLien(b); return !x || !y || x === y; };
   window.gfFenetre = {
     poster,
-    // fiche : { places: [...] } (nouvelle adresse ou lien à compléter) ou { envie: id } (déjà dans Cozy Spots)
+    // fiche : { places: [...] } (nouvelles adresses ou lien à compléter), avec « envies: [ids] » si certaines étaient déjà là,
+    // ou { envie: id } (le seul lieu est déjà dans Cozy Spots)
     envoyer(fiche, message) {
       parti = true;
       // La vraie fiche remplace ce qui a été rangé en attendant (le brouillon a le même numéro qu'elle).
-      const reelle = fiche.envie || (fiche.places || []).some((p) => p.list !== "pending");
+      const reelle = fiche.envie || fiche.envies || (fiche.places || []).some((p) => p.list !== "pending");
       const source = (fiche.places && fiche.places[0] && fiche.places[0].source) || (brouillon && brouillon.source);
-      const remplace = reelle ? [...gardes.filter((g, i) => i === gardes.length - 1 || memePartage(g.source, source)).map((g) => g.id), fiche.envie && brouillon && brouillon.id].filter(Boolean) : [];
+      const remplace = reelle ? [...gardes.filter((g, i) => i === gardes.length - 1 || memePartage(g.source, source)).map((g) => g.id), brouillon && (fiche.envie || (fiche.envies && !(fiche.places || []).some((p) => p.id === brouillon.id))) && brouillon.id].filter(Boolean) : [];
       poster({ type: "fiche", fiche: JSON.stringify(remplace.length ? { ...fiche, remplace } : fiche), message: message || "" });
     },
     // Garder le lien « à compléter » sans fermer la fenêtre : on peut encore remplir la fiche à la main.
@@ -156,13 +157,18 @@
       }
       const LISTES = ["paris", "precieuses", "sorties", "villes", "pending"];
       const recues = (Array.isArray(f.places) ? f.places : []).filter((p) => p && typeof p.id === "string" && p.id.length < 80 && LISTES.includes(p.list) && typeof p.name === "string")
-        .slice(0, 30).map((p) => {
+        .slice(0, 350).map((p) => { // jusqu'à 11 lieux par reel, avec toutes les adresses des chaînes
           const c = window.gfCleanPlace(p);
           // « À compléter » peut garder autre chose qu'un lien web entier (texte collé) : jamais un « xxx: ».
           if (c && c.list === "pending" && !c.source && typeof p.source === "string" && !/^\s*[a-z]+:/i.test(p.source)) c.source = p.source.slice(0, 2000);
           return c;
         }).filter(Boolean);
-      if (!recues.length) return true;
+      // Plusieurs lieux d'un même reel : ceux qui étaient déjà là vont dans Mes listes.
+      const envies = (Array.isArray(f.envies) ? f.envies : []).filter((i) => typeof i === "string").slice(0, 350);
+      if (!recues.length) {
+        if (envies.length) { retirer(remplace); envies.forEach((i) => setEdit(i, { want: true })); rebuild(); renderAll(); toast("Gardé dans Mes listes"); }
+        return true;
+      }
       for (const p of recues) {
         for (const k of ["name", "address", "city", "summary", "mark", "instagram"]) if (k in p && typeof p[k] !== "string") p[k] = String(p[k]);
         if ("cat" in p && typeof p.cat !== "string") p.cat = "Restaurant";
@@ -188,14 +194,17 @@
       const custom = store.get("custom", []).filter((x) => !ids.includes(x.id) && !restes.includes(x.id));
       store.set("custom", [...places, ...custom]);
       if (restes.length) forgetCustom(restes);
+      envies.forEach((i) => setEdit(i, { want: true }));
       rebuild(); renderAll();
       if (map) geocodeMissing();
       const vraies = places.filter((p) => p.list !== "pending");
       if (places.some((p) => p.list === "pending")) { renderPending(); window.mesure && mesure("adresse_ajoutee", { source: "partage_lien" }); }
       if (vraies.length) {
-        if (!f.modif) { window.mesure && mesure("adresse_ajoutee", { source: "partage" }); completePlace(vraies.map((p) => p.id)); }
+        // Un lieu à la fois : les infos trouvées pour l'un ne vont jamais sur la fiche d'un autre.
+        const noms = [...new Set(vraies.map((p) => p.name))];
+        if (!f.modif) { window.mesure && mesure("adresse_ajoutee", { source: "partage" }); (async () => { for (const n of noms) await completePlace(vraies.filter((p) => p.name === n).map((p) => p.id)); })(); }
         if (canPublish()) vraies.forEach((p, i) => setTimeout(() => publishPlace(p.id), 1200 + 400 * i));
-        toast(`${vraies[0].name} ajouté depuis le partage`);
+        toast(`${vraies[0].name} ajouté depuis le partage${noms.length > 1 ? ` + ${gfAutres(noms.length - 1)}` : ""}`);
       } else if (places.length) toast(`${places[0].lu ? "Fiche lue" : places[0].source ? "Lien" : "Texte"} gardé${places[0].lu ? "e" : ""} dans « À compléter »`);
       else toast(doublons.every((x) => x.d.list === "pending") ? "Déjà gardé dans « À compléter »" : "Déjà dans tes adresses");
       return true;
