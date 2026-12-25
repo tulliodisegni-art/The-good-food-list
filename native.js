@@ -127,18 +127,39 @@
 
   /* ---------- retour (bouton d'Android, glissement depuis le bord sur iPhone) : ferme d'abord la fiche ou le panneau ouvert ---------- */
   const App = plugin("App");
-  const retour = () => { // vrai si quelque chose a été fermé
+  // Du dessus vers le dessous : fenêtres (compte, offre, photo), fiche ou panneau, carte (bulle, itinéraire),
+  // puis (Android) sous-écran de l'accueil et onglet. On ne quitte l'appli que depuis l'accueil nu.
+  const touche = (el) => { if (el) el.click(); return !!el; };
+  const retour = (android) => { // vrai si quelque chose a été fermé
+    const toastEl = document.getElementById("toast");
+    if (toastEl) toastEl.hidden = true; // un message passager ne « consomme » pas le retour
     const ov = document.querySelector(".gt-ov.light"); // fenêtre du propriétaire (pas l'écran du code d'invitation)
     if (ov) { ov.remove(); return true; }
+    if (touche(document.querySelector(".cpt-ov"))) return true; // toucher le fond ferme (compte.js)
+    const ac = document.querySelector(".ac-ov"); // connexion : « Retour » (écran du code), la croix ou « Plus tard »
+    if (ac) return touche(ac.querySelector("#ac-back") || ac.querySelector("#ac-x") || ac.querySelector("#ac-skip"));
+    const offre = document.querySelector(".offre-ecran");
+    if (offre) return touche(offre.querySelector("button[data-offre-fermer]"));
+    if (document.documentElement.classList.contains("gfull-on")) return touche(document.querySelector(".gslide.gfull .gframe-close"));
     const sheet = document.getElementById("sheet");
     if (sheet && !sheet.hidden) { (document.getElementById("backdrop") || sheet).click(); return true; }
-    return false;
+    const vue = typeof S !== "undefined" ? S.view : "";
+    if (vue === "carte") {
+      if (typeof map !== "undefined" && map && document.querySelector("#map .leaflet-popup")) { map.closePopup(); return true; }
+      const carte = document.getElementById("routeCard");
+      if (carte && !carte.hidden && typeof closeRoute === "function") { closeRoute(); return true; }
+    }
+    if (!android) return vue === "accueil" && touche(document.querySelector("#home [data-gf-back]"));
+    if (vue === "accueil") {
+      if (touche(document.querySelector("#home [data-gf-back]"))) return true; // recherche, puces, listes, « Tout voir »…
+      if (typeof GF === "undefined" || !GF.prec) return false; // accueil nu : on quitte
+    }
+    if (!vue) return false;
+    if (location.hash === "#accueil") show("accueil"); else location.hash = "accueil";
+    return true;
   };
   if (App && platform === "android") {
-    App.addListener("backButton", (ev) => {
-      if (retour()) return;
-      if (ev && ev.canGoBack) history.back(); else App.exitApp();
-    });
+    App.addListener("backButton", () => { if (!retour(true)) App.exitApp(); });
   }
 
   /* ---------- iPhone : glisser depuis le bord gauche ferme ce qui est ouvert (comme la croix),
@@ -147,14 +168,16 @@
     let bord = null;
     document.addEventListener("touchstart", (e) => {
       const t = e.touches.length === 1 && e.touches[0];
-      bord = t && t.clientX <= 24 ? { x: t.clientX, y: t.clientY, t: Date.now() } : null;
+      // sur la carte ou une rangée déjà défilée, ce glissement sert à faire défiler, pas à revenir
+      const defile = e.target.closest && (e.target.closest("#map") || [".rail", ".zrail", ".qf", ".cities", ".gal-track"].some((c) => { const r = e.target.closest(c); return r && r.scrollLeft > 0; }));
+      bord = t && t.clientX <= 24 && !defile ? { x: t.clientX, y: t.clientY, t: Date.now() } : null;
     }, { capture: true, passive: true });
     document.addEventListener("touchend", (e) => {
       const s = bord; bord = null;
       const t = s && e.changedTouches && e.changedTouches[0];
       if (!t) return;
       const dx = t.clientX - s.x, dy = Math.abs(t.clientY - s.y);
-      if (dx > 70 && dy < dx * 0.6 && Date.now() - s.t < 800) retour();
+      if (dx > 70 && dy < dx * 0.6 && Date.now() - s.t < 800) retour(false);
     }, { capture: true, passive: true });
     window.addEventListener("statusTap", () => {
       // la première zone qui défile sous le milieu de l'écran (une petite bulle par-dessus ne compte pas)

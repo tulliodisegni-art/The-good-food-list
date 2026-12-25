@@ -214,7 +214,7 @@
   /* Dans « Mes amis » : demander un profil public, ou l'arrêter. */
   function publicBlock() {
     const me = SO.me; if (!me || me.public_status === undefined || me.is_owner) return "";
-    if (me.public_status === "oui") return `<section class="block"><h3>Ton profil est public</h3><p class="muted small">Tout le monde peut te suivre et voir les adresses, notes, photos et commentaires que tu partages. Si un lieu t'a invité ou payé, coche « Collaboration commerciale » sous ton avis : c'est obligatoire.</p><button class="linkish small" data-inf-end="${h(me.user_id)}">Redevenir privé</button></section>`;
+    if (me.public_status === "oui") return `<section class="block"><h3>Ton profil est public</h3><p class="muted small">Tout le monde peut te suivre et voir les adresses, notes, photos et commentaires que tu partages. En cas d'invitation ou de paiement par un lieu, coche « Collaboration commerciale » sous ton avis : c'est obligatoire.</p><button class="linkish small" data-inf-end="${h(me.user_id)}">Redevenir privé</button></section>`;
     if (me.public_status === "demande") return `<section class="block"><h3>Profil influenceur</h3><p class="muted small">Ta demande est en cours de vérification.</p><button class="linkish small" data-inf-end="${h(me.user_id)}">Annuler ma demande</button></section>`;
     return `<section class="block"><h3>Tu es influenceur ?</h3><p class="muted small">Passe ton profil en public : tout le monde pourra te suivre sans te demander.</p><button class="btn small" data-inf-ask>Demander un profil public</button>
       <form class="edit-info" data-inf-form hidden><label for="infPhoto">Ta photo de profil</label><input id="infPhoto" name="photo" type="file" accept="image/*" required><label for="infInsta">Ton compte Instagram</label><input id="infInsta" name="insta" maxlength="31" required autocapitalize="off" autocomplete="off" placeholder="@toncompte"><label for="infBio">Ta présentation</label><textarea id="infBio" name="bio" rows="2" maxlength="160" required placeholder="Ex. Les meilleures terrasses de l'Est parisien"></textarea>
@@ -447,7 +447,7 @@
   function shareBox(p) {
     if (!Acc.user || p.fromFriend) return "";
     const e = edit(p.id), on = e.shareComment !== undefined ? !!e.shareComment : !e.comment;
-    return `<label class="share-comment"><input type="checkbox" data-share-comment ${on ? "checked" : ""}> ${SO.me && SO.me.public_status === "oui" ? "Tous mes abonnés voient" : "Mes amis voient"} aussi mon commentaire</label>${SO.me && SO.me.public_status === "oui" ? `<label class="share-comment"><input type="checkbox" data-collab ${e.collab ? "checked" : ""}> Collaboration commerciale (le lieu m'a invité ou payé)</label>
+    return `<label class="share-comment"><input type="checkbox" data-share-comment ${on ? "checked" : ""}> ${SO.me && SO.me.public_status === "oui" ? "Tous mes abonnés voient" : "Mes amis voient"} aussi mon commentaire</label>${SO.me && SO.me.public_status === "oui" ? `<label class="share-comment"><input type="checkbox" data-collab ${e.collab ? "checked" : ""}> Collaboration commerciale (invitation ou paiement par le lieu)</label>
       <div class="edit-info video-champ"><label for="avisVideo">Lien de ta vidéo sur ce lieu (facultatif)</label><input id="avisVideo" type="url" inputmode="url" data-avis-video maxlength="600" autocapitalize="off" autocomplete="off" placeholder="https://www.instagram.com/reel/…" value="${h(videoUrl(e.video))}" aria-describedby="avisVideoMsg"><p class="small" id="avisVideoMsg" role="alert" hidden></p>${videoPhotoHtml(e)}</div>` : ""}`;
   }
   /* =====================================================================
@@ -660,7 +660,7 @@
     if (!Acc.user) return `<section class="block" data-social><p class="muted small">${Acc.guest ? "Avec un compte gratuit, tu suis tes amis et tu vois leurs adresses préférées." : "Connecte-toi pour retrouver tes amis."}</p>${Acc.guest ? `<div class="row-actions"><button class="btn primary" data-signin>Me connecter ou créer mon compte</button></div>` : ""}</section>`;
     return `<div data-social>
       ${req.length ? `<section class="block fr-req"><h3>${req.length === 1 ? "1 personne veut te suivre" : req.length + " personnes veulent te suivre"}</h3><ul class="social-list">${req.map((f) => `<li>${avatar(f.follower)}<span class="fr-name">${h(nameOf(f.follower))}</span><span class="fr-act"><button class="btn primary small" data-social-ok="${f.follower}" data-also="1">Accepter</button><button class="btn ghost small" data-social-no="${f.follower}">Refuser</button>${block(f.follower)}</span></li>`).join("")}</ul>
-        <p class="muted small">En acceptant, tu le suis aussi en retour pour voir ses adresses.</p></section>` : ""}
+        <p class="muted small">En acceptant, vous vous suivez&nbsp;: chacun voit les adresses de l'autre.</p></section>` : ""}
       ${ownerClaims().length ? `<section class="block fr-req"><h3>Restos à vérifier</h3><ul class="social-list">${ownerClaims().map((c) => `<li><span class="fr-name">${h(c.place_name)}<small class="muted">${h(nameOf(c.user_id) === "?" ? "" : nameOf(c.user_id) + " · ")}${h(c.role)} · ${h(c.contact)}</small></span><span class="fr-act"><button class="btn primary small" data-claim-ok="${h(c.place_id)}|${h(c.user_id)}">Valider</button><button class="btn ghost small" data-claim-no="${h(c.place_id)}|${h(c.user_id)}">Refuser</button></span></li>`).join("")}</ul>
         <p class="muted small">Appelle ou écris au contact pour vérifier que c'est bien le resto, puis valide : il pourra publier ses offres sur sa fiche.</p></section>` : ""}
       ${askBlock()}
@@ -687,7 +687,7 @@
           + sec("Je suis", onlyMe.length + [...sent].filter((u) => !fol.has(u)).length,
             onlyMe.map((u) => row(u, sub(u), see(u) + (u === SO.ownerId ? "" : `<button class="btn ghost small" data-social-unfollow="${u}">Ne plus suivre</button>${block(u)}`))).join("")
             + pend.filter((f) => !fol.has(f.followee)).map((f) => row(f.followee, "demande envoyée, en attente de son accord", `<button class="linkish" data-social-unfollow="${f.followee}">annuler</button>`)).join(""), "Tu vois leurs adresses, eux ne te suivent pas.")
-          + sec("Me suivent", onlyThem.length, onlyThem.map((u) => row(u, sent.has(u) ? "ta demande pour le suivre est envoyée" : "voit tes adresses",
+          + sec("Me suivent", onlyThem.length, onlyThem.map((u) => row(u, sent.has(u) ? "ta demande de suivi est envoyée" : "voit tes adresses",
             (sent.has(u) ? "" : `<button class="btn primary small" data-social-followback="${u}">Suivre aussi</button>`) + `<button class="btn ghost small" data-social-remove="${u}">Retirer</button>${block(u)}`)).join(""), "Ils voient tes adresses. Suis-les aussi pour voir les leurs.");
       })()}
       ${publicBlock()}
@@ -725,7 +725,7 @@
   function settingsHtml() {
     const n = requests().length;
     return `<section class="block" data-social-short><h3>Mes amis</h3><p class="muted small">${SO.me ? `Ton pseudo : <b>@${h(SO.me.handle)}</b> · ${accepted().length} suivi${accepted().length > 1 ? "s" : ""}` : Acc.user ? "Choisis un pseudo pour que tes amis te retrouvent." : "Avec un compte, tu suis tes amis et tu vois leurs adresses."}</p>
-      <button class="btn" data-open-friends>${n ? `Voir les ${n} demande${n > 1 ? "s" : ""}` : "Ouvrir mes amis"}</button></section>`;
+      <button class="btn" data-open-friends>${n > 1 ? `Voir les ${n} demandes` : n ? "Voir la demande" : "Ouvrir mes amis"}</button></section>`;
   }
   /* Bouton « Amis » en haut de l'écran, avec une pastille quand quelqu'un veut nous suivre. */
   function ensureButton() {

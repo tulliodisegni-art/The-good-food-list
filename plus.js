@@ -156,14 +156,16 @@ function collLine(p) {
 function collPickHtml(p) {
   const all = colls();
   return `${all.length ? `<div class="coll-opts">${all.map((c) => `<button class="coll-opt ${c.ids.includes(p.id) ? "on" : ""}" data-coll-toggle="${esc(c.id)}" aria-pressed="${c.ids.includes(p.id)}">${esc(c.name)}<small>${c.ids.length}</small></button>`).join("")}</div>` : ""}
-    <form class="coll-new" id="collNew"><input name="n" maxlength="40" placeholder="Nouvelle collection : Date, Anniversaire…" autocomplete="off" enterkeyhint="done"><button class="btn" type="submit">Créer</button></form>`;
+    <form class="coll-new" id="collNew"><input name="n" maxlength="40" placeholder="Nouvelle collection" aria-label="Nom de la nouvelle collection" autocomplete="off" enterkeyhint="done"><button class="btn" type="submit">Créer</button></form>`;
 }
 // Collections, dans l'onglet « Mes listes ».
 function collRail(grid) {
   const all = colls();
   return `<div class="coll-rail${grid ? " grid" : ""}">${all.map((c) => `<button class="coll-card" data-coll-open="${esc(c.id)}"><b>${esc(c.name)}</b><small>${c.ids.length} adresse${c.ids.length > 1 ? "s" : ""}</small></button>`).join("")}
-    ${all.length ? "" : `<p class="coll-hint">Range tes adresses en collections (Date, Anniversaire, Avec les parents…) depuis une fiche, puis envoie-les à un ami.</p>`}</div>`;
+    </div>${all.length ? "" : listeVide("Range tes adresses en collections (Date, Anniversaire, Avec les parents…) depuis une fiche, puis envoie-les à un ami.")}`;
 }
+// État vide d'un onglet de « Mes listes » : même présentation partout, avec de quoi démarrer.
+const listeVide = (texte) => `<div class="list-vide"><p>${texte}</p><button class="btn primary" data-lists-go>Explorer les adresses</button></div>`;
 // Onglet « Mes listes » : envies (cœurs), collections, et mon classement (adresses testées, par note).
 const LISTS_TABS = [["envies", "Envies"], ["colls", "Collections"], ["top", "Classement"]];
 function listsBody(L, head) {
@@ -172,7 +174,7 @@ function listsBody(L, head) {
   let body = "";
   if (tab === "envies") {
     const items = S.places.filter((p) => p.want);
-    body = items.length ? gfGrouped(items) : `<p class="none">Touche le cœur d'une fiche pour la garder ici.</p>`;
+    body = items.length ? gfGrouped(items) : listeVide("Touche le cœur d'une fiche pour la garder ici.");
   } else if (tab === "colls") {
     body = collRail(true);
   } else {
@@ -182,7 +184,7 @@ function listsBody(L, head) {
       ? `<div class="top-acts"><button class="btn" data-top-share>${icon("share")}Envoyer mon top</button></div>
         <div class="cards top-list">${rated.map((p, i) => `<div class="top-item" style="--n:${p.rating}"><span class="top-n">${i + 1}</span><span class="top-s">${"★".repeat(p.rating)}</span>${gfCard(p)}</div>`).join("")}</div>
         ${unrated ? `<p class="none">${unrated} adresse${unrated > 1 ? "s" : ""} testée${unrated > 1 ? "s" : ""} sans note : ouvre leur fiche pour leur donner des étoiles.</p>` : ""}`
-      : `<p class="none">Note tes adresses testées avec les étoiles de leur fiche : ton classement se construit ici.</p>`;
+      : listeVide("Note tes adresses testées avec les étoiles de leur fiche&nbsp;: ton classement se construit ici.");
   }
   return head("Mes listes", seg) + body;
 }
@@ -277,6 +279,7 @@ document.addEventListener("click", (e) => {
     else { b.dataset.confirm = "1"; b.textContent = "Touche encore pour confirmer"; }
     return;
   }
+  if (b.hasAttribute("data-lists-go")) { GF.list = null; if (location.hash === "#accueil") show("accueil"); else location.hash = "accueil"; window.scrollTo({ top: 0 }); return; }
   if (b.dataset.listsTab) { gfOpen({ want: 1, tab: b.dataset.listsTab }, true); return; }
   if (b.hasAttribute("data-top-share")) {
     const top = S.places.filter((p) => p.tested && p.rating).sort((x, y) => y.rating - x.rating).slice(0, 20);
