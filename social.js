@@ -285,6 +285,7 @@
       if (r.data.place && r.data.place.list === "pending") continue; // brouillon d'un ami envoyé par une ancienne version
       let p = by.get(r.id);
       const fp = r.data.place && window.gfCleanPlace ? window.gfCleanPlace({ ...r.data.place, id: String(r.id) }) : null;
+      if (!p && fp && typeof gfPaused === "function" && gfPaused(fp)) continue; // Tel-Aviv / Jérusalem : en pause sauf pour le propriétaire
       if (!p && fp) { delete fp.comment; delete fp.commentDraft; delete fp.toOrder; p = { ...fp, id: r.id, fromFriend: r.owner, tested: false, rating: 0, want: false, mine: false, friends: [] }; places.push(p); by.set(r.id, p); }
       const fr = Math.round(Number(r.data.rating) || 0);
       if (p) p.friends.push({ uid: r.owner, tested: !!r.data.tested, rating: fr >= 0 && fr <= 5 ? fr : 0, added: !!r.data.place, collab: r.data.collab === true, video: videoUrl(r.data.video),
