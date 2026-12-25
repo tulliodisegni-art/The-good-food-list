@@ -496,7 +496,7 @@
   async function deleteAccount(clearLocal) {
     if (!user) throw new Error("Pas connecté");
     const fait = [];
-    let photos = false;
+    let photos = false, dernier = false;
     try {
       // Les publications d'abord : si ça échoue, rien n'a encore été effacé.
       await effacePublications();
@@ -513,6 +513,7 @@
       fait.push("tes photos");
       await appleRevoque();
       partant = true; // la vérification de session ne doit pas passer devant
+      dernier = true;
       const { error } = await sb.rpc("delete_my_account");
       if (error) {
         // Réponse perdue en route ? Si le compte n'existe plus, c'est fait.
@@ -521,6 +522,8 @@
       }
     } catch (e) {
       partant = false;
+      // Réponse perdue à la toute dernière étape, sans réseau pour vérifier : on ne peut pas savoir.
+      if (dernier && panne(e)) throw new Error((fait.length ? "Déjà effacé : " + fait.join(" et ") + ". " : "") + "Connexion coupée : on ne sait pas encore si ton compte est supprimé. Rouvre l'appli avec du réseau pour le savoir.");
       const absent = /function|schema cache/i.test((e && e.message) || "") && !panne(e);
       throw new Error((fait.length ? "Déjà effacé : " + fait.join(" et ") + (photos ? ", et peut-être une partie de tes photos" : "") + ". " : "")
         + "Ton compte n'est pas encore supprimé" + (absent ? " (la suppression n'est pas installée sur le serveur)" : panne(e) ? " (pas de connexion)" : "")

@@ -580,6 +580,12 @@ function gfNettoyer() {
   for (const k of [...GSYNC, "gfCity", "pick", "me", "avisCache", "aiOk", "aiJob", "suivre", "avisEnCours"]) localStorage.removeItem("gfl." + k);
   for (const k of Object.keys(localStorage)) if (/^(acct\.goodfood|gfl\.social|gfl\.reponsesVues|gfl\.handle)/.test(k)) localStorage.removeItem(k);
   localStorage.removeItem("widget.pos");
+  // Coordonnées gardées pour les adresses ajoutées par ce compte : on ne garde que celles de la liste commune.
+  try {
+    const g = JSON.parse(localStorage.getItem("gfl.geo") || "{}"), communes = new Set((S.base || []).map((p) => p.address).filter(Boolean));
+    for (const a of Object.keys(g)) if (!communes.has(a)) delete g[a];
+    localStorage.setItem("gfl.geo", JSON.stringify(g)); if (S.geo) for (const a of Object.keys(S.geo)) if (!communes.has(a)) delete S.geo[a];
+  } catch (e) {}
 }
 window.GF_NETTOYER = gfNettoyer;
 // Message laissé avant un rechargement (compte supprimé, session refusée).
