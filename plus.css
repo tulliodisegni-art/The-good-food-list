@@ -23,6 +23,8 @@
 
 /* Étiquettes des cartes */
 .gf .tag.open { background: #e2f2e7; color: #1f8a4c; }
+.gf .tag.shut { background: transparent; color: var(--muted); padding-left: 0; font-weight: 500; }
+body.gf-prec .gf .tag.shut { background: transparent; border-color: transparent; color: var(--muted); }
 .gf .tag.gone { background: #fbe4e2; color: #b4372e; }
 .gf .pcard.gone { opacity: .55; }
 body.gf-prec .gf .tag.open { color: #7fd8a0; border-color: #24563a; background: #0c1f14; }

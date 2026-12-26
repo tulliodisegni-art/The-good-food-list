@@ -2471,7 +2471,7 @@ $("#aiForm").addEventListener("submit", async (e) => {
   }
   if (!aiImages.length && !text && !(link && aiServer())) { toast(window.GF_FENETRE ? (link ? "Lecture impossible pour l'instant : garde juste le lien" : "Colle le lien ou le texte de la publication") : link ? "Ajoute une capture, ou garde juste le lien" : "Colle un lien ou ajoute une capture"); return; }
   if (!store.get("aiKey", "") && !aiServer()) { $("#aiKeyBox").open = true; $("#aiKey").focus(); toast("Ajoute d'abord la clé de l'IA"); return; }
-  if (aiReste() <= 0) { status.hidden = false; status.className = "ai-status err"; status.textContent = `${aiFini()}. Remplis la fiche à la main juste au-dessus.${aiPropose()}`; return; }
+  if (aiReste() <= 0) { status.hidden = false; status.className = "ai-status err"; status.textContent = `${aiFini()}. Remplis la fiche à la main juste en dessous.${aiPropose()}`; return; }
   if (!aiConsent()) { garderPartage(); return; }
   go.disabled = true; go.classList.add("busy");
   status.hidden = false; status.className = "ai-status"; status.textContent = `Lecture ${aiImages.length ? "des captures" : link ? "du lien" : "du texte"} et recherche de l'adresse…`;

@@ -93,7 +93,7 @@ function openState(p, d = new Date()) {
 function ohLine(p) {
   if (p.closed) return `<div class="oh-line gone"><i></i><b>Fermé définitivement</b></div>`;
   const st = openState(p);
-  if (!st) return "";
+  if (!st) return p.hours || p.list === "pending" ? "" : `<div class="oh-line averif"><i></i><b>Horaires à vérifier</b></div>`;
   return `<div class="oh-line ${st.open ? (st.soon ? "soon" : "open") : "shut"}"><i></i><b>${st.open ? "Ouvert" : "Fermé"}</b>${st.txt ? ` · ${esc(st.txt)}` : ""}</div>`;
 }
 // Ligne « Horaires » des infos : aujourd'hui, et la semaine en touchant.
@@ -107,11 +107,11 @@ function ohRow(p) {
     <ul>${OH_DAYS.map((d, i) => `<li class="${i === day ? "today" : ""}"><span>${d}</span><span>${esc(ohDayTxt(p.oh[i]))}</span></li>`).join("")}</ul>
     <small>D'après ${src}${when}. Les horaires peuvent changer (fériés, vacances).</small></details></div>`;
 }
-// Petite étiquette sur les cartes : seulement « Ouvert » (et « Fermé définitivement »), pour rester discret.
+// Petite étiquette sur les cartes : « Ouvert », « Fermé · ouvre à … » (discret) ou « Fermé définitivement ».
 function ohTag(p) {
   if (p.closed) return '<span class="tag gone">Fermé définitivement</span>';
   const st = openState(p);
-  return st && st.open ? '<span class="tag open">Ouvert</span>' : "";
+  return !st ? "" : st.open ? '<span class="tag open">Ouvert</span>' : `<span class="tag shut">Fermé${st.txt ? ` · ${esc(st.txt)}` : ""}</span>`;
 }
 
 /* ---------- Fermé définitivement ---------- */
