@@ -486,42 +486,97 @@ function gfCountLabel(city = GF.city) {
   const up = Math.ceil(n / 100) * 100, where = city === "paris" ? " à Paris" : "";
   return up - n <= up * 0.1 ? `Près de ${up} adresses${where}` : `Plus de ${Math.floor(n / 100) * 100} adresses${where}`;
 }
-// Envoyer toute une ville à un ami (26/12/2026, demande de Tullio) : un lien court ?ville=<id>, que l'appli ou
-// rejoindre.html ouvrent sur cette ville. Seules les adresses de la liste commune voyagent : celles ajoutées à la main
-// restent sur ce téléphone (comme pour les collections).
+// Envoyer toute une ville à un ami (26/12/2026, demande de Tullio) : un lien ?ville=<id>, que l'appli ou
+// rejoindre.html ouvrent sur cette ville. Les adresses ajoutées à la main partent aussi (paramètre x) : nom, adresse,
+// cuisine, position, site et Instagram seulement, jamais les notes, avis ou commentaires (2e étape, même jour).
 // « près de 800 adresses » à Paris (même compte que l'accueil), le nombre exact ailleurs.
 const gfVilleNb = (id) => (id === "paris" ? gfCountLabel(id).replace(/^P/, "p").replace(/ à Paris$/, "") : gfCount(gfQuickPool(id).length));
 // Sans le filtre des villes masquées : un ami qui avait masqué la ville reçue la voit réapparaître (relecture #177).
 const gfVilleIds = (city = GF.city) => { const base = new Set(S.base.map((p) => p.id)); return S.places.filter((p) => base.has(p.id) && gfCityOf(p) === city && !p.closed && p.list !== "pending"); };
+// Mes adresses ajoutées à la main dans cette ville (pas celles des amis), 50 au plus pour garder un lien raisonnable.
+const GF_VILLE_X = 50;
+const gfVilleMiennes = (city = GF.city) => { const base = new Set(S.base.map((p) => p.id)); return S.places.filter((p) => !base.has(p.id) && !p.fromFriend && gfCityOf(p) === city && !p.closed && p.list !== "pending"); };
+// Ce qui voyage d'une adresse ajoutée à la main : rien de personnel.
+const gfVilleX = (p) => {
+  const o = { n: p.name, a: p.address || "", c: p.cat || "", l: p.list, y: p.city || "", r: p.arr || 0, w: p.website || "", i: p.instagram || "" };
+  if (Number.isFinite(p.lat) && Number.isFinite(p.lng)) { o.la = Math.round(p.lat * 1e5) / 1e5; o.lo = Math.round(p.lng * 1e5) / 1e5; }
+  for (const k of Object.keys(o)) if (!o[k]) delete o[k];
+  return o;
+};
 function gfVilleBtn(c) {
   // Tel-Aviv / Jérusalem : seul le propriétaire les voit. Un ami ne recevrait rien, donc pas de bouton.
   if (GF_PAUSE.has(c.id)) return `<p class="ville-note">${esc(c.name)} est en pause pour les autres : un ami qui recevrait cette ville ne verrait rien.</p>`;
-  if (!gfVilleIds(c.id).length) return "";
-  return `<button class="btn wide" data-gf-ville-share>${icon("share")}Envoyer ${esc(c.name)} à un ami</button>`;
+  const m = gfVilleMiennes(c.id).length;
+  if (!gfVilleIds(c.id).length && !m) return "";
+  return `<button class="btn wide" data-gf-ville-share>${icon("share")}Envoyer ${esc(c.name)} à un ami</button>`
+    + (m ? `<p class="ville-note">${m > GF_VILLE_X ? `Tes ${GF_VILLE_X} dernières adresses ajoutées` : `Tes ${m} adresse${m > 1 ? "s" : ""} ajoutée${m > 1 ? "s" : ""}`} partent avec : nom et adresse, sans tes notes.</p>` : "");
 }
 async function gfVilleShare() {
-  const c = gfCity();
-  if (GF_PAUSE.has(c.id) || !gfVilleIds(c.id).length) return;
+  const c = gfCity(), mine = gfVilleMiennes(c.id).slice(-GF_VILLE_X);
+  if (GF_PAUSE.has(c.id) || (!gfVilleIds(c.id).length && !mine.length)) return;
   const base = window.GF_NATIVE && window.GATE_CFG ? window.GATE_CFG.link : location.origin + location.pathname;
-  const url = `${base}?ville=${encodeURIComponent(c.id)}`;
-  const text = `${c.name} sur Cozy Spots : ${gfVilleNb(c.id)}`;
+  const url = `${base}?ville=${encodeURIComponent(c.id)}${mine.length ? `&x=${b64e(JSON.stringify(mine.map(gfVilleX)))}` : ""}`;
+  const nb = gfVilleIds(c.id).length ? gfVilleNb(c.id) : gfCount(mine.length);
+  const text = `${c.name} sur Cozy Spots : ${nb}`;
   try {
     if (navigator.share) await navigator.share({ title: `${c.name} · Cozy Spots`, text, url });
     else { await navigator.clipboard.writeText(`${text}\n${url}`); toast("Lien copié"); }
   } catch { /* partage annulé */ }
 }
+// Adresses reçues dans un lien : remises au propre (même filtre que les adresses publiées), villes en pause écartées.
+function gfVilleRecues(raw, id) {
+  if (!raw) return [];
+  let L;
+  try { L = JSON.parse(b64d(raw)); } catch { return []; }
+  if (!Array.isArray(L)) return [];
+  const t = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+  return L.slice(0, GF_VILLE_X).map((o, k) => o && typeof o === "object" && cleanPlace({
+    id: `${uid()}${k}`, name: t(o.n, 80), address: t(o.a, 200), cat: t(o.c, 40), city: t(o.y, 60),
+    list: ["paris", "precieuses", "sorties", "villes"].includes(o.l) ? o.l : "villes", arr: o.r, lat: o.la, lng: o.lo,
+    website: t(o.w, 300), instagram: t(o.i, 60).replace(/[^\w.]/g, ""),
+  })).filter((p) => p && gfCityOf(p) === id && !gfPaused(p));
+}
 // Ouverture d'un lien ?ville=… : appelé au démarrage (app.js). Renvoie true si le lien a été pris en charge.
 function gfVilleFromLink(qs) {
   const id = qs.get("ville");
   if (!id) return false;
+  const recues = gfVilleRecues(qs.get("x"), id);
   history.replaceState(null, "", location.pathname);
   show("accueil");
+  const c = gfCities(true).find((x) => x.id === id), base = !!c && gfVilleIds(id).length > 0;
+  if (recues.length) {
+    // Les adresses de l'ami d'abord (une page à part), avec de quoi les garder et, s'il y en a, celles de Cozy Spots.
+    gfOpen({ villeRecue: { id, nom: c ? c.name : id.startsWith("v:") ? id.slice(2, 42) : id, places: recues, base } });
+    return true;
+  }
+  if (!base) { toast("Cette ville n'est pas encore dans Cozy Spots"); return true; }
+  gfVilleOuvrir(id);
+  return true;
+}
+function gfVilleOuvrir(id) {
   const c = gfCities(true).find((x) => x.id === id);
-  if (!c || !gfVilleIds(id).length) { toast("Cette ville n'est pas encore dans Cozy Spots"); return true; }
+  if (!c) return;
   gfSetHidden(id, false);
   GF.city = id; store.set("gfCity", id); gfOpen(null); window.scrollTo({ top: 0 });
   toast(`${c.name} : ${gfVilleNb(id)}`);
-  return true;
+}
+// Page des adresses reçues : une ligne par adresse (rien à toucher tant qu'elles ne sont pas gardées).
+function gfVilleRecueBody(L, head) {
+  const v = L.villeRecue, n = v.places.length;
+  const rows = v.places.map((p) => `<li><b>${esc(p.name)}</b><small>${esc([p.cat, p.arr ? `Paris ${p.arr === 1 ? "1er" : p.arr + "e"}` : p.city].filter(Boolean).join(" · "))}</small>${p.address ? `<small>${esc(p.address)}</small>` : ""}</li>`).join("");
+  return head(esc(v.nom), `<p class="coll-sub">Envoyé par un ami · ${gfCount(n)} de sa liste</p>
+    <div class="coll-acts">${v.fait ? `<p class="ville-note">✓ Gardées dans Mes listes</p>` : `<button class="btn primary" data-gf-ville-garder>Garder ces ${n > 1 ? `${n} adresses` : "adresse"}</button>`}
+    ${v.base || v.fait ? `<button class="btn" data-gf-ville-voir>Voir ${esc(v.nom)}${v.base ? ` · ${gfVilleNb(v.id)}` : ""}</button>` : ""}</div>`)
+    + `<ul class="ville-recue">${rows}</ul>`;
+}
+// Garder les adresses reçues : elles deviennent les miennes (dans Mes listes), sauf celles que j'ai déjà.
+function gfVilleGarder() {
+  const v = GF.list && GF.list.villeRecue;
+  if (!v || v.fait) return;
+  const neuves = v.places.filter((p) => !dejaLa(p)).map((p) => ({ ...p, want: true, createdAt: Date.now() }));
+  if (neuves.length) { store.set("custom", [...neuves, ...store.get("custom", [])]); rebuild(); }
+  v.fait = true; gfOpen(GF.list, true);
+  toast(neuves.length ? `${gfCount(neuves.length)} gardée${neuves.length > 1 ? "s" : ""} dans Mes listes` : "Tu avais déjà toutes ces adresses");
 }
 function gfQuickSec() {
   return `<section class="sec qsec"><div class="sec-h"><h2>Choisir vite</h2><span data-compteur="gf-total-${GF.city}">${gfCountLabel()}</span></div>${gfQuickBar()}</section>`;
@@ -659,6 +714,7 @@ function gfListBody() {
   const L = GF.list, P = L.all ? S.places : gfPool();
   const head = (t, extra = "") => `<div style="height:30px"></div><div class="list-h"><button class="back" data-gf-back aria-label="Retour">‹</button><h2>${t}</h2></div>${extra}`;
   if (L.coll || L.sharedColl) return collBody(L, head);
+  if (L.villeRecue) return gfVilleRecueBody(L, head);
   if (L.quick) return gfQuickBody(L, head);
   if (L.deals) return gfDealsBody(L, head);
   if (L.allcats) {
@@ -900,6 +956,8 @@ document.addEventListener("click", (e) => {
   if ((b = t.closest("[data-gf-city]"))) { GF.city = b.dataset.gfCity; store.set("gfCity", GF.city); gfOpen(null); return; }
   if (t.closest("[data-gf-cities]")) { gfCitiesPanel(); return; }
   if (t.closest("[data-gf-ville-share]")) { gfVilleShare(); return; }
+  if (t.closest("[data-gf-ville-garder]")) { gfVilleGarder(); return; }
+  if (t.closest("[data-gf-ville-voir]") && GF.list?.villeRecue) { gfVilleOuvrir(GF.list.villeRecue.id); return; }
   if (t.closest("[data-gf-dark]")) { const th = gfDark() ? "light" : "dark"; store.set("theme", th); applyTheme(th); renderHome(); return; }
   if ((b = t.closest("[data-gf-zone]"))) { gfOpenZone(b.dataset.gfZone); return; }
   if (t.closest("[data-gf-allz]")) { gfOpen({ allz: 1 }, true); gfZspy = 0; gfJump(0, false); requestAnimationFrame(() => requestAnimationFrame(() => gfJump(0, false))); return; }

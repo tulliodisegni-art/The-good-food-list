@@ -143,21 +143,38 @@
     const items = L.filter((p) => !enPause(p) && !p.closed && p.list !== "pending" && cityOf(p) === ville).filter((p) => {
       const k = nrm(p.name).replace(/ /g, "") + "|" + (p.arr || ""); if (vus.has(k)) return false; vus.add(k); return true;
     });
-    if (!nom || !items.length) return;
+    // Adresses ajoutées à la main par l'ami (paramètre x) : seulement du texte, affiché avec textContent.
+    let x = [];
+    try { x = JSON.parse(decodeURIComponent(escape(atob((new URLSearchParams(location.search).get("x") || "").replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { x = []; }
+    const t = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+    const siennes = (Array.isArray(x) ? x : []).slice(0, 50).filter((o) => o && t(o.n, 80))
+      .map((o) => ({ name: t(o.n, 80), cat: t(o.c, 40), city: t(o.y, 60), arr: Number.isInteger(o.r) && o.r >= 1 && o.r <= 20 ? o.r : 0, list: o.l === "villes" ? "villes" : "paris" }))
+      .filter((p) => !enPause({ list: "villes", city: p.city }) && (p.list === "villes" ? cityOf(p) === ville : ville === "paris"));
+    if (!nom || (!items.length && !siennes.length)) return;
     // Les institutions et les adresses avec photo d'abord, pour un aperçu qui donne envie.
     const apercu = items.slice().sort((a, b) => (b.institution ? 1 : 0) - (a.institution ? 1 : 0) || (b.photo ? 1 : 0) - (a.photo ? 1 : 0)).slice(0, 12);
     const box = $("lieu"), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
-    const tx = el("div", "tx"), ul = el("ul");
+    const tx = el("div", "tx"), ul = el("ul"), ul2 = el("ul");
     // Même arrondi que l'accueil de l'appli (« Près de 800 » à Paris, dans Paris même).
     const n = ville === "paris" ? items.filter((p) => p.list !== "villes" && p.arr).length : items.length;
     const haut = Math.ceil(n / 100) * 100, nb = n <= 100 ? n + " adresses" : (haut - n <= haut * 0.1 ? "Près de " + haut : "Plus de " + Math.floor(n / 100) * 100) + " adresses";
-    tx.append(el("div", "k", "Ville · " + nb), el("h2", "", nom));
+    tx.append(el("div", "k", "Ville · " + (items.length ? nb : siennes.length + " adresse" + (siennes.length > 1 ? "s" : ""))), el("h2", "", nom));
+    if (siennes.length) {
+      tx.append(el("p", "aide muted", "Les adresses de ton ami (" + siennes.length + ") :"));
+      for (const p of siennes) {
+        const li = el("li"), where = p.arr ? "Paris " + (p.arr === 1 ? "1er" : p.arr + "e") : p.city;
+        li.append(el("b", "", p.name), el("p", "muted", [p.cat, where].filter(Boolean).join(" · ")));
+        ul2.append(li);
+      }
+      tx.append(ul2);
+      if (items.length) tx.append(el("p", "aide muted", "Et dans Cozy Spots :"));
+    }
     for (const p of apercu) {
       const li = el("li"), where = p.list !== "villes" && p.arr ? "Paris " + (p.arr === 1 ? "1er" : p.arr + "e") : p.city || "";
       li.append(el("b", "", p.name), el("p", "muted", [p.cuisine || p.cat, where].filter(Boolean).join(" · ")));
       ul.append(li);
     }
-    tx.append(ul);
+    if (apercu.length) tx.append(ul);
     if (items.length > apercu.length) tx.append(el("p", "aide muted", "Et " + (items.length - apercu.length) + " autres adresses, triées par quartier et par envie, dans l'appli."));
     box.append(tx); box.hidden = false;
     $("titre").textContent = nom + " pour toi";
