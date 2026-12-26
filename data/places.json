@@ -2643,7 +2643,8 @@
   "menuSrc": "site",
   "ogTry": 4,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9S7YfQq-m321cKKQeivBq3y9XiNBp1pAcc1C_yDtiG40Ep2OH8UXZ3SF-fjjQhjrWCZ1EIlMjyeCpsFyNPruJc9UvZlobUVUDsyQ5k8ohY4Ewcz6nSXP0HcnAEHS2E0xnu88JTh=w1200-h900-k-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "closed": 1
  },
  {
   "id": "paris-2-thailandais-brique-machine",
@@ -18281,7 +18282,8 @@
   "ohTry": "2026-12-12",
   "menuSrc": "google",
   "photo": "https://img9.digsty.com/qlfS-ax84bxVLmYyKyWLDnXWjQNqEmU-_S1qPsckWoE/rs:fill:1500:1500:1/g:fp:0.5:0.5/czM6Ly9hcm91bmR1cy82Mi8xODAyNzA3ODItZjQwNzExZWMuanBn.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "closed": 1
  },
  {
   "id": "precieuses-0-soiree-le-raspoutine",
@@ -18507,7 +18509,8 @@
   "ohTry": "2026-12-12",
   "menuSrc": "google",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QKQcRnjsVj0Zockl8nyGSFiXldqixWWfZsMGe4rUzwYIkfJp1fWW9BC9bfewXjtVDMU3kWPaIkyJRzoeEX_xR-9FSc8bmWtYVMYnCw6CvhbSZoE7CrR_T_1G0Fq6paFjv2DnU=w1200-h900-k-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "closed": 1
  },
  {
   "id": "precieuses-0-soiree-mamacita",
@@ -23659,7 +23662,8 @@
   "photoSrc": "https://thevendry.com/venue/231092/le-marta-paris-paris-france",
   "photoManual": 1,
   "ohTry": "2026-12-13",
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "closed": 1
  },
  {
   "id": "precieuses-0-boire-un-verre-baronne",
@@ -25096,7 +25100,8 @@
   "aiFill": 1,
   "ohTry": "2026-12-14",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "closed": 1
  },
  {
   "id": "ig-paris-bar-demory",
@@ -25126,7 +25131,8 @@
   "photoSrc": "https://www.foodyparis.com/places/12464263/bar-demory-paris",
   "photoManual": 1,
   "ohTry": "2026-12-14",
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "closed": 1
  },
  {
   "id": "ig-paris-ivy",
