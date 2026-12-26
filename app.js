@@ -1769,6 +1769,7 @@ function gfCarteVille() {
   const c = gfMapCentre();
   if (!c) return;
   const pts = S.places.filter((p) => p.lat && p.list !== "pending" && gfCityOf(p) === v && c.distanceTo([p.lat, p.lng]) < 30000).map((p) => [p.lat, p.lng]);
+  if (!pts.length) { map.setView(c, 12); return; }
   map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [30, 170], paddingBottomRight: [30, 100], maxZoom: 15, animate: false });
 }
 // Milieu des adresses de la ville affichée (médiane : une adresse mal placée ne déplace pas la carte).
