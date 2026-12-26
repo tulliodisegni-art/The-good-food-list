@@ -118,8 +118,10 @@ async function worker() {
       if (!p.website) p.website = site;
       if (!page) continue;
       const txt = textOf(page.html + (page2 ? page2.html : ""));
-      if (p.kasher === undefined && KASHER.test(txt)) p.kasher = true;
-      if (p.halal === undefined && HALAL.test(txt)) p.halal = true;
+      // Un mot « kasher » ou « halal » sur le site ne prouve rien (porc à la carte, « pas halal »…) :
+      // on le note comme indice à vérifier, l'étiquette ne se pose qu'à la main (modifs.json) avec une source.
+      if (p.kasher === undefined && KASHER.test(txt)) p.kasherIndice = 1;
+      if (p.halal === undefined && HALAL.test(txt)) p.halalIndice = 1;
       // Un même site peut servir plusieurs adresses : le numéro n'est gardé que s'il n'y en a qu'une.
       const tel = !p.phone && bySite.get(site).length === 1 && (phone(page.html) || (page2 && phone(page2.html)));
       if (tel) { p.phone = tel; phones++; }
