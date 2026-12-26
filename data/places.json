@@ -16823,8 +16823,8 @@
   "mark": "",
   "lat": 48.85248,
   "lng": 2.404358,
-  "menu": "http://jewboyburgers.com/menu/",
-  "photo": "https://jewboyburgers.com/wp-content/uploads/2026/02/The-JewBoy-Burger-scaled.jpg",
+  "menu": "",
+  "photo": "",
   "website": "",
   "enriched": 5,
   "instagram": "",
@@ -16839,7 +16839,8 @@
   "noPhone": 1,
   "ohTry": "2026-12-12",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "noMenu": 1
  },
  {
   "id": "paris-20-burger-avec-amour-burger",
