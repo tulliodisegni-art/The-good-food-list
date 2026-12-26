@@ -341,8 +341,10 @@
           say("Envoi du code…", true);
           const boutons = ["#ac-in", "#ac-up", "#ac-otp", "#ac-fg"].map($).filter(Boolean);
           enCours = true; boutons.forEach((b) => (b.disabled = true));
-          const r = kind === "oubli" ? await sb.auth.resetPasswordForEmail(email, { redirectTo: C.link }) : await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: C.link } });
-          enCours = false; boutons.forEach((b) => (b.disabled = false));
+          let r;
+          try { r = kind === "oubli" ? await sb.auth.resetPasswordForEmail(email, { redirectTo: C.link }) : await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: C.link } }); }
+          catch (e) { r = { error: e || { message: "" } }; }
+          finally { enCours = false; boutons.forEach((b) => (b.disabled = false)); }
           if (r.error && !tooSoon(r.error.message)) return say(offline(r.error.message) ? "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie." : "Envoi impossible, réessaie dans un moment.");
           codeStep(kind, email);
         };

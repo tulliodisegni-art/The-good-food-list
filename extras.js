@@ -823,7 +823,7 @@ async function publishFix(id, fix, attempt = 0, quiet = false) {
     if ((put.status === 409 || put.status === 422) && attempt < 2) return publishFix(id, fix, attempt + 1, quiet);
     if (!put.ok) throw new Error(`Publication refusée (${put.status})`);
     if (!quiet) toast("Modification publiée pour tous");
-  } catch (e) { toast(gfSansReseau(e) ? "Pas de connexion : modification gardée sur ce téléphone seulement" : e.name === "Error" && e.message ? e.message : "Modification gardée sur ce téléphone seulement", { retry: () => publishFix(id, fix, 0, quiet) }); }
+  } catch (e) { toast(gfSansReseau(e) ? "Pas de connexion : modification gardée sur ce téléphone seulement" : e.name === "Error" && e.message ? e.message : "Modification gardée sur ce téléphone seulement", gfSansReseau(e) ? { retry: () => publishFix(id, fix, 0, quiet) } : undefined); }
 }
 
 const PERSONAL = ["tested", "rating", "comment", "commentDraft", "commentAvant", "toOrder", "ft", "want", "published", "createdAt", "mark"];
@@ -881,7 +881,7 @@ async function publishPlace(id, attempt = 0, quiet = false) {
     setEdit(id, { published: true });
     toast(`${gfNomCourt(place.name)} publié pour tous`);
     if (current?.id === id) openSheet(id, true);
-  } catch (e) { toast(gfSansReseau(e) ? PAS_CONNEXION : e.name === "Error" && e.message ? e.message : "Publication impossible. Réessaie dans un moment.", { retry: () => publishPlace(id) }); }
+  } catch (e) { toast(gfSansReseau(e) ? PAS_CONNEXION : e.name === "Error" && e.message ? e.message : "Publication impossible. Réessaie dans un moment.", /refusée/.test(e && e.message || "") ? undefined : { retry: () => publishPlace(id) }); }
 }
 
 // ---------- Avis des amis ----------
