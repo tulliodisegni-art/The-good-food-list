@@ -28,8 +28,8 @@ body.gf-prec .gf-hero::after { background: linear-gradient(180deg, rgba(0, 0, 0,
 body.gf-prec .gf .brand small { color: #e9c25a; }
 body.gf-prec .gf .pcard, body.gf-prec .gf .wish, body.gf-prec .gf .diet button { border-color: #6b5420; }
 body.gf-prec .gf .ph, body.gf-prec .gf .tile { box-shadow: 0 0 0 1px #b8862b; }
-body.gf-prec .gf .gsearch { background: #0a0906; border: 1px solid #6b5420; }
-body.gf-prec .tabs { background: rgba(0, 0, 0, .94); border-color: #6b5420; }
+body.gf-prec .gf .gsearch { background: #081128; border: 1px solid #6b5420; }
+body.gf-prec .tabs { background: rgba(8, 17, 40, .94); border-color: #6b5420; }
 body.gf-prec .tabs a.on { color: #e9c25a !important; }
 body.gf-prec .gf .wish button, body.gf-prec .gf .ibtn.add { background: #e9c25a; color: #000; }
 body.gf-prec .gf .city.on { background: #e9c25a; color: #000; border-color: #e9c25a; }
