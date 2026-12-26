@@ -208,7 +208,12 @@
       try { if (auLancement && sessionStorage.getItem("partage.lu") === u) return; sessionStorage.setItem("partage.lu", u); } catch (e) {}
       // iPhone : l'extension n'ouvre pas l'appli, ce lien vient donc d'ailleurs (page web…) : pas de lecture toute seule.
       // Android : c'est le menu Partager (MainActivity.java), le seul à pouvoir ouvrir « partage ».
-      location.replace(location.pathname + x.search + (platform === "ios" && !recu ? "&dehors=1" : ""));
+      if (recu) { // seulement ces paramètres : un lien piégé ne doit pas lancer de lecture IA
+        const q = new URLSearchParams();
+        for (const k of ["collection", "ville", "x"]) if (x.searchParams.get(k)) q.set(k, x.searchParams.get(k));
+        location.replace(location.pathname + "?" + q); return;
+      }
+      location.replace(location.pathname + x.search + (platform === "ios" ? "&dehors=1" : ""));
     };
     App.getLaunchUrl().then((r) => r && r.url && recevoir(r.url, true)).catch(() => {});
     App.addListener("appUrlOpen", (e) => e && e.url && recevoir(e.url, false));
