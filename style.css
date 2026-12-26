@@ -476,7 +476,11 @@ button { -webkit-tap-highlight-color: transparent; }
 .row-meta { grid-column: auto; }
 .row.is-done .row-name { color: var(--muted); }
 .row.pend { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 11px 14px; }
-.row.pend .row-meta { grid-column: 1; }
+.row.pend .row-meta { grid-column: 1; white-space: normal; }
+@media (max-width: 400px) {
+  .row.pend { grid-template-columns: minmax(0, 1fr); }
+  .row.pend .row-side { grid-column: 1; grid-row: 3; flex-wrap: wrap; margin-top: 6px; }
+}
 
 /* Coche « déjà testé » */
 .check {
@@ -688,6 +692,9 @@ button { -webkit-tap-highlight-color: transparent; }
 /* ---------- v5 : accueil, vignettes, envies, panneaux ---------- */
 /* En-tête : titre et boutons d'action */
 .brand-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+/* Le titre rétrécit : il ne pousse jamais les boutons hors de l'écran. */
+.brand-row > .brand { min-width: 0; overflow-wrap: anywhere; }
+.brand-row > .top-actions { flex: none; }
 .top-actions { display: flex; gap: 8px; padding-bottom: 2px; }
 .icon-btn {
   width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface);
@@ -1230,7 +1237,7 @@ body:has(#routeCard:not([hidden])) .toast { top: calc(env(safe-area-inset-top, 0
 /* Fiche ouverte : au-dessus d'elle, pour ne pas couvrir le bouton qu'on vient de toucher. */
 @media (max-width: 999px) { html:not(.fenetre) body:has(#sheet:not([hidden])) .toast { top: calc(env(safe-area-inset-top, 0px) + 8px); bottom: auto; } }
 /* Petits écrans (320 px) : « La carte » tient sur une ligne. */
-@media (max-width: 340px) { .brand h1 { font-size: 25px; } .brand-kicker { font-size: 12px; } .top-actions { gap: 4px; } .brand-row { gap: 8px; } }
+@media (max-width: 340px) { .top .brand h1 { font-size: 20px; } .top .brand-kicker { font-size: 10px; letter-spacing: 0; } .top .icon-btn { width: 36px; height: 36px; } .brand h1 { font-size: 25px; } .brand-kicker { font-size: 12px; } .top-actions { gap: 4px; } .brand-row { gap: 4px; } }
 /* Note des amis sous le nom de la fiche */
 .amis-note { border: 0; background: none; padding: 6px 0; margin-top: 2px; font: inherit; font-size: 15px; color: var(--link); cursor: pointer; }
 .amis-note span { color: var(--gold); }

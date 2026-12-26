@@ -206,7 +206,7 @@ function collPickHtml(p) {
   const all = colls();
   return `${all.length ? `<div class="coll-opts">${all.map((c) => `<button class="coll-opt ${c.ids.includes(p.id) ? "on" : ""}" data-coll-toggle="${esc(c.id)}" aria-pressed="${c.ids.includes(p.id)}">${esc(c.name)}<small>${collNb(c)}</small></button>`).join("")}</div>` : ""}
     ${collPleines() ? window.gfCozy.invite(window.gfCozy.COLLS)
-    : `<form class="coll-new" id="collNew"><input name="n" maxlength="40" placeholder="Nouvelle collection" aria-label="Nom de la nouvelle collection" autocomplete="off" enterkeyhint="done"><button class="btn" type="submit">Créer</button></form>`}`;
+    : `<form class="coll-new" id="collNew"><input name="n" placeholder="Nouvelle collection" aria-label="Nom de la nouvelle collection" autocomplete="off" enterkeyhint="done"><button class="btn" type="submit">Créer</button></form>`}`;
 }
 // Collections, dans l'onglet « Mes listes ».
 function collRail(grid) {
@@ -319,14 +319,14 @@ document.addEventListener("input", (e) => {
 document.addEventListener("submit", (e) => {
   if (e.target.id !== "collNew" || !current) return;
   e.preventDefault();
-  const name = e.target.n.value.trim();
-  if (!name || (window.Moderation && window.Moderation.refus(name))) return;
+  const tape = e.target.n.value.trim(), name = gfNomColl(tape);
+  if (!name || (window.Moderation && window.Moderation.refus(tape))) return;
   const all = colls(), id = current.id;
   let c = all.find((x) => norm(x.name) === norm(name));
   if (!c && collPleines()) { window.gfCozy.ouvrir(window.gfCozy.COLLS); return; }
   if (!c) { c = { id: "c-" + Date.now().toString(36), name, ids: [] }; all.push(c); }
   if (!c.ids.includes(id)) c.ids.push(id);
-  saveColls(all); openSheet(id, true); toast(`Ajouté à « ${gfNomCourt(c.name)} »`);
+  saveColls(all); openSheet(id, true); toast(`${name !== gfSansDemi(tape) ? "Nom raccourci. " : ""}Ajouté à « ${gfNomCourt(c.name)} »`);
 });
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("button");

@@ -573,12 +573,12 @@ async function backup() {
   const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
   // Appli iPhone / Android : le téléchargement par lien n'y fait rien, on passe par la feuille de partage.
   if (window.GF_NATIVE) {
-    try { await window.GFShareFile(blob, `good-food-list-${data.date.slice(0, 10)}.json`, "Mes notes Cozy Spots"); }
+    try { await window.GFShareFile(blob, `cozy-spots-${data.date.slice(0, 10)}.json`, "Mes notes Cozy Spots"); }
     catch (e) { if (!e || e.name !== "AbortError") toast("Export impossible sur ce téléphone"); }
     return;
   }
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = `good-food-list-${data.date.slice(0, 10)}.json`;
+  a.href = URL.createObjectURL(blob); a.download = `cozy-spots-${data.date.slice(0, 10)}.json`;
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   toast("Sauvegarde téléchargée");
@@ -641,7 +641,9 @@ async function deleteAccount() {
   toast("Suppression en cours…");
   try {
     await A.deleteAccount(async () => {
-      for (const k of Object.keys(localStorage)) if (k.startsWith("gfl.") || k.startsWith("acct.")) localStorage.removeItem(k);
+      // Les 7 jours de bienvenue et les lectures du mois restent au téléphone : supprimer son compte ne les remet pas à zéro.
+      const gardes = ["gfl.aiDebut", "gfl.aiLectures", "gfl.aiLuAccueil"];
+      for (const k of Object.keys(localStorage)) if ((k.startsWith("gfl.") || k.startsWith("acct.")) && !gardes.includes(k)) localStorage.removeItem(k);
       localStorage.removeItem("widget.pos");
     });
   } catch (e) { alert(e.message || "Ton compte n'est pas encore supprimé. Réessaie avec du réseau."); }

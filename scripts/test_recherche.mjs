@@ -30,6 +30,7 @@ const P = "paris", NY = "ny";
 const CLUBS = [/^l.arc/i, /^boum boum/i, /raspoutine/i, /^medell/i, /^deflower/i, /^le gate|^le gâte/i, /^le mirage/i];
 const GARE_LYON = [48.8443, 2.3744, 1500], BOBIGNY = [48.909, 2.44, 8000];
 const CAS = [
+  [P, "La Pérouse", { min: 1, premier: /lap[ée]rouse/i }],
   [P, "grec pas cher", { min: 1, max: 6, tous: /grec|greek/, prix: 2 }],
   [P, "resto grec", { min: 2, max: 10, tous: /grec|greek/ }],
   [P, "grec", { min: 2, max: 12, top: /grec|greek/ }],

@@ -151,6 +151,8 @@ function mergeEdits(local, remote) {
 // ---------- Outils ----------
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+// Nom collé, sans espaces ni apostrophes : « La Pérouse » retrouve « Lapérouse ».
+const gfColle = (s) => norm(s).replace(/[^a-z0-9]+/g, "");
 // Toujours un nombre (une donnée piégée ne peut pas glisser de HTML ici).
 const arrNum = (n) => { n = Math.round(Number(n)); return n >= 1 && n <= 20 ? n : 0; };
 const arrLabel = (n) => (arrNum(n) === 1 ? "1er" : `${arrNum(n)}e`);
@@ -368,7 +370,8 @@ function filtered(list) {
     if (S.fav[list] === "want" && !p.want) return false;
     if (S.price[list] && p.price !== S.price[list]) return false;
     if (S.diet[list] && !p[S.diet[list]]) return false;
-    if (q && !norm(`${p.name} ${p.address} ${p.cat} ${p.city || ""} ${p.arr ? arrLabel(p.arr) : ""}`).includes(q)) return false;
+    if (q && !norm(`${p.name} ${p.address} ${p.cat} ${p.city || ""} ${p.arr ? arrLabel(p.arr) : ""}`).includes(q)
+    && !(/[ '’]/.test(q.trim()) && gfColle(q).length >= 6 && gfColle(p.name).startsWith(gfColle(q)))) return false;
     return true;
   });
 }
@@ -865,7 +868,7 @@ function heroHtml(p, plaque) {
   const slide = (u, i, cr) => `<div class="gal-slide"><img src="${esc(u)}" alt="Photo de ${esc(p.name)}" ${i ? 'loading="lazy"' : ""} referrerpolicy="no-referrer" decoding="async" onerror="galDrop(this)">${cr}</div>`;
   const slides = [...ph.map((u, i) => slide(u, i, credit(u))),
     ...(gid ? [`<div class="gal-slide gslide" data-gid="${esc(gid)}"></div>`] : []),
-    ...fill.map((u, i) => slide(u, ph.length + i + 1, `<span class="gal-credit">Photo d'illustration</span>`))];
+    ...fill.map((u, i) => slide(u, ph.length + i + 1, `<span class="gal-credit">Illustration</span>`))];
   const n = slides.length;
   return `<div class="hero photo gal${gid ? " gh" : ""}" style="--hc:${catVar(p.cat)}">
       <div class="gal-track" data-gal>${slides.join("")}</div>
@@ -2039,6 +2042,7 @@ $("#keepLink").addEventListener("click", () => {
   if (!lien && !texte) { toast("Colle d'abord un lien"); return; }
   keepLink(lien ? raw : "", texte); $("#linkUrl").value = ""; if (!lien) $("#aiText").value = "";
   gfGarderLabel();
+  const st = $("#aiStatus"); st.hidden = true; st.textContent = ""; // le message d'erreur de la lecture n'a plus lieu d'être
   toast(`${lien ? "Lien" : "Texte"} gardé dans « À compléter »`);
 });
 
@@ -2537,6 +2541,9 @@ $("#aiForm").addEventListener("submit", async (e) => {
 $("#listPending").addEventListener("click", (e) => {
   const del = e.target.closest("[data-del]"), fill = e.target.closest("[data-fill]");
   if (del) {
+    // La croix : un 2e toucher confirme, comme « Supprimer » sur une fiche.
+    if (!del.dataset.confirm) { del.dataset.confirm = Date.now(); del.textContent = "Touche encore pour supprimer"; del.removeAttribute("aria-label"); return; }
+    if (Date.now() - del.dataset.confirm < 700) return; // double toucher : ce n'est pas une confirmation
     store.set("custom", store.get("custom", []).filter((p) => p.id !== del.dataset.del)); forgetCustom([del.dataset.del]); rebuild(); renderPending();
     if ($("#fId").value === del.dataset.del) $("#fId").value = ""; // un numéro supprimé ne doit pas resservir
   }

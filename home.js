@@ -1208,6 +1208,8 @@ let GF_APPROCHE = null;
 function gfApproche(n) {
   if (GF_APPROCHE && GF_APPROCHE.n === n && GF_APPROCHE.nb === S.places.length) return GF_APPROCHE.r;
   const q = gfSerre(n), mots = gfPlat(n).trim().split(" ");
+  // En deux mots (« La Pérouse ») : le nom entier, collé, article compris.
+  const colle = /[ '’]/.test(n.trim()) ? gfColle(n) : "";
   let r = [];
   if (q.length >= 4 && q.length <= 40 && mots.length <= 6) {
     const faute = mots.some((m) => !gfConnu(m));
@@ -1221,7 +1223,8 @@ function gfApproche(n) {
       if (p.list === "pending" || p.closed || !gfVisible(p)) continue;
       const k = gfSerre(p.name), court = gfSerre(p.name.replace(/\(.*?\)| [-–:|] .*$/g, ""));
       let d = 9, debut = 0;
-      for (const nom of k === court ? [k] : [k, court]) {
+      if (colle.length >= 6 && colle === gfColle(p.name.replace(/\(.*?\)| [-–:|] .*$/g, ""))) d = 0;
+      else for (const nom of k === court ? [k] : [k, court]) {
         if (!nom) continue;
         if (nom === q) { d = 0; debut = 0; break; }
         if (envie || nom.length + max < q.length) continue;
