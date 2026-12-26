@@ -16,8 +16,9 @@
 .oh-week summary::after { content: " ›"; color: var(--muted); }
 .oh-week[open] summary::after { content: " ⌄"; }
 .oh-week ul { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; gap: 3px; font-size: 13px; }
-.oh-week li { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); }
-.oh-week li span:first-child { text-transform: capitalize; }
+.oh-week li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; color: var(--muted); }
+/* Écran étroit ou grand texte : les heures passent à la ligne, le jour n'est jamais coupé (« Lun/di »). */
+.oh-week li span:first-child { text-transform: capitalize; flex: none; white-space: nowrap; }
 .oh-week li.today { color: var(--ink); font-weight: 600; }
 .oh-week small { display: block; color: var(--muted); font-size: 11px; margin-top: 4px; }
 

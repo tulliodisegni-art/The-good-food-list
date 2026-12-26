@@ -1005,7 +1005,7 @@ function openSheet(id, keepScroll) {
           ${window.Social && window.Social.shareBox ? window.Social.shareBox(p) : ""}
           <button class="btn primary wide" data-avis-save>Enregistrer mon avis</button>
           ${avisStatus(p)}
-          ${p.tested || r || avisTexte(p) ? `<button type="button" class="link-btn" data-avis-del>Supprimer mon avis</button>` : ""}
+          ${r || avisTexte(p) || p.comment || p.video ? `<button type="button" class="link-btn" data-avis-del>Supprimer mon avis</button>` : ""}
         </div>
         <details class="fold to-order-fold" data-fold="order"${p.toOrder ? " open" : ""}><summary>Pense-bête : ce que je veux commander</summary>
           <label class="to-order"><span class="sr">À commander</span><input id="toOrder" value="${esc(p.toOrder || "")}" placeholder="la burrata, le tiramisu…" autocomplete="off" enterkeyhint="done"></label></details>
@@ -1104,7 +1104,8 @@ function renderPlusTard() {
 // Sous « Enregistrer mon avis » : ce qui est gardé, et qui le voit. Toujours visible, pour ne pas se demander si c'est parti.
 function avisStatus(p) {
   if (avisBrouillon(p)) return `<p class="avis-status off" id="avisStatus">Brouillon gardé : touche « Enregistrer mon avis » pour le valider.</p>`;
-  if (!p.tested && !p.rating && !p.comment) return `<p class="avis-status off" id="avisStatus">Rien d'enregistré pour l'instant.</p>`;
+  // Sans note ni texte, il n'y a pas d'avis : seulement « J'y suis allé ».
+  if (!p.rating && !p.comment && !p.video) return `<p class="avis-status off" id="avisStatus">${p.tested ? "« J'y suis allé » noté." : "Rien d'enregistré pour l'instant."}</p>`;
   const acc = window.Account && window.Account.user;
   const e = store.get("custom", []).find((c) => c.id === p.id) || store.get("edits", {})[p.id] || {};
   const ok = (who) => `<p class="avis-status" id="avisStatus"><span aria-hidden="true">✓</span> Avis enregistré · ${who}</p>`;
@@ -1216,6 +1217,14 @@ function editField(key, label, type, value, ph) {
   const max = { phone: 30, hours: 300, instagram: 100 }[key] || 1000;
   return `<label for="e-${key}">${label}</label><input id="e-${key}" name="${key}" type="${type === "url" ? "text" : type}" maxlength="${max}" value="${esc(value || "")}" placeholder="${esc(ph)}" ${type === "url" ? 'inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"' : ""}>`;
 }
+// Fermeture par la personne (croix, fond, glisser, retour) : sur le partage ouvert depuis une fiche, on revient à la fiche.
+function fermerFiche() {
+  const r = $("#sheet .share-panel") && SHARE_CARD && SHARE_CARD.retour;
+  closeSheet();
+  if (!r) return;
+  SHARE_CARD.retour = null;
+  openSheet(r.id, true); $("#sheet").scrollTop = r.y;
+}
 function closeSheet() {
   const sheet = $("#sheet");
   sheet.hidden = true; sheet.style.transform = ""; sheet.style.transition = "";
@@ -1254,7 +1263,7 @@ function closeSheet() {
     sheet.style.transition = "transform .2s ease-out";
     if (dy > 120 || fast) {
       sheet.style.transform = "translateY(100%)";
-      setTimeout(closeSheet, 190);
+      setTimeout(fermerFiche, 190);
     } else {
       sheet.style.transform = ""; back.style.opacity = "";
     }
@@ -1319,7 +1328,7 @@ $("#sheet").addEventListener("submit", (e) => {
 $("#sheet").addEventListener("click", async (e) => {
   const t = e.target.closest("button");
   if (!t) return;
-  if (t.hasAttribute("data-close")) return closeSheet();
+  if (t.hasAttribute("data-close")) return fermerFiche();
   if (t.dataset.goto) { openSheet(t.dataset.goto); return; }
   if (t.hasAttribute("data-voir-avis")) { $("#sheet .block.avis")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (!current) return;
@@ -1342,7 +1351,7 @@ $("#sheet").addEventListener("click", async (e) => {
     if (badVideo) { badVideo.focus(); toast("Vérifie le lien de ta vidéo"); return; }
     clearTimeout(commentTimer);
     const texte = c ? c.value : avisTexte(current);
-    if (!current.tested && !current.rating && !texte.trim() && !current.comment) { toast("Donne une note ou écris un petit mot"); return; }
+    if (!current.rating && !texte.trim() && !current.comment && !current.video) { toast("Donne une note ou écris un petit mot"); return; }
     const patch = {};
     if (texte !== (current.comment || "")) patch.comment = texte;
     if (current.commentDraft != null) patch.commentDraft = null;
@@ -1406,7 +1415,12 @@ $("#sheet").addEventListener("click", async (e) => {
       const mine = store.get("custom", []).find((c) => c.id === id);
       // Supprimée pour tous avec la clé de publication ; sinon seulement sur ce téléphone.
       if (mine && !mine.published) { store.set("custom", store.get("custom", []).filter((c) => c.id !== id)); forgetCustom([id]); }
-      else setEdit(id, { removed: true });
+      else {
+        // La même adresse rangée dans une autre liste (version Précieuses) se masque avec elle. Seulement chez soi :
+        // une suppression publiée pour tous ne touche que la fiche choisie.
+        const jumelles = store.get("ghToken", "") ? [] : S.places.filter((o) => o.id !== id && gfCle(o) === gfCle(current) && gfCityOf(o) === gfCityOf(current)).map((o) => o.id);
+        for (const x of [id, ...jumelles]) setEdit(x, { removed: true });
+      }
       if (store.get("ghToken", "") && (!mine || mine.published)) publishFix(id, { removed: true });
       // « supprimé » seulement quand c'est vrai : sa propre adresse jamais publiée, ou la clé de publication.
       const vrai = store.get("ghToken", "") || (mine && !mine.published);
@@ -1414,8 +1428,8 @@ $("#sheet").addEventListener("click", async (e) => {
     } else { t.dataset.confirm = Date.now(); t.textContent = "Touche encore pour confirmer"; }
   }
 });
-$("#backdrop").addEventListener("click", closeSheet);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+$("#backdrop").addEventListener("click", fermerFiche);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermerFiche(); });
 
 // Coche « déjà testé » : animée sur place, puis la liste se met à jour.
 function toggleTested(id, btn) {

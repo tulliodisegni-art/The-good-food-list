@@ -27,6 +27,7 @@ const fin = () => { serveur.kill(); rmSync(tmp, { recursive: true, force: true }
 // prixMin, aucun / aucunCat (aucun résultat ne doit correspondre), tousCat, parmi ([regex, N] parmi les N premiers), sansLabel, sansTexte, ouvertA
 // (minute de la journée), texte (page affichée), autour ([lat, lng, mètres] pour tous les résultats), tard (tous ferment à minuit ou après).
 const P = "paris", NY = "ny";
+const CLUBS = [/^l.arc/i, /^boum boum/i, /raspoutine/i, /^medell/i, /^deflower/i, /^le gate|^le gâte/i, /^le mirage/i];
 const GARE_LYON = [48.8443, 2.3744, 1500], BOBIGNY = [48.909, 2.44, 8000];
 const CAS = [
   [P, "grec pas cher", { min: 1, max: 6, tous: /grec|greek/, prix: 2 }],
@@ -234,6 +235,14 @@ const CAS = [
   [P, "fondue savoyarde", { max: 3, tous: /savoyard|raclette/ }],
   [P, "where to eat french food", { min: 20, tousCat: /francais/ }],
   [P, "resto mexicain La Défense", { min: 1, sansTexte: /pas \(encore\) dans Cozy Spots/, parmi: [/mexicain/, 3] }],
+  // « Ce soir » : les boîtes qui n'ouvrent qu'à 23h30-00h30 en font partie.
+  ...["18:00", "22:00"].flatMap((h) => ["boîte ce soir", "où danser ce soir"].map((q) => [P, q, { heure: `2026-12-26T${h}`, contient: CLUBS, label: /Ce soir/ }])),
+  [P, "boîte ouvert tard", { min: 10, contient: [/^le mirage/i], tousCat: /soiree/ }],
+  [P, "boîte après minuit", { min: 10, contient: [/^le mirage/i], tousCat: /soiree/ }],
+  [P, "bar ouvert jusqu'à 5h", { heure: "2026-12-27T03:00", min: 1, label: /jusqu'à 5h/, ouvertA: 299, contient: [/moloko/i] }],
+  ...["comédie club", "comedy club", "comédie club ce soir"].map((q) => [P, q, { min: 3, max: 12, tousCat: /stand/ }]),
+  ...["sushi vers bastille", "sushi du côté de bastille", "sushi autour de bastille"].map((q) => [P, q, { min: 1, comme: "sushi bastille" }]),
+  [P, "musée avec les enfants", { min: 1, premier: /musee|museum|expo/, aucunCat: /italien/, aucun: /pizz/ }],
 ];
 
 let echecs = 0;
@@ -250,6 +259,7 @@ try {
   await page.goto(`http://127.0.0.1:${PORT}/index.html`);
   await page.waitForFunction(() => typeof S !== "undefined" && S.places.length > 500 && document.querySelector("#gfQ"), null, { timeout: 20000 });
   for (const [ville, q, a] of CAS) {
+    await page.clock.setFixedTime(new Date(`${a.heure || "2026-12-26T20:00"}:00+01:00`));
     const r = await page.evaluate(([ville, q, ouvertA, comme]) => {
       GF.city = ville; GF.prec = false; GF.list = null; renderHome();
       const x = gfSearchRes(q);
@@ -286,6 +296,7 @@ try {
     if (a.arr) tous((p) => p.arr === a.arr, "arrondissement");
     if (a.ville) tous((p) => p.ville === a.ville, "ville");
     if (a.autour) tous((p) => dist(p, a.autour) <= a.autour[2], "distance");
+    for (const re of a.contient || []) if (!L.some((p) => re.test(p.nom))) pb.push(`manque ${re}`);
     if (a.tard) tous((p) => p.tard, "tard");
     if (a.label && !a.label.test(r.labels)) pb.push(`étiquettes « ${r.labels} »`);
     if (a.texte && !a.texte.test(r.texte)) pb.push(`page : « ${r.texte.slice(0, 110).replace(/\n/g, " ")} »`);

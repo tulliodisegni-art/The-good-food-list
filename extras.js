@@ -207,10 +207,12 @@ async function placeCard(p) {
 let SHARE_CARD = null;
 async function sharePlace(p) {
   window.mesure && mesure("adresse_partagee");
+  // Ouvert depuis sa fiche : la croix y ramène (voir fermerFiche).
+  const retour = !$("#sheet").hidden && current && current.id === p.id ? { id: p.id, y: $("#sheet").scrollTop } : null;
   openPanel(`<h2 class="panel-title">Partager ${esc(p.name)}</h2><p class="panel-sub">Une jolie carte à envoyer, avec le lien de l'adresse.</p>
     <div class="share-card" id="shareCard"><span class="spin">Je prépare la carte…</span></div>
     <div class="share-acts"><button class="btn primary" data-share-card disabled>Envoyer la carte</button><button class="btn" data-share-link>Envoyer juste le lien</button></div>`, "share-panel");
-  SHARE_CARD = { p, blob: null };
+  SHARE_CARD = { p, blob: null, retour };
   let blob = null;
   try { blob = await placeCard(p); } catch (e) { blob = null; }
   if (!SHARE_CARD || SHARE_CARD.p !== p) return;
@@ -466,6 +468,8 @@ function openSettings() {
       <button class="btn" data-gf-cities-set>Choisir mes villes</button>
     </section>
 
+    ${gfMasquees().length ? `<section class="block"><button class="btn wide" data-masquees>Adresses masquées (${gfMasquees().length})</button></section>` : ""}
+
     <section class="block"><h3>Ma position</h3>
       <p class="muted small">Sert aux distances, aux adresses proches et au tri « Près de moi ». Elle reste sur ce téléphone.
         Autorisée une fois, elle n'est plus redemandée. Décoche pour que l'appli ne s'en serve plus.</p>
@@ -501,6 +505,36 @@ function openSettings() {
     ${isOwner() || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ? "" : `<button class="btn ghost small" data-owner-code style="opacity:.6;border:0">Propriétaire ?</button>`}
     <p class="muted small credits">Cartes © OpenStreetMap, Protomaps, CARTO. Infos complétées depuis les sites des restaurants, OpenStreetMap et Google.</p>`, "settings");
   etatNotifs();
+}
+// Les adresses qu'on a masquées soi-même (marque « removed » de ses modifications), une par adresse : les jumelles
+// (version Précieuses) vont ensemble.
+function gfMasquees() {
+  const edits = store.get("edits", {}), custom = new Map(store.get("custom", []).map((p) => [p.id, p])), by = new Map();
+  for (const p of S.removed || []) {
+    if (!(custom.get(p.id) || edits[p.id] || {}).removed) continue;
+    const k = gfCle(p) + "|" + gfCityOf(p);
+    if (!by.has(k)) by.set(k, []);
+    by.get(k).push(p);
+  }
+  return [...by.values()];
+}
+function openMasquees() {
+  const L = gfMasquees();
+  openPanel(`<h2 class="panel-title">Adresses masquées</h2>
+    <p class="panel-sub">Elles n'apparaissent plus dans tes listes ni dans la recherche.</p>
+    ${L.length ? `<div class="masquees">${L.map(([p]) => `<div><span><b>${esc(p.name)}</b><small>${esc([p.cat, p.arr ? arrLabel(p.arr) : p.city].filter(Boolean).join(" · "))}</small></span><button class="btn" data-reafficher="${esc(p.id)}" aria-label="Réafficher ${esc(p.name)}">Réafficher</button></div>`).join("")}</div>` : `<p class="none">Aucune adresse masquée.</p>`}
+    <button class="link-btn" data-open-settings>‹ Réglages</button>`);
+}
+function reafficher(id) {
+  const groupe = gfMasquees().find((g) => g.some((p) => p.id === id));
+  if (!groupe) return;
+  for (const p of groupe) {
+    setEdit(p.id, { removed: false });
+    // Supprimée pour tous avec la clé de publication : on la rétablit de même.
+    const mine = store.get("custom", []).find((c) => c.id === p.id);
+    if (store.get("ghToken", "") && (!mine || mine.published)) publishFix(p.id, { removed: false });
+  }
+  renderAll(); openMasquees(); toast(`${gfNomCourt(groupe[0].name)} réaffichée`);
 }
 // Activées, refusées par le téléphone, ou pas activées (jamais demandées, ou coupées ici).
 async function etatNotifs() {
@@ -674,6 +708,8 @@ document.addEventListener("click", (e) => {
   if (t.closest("#openSettings,[data-open-settings]")) { openSettings(); return; }
   if (t.closest("[data-gf-cities-set]") && window.gfCitiesPanel) { gfCitiesPanel(); return; }
   if (t.closest("[data-close-panel]")) { closeSheet(); return; }
+  if (t.closest("[data-masquees]")) { openMasquees(); return; }
+  if (t.closest("[data-reafficher]")) { reafficher(t.closest("[data-reafficher]").dataset.reafficher); return; }
   const th = t.closest("[data-theme-set]");
   if (th) { store.set("theme", th.dataset.themeSet); applyTheme(th.dataset.themeSet); openSettings(); return; }
   if (t.closest("[data-backup]")) { backup(); return; }
