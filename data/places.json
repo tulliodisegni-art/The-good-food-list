@@ -147,7 +147,6 @@
   "instagram": "inavoue_restaurant",
   "price": 2,
   "priceSrc": "estim",
-  "kasher": false,
   "searched": 1,
   "bookingOk": 2,
   "aiFill": 1,
@@ -156,7 +155,8 @@
   "ohTry": "2026-12-09",
   "ogTry": 4,
   "photo": "https://inavoue.com/wp-content/uploads/2024/03/signature-inavoue.png",
-  "menuSrc": "site"
+  "menuSrc": "site",
+  "kasher": false
  },
  {
   "id": "paris-1-francais-maslow",
@@ -1883,7 +1883,7 @@
   "ogTry": 4,
   "photo": "https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgwe3aR-B5mpE63QrV-7IJFGzh1wqmdXZDpd1cNL_cexsRrlUeDg7dpQd8OqX8qsnKCH4DIPjgfz_XeDeMRSEN5Xyq7uOJnhaGTJOHlX7L0IQAKbfy3L97ePRiP8Fm8CD6OMyMJPzZL-tn1-UhgTC4aIGYgG1pDgerIckd_EuM5fBDkLMtSdVbv26pmmGE/s1600/image.png",
   "menuSrc": "google",
-  "website": ""
+  "website": "http://maker.pizza/"
  },
  {
   "id": "paris-2-italien-gruppomimo",
@@ -2199,7 +2199,6 @@
   "searched": 1,
   "booking": "https://www.thefork.fr/restaurant/devant-vous-r16868",
   "website": "https://devant-vous.onataste.fr",
-  "halal": false,
   "photo": "https://devant-vous.onataste.fr/media/devant-vous.webp",
   "igSearched": 1,
   "instagram": "devantvous",
@@ -2220,7 +2219,8 @@
   "ohSrc": "web",
   "ohAt": "2026-11-09",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "halal": false
  },
  {
   "id": "paris-2-japonais-isshin-ramen",
@@ -2501,7 +2501,6 @@
   "instagram": "latavernedezhao",
   "price": 1,
   "priceSrc": "estim",
-  "halal": false,
   "searched": 1,
   "bookingScan": 1,
   "aiFill": 1,
@@ -2523,6 +2522,7 @@
   "ogTry": 4,
   "pressTry": 1,
   "menuSrc": "site",
+  "halal": false,
   "photo": "https://media-cdn.tripadvisor.com/media/photo-o/18/71/d3/40/pates-biangbiang-au-boeuf.jpg",
   "photoSrc": "galerie"
  },
@@ -2932,7 +2932,7 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-12-09",
-  "website": ""
+  "website": "https://www.mamanissa.fr/"
  },
  {
   "id": "paris-2-brunch-oubruncher",
@@ -4296,7 +4296,6 @@
   "instagram": "tekes_paris",
   "price": 3,
   "priceSrc": "estim",
-  "kasher": false,
   "searched": 1,
   "bookingScan": 1,
   "booking": "https://www.tekesrestaurant.com/reservations",
@@ -4307,7 +4306,8 @@
   "ogTry": 4,
   "photo": "https://static.wixstatic.com/media/d44a12_91f87df2a8cc42b5928ab4fc21c542d8%7Emv2.png/v1/fit/w_2500,h_1330,al_c/d44a12_91f87df2a8cc42b5928ab4fc21c542d8%7Emv2.png",
   "menuSrc": "site",
-  "menu": "https://www.tekesrestaurant.com/menu-fr"
+  "menu": "https://www.tekesrestaurant.com/menu-fr",
+  "kasher": false
  },
  {
   "id": "paris-4-tapas-la-mangerie",
@@ -4365,7 +4365,6 @@
   "priceSrc": "estim",
   "searched": 1,
   "website": "https://baobar-restaurant-chinois.localoria.com",
-  "halal": false,
   "photo": "https://cdn.localoria.com/16415-llphoto-1.jpg",
   "phone": "01 89 33 37 61",
   "igSearched": 1,
@@ -4387,7 +4386,8 @@
   "ohSrc": "web",
   "ohAt": "2026-11-09",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "halal": false
  },
  {
   "id": "paris-4-cafe-le-saint-regis",
@@ -5971,7 +5971,6 @@
   "searched": 1,
   "booking": "https://www.thefork.fr/restaurant/le-chat-blanc-r356843",
   "website": "https://lechatblanc-restaurant.fr",
-  "halal": false,
   "photo": "https://v2cdn0.centralappstatic.com/image/resize/5320x4000_cover_91b1176c10b5492a901c19952d527451.webp?w=1200",
   "phone": "01 45 61 04 72",
   "instagram": "lechatblanc.restaurant",
@@ -5981,7 +5980,8 @@
   "ohTry": "2026-12-09",
   "menuSrc": "site",
   "ogTry": 4,
-  "menu": "https://lechatblanc-restaurant.fr/en/menu/a-la-carte"
+  "menu": "https://lechatblanc-restaurant.fr/en/menu/a-la-carte",
+  "halal": false
  },
  {
   "id": "paris-8-francais-le-piaf",
@@ -6182,7 +6182,6 @@
   "instagram": "yatairamenfr",
   "price": 1,
   "priceSrc": "estim",
-  "halal": false,
   "photo": "https://cdn.prod.website-files.com/66a36b35a69a054ec392dc36/66fc10b6a0da8fd78b2abc08_homepage_hero_1.webp",
   "searched": 1,
   "bookingOk": 2,
@@ -6203,7 +6202,8 @@
   "ohSrc": "web",
   "ohAt": "2026-12-09",
   "ogTry": 4,
-  "menu": "https://www.yatairamen.fr/untitled-4"
+  "menu": "https://www.yatairamen.fr/untitled-4",
+  "halal": false
  },
  {
   "id": "paris-8-japonais-l-abysse",
@@ -7618,7 +7618,6 @@
   "instagram": "narutoramenparis",
   "price": 1,
   "priceSrc": "estim",
-  "halal": false,
   "photo": "https://cdn.prod.website-files.com/6716c60b52eebb357f7ac0fb/6716c60b52eebb357f7ac1e5_5.png",
   "searched": 1,
   "booking": "https://reservation.dish.co/widget/hydra-0d3c17b0-de64-11eb-9d88-1ff946f3a17d",
@@ -7638,7 +7637,8 @@
   "ohSrc": "web",
   "ohAt": "2026-11-10",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "halal": false
  },
  {
   "id": "paris-9-japonais-kokuban",
@@ -9092,7 +9092,6 @@
   "priceSrc": "estim",
   "searched": 1,
   "website": "https://www.sonata-pizzeria.com",
-  "halal": false,
   "photo": "https://www.sonata-pizzeria.com/opengraph-image.jpg?opengraph-image.0b7b7hvw8rfyx.jpg",
   "instagram": "sonatafamily",
   "booking": "https://bookings.zenchef.com/results?rid=360750&lang=fr",
@@ -9101,7 +9100,8 @@
   "summary": "Une pizzeria de quartier qui propose de délicieuses pizzas napolitaines à la pâte moelleuse et aux garnitures de qualité. Le cadre est moderne, accueillant et parfait pour un dîner décontracté.",
   "ohTry": "2026-12-10",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "halal": false
  },
  {
   "id": "paris-10-americain-baba-zulu",
@@ -9380,7 +9380,6 @@
   "instagram": "latavernedezhao",
   "price": 1,
   "priceSrc": "estim",
-  "halal": false,
   "searched": 1,
   "bookingScan": 1,
   "aiFill": 1,
@@ -9401,6 +9400,7 @@
   "ogTry": 4,
   "pressTry": 1,
   "menuSrc": "site",
+  "halal": false,
   "photo": "https://media-cdn.tripadvisor.com/media/photo-o/18/70/e6/d4/notre-restaurant-la-taverne.jpg",
   "photoSrc": "galerie"
  },
@@ -9950,7 +9950,6 @@
   "instagram": "immersionparis_",
   "price": 1,
   "priceSrc": "estim",
-  "halal": false,
   "searched": 1,
   "bookingOk": 2,
   "aiFill": 1,
@@ -9970,7 +9969,8 @@
   "ohAt": "2026-11-11",
   "menuSrc": "site",
   "ogTry": 4,
-  "menu": "https://immersionparis.fr/wp-content/uploads/2026/11/Menu-Immersion-Automne-Hiver.pdf.png"
+  "menu": "https://immersionparis.fr/wp-content/uploads/2026/11/Menu-Immersion-Automne-Hiver.pdf.png",
+  "halal": false
  },
  {
   "id": "paris-10-cafe-residence-kann",
@@ -10236,9 +10236,7 @@
   "lat": 48.850153,
   "lng": 2.396012,
   "menu": "https://www.alloj.com/fr/restaurant-cacher/chez-francois/carte.html",
-  "website": "",
   "enriched": 5,
-  "instagram": "",
   "price": 2,
   "priceSrc": "estim",
   "kasher": true,
@@ -10251,7 +10249,10 @@
   "ohTry": "2026-12-11",
   "ogTry": 4,
   "photo": "https://www.alloj.com/media/cache/img_og/uploads/voyages-cacher/ete-2026-sababa-club-miami17855048761794306251/slider/gallery/cropped/7b7dd7f4168c04bf2fcb16c48a7183244b21d612.jpg",
-  "menuSrc": "site"
+  "menuSrc": "site",
+  "website": "",
+  "instagram": "",
+  "igSearched": 1
  },
  {
   "id": "paris-11-francais-l-echoppe",
@@ -11137,7 +11138,6 @@
   "instagram": "moommamparis",
   "price": 1,
   "priceSrc": "estim",
-  "halal": false,
   "searched": 1,
   "bookingScan": 1,
   "aiFill": 1,
@@ -11147,7 +11147,8 @@
   "menuSrc": "google",
   "ogTry": 4,
   "closed": 1,
-  "closedSrc": "https://www.pappers.fr/entreprise/chakchouka-833228091"
+  "closedSrc": "https://www.pappers.fr/entreprise/chakchouka-833228091",
+  "halal": false
  },
  {
   "id": "paris-11-oriental-bladi",
@@ -12146,7 +12147,6 @@
   "instagram": "latavernedezhao",
   "price": 1,
   "priceSrc": "estim",
-  "halal": false,
   "searched": 1,
   "bookingScan": 1,
   "aiFill": 1,
@@ -12157,6 +12157,7 @@
   "ogTry": 4,
   "pressTry": 1,
   "menuSrc": "site",
+  "halal": false,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TRbvDt3s-hVgZprGL95yLlwVzfA2IWREbXcxgoHtt3rLBl6l1HivZe8oiI8Hgwdpyy_57lsGWkmeyE7RyCZBlD6pWHWBeH_31AJQ4G7uWxtBasms-bjXJ1NQ9tnOtiYpj1o-Ly=w1200-h900-k-no",
   "photoSrc": "galerie"
  },
@@ -13269,7 +13270,7 @@
   "ogTry": 4,
   "pressTry": 1,
   "menuSrc": "google",
-  "website": "",
+  "website": "https://www.pizzeriafratellicastellanoparis.fr/",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9So7oKTG7YjIQe2QfNx-4j2DdGSkn-TCvfVRMCKhSTYkzHRoAqZ2XswURAWcAiF1IP7fPxopzeDGcYRlvc_btMSgt2q_9fRs5qAIJQ8B2WKi7cxf6kxlHICPQ3P70HcMb99Ao9GKQ=w1200-h900-k-no",
   "photoSrc": "galerie"
  },
@@ -13934,7 +13935,7 @@
   "ohAt": "2026-11-11",
   "photo": "https://madridotramirada.es/img/gambar-wak89.jpg",
   "menuSrc": "google",
-  "website": ""
+  "website": "http://polichinelle-restaurant.com/"
  },
  {
   "id": "paris-15-bar-a-cocktails-villa-m",
@@ -14454,9 +14455,7 @@
   "lat": 48.871372,
   "lng": 2.292042,
   "menu": "https://www.123cacher.fr/restaurant/sma_ma_mash/carte.htm",
-  "website": "",
   "enriched": 5,
-  "instagram": "",
   "price": 1,
   "priceSrc": "estim",
   "kasher": true,
@@ -14469,7 +14468,10 @@
   "ohTry": "2026-12-12",
   "ogTry": 4,
   "photo": "https://www.123cacher.fr/images/og-facebook.jpg",
-  "menuSrc": "site"
+  "menuSrc": "site",
+  "website": "",
+  "instagram": "",
+  "igSearched": 1
  },
  {
   "id": "paris-16-italien-ozio",
@@ -15299,7 +15301,6 @@
   "priceSrc": "estim",
   "searched": 1,
   "website": "https://www.sonata-pizzeria.com",
-  "halal": false,
   "photo": "https://www.sonata-pizzeria.com/opengraph-image.jpg?opengraph-image.0b7b7hvw8rfyx.jpg",
   "phone": "01 45 65 06 22",
   "instagram": "sonatafamily",
@@ -15320,7 +15321,8 @@
   "ohSrc": "web",
   "ohAt": "2026-11-11",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "halal": false
  },
  {
   "id": "paris-17-italien-iossa",
@@ -16823,14 +16825,9 @@
   "mark": "",
   "lat": 48.85248,
   "lng": 2.404358,
-  "menu": "",
-  "photo": "",
-  "website": "",
   "enriched": 5,
-  "instagram": "",
   "price": 1,
   "priceSrc": "estim",
-  "kasher": false,
   "searched": 1,
   "bookingScan": 1,
   "aiFill": 1,
@@ -16840,7 +16837,14 @@
   "ohTry": "2026-12-12",
   "menuSrc": "site",
   "ogTry": 4,
-  "noMenu": 1
+  "noMenu": 1,
+  "menu": "",
+  "kasher": false,
+  "website": "",
+  "instagram": "",
+  "photo": "https://jewboyburgers.com/wp-content/uploads/2026/02/The-JewBoy-Burger-scaled.jpg",
+  "photoSrc": "galerie",
+  "igSearched": 1
  },
  {
   "id": "paris-20-burger-avec-amour-burger",
@@ -19128,7 +19132,7 @@
   "commonsTry": 1,
   "ohTry": "2026-12-12",
   "menuSrc": "google",
-  "website": "",
+  "website": "https://www.restaurant-paris-tlmp.fr",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QOgEVba_4P0SJy0aWKn1RuIZWA2j2lybmWITQYZb8rVQXQaZg0MxQmuzXmXbzUF-1zEkGoFu28x0vCK8IrbJ82E3bucHIDpScEjE2JlF0V2P_xFsuTLiZAfUpzNuRlBEHGGgUoaguVIlH4=w1200-h900-k-no",
   "photoSrc": "galerie"
  },
@@ -19321,7 +19325,6 @@
   "booking": "https://www.thefork.fr/restaurant/la-table-de-colette-r570025",
   "website": "https://latabledecolette.fr",
   "enriched": 5,
-  "halal": false,
   "photo": "https://v2cdn1.centralappstatic.com/image/resize/1104x828_cover_45d3bb5169644fdb8457c32943e9fd13.webp?w=1200",
   "phone": "01 46 33 18 59",
   "instagram": "latabledecoletteparis",
@@ -19334,7 +19337,8 @@
   "ohTry": "2026-12-12",
   "menu": "https://latabledecolette.fr/fr/menu/nos-7-propositions",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "halal": false
  },
  {
   "id": "precieuses-0-resto-hakata-choten",
@@ -20322,7 +20326,6 @@
   "searched": 1,
   "website": "https://www.ephemera-group.com",
   "enriched": 5,
-  "halal": false,
   "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Fichier_Ephemera_Logo.png/1280px-Fichier_Ephemera_Logo.png?utm_source=fr.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
   "instagram": "ephemeragroup",
   "booking": "https://www.sevenrooms.com/explore/jungle-palace/reservations/create/search",
@@ -20346,7 +20349,8 @@
   "ohSrc": "web",
   "ohAt": "2026-11-11",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "halal": false
  },
  {
   "id": "precieuses-0-resto-la-reverie",
@@ -20404,7 +20408,6 @@
   "instagram": "inavoue_restaurant",
   "price": 3,
   "priceSrc": "estim",
-  "kasher": false,
   "searched": 1,
   "bookingOk": 2,
   "cuisine": "Français",
@@ -20414,7 +20417,8 @@
   "ogTry": 4,
   "photo": "https://inavoue.com/wp-content/uploads/2024/03/signature-inavoue.png",
   "ohTry": "2026-12-12",
-  "menuSrc": "site"
+  "menuSrc": "site",
+  "kasher": false
  },
  {
   "id": "precieuses-0-resto-le-buf-sur-le-toit",
@@ -20787,7 +20791,6 @@
   "booking": "https://www.thefork.fr/restaurant/moom-mam-r546835",
   "website": "https://moommam.fr",
   "enriched": 5,
-  "halal": false,
   "photo": "https://moommam.fr/app/uploads/2021/06/01.jpg",
   "phone": "01 53 38 58 73",
   "bookingOk": 2,
@@ -20810,7 +20813,8 @@
   "ohAt": "2026-11-11",
   "menuSrc": "site",
   "ogTry": 4,
-  "menu": "https://moommam.fr/en/le-menu"
+  "menu": "https://moommam.fr/en/le-menu",
+  "halal": false
  },
  {
   "id": "precieuses-0-resto-maxim-s",
@@ -26139,7 +26143,7 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-12-15",
-  "website": ""
+  "website": "https://www.ilgelatodelmarchese.com/"
  },
  {
   "id": "ig-paris-cookidiction",
@@ -26666,10 +26670,10 @@
   "commonsTry": 1,
   "ohTry": "2026-12-15",
   "menuSrc": "google",
-  "photo": "https://www.access.sb/app/uploads/2024/09/4-restaurant-secret-garden-paris_jpg@1140w.webp",
-  "photoSrc": "galerie",
   "closed": 1,
-  "closedSrc": "societe.com : liquidation judiciaire 20/02/2026"
+  "closedSrc": "societe.com : liquidation judiciaire 20/02/2026",
+  "photo": "https://www.access.sb/app/uploads/2024/09/4-restaurant-secret-garden-paris_jpg@1140w.webp",
+  "photoSrc": "galerie"
  },
  {
   "id": "ig-paris-aux-enfants-gates",
@@ -26861,7 +26865,6 @@
   "searched": 1,
   "website": "https://machiyabento.com",
   "enriched": 5,
-  "halal": false,
   "bookingScan": 1,
   "aiFill": 1,
   "resa": "sans",
@@ -26880,6 +26883,7 @@
   "menu": "https://machiyabento.com/menu",
   "menuSrc": "site",
   "ogTry": 4,
+  "halal": false,
   "photo": "https://machiyabento.com/img/photos/vitrine.jpg",
   "photoSrc": "galerie"
  },
@@ -27149,7 +27153,7 @@
   "commonsTry": 1,
   "ohTry": "2026-12-15",
   "menuSrc": "google",
-  "website": "",
+  "website": "http://www.silenciodespres.com",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9S0hk3xzWN866AV0areMDkfPKCGEswUJmL30XlzT0lZuhDDvAGeOSJ5FVkebJe0CK7-Rby3waNGfkRYOMqh5HNk2QBg5VGeGrUJUnY7iiXtQ_noOxJGxxEWcD1FbzpPST1oIkvD=w1200-h900-k-no",
   "photoSrc": "galerie"
  },
@@ -27322,7 +27326,7 @@
   "ohAt": "2026-11-14",
   "menuSrc": "google",
   "ogTry": 4,
-  "website": "",
+  "website": "http://candelariaparis.com",
   "photo": "https://media-cdn.tripadvisor.com/media/photo-m/1280/11/06/78/51/las-ciguapas-cocktail.jpg",
   "photoSrc": "galerie"
  },
@@ -41368,6 +41372,167 @@
   "ohAt": "2026-11-18"
  },
  {
+  "id": "ig-paris-l-as-du-falafel",
+  "list": "paris",
+  "name": "L'As du Falafel",
+  "cat": "Israélien",
+  "address": "34 rue des Rosiers, 75004 Paris",
+  "arr": 4,
+  "summary": "Falafel et shawarma cacher au cœur du Marais.",
+  "source": "https://pariskosher.fyi",
+  "kasher": true,
+  "ogTry": 4,
+  "lat": 48.857413,
+  "lng": 2.359064,
+  "searched": 1
+ },
+ {
+  "id": "ig-paris-kosher-pizza",
+  "list": "paris",
+  "name": "Kosher Pizza",
+  "cat": "Italien",
+  "address": "18 rue des Écouffes, 75004 Paris",
+  "arr": 4,
+  "summary": "Pizzeria cacher dans le Marais.",
+  "source": "https://pariskosher.fyi",
+  "kasher": true,
+  "ogTry": 4,
+  "lat": 48.856999,
+  "lng": 2.358822,
+  "searched": 1
+ },
+ {
+  "id": "ig-paris-rosetta-bassari",
+  "list": "paris",
+  "name": "Rosetta Bassari",
+  "cat": "Italien",
+  "address": "98 rue Montmartre, 75002 Paris",
+  "arr": 2,
+  "summary": "Italien cacher viande.",
+  "source": "https://pariskosher.fyi",
+  "kasher": true,
+  "ogTry": 4,
+  "lat": 48.867163,
+  "lng": 2.344174,
+  "searched": 1
+ },
+ {
+  "id": "ig-paris-shinzzo",
+  "list": "paris",
+  "name": "Shinzzo",
+  "cat": "Japonais",
+  "address": "225 boulevard Voltaire, 75011 Paris",
+  "arr": 11,
+  "summary": "Sushis et cuisine asiatique cacher.",
+  "source": "https://pariskosher.fyi",
+  "kasher": true,
+  "ogTry": 4,
+  "lat": 48.851564,
+  "lng": 2.390911,
+  "phone": "01 43 70 66 66",
+  "searched": 1
+ },
+ {
+  "id": "ig-paris-chez-giulia",
+  "list": "paris",
+  "name": "Chez Giulia",
+  "cat": "Italien",
+  "address": "256 boulevard Voltaire, 75011 Paris",
+  "arr": 11,
+  "summary": "Italien cacher lait.",
+  "source": "https://pariskosher.fyi",
+  "kasher": true,
+  "ogTry": 4,
+  "lat": 48.850714,
+  "lng": 2.391687,
+  "searched": 1
+ },
+ {
+  "id": "ig-paris-lucien-maison-tunisienne",
+  "list": "paris",
+  "name": "Lucien - Maison Tunisienne",
+  "cat": "Oriental",
+  "address": "40 rue des Boulets, 75011 Paris",
+  "arr": 11,
+  "summary": "Cuisine tunisienne cacher viande.",
+  "source": "https://pariskosher.fyi",
+  "kasher": true,
+  "ogTry": 4,
+  "lat": 48.851892,
+  "lng": 2.389393,
+  "phone": "01 88 61 43 47",
+  "website": "https://restaurant-lucien.fr",
+  "enriched": 5,
+  "searched": 1,
+  "instagram": "lucien.maisontunisienne",
+  "booking": "https://www.opentable.fr/r/lucien-maison-tunisienne-paris",
+  "bookingOk": 2
+ },
+ {
+  "id": "ig-paris-la-min",
+  "list": "paris",
+  "name": "La MiN",
+  "cat": "Français",
+  "address": "45 rue de Montreuil, 75011 Paris",
+  "arr": 11,
+  "summary": "Bistronomie cacher.",
+  "source": "https://pariskosher.fyi",
+  "kasher": true,
+  "ogTry": 4,
+  "lat": 48.850502,
+  "lng": 2.388195,
+  "phone": "01 73 71 47 15",
+  "website": "https://la-min-paris.eatbu.com",
+  "enriched": 5,
+  "searched": 1,
+  "bookingScan": 1
+ },
+ {
+  "id": "ig-paris-kavod-halavi",
+  "list": "paris",
+  "name": "Kavod Halavi",
+  "cat": "Français",
+  "address": "19 rue Jean Mermoz, 75008 Paris",
+  "arr": 8,
+  "summary": "Version lait du Kavod, cacher.",
+  "source": "https://pariskosher.fyi",
+  "kasher": true,
+  "ogTry": 4,
+  "lat": 48.871513,
+  "lng": 2.31193,
+  "searched": 1
+ },
+ {
+  "id": "ig-paris-leahava",
+  "list": "paris",
+  "name": "Leahava",
+  "cat": "Israélien",
+  "address": "11 rue Spontini, 75016 Paris",
+  "arr": 16,
+  "summary": "Cuisine israélienne et française cacher.",
+  "source": "https://pariskosher.fyi",
+  "kasher": true,
+  "ogTry": 4,
+  "lat": 48.870014,
+  "lng": 2.278464,
+  "searched": 1
+ },
+ {
+  "id": "ig-paris-mangal",
+  "list": "paris",
+  "name": "Mangal",
+  "cat": "Oriental",
+  "address": "15 rue d'Héliopolis, 75017 Paris",
+  "arr": 17,
+  "summary": "Grill du Moyen-Orient cacher viande.",
+  "source": "https://pariskosher.fyi",
+  "kasher": true,
+  "ogTry": 4,
+  "lat": 48.885205,
+  "lng": 2.293553,
+  "searched": 1
+ },
+ {
   "id": "bigmamma-gloria-osteria",
   "list": "paris",
   "name": "Gloria Osteria",
@@ -42363,115 +42528,5 @@
   "enriched": 5,
   "bookingScan": 1,
   "igSearched": 1
- },
- {
-  "id": "ig-paris-l-as-du-falafel",
-  "list": "paris",
-  "name": "L'As du Falafel",
-  "cat": "Israélien",
-  "address": "34 rue des Rosiers, 75004 Paris",
-  "arr": 4,
-  "summary": "Falafel et shawarma cacher au cœur du Marais.",
-  "source": "https://pariskosher.fyi",
-  "kasher": true
- },
- {
-  "id": "ig-paris-kosher-pizza",
-  "list": "paris",
-  "name": "Kosher Pizza",
-  "cat": "Italien",
-  "address": "18 rue des Écouffes, 75004 Paris",
-  "arr": 4,
-  "summary": "Pizzeria cacher dans le Marais.",
-  "source": "https://pariskosher.fyi",
-  "kasher": true
- },
- {
-  "id": "ig-paris-rosetta-bassari",
-  "list": "paris",
-  "name": "Rosetta Bassari",
-  "cat": "Italien",
-  "address": "98 rue Montmartre, 75002 Paris",
-  "arr": 2,
-  "summary": "Italien cacher viande.",
-  "source": "https://pariskosher.fyi",
-  "kasher": true
- },
- {
-  "id": "ig-paris-shinzzo",
-  "list": "paris",
-  "name": "Shinzzo",
-  "cat": "Japonais",
-  "address": "225 boulevard Voltaire, 75011 Paris",
-  "arr": 11,
-  "summary": "Sushis et cuisine asiatique cacher.",
-  "source": "https://pariskosher.fyi",
-  "kasher": true
- },
- {
-  "id": "ig-paris-chez-giulia",
-  "list": "paris",
-  "name": "Chez Giulia",
-  "cat": "Italien",
-  "address": "256 boulevard Voltaire, 75011 Paris",
-  "arr": 11,
-  "summary": "Italien cacher lait.",
-  "source": "https://pariskosher.fyi",
-  "kasher": true
- },
- {
-  "id": "ig-paris-lucien-maison-tunisienne",
-  "list": "paris",
-  "name": "Lucien - Maison Tunisienne",
-  "cat": "Oriental",
-  "address": "40 rue des Boulets, 75011 Paris",
-  "arr": 11,
-  "summary": "Cuisine tunisienne cacher viande.",
-  "source": "https://pariskosher.fyi",
-  "kasher": true
- },
- {
-  "id": "ig-paris-la-min",
-  "list": "paris",
-  "name": "La MiN",
-  "cat": "Français",
-  "address": "45 rue de Montreuil, 75011 Paris",
-  "arr": 11,
-  "summary": "Bistronomie cacher.",
-  "source": "https://pariskosher.fyi",
-  "kasher": true
- },
- {
-  "id": "ig-paris-kavod-halavi",
-  "list": "paris",
-  "name": "Kavod Halavi",
-  "cat": "Français",
-  "address": "19 rue Jean Mermoz, 75008 Paris",
-  "arr": 8,
-  "summary": "Version lait du Kavod, cacher.",
-  "source": "https://pariskosher.fyi",
-  "kasher": true
- },
- {
-  "id": "ig-paris-leahava",
-  "list": "paris",
-  "name": "Leahava",
-  "cat": "Israélien",
-  "address": "11 rue Spontini, 75016 Paris",
-  "arr": 16,
-  "summary": "Cuisine israélienne et française cacher.",
-  "source": "https://pariskosher.fyi",
-  "kasher": true
- },
- {
-  "id": "ig-paris-mangal",
-  "list": "paris",
-  "name": "Mangal",
-  "cat": "Oriental",
-  "address": "15 rue d'Héliopolis, 75017 Paris",
-  "arr": 17,
-  "summary": "Grill du Moyen-Orient cacher viande.",
-  "source": "https://pariskosher.fyi",
-  "kasher": true
  }
 ]
