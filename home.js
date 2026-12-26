@@ -486,6 +486,42 @@ function gfCountLabel(city = GF.city) {
   const up = Math.ceil(n / 100) * 100, where = city === "paris" ? " à Paris" : "";
   return up - n <= up * 0.1 ? `Près de ${up} adresses${where}` : `Plus de ${Math.floor(n / 100) * 100} adresses${where}`;
 }
+// Envoyer toute une ville à un ami (26/12/2026, demande de Tullio) : un lien court ?ville=<id>, que l'appli ou
+// rejoindre.html ouvrent sur cette ville. Seules les adresses de la liste commune voyagent : celles ajoutées à la main
+// restent sur ce téléphone (comme pour les collections).
+// « près de 800 adresses » à Paris (même compte que l'accueil), le nombre exact ailleurs.
+const gfVilleNb = (id) => (id === "paris" ? gfCountLabel(id).replace(/^P/, "p").replace(/ à Paris$/, "") : gfCount(gfQuickPool(id).length));
+const gfVilleIds = (city = GF.city) => { const base = new Set(S.base.map((p) => p.id)); return gfQuickPool(city).filter((p) => base.has(p.id)); };
+function gfVilleBtn(c) {
+  // Tel-Aviv / Jérusalem : seul le propriétaire les voit. Un ami ne recevrait rien, donc pas de bouton.
+  if (GF_PAUSE.has(c.id)) return `<p class="ville-note">${esc(c.name)} est en pause pour les autres : un ami qui recevrait cette ville ne verrait rien.</p>`;
+  if (!gfVilleIds(c.id).length) return "";
+  return `<button class="btn wide" data-gf-ville-share>${icon("share")}Envoyer ${esc(c.name)} à un ami</button>`;
+}
+async function gfVilleShare() {
+  const c = gfCity();
+  if (GF_PAUSE.has(c.id) || !gfVilleIds(c.id).length) return;
+  const base = window.GF_NATIVE && window.GATE_CFG ? window.GATE_CFG.link : location.origin + location.pathname;
+  const url = `${base}?ville=${encodeURIComponent(c.id)}`;
+  const text = `${c.name} sur Cozy Spots : ${gfVilleNb(c.id)}`;
+  try {
+    if (navigator.share) await navigator.share({ title: `${c.name} · Cozy Spots`, text, url });
+    else { await navigator.clipboard.writeText(`${text}\n${url}`); toast("Lien copié"); }
+  } catch { /* partage annulé */ }
+}
+// Ouverture d'un lien ?ville=… : appelé au démarrage (app.js). Renvoie true si le lien a été pris en charge.
+function gfVilleFromLink(qs) {
+  const id = qs.get("ville");
+  if (!id) return false;
+  history.replaceState(null, "", location.pathname);
+  show("accueil");
+  const c = gfCities(true).find((x) => x.id === id);
+  if (!c || !gfVilleIds(id).length) { toast("Cette ville n'est pas encore dans Cozy Spots"); return true; }
+  gfSetHidden(id, false);
+  GF.city = id; store.set("gfCity", id); gfOpen(null); window.scrollTo({ top: 0 });
+  toast(`${c.name} : ${gfVilleNb(id)}`);
+  return true;
+}
 function gfQuickSec() {
   return `<section class="sec qsec"><div class="sec-h"><h2>Choisir vite</h2><span data-compteur="gf-total-${GF.city}">${gfCountLabel()}</span></div>${gfQuickBar()}</section>`;
 }
@@ -601,7 +637,8 @@ function gfHomeBody() {
   ${gfNearSec()}
   ${!GF.prec && window.Social && window.Social.homeHtml ? window.Social.homeHtml() : ""}
   <section class="sec"><div class="sec-h"><h2>${esc(c.zoneTitle)}</h2>${GF.city === "paris" && !GF.prec ? `<button class="all" data-gf-allz>Tout voir ›</button>` : `<span>${gfCount(P.length)}</span>`}</div>
-    <div class="zrail">${ks.map((z) => `<button class="zp" data-gf-zone="${esc(z)}">${gfSign(z)}<small>${gfCount(Z[z])}</small></button>`).join("")}</div></section>
+    <div class="zrail">${ks.map((z) => `<button class="zp" data-gf-zone="${esc(z)}">${gfSign(z)}<small>${gfCount(Z[z])}</small></button>`).join("")}</div>
+    ${GF.prec ? "" : gfVilleBtn(c)}</section>
   <section class="sec"><div class="sec-h"><h2>Une envie ?</h2></div>
     <div class="wish"><textarea id="gfWish" rows="2" placeholder="Ex. : italien en terrasse, pas trop cher"></textarea><button data-gf-wish>Trouver</button></div>
     <div class="ex">${["Chaleureux, réconfortant et gourmand", "Léger et frais, pas cher", "Romantique avec une belle vue", "Festif entre amis, ça bouge", "Sushi de qualité", "Sucré pour le goûter"].map((x) => `<button data-gf-ex="${esc(x)}">${esc(x)}</button>`).join("")}</div></section>
@@ -861,6 +898,7 @@ document.addEventListener("click", (e) => {
   if (t.closest("[data-gf-attente]")) { voirAttente(); return; }
   if ((b = t.closest("[data-gf-city]"))) { GF.city = b.dataset.gfCity; store.set("gfCity", GF.city); gfOpen(null); return; }
   if (t.closest("[data-gf-cities]")) { gfCitiesPanel(); return; }
+  if (t.closest("[data-gf-ville-share]")) { gfVilleShare(); return; }
   if (t.closest("[data-gf-dark]")) { const th = gfDark() ? "light" : "dark"; store.set("theme", th); applyTheme(th); renderHome(); return; }
   if ((b = t.closest("[data-gf-zone]"))) { gfOpenZone(b.dataset.gfZone); return; }
   if (t.closest("[data-gf-allz]")) { gfOpen({ allz: 1 }, true); gfZspy = 0; gfJump(0, false); requestAnimationFrame(() => requestAnimationFrame(() => gfJump(0, false))); return; }

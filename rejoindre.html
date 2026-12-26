@@ -125,6 +125,44 @@
       document.title = o.n.slice(0, 40) + " · Cozy Spots";
     }).catch(() => {});
   }
+  // Ville entière envoyée depuis l'appli (?ville=paris, ny, ou v:<nom>) : son nom, combien d'adresses, et un aperçu.
+  // Même rangement que gfCityOf dans home.js ; Tel-Aviv et Jérusalem restent en pause (rien n'est montré).
+  const ville = new URLSearchParams(location.search).get("ville");
+  if (ville) fetch("data/places.json").then((r) => r.json()).then((L) => {
+    const nrm = (c) => String(c || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const cityOf = (p) => {
+      if (p.list !== "villes") return "paris";
+      const c = nrm(p.city);
+      if (!c || c === "autour de paris" || /^paris\b|ile de france/.test(c)) return "paris";
+      if (/new york|^nyc$|manhattan|brooklyn|queens|bronx|staten/.test(c)) return "ny";
+      return "v:" + String(p.city).trim();
+    };
+    const NOMS = { paris: "Paris", ny: "New York" };
+    const nom = NOMS[ville] || (ville.startsWith("v:") ? ville.slice(2, 42) : "");
+    const vus = new Set();
+    const items = L.filter((p) => !enPause(p) && !p.closed && p.list !== "pending" && cityOf(p) === ville).filter((p) => {
+      const k = nrm(p.name).replace(/ /g, "") + "|" + (p.arr || ""); if (vus.has(k)) return false; vus.add(k); return true;
+    });
+    if (!nom || !items.length) return;
+    // Les institutions et les adresses avec photo d'abord, pour un aperçu qui donne envie.
+    const apercu = items.slice().sort((a, b) => (b.institution ? 1 : 0) - (a.institution ? 1 : 0) || (b.photo ? 1 : 0) - (a.photo ? 1 : 0)).slice(0, 12);
+    const box = $("lieu"), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+    const tx = el("div", "tx"), ul = el("ul");
+    // Même arrondi que l'accueil de l'appli (« Près de 800 » à Paris, dans Paris même).
+    const n = ville === "paris" ? items.filter((p) => p.list !== "villes" && p.arr).length : items.length;
+    const haut = Math.ceil(n / 100) * 100, nb = n <= 100 ? n + " adresses" : (haut - n <= haut * 0.1 ? "Près de " + haut : "Plus de " + Math.floor(n / 100) * 100) + " adresses";
+    tx.append(el("div", "k", "Ville · " + nb), el("h2", "", nom));
+    for (const p of apercu) {
+      const li = el("li"), where = p.list !== "villes" && p.arr ? "Paris " + (p.arr === 1 ? "1er" : p.arr + "e") : p.city || "";
+      li.append(el("b", "", p.name), el("p", "muted", [p.cuisine || p.cat, where].filter(Boolean).join(" · ")));
+      ul.append(li);
+    }
+    tx.append(ul);
+    if (items.length > apercu.length) tx.append(el("p", "aide muted", "Et " + (items.length - apercu.length) + " autres adresses, triées par quartier et par envie, dans l'appli."));
+    box.append(tx); box.hidden = false;
+    $("titre").textContent = nom + " pour toi";
+    document.title = nom + " · Cozy Spots";
+  }).catch(() => {});
 })();
 </script>
 </body>

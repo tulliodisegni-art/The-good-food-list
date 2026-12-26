@@ -101,3 +101,4 @@ html:not(.native) .app-only { display: none !important; }
 /* passe « unslop » (d'après Damir Sokolovsky / @heydamir, CC BY 4.0) : icônes au trait à la place des emojis */
 .ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: -3px; flex: none; }
 .rt-modes .ico { width: 20px; height: 20px; }
+.ville-note { margin: 10px 0 0; color: var(--muted); font-size: .875rem; }
