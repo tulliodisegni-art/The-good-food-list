@@ -248,3 +248,8 @@ body.gf-prec .gf .qf button.on { color: #0a0906; }
 /* Grand texte du téléphone : le titre d’une rangée et « Tout voir » passent à la ligne au lieu d’élargir l’écran. */
 .gf .sec-h { flex-wrap: wrap; }
 .gf .sec-h > * { min-width: 0; }
+
+/* Téléphone tourné (écran bas) : le haut est raccourci pour que la recherche reste au-dessus de la barre d'onglets. */
+@media (orientation: landscape) and (max-height: 430px) {
+  .gf-hero { height: 220px; }
+}

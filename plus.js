@@ -85,7 +85,8 @@ function openState(p, d = new Date()) {
   if (later) return { open: false, txt: `ouvre à ${ohFmt(later[0])}` };
   for (let i = 1; i <= 7; i++) {
     const s = ohSpans(p.oh[(day + i) % 7]).sort((x, y) => x[0] - y[0])[0];
-    if (s) return { open: false, txt: `ouvre ${i === 1 ? "demain" : OH_DAYS[(day + i) % 7]} à ${ohFmt(s[0])}` };
+    // Après midi, une ouverture de demain avant 6h, c'est cette nuit.
+    if (s) return { open: false, txt: `ouvre ${i === 1 ? (m >= 720 && s[0] < 360 ? "cette nuit" : "demain") : OH_DAYS[(day + i) % 7]} à ${ohFmt(s[0])}` };
   }
   return { open: false, txt: "" };
 }
@@ -194,7 +195,8 @@ const collNom = (n) => (window.Moderation && !window.Moderation.propre(n) ? "Col
 function collLine(p) {
   const mine = colls().filter((c) => c.ids.includes(p.id));
   return `<div class="coll-line">${mine.map((c) => `<button class="coll-chip" data-coll-open="${esc(c.id)}">${esc(c.name)}</button>`).join("")}
-    <button class="link-btn" data-coll-pick>${mine.length ? "Modifier" : "＋ Ajouter à une collection"}</button>
+    <button class="link-btn" data-coll-pick>${mine.length ? "Collections" : "＋ Ajouter à une collection"}</button>
+    ${store.get("custom", []).some((c) => c.id === p.id) ? `<button class="link-btn" data-edit>${icon("pencil")}Modifier</button>` : ""}
     <button class="link-btn coll-envie${p.want ? " on" : ""}" data-want aria-pressed="${!!p.want}">${HEART}<span>${p.want ? "Envie notée" : "Envie"}</span></button></div>
     <div class="coll-pick" id="collPick" hidden></div>`;
 }
@@ -245,7 +247,7 @@ function collBody(L, head) {
     const sc = L.sharedColl, items = sc.i.map((id) => S.places.find((p) => p.id === id)).filter(Boolean);
     const x = sc.places || [], n = items.length + x.length;
     return head(esc(collNom(sc.n)), `<p class="coll-sub">Collection reçue · ${n} adresse${n > 1 ? "s" : ""}</p>
-      <div class="coll-acts"><button class="btn primary" data-coll-save>Enregistrer dans mes collections</button>${x.length ? gfRecuesBouton(sc, "btn") : ""}</div>`)
+      <div class="coll-acts"><button class="btn primary" data-coll-save>Enregistrer dans mes collections</button>${x.length ? gfRecuesBouton(sc, "btn", x.length > 1 ? `Garder ses ${x.length} adresses` : `Garder l'adresse de ton ami (${esc(x[0].name)})`) : ""}</div>`)
       + (x.length ? `<p class="ville-note">Les adresses de ton ami (${x.length}) :</p>${gfRecuesListe(x)}` : "")
       + (items.length ? `${x.length ? `<p class="ville-note">Et dans Cozy Spots :</p>` : ""}<div class="cards" style="margin-top:14px">${items.map((p) => gfCard(p)).join("")}</div>` : x.length ? "" : `<p class="none">Ces adresses ne sont pas dans ta liste.</p>`);
   }

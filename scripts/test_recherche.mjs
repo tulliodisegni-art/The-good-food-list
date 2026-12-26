@@ -243,6 +243,27 @@ const CAS = [
   ...["comédie club", "comedy club", "comédie club ce soir"].map((q) => [P, q, { min: 3, max: 12, tousCat: /stand/ }]),
   ...["sushi vers bastille", "sushi du côté de bastille", "sushi autour de bastille"].map((q) => [P, q, { min: 1, comme: "sushi bastille" }]),
   [P, "musée avec les enfants", { min: 1, premier: /musee|museum|expo/, aucunCat: /italien/, aucun: /pizz/ }],
+  // 26/12 (nuit, r11/h13) : boîtes ouvertes à 3h, titre qui suit la recherche, « cette nuit », rues, nom exact, près de moi.
+  [P, "boîte ce soir", { heure: "2026-12-27T03:00", contient: [/^deflower/i, /raspoutine/i, /^le mirage/i, /^le g[aâ]te/i], label: /Ce soir/ }],
+  [P, "boîte ce soir", { heure: "2026-12-27T05:00", min: 5, kick: /Ce soir à Paris/ }],
+  [P, "sushi", { heure: "2026-12-27T05:00", min: 5, kick: /Ce matin à Paris/ }],
+  [P, "boîte ce soir", { heure: "2026-12-26T18:00", etat: [/^le mirage/i, /ouvre cette nuit à 0h30/] }],
+  [P, "boîte ce soir", { heure: "2026-12-26T10:00", etat: [/^le mirage/i, /ouvre demain à 0h30|ouvre cette nuit à 0h30|ouvre à/] }],
+  [P, "resto pas cher rue de vaugirard", { max: 20, adresse: /rue de vaugirard/i, sansTexte: /Aucune adresse/ }],
+  [P, "rue de vaugirard", { min: 1, max: 20, adresse: /rue de vaugirard/i }],
+  [P, "resto rue du commerce", { texte: /Aucune adresse « rue du commerce »/i }],
+  [P, "bar avenue parmentier", { min: 1, max: 20, adresse: /avenue parmentier/i }],
+  [P, "resto bd saint germain", { min: 2, max: 60, adresse: /(boulevard|bd\.?) saint[- ]germain/i }],
+  [P, "resto rue oberkampf ce soir", { min: 1, max: 40, adresse: /rue oberkampf/i, label: /Ce soir/ }],
+  [P, "resto rue de Trifouillis", { texte: /Aucune adresse « rue de trifouillis »/i }],
+  [P, "ma cantine", { ajoute: { name: "Ma Cantine", address: "3 rue de Test, 75011 Paris", arr: 11 }, nom: /^ma cantine$/i }],
+  [P, "Ma Cantine", { ajoute: { name: "Ma Cantine", address: "3 rue de Test, 75011 Paris", arr: 11 }, nom: /^ma cantine$/i }],
+  ...["resto calme pas cher près de chez moi", "resto pas cher autour de moi", "bar à côté", "resto près de moi"].map((q) => [P, q, { moi: [48.8534, 2.3333], min: 1, parDistance: true }]),
+  ...["resto calme pas cher près de chez moi", "resto à côté", "bar autour de moi"].map((q) => [P, q, { max: 0, texte: /autorise la position/ }]),
+  [P, "escape game entre amis", { min: 1, tousCat: /activit/, sansLabel: /festif/ }],
+  [P, "bowling entre amis", { sansLabel: /festif/, aucunCat: /soiree/ }],
+  [P, "soirée entre amis", { min: 10, label: /festif|soirée/ }],
+  [P, "musée avec les enfants", { min: 4, premier: /musee|museum|expo/, tousCat: /activit/ }],
 ];
 
 let echecs = 0;
@@ -260,17 +281,21 @@ try {
   await page.waitForFunction(() => typeof S !== "undefined" && S.places.length > 500 && document.querySelector("#gfQ"), null, { timeout: 20000 });
   for (const [ville, q, a] of CAS) {
     await page.clock.setFixedTime(new Date(`${a.heure || "2026-12-26T20:00"}:00+01:00`));
-    const r = await page.evaluate(([ville, q, ouvertA, comme]) => {
+    const r = await page.evaluate(([ville, q, ouvertA, comme, ajoute, moi]) => {
+      S.me = moi ? { lat: moi[0], lng: moi[1], t: Date.now(), acc: 20 } : null;
+      S.places = S.places.filter((p) => p.id !== "u-test");
+      if (ajoute) S.places.push({ id: "u-test", list: "paris", cat: "Restaurant", want: true, ...ajoute });
       GF.city = ville; GF.prec = false; GF.list = null; renderHome();
       const x = gfSearchRes(q);
       gfLiveSearch(q);
       return {
+        kick: document.querySelector("#home .brand small").textContent,
         comme: comme ? gfSearchRes(comme).res.map((p) => p.name).join("|") : null,
         texte: document.querySelector("#home .gf-main").innerText,
         labels: x.labels.join(" · "),
-        res: x.res.map((p) => ({ nom: p.name, t: norm(`${p.cat} ${p.cuisine || ""} ${p.name} ${p.summary || ""} ${p.note || ""}`), prix: p.price, arr: p.arr, c: norm(`${p.cat} ${p.cuisine || ""}`), ouvertA: ouvertA == null ? null : openState(p, { day: ohWall(new Date(), OH_TZ.paris).day, m: ouvertA })?.open ?? null, ville: gfCityOf(p), lat: p.lat, lng: p.lng, tard: !!gfLate(p), halal: !!p.halal, kasher: !!p.kasher })),
+        res: x.res.map((p) => ({ nom: p.name, adr: p.address || "", etat: openState(p)?.txt || "", m: moi && p.lat ? distM(S.me, p) : null, t: norm(`${p.cat} ${p.cuisine || ""} ${p.name} ${p.summary || ""} ${p.note || ""}`), prix: p.price, arr: p.arr, c: norm(`${p.cat} ${p.cuisine || ""}`), ouvertA: ouvertA == null ? null : openState(p, { day: ohWall(new Date(), OH_TZ.paris).day, m: ouvertA })?.open ?? null, ville: gfCityOf(p), lat: p.lat, lng: p.lng, tard: !!gfLate(p), halal: !!p.halal, kasher: !!p.kasher })),
       };
-    }, [ville, q, a.ouvertA ?? null, a.comme ?? null]);
+    }, [ville, q, a.ouvertA ?? null, a.comme ?? null, a.ajoute ?? null, a.moi ?? null]);
     const L = r.res, pb = [], n = L.length;
     const dist = (p, [lat, lng]) => (p.lat ? Math.hypot((p.lng - lng) * 73200, (p.lat - lat) * 111200) : Infinity);
     const tous = (f, quoi) => { const k = L.filter((p) => !f(p)); if (k.length) pb.push(`${quoi} : ${k.length} hors attente (ex. ${k[0].nom})`); };
@@ -300,6 +325,10 @@ try {
     if (a.tard) tous((p) => p.tard, "tard");
     if (a.label && !a.label.test(r.labels)) pb.push(`étiquettes « ${r.labels} »`);
     if (a.texte && !a.texte.test(r.texte)) pb.push(`page : « ${r.texte.slice(0, 110).replace(/\n/g, " ")} »`);
+    if (a.kick && !a.kick.test(r.kick)) pb.push(`titre « ${r.kick} »`);
+    if (a.adresse) tous((p) => a.adresse.test(p.adr), "rue");
+    if (a.etat && !L.some((p) => a.etat[0].test(p.nom) && a.etat[1].test(p.etat))) pb.push(`état « ${L.find((p) => a.etat[0].test(p.nom))?.etat} »`);
+    if (a.parDistance && L.some((p, i) => i && p.m < L[i - 1].m - 1)) pb.push(`pas trié par distance (${L.slice(0, 4).map((p) => Math.round(p.m)).join(", ")})`);
     if (pb.length) echecs++;
     if (pb.length || process.env.VERBEUX) console.log(`${pb.length ? "ÉCHEC" : "ok   "} [${ville}] ${q} (${n}) ${pb.join(" | ")}${process.env.VERBEUX ? "  → " + L.slice(0, 3).map((p) => p.nom).join(" ; ") : ""}`);
   }

@@ -1071,7 +1071,7 @@ function openSheet(id, keepScroll) {
         ? `<p class="note">Publiée pour tous, elle apparaît chez chacun dans quelques minutes.</p>`
         : `<button class="btn primary wide" data-publish>Publier pour tous</button>`) : ""}
       ${p.shared && !p.valide && store.get("ghToken", "") ? `<button class="btn wide" data-valide>Valider pour l'appli des stores</button><p class="note">Adresse publiée par un membre : elle n'apparaît dans l'appli App Store / Google Play qu'une fois validée.</p>` : ""}
-      <div class="row-actions remove-row">${custom ? `<button class="btn" data-edit>Modifier</button>` : ""}
+      <div class="row-actions remove-row">
         <button class="btn danger" data-remove>${store.get("ghToken", "") ? "Supprimer de la liste" : custom ? "Supprimer" : "Masquer"}</button></div>
       ${window.Moderation && !custom ? `<p class="sheet-report muted small">Une erreur ou un contenu choquant ? ${window.Moderation.reportBtn("adresse", p.id, p.name, p.fromFriend || "", !!p.fromFriend)}</p>` : ""}
       </div></details>
@@ -2182,7 +2182,7 @@ function aiConsent() {
   if (store.get("aiOk", false)) return true;
   const ok = confirm(`Aide de l'IA
 
-Pour lire une capture ou réécrire ton avis, Cozy Spots envoie ce que tu lui confies (captures d'écran, lien, texte de ton avis) à un service d'intelligence artificielle (Google Gemini ou Anthropic Claude). Ce service ne s'en sert pas pour entraîner son IA, et Cozy Spots ne garde pas tes captures.
+Pour lire une capture, réécrire ton avis ou compléter une fiche, Cozy Spots envoie ce que tu lui confies (captures d'écran, lien, texte de ton avis, et le nom et l'adresse des lieux que tu ajoutes, pour compléter leur fiche) à un service d'intelligence artificielle (Google Gemini ou Anthropic Claude). Ce service ne s'en sert pas pour entraîner son IA, et Cozy Spots ne garde pas tes captures.
 
 Tu acceptes ? Tu pourras retirer ton accord dans les Réglages.`);
   store.set("aiOk", ok);
@@ -2563,7 +2563,11 @@ function editPlace(id) {
   setTimeout(() => $("#formTitle").scrollIntoView({ behavior: "smooth" }), 50);
 }
 $("#fCancel").addEventListener("click", resetForm);
-$("#versMain").addEventListener("click", () => $("#formTitle").scrollIntoView({ behavior: "smooth" }));
+$("#versMain").addEventListener("click", () => {
+  // Le curseur d'abord (l'iPhone n'ouvre le clavier que pendant le toucher), sans saut, puis le défilement.
+  $("#fName").focus({ preventScroll: true });
+  $("#formTitle").scrollIntoView({ behavior: "smooth" });
+});
 $("#placeForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const id = $("#fId").value || uid();
