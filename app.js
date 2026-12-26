@@ -2525,7 +2525,7 @@ $("#aiForm").addEventListener("submit", async (e) => {
     if (err?.message === "FB") { $("#linkUrl").value = link; $("#aiText").focus(); }
     garderPartage();
     // Texte seul : ni lien à garder ni texte à recoller, il reste à écrire le nom.
-    if (!link && text && !aiImages.length) status.textContent = `${aiError(err).replace(/\. (Colle le texte|Ajoute une capture)[\s\S]*$/, "").replace(/[.\s]*$/, "")}. Complète le nom à la main, ton texte est gardé`;
+    if (!link && text && !aiImages.length) status.textContent = `${aiError(err).replace(/\. (Colle le texte|Ajoute une capture)[\s\S]*$/, "").replace(/[.\s]*$/, "")}. ${window.GF_FENETRE ? "Complète le nom à la main, ton texte est gardé" : "Complète le nom à la main, ou touche « Garder juste le texte » pour le garder"}`;
     else if (window.GF_FENETRE && (link || text)) status.textContent = `${status.textContent.replace(/[.\s]*$/, "")}. Si tu fermes, ton ${link ? "lien" : "texte"} est gardé dans « À compléter ».`;
     if (err?.message !== "FB") aiVoirErreur(status);
   } finally {
