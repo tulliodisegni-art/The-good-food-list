@@ -123,7 +123,7 @@
         <a class="btn ghost small" href="${PAGES.cgu}" target="_blank" rel="noopener">Conditions d'utilisation</a>
         <a class="btn ghost small" href="${PAGES.mentions}" target="_blank" rel="noopener">Mentions légales</a></div>
       <h4>Lecture par l'IA</h4>
-      <p class="muted small">${ai ? "Autorisée" : "Pas autorisée"} : pour remplir une fiche, tes captures, le lien et le texte sont envoyés à un service d'IA (Google Gemini ou Anthropic Claude). Rien ne part sans ton accord.</p>
+      <p class="muted small">${ai ? "Autorisée" : "Pas autorisée"} : pour lire une capture, réécrire ton avis ou compléter une fiche, Cozy Spots envoie ce que tu lui confies (captures d'écran, lien, texte de ton avis, et le nom et l'adresse des lieux que tu ajoutes, pour compléter leur fiche) à un service d'IA (Google Gemini ou Anthropic Claude). Rien ne part sans ton accord.</p>
       <div class="row-actions"><button class="btn small" data-mod-ai="${ai ? "0" : "1"}">${ai ? "Retirer mon accord" : "Autoriser"}</button></div>
       ${acc() ? `<h4>Membres bloqués</h4><ul class="social-list" data-blocked-list><li><span class="muted small">Chargement…</span></li></ul>` : ""}
     </section>`;

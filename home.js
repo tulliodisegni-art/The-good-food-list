@@ -748,7 +748,7 @@ function gfVilleRecues(raw, id) {
 const GF_LIEN_COUPE = "Une partie du lien n'a pas pu être lue";
 // Les adresses reçues (ville ou collection) : une ligne par adresse, rien à toucher tant qu'elles ne sont pas gardées.
 const gfRecuesListe = (L) => `<ul class="ville-recue">${L.map((p) => `<li><b>${esc(p.name)}</b><small>${esc([p.cat, p.arr ? `Paris ${p.arr === 1 ? "1er" : p.arr + "e"}` : p.city].filter(Boolean).join(" · "))}</small>${p.address ? `<small>${esc(p.address)}</small>` : ""}</li>`).join("")}</ul>`;
-const gfRecuesBouton = (v, classe = "btn primary", texte = `Garder ${v.places.length > 1 ? `ces ${v.places.length} adresses` : "cette adresse"}`) => (v.fait ? `<p class="ville-note">✓ Gardées dans Mes listes</p>` : `<button class="${classe}" data-gf-ville-garder>${texte}</button>`);
+const gfRecuesBouton = (v, classe = "btn primary", texte = `Garder ${v.places.length > 1 ? `ces ${v.places.length} adresses` : "cette adresse"}`) => (v.fait ? `<p class="ville-note">✓ Gardées dans Mes listes</p>` : v.places.every((p) => dejaLa(p)) ? `<button class="${classe}" disabled>✓ Adresses gardées</button>` : `<button class="${classe}" data-gf-ville-garder>${texte}</button>`);
 // Ouverture d'un lien ?ville=… : appelé au démarrage (app.js). Renvoie true si le lien a été pris en charge.
 function gfVilleFromLink(qs) {
   const id = qs.get("ville");

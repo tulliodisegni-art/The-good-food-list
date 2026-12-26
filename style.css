@@ -1281,3 +1281,4 @@ body:has(#routeCard:not([hidden])) .map-vide { display: none; }
 /* Grand texte sur petit écran : les quatre boutons de la fiche passent à la ligne au lieu de sortir de l'écran. */
 .sheet .quick { display: flex; flex-wrap: wrap; }
 .sheet .quick > * { flex: 1 1 0; min-width: max-content; }
+.coll-acts .btn:disabled { opacity: .55; cursor: default; }

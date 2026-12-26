@@ -1974,7 +1974,7 @@ function rangerAttente(p, ancien) {
   rebuild(); renderAll();
 }
 function keepLink(url, texte) {
-  if (window.GF_FENETRE) { gfFenetre.envoyer({ places: [aiAttente({ link: url, texte })] }, "Lien gardé dans « À compléter »"); return; }
+  if (window.GF_FENETRE) { gfFenetre.envoyer({ places: [aiAttente({ link: url, texte })] }, `${url ? "Lien" : "Texte"} gardé dans « À compléter »`); return; }
   rangerAttente(aiAttente({ link: url, texte }));
   window.mesure && mesure("adresse_ajoutee", { source: "lien" });
 }
@@ -2020,13 +2020,26 @@ function gfCozySaisi() {
   if (q) { $("#linkUrl").value = ""; $("#aiText").value = ""; }
   return q;
 }
+// Le lien du champ « Lien » (même collé avec du texte autour) ; vide s'il n'y en a pas.
+function gfLienSaisi(raw) {
+  return (raw.match(/https?:\/\/[^\s<>"]+/) || [""])[0] || (/^(www\.|m\.)?[\w-]+\.[a-z]{2,}\//i.test(raw) ? "https://" + raw : "");
+}
+// Du texte mais pas de lien : le bouton parle du texte.
+function gfGarderLabel() {
+  const raw = $("#linkUrl").value.trim();
+  $("#keepLink").textContent = !gfLienSaisi(raw) && (raw || $("#aiText").value.trim()) ? "Garder juste le texte" : "Garder juste le lien";
+}
+$("#linkUrl").addEventListener("input", gfGarderLabel);
+$("#aiText").addEventListener("input", gfGarderLabel);
 $("#keepLink").addEventListener("click", () => {
   const cozy = gfCozySaisi();
   if (cozy) { gfOuvrirCozy(cozy); return; }
-  const url = $("#linkUrl").value.trim();
-  if (!url) { toast("Colle d'abord un lien"); return; }
-  keepLink(url, $("#aiText").value); $("#linkUrl").value = "";
-  toast("Lien gardé dans « À compléter »");
+  const raw = $("#linkUrl").value.trim(), lien = !!gfLienSaisi(raw);
+  const texte = lien ? $("#aiText").value : [$("#aiText").value.trim(), raw].filter(Boolean).join("\n");
+  if (!lien && !texte) { toast("Colle d'abord un lien"); return; }
+  keepLink(lien ? raw : "", texte); $("#linkUrl").value = ""; if (!lien) $("#aiText").value = "";
+  gfGarderLabel();
+  toast(`${lien ? "Lien" : "Texte"} gardé dans « À compléter »`);
 });
 
 // ---------- Lecture par l'IA (Claude) ----------
@@ -2159,6 +2172,7 @@ function aiBouton() {
   const accueil = window.GF_NATIVE && !aiMoi() && !aiPlus() ? aiAccueil() : 0;
   go.textContent = n === Infinity || (n && (aiPlus() || accueil)) ? "Lire avec l'IA" : n ? `Lire avec l'IA · encore ${n} ce mois-ci` : aiPlus() || accueil ? "Maximum de lectures du mois atteint" : "Lectures gratuites du mois utilisées";
   go.disabled = n === 0;
+  gfGarderLabel(); // les champs ont pu être remplis ou vidés par l'appli
   // Plus de lecture ce mois-ci : Cozy+ est proposé sous les boutons (seulement s'il est ouvert).
   let plus = $("#aiPlus");
   if (!plus) { plus = document.createElement("div"); plus.id = "aiPlus"; go.parentElement.after(plus); }
@@ -2346,6 +2360,7 @@ async function aiResume() {
     const garde = aiGarde(p.link, p.texte);
     if (p.link && !$("#linkUrl").value) $("#linkUrl").value = p.link;
     if (p.texte && !$("#aiText").value) $("#aiText").value = p.texte;
+    gfGarderLabel();
     if (garde && garde !== "deja") status.textContent += ` Ton ${p.link ? "lien" : "texte"} est gardé dans « À compléter ».`;
   } finally { fini(); aiReprise = ""; }
 }
@@ -2481,7 +2496,7 @@ $("#aiForm").addEventListener("submit", async (e) => {
     status.hidden = false; status.className = "ai-status"; status.textContent = "Préparation de la lecture…";
     await aiPret();
     go.classList.remove("busy"); aiBouton(); status.textContent = "";
-    if (!aiServer() && window.GF_NATIVE) { garderPartage(); status.hidden = false; status.className = "ai-status err"; status.textContent = "La lecture n'est pas prête (connexion trop lente ?). Touche « Lire avec l'IA » pour réessayer, ou « Garder juste le lien »."; return; }
+    if (!aiServer() && window.GF_NATIVE) { garderPartage(); status.hidden = false; status.className = "ai-status err"; status.textContent = "La lecture n'est pas prête (connexion trop lente ?). Touche « Lire avec l'IA » pour réessayer, ou « " + $("#keepLink").textContent + " »."; return; }
   }
   if (!aiImages.length && !text && !(link && aiServer())) { toast(window.GF_FENETRE ? (link ? "Lecture impossible pour l'instant : garde juste le lien" : "Colle le lien ou le texte de la publication") : link ? "Ajoute une capture, ou garde juste le lien" : "Colle un lien ou ajoute une capture"); return; }
   if (!store.get("aiKey", "") && !aiServer()) { $("#aiKeyBox").open = true; $("#aiKey").focus(); toast("Ajoute d'abord la clé de l'IA"); return; }
@@ -2509,7 +2524,9 @@ $("#aiForm").addEventListener("submit", async (e) => {
       : aiError(err);
     if (err?.message === "FB") { $("#linkUrl").value = link; $("#aiText").focus(); }
     garderPartage();
-    if (window.GF_FENETRE && (link || text)) status.textContent = `${status.textContent.replace(/[.\s]*$/, "")}. Si tu fermes, ton ${link ? "lien" : "texte"} est gardé dans « À compléter ».`;
+    // Texte seul : ni lien à garder ni texte à recoller, il reste à écrire le nom.
+    if (!link && text && !aiImages.length) status.textContent = `${aiError(err).replace(/\. (Colle le texte|Ajoute une capture)[\s\S]*$/, "").replace(/[.\s]*$/, "")}. Complète le nom à la main, ton texte est gardé`;
+    else if (window.GF_FENETRE && (link || text)) status.textContent = `${status.textContent.replace(/[.\s]*$/, "")}. Si tu fermes, ton ${link ? "lien" : "texte"} est gardé dans « À compléter ».`;
     if (err?.message !== "FB") aiVoirErreur(status);
   } finally {
     fini();
@@ -2530,6 +2547,7 @@ $("#listPending").addEventListener("click", (e) => {
     else {
       resetForm(); $("#fSource").value = p.source || ""; $("#linkUrl").value = p.source || "";
       if (p.texteRecu) $("#aiText").value = p.texteRecu;
+      gfGarderLabel();
     }
     $("#fId").value = p.id; if (!lu) $("#fName").focus();
     $("#formTitle").scrollIntoView({ behavior: "smooth" });
@@ -2541,6 +2559,8 @@ function resetForm() {
   $("#formTitle").textContent = "Ajouter à la main"; $("#fSubmit").textContent = "Ajouter"; $("#fCancel").hidden = true;
   titreAjouter();
   $("#formDoubt").textContent = "";
+  // Le message de la lecture précédente (« Fiche remplie… ») ne vaut plus pour un formulaire vide.
+  if (!$("#aiGo").classList.contains("busy")) { $("#aiStatus").textContent = ""; $("#aiStatus").className = "ai-status"; }
   montrerAutres([]);
   $("#fCity").hidden = true; $("#fCityLabel").hidden = true;
 }
@@ -2562,7 +2582,18 @@ function editPlace(id) {
   titreAjouter();
   setTimeout(() => $("#formTitle").scrollIntoView({ behavior: "smooth" }), 50);
 }
-$("#fCancel").addEventListener("click", resetForm);
+$("#fCancel").addEventListener("click", () => {
+  // « Modifier » puis « Annuler » : retour à la fiche, comme après « Enregistrer ».
+  const modif = $("#fSubmit").textContent === "Enregistrer" && S.places.find((p) => p.id === $("#fId").value);
+  resetForm();
+  if (modif) gfRevenirFiche(modif);
+});
+// La page de l'adresse (sur l'accueil, la ville de l'adresse), sa fiche ouverte.
+function gfRevenirFiche(cible) {
+  if (typeof gfCityOf === "function") { GF.city = gfCityOf(cible); store.set("gfCity", GF.city); if (typeof gfSetHidden === "function") gfSetHidden(GF.city, false); }
+  location.hash = cible.list; show(cible.list);
+  setTimeout(() => openSheet(cible.id), 60);
+}
 $("#versMain").addEventListener("click", () => {
   // Le curseur d'abord (l'iPhone n'ouvre le clavier que pendant le toucher), sans saut, puis le défilement.
   $("#fName").focus({ preventScroll: true });
@@ -2668,8 +2699,8 @@ $("#placeForm").addEventListener("submit", (e) => {
   const modif = !!(prev && prev.list !== "pending");
   const nouvelles = [...(connu ? [] : [p, ...extra]), ...plus.fiches];
   const n = plus.groupes.length, attente = plus.attente.length;
-  const message = (connu ? `${gfNomCourt(connu.name)} gardé dans Mes listes` : modif ? "Adresse modifiée" : extra.length ? `${gfNomCourt(p.name)} ajouté avec ses ${extra.length + 1} adresses` : `${gfNomCourt(p.name)} ajouté`)
-    + (ailleurs ? ` dans « Autre ville » (${ailleurs})` : "") + (n ? ` + ${gfAutres(n)}` : "") + (plus.envies.length ? ` · ${plus.envies.length} déjà là, dans Mes listes` : "") + (attente ? ` · ${attente} dans « À compléter »` : "");
+  const message = (connu ? `${gfNomCourt(connu.name)} gardé${plus.envies.length ? "" : " dans Mes listes"}` : modif ? "Adresse modifiée" : extra.length ? `${gfNomCourt(p.name)} ajouté avec ses ${extra.length + 1} adresses` : `${gfNomCourt(p.name)} ajouté`)
+    + (ailleurs ? ` dans « Autre ville » (${ailleurs})` : "") + (n ? ` + ${gfAutres(n)}` : "") + (plus.envies.length ? ` · ${plus.envies.length} déjà dans Mes listes` : "") + (attente ? ` · ${attente} dans « À compléter »` : "");
   // Fenêtre « Partager » (extension iPhone) : tout part en une fois dans le trousseau partagé, l'appli l'ajoute à sa prochaine ouverture.
   if (window.GF_FENETRE) {
     gfFenetre.envoyer({ places: [...nouvelles, ...plus.attente], modif, ...(envies.length ? { envies } : {}) }, message);
@@ -2693,9 +2724,7 @@ $("#placeForm").addEventListener("submit", (e) => {
   const cible = connu ? plus.fiches[0] : p;
   if (!cible) { const vers = envies.length ? "envies" : "ajouter"; location.hash = vers; show(vers); return; }
   // On ouvre l'accueil sur la ville de l'adresse : elle y apparaît tout de suite.
-  if (typeof gfCityOf === "function") { GF.city = gfCityOf(cible); store.set("gfCity", GF.city); if (typeof gfSetHidden === "function") gfSetHidden(GF.city, false); }
-  location.hash = cible.list; show(cible.list);
-  setTimeout(() => openSheet(cible.id), 60);
+  gfRevenirFiche(cible);
 });
 
 // ---------- Compléter une nouvelle fiche ----------
