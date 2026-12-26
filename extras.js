@@ -114,7 +114,9 @@ function autoLocateOnMap() {
   if (!geoOk() || geoDenied || geoOff()) return;
   if (S.me && !isFresh(S.me)) { S.me = null; if (meMarker) { meMarker.remove(); meMarker = null; } }
   if (typeof showMe === "function") showMe();
-  const center = (me) => { if (!mapCentered && typeof map !== "undefined" && map && me) { mapCentered = true; map.setView([me.lat, me.lng], 15); } };
+  // Carte d'une autre ville (New York…) et position loin d'elle : on reste sur la ville choisie.
+  const loin = (me) => typeof gfMapVille === "function" && gfMapVille() !== "paris" && gfMapCentre()?.distanceTo([me.lat, me.lng]) > 100000;
+  const center = (me) => { if (!mapCentered && typeof map !== "undefined" && map && me && !loin(me)) { mapCentered = true; map.setView([me.lat, me.lng], 15); } };
   if (watching != null && isFresh(S.me, 30000)) { center(S.me); return; }
   locateMe(true, true).then(center).catch(() => {});
 }

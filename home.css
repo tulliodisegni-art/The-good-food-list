@@ -5,14 +5,14 @@ body.gf-on #view-accueil { padding: 0; }
 body.gf-ny .gf { --accent: #c23b3b; } body.gf-tlv .gf { --accent: #0f7c8a; } body.gf-jer .gf { --accent: #a86a1f; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .gf { --on-acc: #0b1430; --accent: #86a6ea; --gshadow: 0 6px 20px rgba(0, 0, 0, .35); }
-  :root:not([data-theme="light"]) body.gf-ny .gf { --accent: #ff7a6b; }
-  :root:not([data-theme="light"]) body.gf-tlv .gf { --accent: #46c1cf; }
-  :root:not([data-theme="light"]) body.gf-jer .gf { --accent: #e3a956; }
+  :root:not([data-theme="light"]) body.gf-ny:not(.gf-prec) .gf { --accent: #ff7a6b; }
+  :root:not([data-theme="light"]) body.gf-tlv:not(.gf-prec) .gf { --accent: #46c1cf; }
+  :root:not([data-theme="light"]) body.gf-jer:not(.gf-prec) .gf { --accent: #e3a956; }
 }
 :root[data-theme="dark"] .gf { --on-acc: #0b1430; --accent: #86a6ea; --gshadow: 0 6px 20px rgba(0, 0, 0, .35); }
-:root[data-theme="dark"] body.gf-ny .gf { --accent: #ff7a6b; }
-:root[data-theme="dark"] body.gf-tlv .gf { --accent: #46c1cf; }
-:root[data-theme="dark"] body.gf-jer .gf { --accent: #e3a956; }
+:root[data-theme="dark"] body.gf-ny:not(.gf-prec) .gf { --accent: #ff7a6b; }
+:root[data-theme="dark"] body.gf-tlv:not(.gf-prec) .gf { --accent: #46c1cf; }
+:root[data-theme="dark"] body.gf-jer:not(.gf-prec) .gf { --accent: #e3a956; }
 
 /* Précieuses : bleu nuit profond et or (26/12/2026 : plus de noir pur). */
 :root body.gf-prec, :root[data-theme] body.gf-prec {

@@ -1047,6 +1047,7 @@ function openSheet(id, keepScroll) {
         <form class="edit-info" id="editInfo" hidden>
           <label for="e-price">Budget</label><select id="e-price" name="price">${PRICES.map((l, i) => `<option value="${i}" ${(p.price || 0) === i ? "selected" : ""}>${i ? `${l} (${PRICE_HINT[i]})` : "Je ne sais pas"}</option>`).join("")}</select>
           ${editField("phone", "Téléphone", "tel", p.phone, "01 23 45 67 89")}
+          <p class="ai-status err" id="e-phone-err" role="alert" hidden>Ce n'est pas un numéro de téléphone : au moins 8 chiffres, sans lettres (les horaires vont plus bas).</p>
           ${editField("booking", "Lien de réservation", "url", p.booking, "https://www.thefork.fr/…")}
           ${editField("menu", "Lien du menu", "url", p.menu, "https://…")}
           ${editField("website", "Site web", "url", p.website, "https://…")}
@@ -1297,6 +1298,9 @@ $("#sheet").addEventListener("submit", (e) => {
   e.preventDefault();
   // On ne garde que ce qui a changé, pour ne pas masquer les infos ajoutées plus tard.
   const patch = Object.fromEntries([...new FormData(e.target)].map(([k, v]) => [k, k === "price" ? +v : String(v).trim()]).filter(([k, v]) => v !== (current[k] || (k === "price" ? 0 : "")) && !(k === "hours" && !current.hours && v === ohTexte(current))));
+  const telFaux = patch.phone && (/\p{L}/u.test(patch.phone) || patch.phone.replace(/\D/g, "").length < 8);
+  const telErr = e.target.querySelector("#e-phone-err"); telErr.hidden = !telFaux;
+  if (telFaux) { e.target.elements.phone.focus(); telErr.scrollIntoView({ block: "center" }); return; }
   for (const k of ["booking", "menu", "website", "source"]) if (k in patch) {
     const u = gfLien(patch[k]);
     if (u === null) { toast("Ce lien n'est pas valable : il doit ressembler à https://www.exemple.fr"); e.target.elements[k].focus(); return; }
@@ -1461,6 +1465,8 @@ function addNote() {
   if (A && A.guest && !A.user) n.innerHTML = `Tes adresses restent sur ce téléphone. Avec un compte gratuit, tu les retrouves sur tous tes appareils, même si tu changes de téléphone, et tes amis les voient.<span class="row-actions" style="display:flex;justify-content:center;margin-top:8px"><button class="btn" type="button" data-signin>Créer mon compte gratuit</button></span>`;
   else n.textContent = A && A.user ? "Ce que tu ajoutes ici est gardé sur ton compte." : "Ce que tu ajoutes ici est gardé sur ce téléphone.";
 }
+// Hauteur de l'en-tête, pour que les sauts (fiche, arrondissements) s'arrêtent dessous et pas derrière.
+function gfHeadH() { document.documentElement.style.setProperty("--head-h", `${Math.round($(".top").offsetHeight)}px`); }
 function show(view) {
   if (view === "ajouter") addNote();
   // Nouvel accueil : Précieuses et Mes listes s'ouvrent dans l'accueil.
@@ -1477,6 +1483,7 @@ function show(view) {
   if (view !== "carte" && typeof stopWatch === "function") stopWatch();
   if (view === "carte") initMap();
   if (typeof gfBody === "function") { if (view === "accueil") renderHome(); else gfBody(); }
+  gfHeadH();
   window.scrollTo(0, 0);
   // « Mes listes » s'ouvre sur son titre, sinon son contenu reste caché sous la photo (tous les écrans, iPad compris).
   if (gf && S.view === "accueil" && location.hash === "#envies") $("#home .list-h")?.scrollIntoView({ block: "start" });
@@ -1485,8 +1492,9 @@ function show(view) {
 function titreAjouter() {
   if (S.view !== "ajouter") return;
   const modif = !$("#fCancel").hidden;
-  $("#viewKicker").textContent = modif ? "Modifier l'adresse" : VIEWS.ajouter[0];
-  $("#viewTitle").textContent = modif ? "Enregistrer" : VIEWS.ajouter[1];
+  $("#viewKicker").textContent = modif ? "Ton adresse" : VIEWS.ajouter[0];
+  $("#viewTitle").textContent = modif ? "Modifier l'adresse" : VIEWS.ajouter[1];
+  gfHeadH();
 }
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
 
@@ -1620,7 +1628,7 @@ function initMap() {
     return loadMapLibs().then(() => { if (!map) initMap(); }, () => { $("#geoStatus").hidden = false; $("#geoStatus").textContent = "Carte indisponible hors connexion"; });
   }
   setMapTop(); requestAnimationFrame(setMapTop); setTimeout(setMapTop, 300);
-  if (map) { setTimeout(() => map.invalidateSize(), 50); if (typeof autoLocateOnMap === "function") autoLocateOnMap(); if (!geoDone) { geoDone = true; geocodeMissing(); } return; }
+  if (map) { map.invalidateSize(); gfCarteVille(); setTimeout(() => map.invalidateSize(), 50); if (typeof autoLocateOnMap === "function") autoLocateOnMap(); if (!geoDone) { geoDone = true; geocodeMissing(); } return; }
   if (!window.L) { $("#geoStatus").hidden = false; $("#geoStatus").textContent = "Carte indisponible hors connexion"; return; }
   map = L.map("map", { zoomControl: false, attributionControl: true }).setView([48.8606, 2.3425], 13);
   // Fond de carte clair et lisible, même en mode sombre. S'il ne charge pas
@@ -1679,6 +1687,7 @@ function initMap() {
   initTraficLayer();
   fillMapCats();
   refreshMarkers();
+  gfCarteVille();
   geoDone = true; geocodeMissing();
 }
 let geoDone = false;
@@ -1702,9 +1711,38 @@ function initTraficLayer(tries = 0) {
   }).catch(() => {});
 }
 
+// La carte suit la ville choisie à l'accueil (Paris par défaut) : premier bouton, lieux affichés et cadrage.
+const gfMapVille = () => (typeof gfCity === "function" ? gfCity().id : "paris");
+function gfMapListe(p) {
+  const v = gfMapVille();
+  if (S.mapList === "all") return p.list !== "pending";
+  if (v === "paris") return p.list === S.mapList;
+  if (p.list === "pending" || gfCityOf(p) !== v) return false;
+  return S.mapList === "paris" || (S.mapList === "precieuses" ? gfIsPrec(p) : p.list === S.mapList);
+}
+let gfVilleCadree = "paris"; // la carte naît sur Paris
+function gfCarteVille() {
+  const v = gfMapVille();
+  if (!map || v === gfVilleCadree) return;
+  gfVilleCadree = v;
+  $('#mapLists [data-list="paris"]').textContent = v === "paris" ? "Paris" : gfCity().name;
+  fillMapCats(); refreshMarkers();
+  if (v === "paris") { map.setView([48.8606, 2.3425], 13); return; }
+  const c = gfMapCentre();
+  if (!c) return;
+  const pts = S.places.filter((p) => p.lat && p.list !== "pending" && gfCityOf(p) === v && c.distanceTo([p.lat, p.lng]) < 30000).map((p) => [p.lat, p.lng]);
+  map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [30, 170], paddingBottomRight: [30, 100], maxZoom: 15, animate: false });
+}
+// Milieu des adresses de la ville affichée (médiane : une adresse mal placée ne déplace pas la carte).
+function gfMapCentre() {
+  const v = gfMapVille(), P = S.places.filter((p) => p.lat && p.list !== "pending" && gfCityOf(p) === v);
+  if (!P.length) return null;
+  const med = (k) => P.map((p) => p[k]).sort((a, b) => a - b)[P.length >> 1];
+  return L.latLng(med("lat"), med("lng"));
+}
+
 function fillMapCats() {
-  const list = S.mapList;
-  const cats = [...new Set(S.places.filter((p) => list === "all" ? p.list !== "pending" : p.list === list).map((p) => p.cat))].sort((a, b) => String(a).localeCompare(String(b), "fr"));
+  const cats = [...new Set(S.places.filter(gfMapListe).map((p) => p.cat))].sort((a, b) => String(a).localeCompare(String(b), "fr"));
   if (!cats.includes(S.mapCat)) S.mapCat = "";
   $("#mapCat").innerHTML = `<option value="">Tous les types</option>` + cats.map((c) => `<option ${c === S.mapCat ? "selected" : ""}>${esc(c)}</option>`).join("");
 }
@@ -1736,7 +1774,7 @@ function refreshMarkers() {
     const f = fm ? fm(p) : null;
     if (f === false) continue;
     if (f === null) {
-    if (S.mapList !== "all" && p.list !== S.mapList) continue;
+    if (!gfMapListe(p)) continue;
     if (S.mapCat && p.cat !== S.mapCat) continue;
     if (window.Social && !window.Social.match(p)) continue;
     }
@@ -1956,7 +1994,18 @@ function aiBrouillon(r, { link, texte, ancien }) {
   else { p = aiAttente({ link, texte, r }); rangerAttente(p, ancien); }
   $("#fId").value = p.id;
 }
+// Lien Cozy Spots tapé dans la page Ajouter : ses paramètres, et les champs sont vidés. La légende ne compte que
+// si rien d'autre n'est à lire (ni autre lien ni capture).
+function gfCozySaisi() {
+  const raw = $("#linkUrl").value.trim();
+  let q = gfLienCozy(raw);
+  if (!q && !aiImages.length && !/https?:\/\/|\.[a-z]{2,}\//i.test(raw)) q = gfLienCozy($("#aiText").value);
+  if (q) { $("#linkUrl").value = ""; $("#aiText").value = ""; }
+  return q;
+}
 $("#keepLink").addEventListener("click", () => {
+  const cozy = gfCozySaisi();
+  if (cozy) { gfOuvrirCozy(cozy); return; }
   const url = $("#linkUrl").value.trim();
   if (!url) { toast("Colle d'abord un lien"); return; }
   keepLink(url, $("#aiText").value); $("#linkUrl").value = "";
@@ -2380,8 +2429,9 @@ $("#aiForm").addEventListener("submit", async (e) => {
   const text = [$("#aiText").value.trim(), around].filter(Boolean).join("\n");
   const status = $("#aiStatus"), go = $("#aiGo");
   if (go.classList.contains("busy")) return;
-  const cozy = gfLienCozy(raw); // un lien Cozy Spots s'ouvre, il ne se « lit » pas
-  if (cozy) { $("#linkUrl").value = ""; gfOuvrirCozy(cozy); return; }
+  // Un lien Cozy Spots s'ouvre, il ne se « lit » pas : collé dans le champ du lien ou dans la légende.
+  const cozy = gfCozySaisi();
+  if (cozy) { gfOuvrirCozy(cozy); return; }
   // Lecture d'un partage reçu par l'appli (Android, lien cozyspots://) qui ne se fait pas : on le garde.
   const garderPartage = () => { if (!window.GF_FENETRE && pendingShare()) aiGarde(link, text); };
   if (navigator.onLine === false && (link || text || aiImages.length)) {
@@ -2820,8 +2870,9 @@ function start() {
     aiResume();
   }
   aiBouton();
-  const setHead = () => document.documentElement.style.setProperty("--head-h", `${Math.round($(".top").offsetHeight)}px`);
-  setHead(); addEventListener("resize", setHead);
+  gfHeadH(); addEventListener("resize", gfHeadH);
+  // L'en-tête est absent sur l'accueil (0 px) et change de hauteur selon l'écran : on le remesure dès qu'il change.
+  if (window.ResizeObserver) new ResizeObserver(gfHeadH).observe($(".top"));
 }
 // Tous les fichiers de l'appli sont lus avant le premier affichage.
 document.addEventListener("DOMContentLoaded", boot);

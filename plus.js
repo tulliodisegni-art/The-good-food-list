@@ -352,11 +352,15 @@ document.addEventListener("click", (e) => {
     return;
   }
   if (b.hasAttribute("data-coll-save") && GF.list?.sharedColl) {
+    const sc = GF.list.sharedColl, all = colls(), nom = collNom(sc.n);
+    const adresses = () => [...new Set([...sc.i, ...(sc.places || []).map((p) => dejaLa(p)?.id || p.id)])].filter((id) => S.places.some((p) => p.id === id));
+    // La même (même nom d'origine, mêmes adresses) est déjà là : on l'ouvre au lieu d'en faire une copie « (reçue) ».
+    const la = adresses(), complet = la.length >= new Set([...sc.i, ...(sc.places || []).map((p) => p.id)]).size;
+    const deja = complet && all.find((x) => (x.name === nom || x.name === `${nom} (reçue)`) && x.ids.length === la.length && la.every((id) => x.ids.includes(id)));
+    if (deja) { gfOpen({ coll: deja.id }); toast("Déjà dans tes collections"); return; }
     if (collPleines()) { window.gfCozy.ouvrir(window.gfCozy.COLLS); return; }
-    const sc = GF.list.sharedColl, all = colls();
     gfVilleGarder(); // les adresses de l'ami doivent être chez moi pour entrer dans la collection
-    const siennes = (sc.places || []).map((p) => dejaLa(p)?.id || p.id);
-    const c = { id: "c-" + Date.now().toString(36), name: all.some((x) => x.name === collNom(sc.n)) ? `${collNom(sc.n)} (reçue)` : collNom(sc.n), ids: [...new Set([...sc.i, ...siennes])].filter((id) => S.places.some((p) => p.id === id)) };
+    const c = { id: "c-" + Date.now().toString(36), name: all.some((x) => x.name === nom) ? `${nom} (reçue)` : nom, ids: adresses() };
     all.push(c); saveColls(all); gfOpen({ coll: c.id }); toast("Collection enregistrée");
   }
 });
