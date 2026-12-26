@@ -9643,7 +9643,7 @@
   "phone": "01 42 82 70 19",
   "price": 2,
   "priceSrc": "estim",
-  "kasher": false,
+  "kasher": true,
   "searched": 1,
   "website": "https://www.vendredi-soir.paris",
   "enriched": 5,
@@ -11197,7 +11197,7 @@
   "instagram": "nour_comptoir",
   "price": 2,
   "priceSrc": "estim",
-  "kasher": false,
+  "kasher": true,
   "halal": true,
   "searched": 1,
   "bookingScan": 1,
@@ -42363,5 +42363,115 @@
   "enriched": 5,
   "bookingScan": 1,
   "igSearched": 1
+ },
+ {
+  "id": "ig-paris-l-as-du-falafel",
+  "list": "paris",
+  "name": "L'As du Falafel",
+  "cat": "Israélien",
+  "address": "34 rue des Rosiers, 75004 Paris",
+  "arr": 4,
+  "summary": "Falafel et shawarma cacher (Beth Din) au cœur du Marais.",
+  "source": "https://pariskosher.fyi",
+  "kasher": true
+ },
+ {
+  "id": "ig-paris-kosher-pizza",
+  "list": "paris",
+  "name": "Kosher Pizza",
+  "cat": "Italien",
+  "address": "18 rue des Écouffes, 75004 Paris",
+  "arr": 4,
+  "summary": "Pizzeria cacher (Rav Rottenberg) dans le Marais.",
+  "source": "https://pariskosher.fyi",
+  "kasher": true
+ },
+ {
+  "id": "ig-paris-rosetta-bassari",
+  "list": "paris",
+  "name": "Rosetta Bassari",
+  "cat": "Italien",
+  "address": "98 rue Montmartre, 75002 Paris",
+  "arr": 2,
+  "summary": "Italien cacher viande (Beth Din).",
+  "source": "https://pariskosher.fyi",
+  "kasher": true
+ },
+ {
+  "id": "ig-paris-shinzzo",
+  "list": "paris",
+  "name": "Shinzzo",
+  "cat": "Japonais",
+  "address": "225 boulevard Voltaire, 75011 Paris",
+  "arr": 11,
+  "summary": "Sushis et cuisine asiatique cacher (Beth Din).",
+  "source": "https://pariskosher.fyi",
+  "kasher": true
+ },
+ {
+  "id": "ig-paris-chez-giulia",
+  "list": "paris",
+  "name": "Chez Giulia",
+  "cat": "Italien",
+  "address": "256 boulevard Voltaire, 75011 Paris",
+  "arr": 11,
+  "summary": "Italien cacher lait (Beth Din).",
+  "source": "https://pariskosher.fyi",
+  "kasher": true
+ },
+ {
+  "id": "ig-paris-lucien-maison-tunisienne",
+  "list": "paris",
+  "name": "Lucien - Maison Tunisienne",
+  "cat": "Oriental",
+  "address": "40 rue des Boulets, 75011 Paris",
+  "arr": 11,
+  "summary": "Cuisine tunisienne cacher viande (Beth Din).",
+  "source": "https://pariskosher.fyi",
+  "kasher": true
+ },
+ {
+  "id": "ig-paris-la-min",
+  "list": "paris",
+  "name": "La MiN",
+  "cat": "Français",
+  "address": "45 rue de Montreuil, 75011 Paris",
+  "arr": 11,
+  "summary": "Bistronomie cacher (Rabbinat Loubavitch).",
+  "source": "https://pariskosher.fyi",
+  "kasher": true
+ },
+ {
+  "id": "ig-paris-kavod-halavi",
+  "list": "paris",
+  "name": "Kavod Halavi",
+  "cat": "Français",
+  "address": "19 rue Jean Mermoz, 75008 Paris",
+  "arr": 8,
+  "summary": "Version lait du Kavod, cacher (Beth Din).",
+  "source": "https://pariskosher.fyi",
+  "kasher": true
+ },
+ {
+  "id": "ig-paris-leahava",
+  "list": "paris",
+  "name": "Leahava",
+  "cat": "Israélien",
+  "address": "11 rue Spontini, 75016 Paris",
+  "arr": 16,
+  "summary": "Cuisine israélienne et française cacher (Rav Rottenberg).",
+  "source": "https://pariskosher.fyi",
+  "kasher": true
+ },
+ {
+  "id": "ig-paris-mangal",
+  "list": "paris",
+  "name": "Mangal",
+  "cat": "Oriental",
+  "address": "15 rue d'Héliopolis, 75017 Paris",
+  "arr": 17,
+  "summary": "Grill du Moyen-Orient cacher viande (Beth Din).",
+  "source": "https://pariskosher.fyi",
+  "kasher": true
  }
 ]

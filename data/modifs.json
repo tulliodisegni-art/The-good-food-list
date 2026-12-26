@@ -477,7 +477,7 @@
  },
  "paris-10-cacher-vendredi-soir": {
   "cat": "Israélien",
-  "kasher": false
+  "kasher": true
  },
  "paris-12-cacher-tikounolam": {
   "cat": "Israélien",
@@ -1060,7 +1060,7 @@
   "kasher": false
  },
  "paris-11-oriental-nour": {
-  "kasher": false
+  "kasher": true
  },
  "paris-20-burger-austin-boys-burger": {
   "kasher": false,
