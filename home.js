@@ -527,15 +527,19 @@ async function gfVilleShare() {
 function gfVilleRecues(raw, id) {
   if (!raw) return [];
   let L;
-  try { L = JSON.parse(b64d(raw)); } catch { return []; }
-  if (!Array.isArray(L)) return [];
+  try { L = JSON.parse(b64d(raw)); } catch { L = null; }
+  if (!Array.isArray(L)) return Object.assign([], { illisible: true }); // lien coupé ou abîmé : on le dit
   const t = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
   return L.slice(0, GF_VILLE_X).map((o, k) => o && typeof o === "object" && cleanPlace({
     id: `${uid()}${k}`, name: t(o.n, 80), address: t(o.a, 200), cat: t(o.c, 40), city: t(o.y, 60),
     list: ["paris", "precieuses", "sorties", "villes"].includes(o.l) ? o.l : "villes", arr: o.r, lat: o.la, lng: o.lo,
     website: t(o.w, 300), instagram: t(o.i, 60).replace(/[^\w.]/g, ""),
-  })).filter((p) => p && gfCityOf(p) === id && !gfPaused(p));
+  })).filter((p) => p && (id === null || gfCityOf(p) === id) && !gfPaused(p)); // id null : collection, toutes villes
 }
+const GF_LIEN_COUPE = "Une partie du lien n'a pas pu être lue";
+// Les adresses reçues (ville ou collection) : une ligne par adresse, rien à toucher tant qu'elles ne sont pas gardées.
+const gfRecuesListe = (L) => `<ul class="ville-recue">${L.map((p) => `<li><b>${esc(p.name)}</b><small>${esc([p.cat, p.arr ? `Paris ${p.arr === 1 ? "1er" : p.arr + "e"}` : p.city].filter(Boolean).join(" · "))}</small>${p.address ? `<small>${esc(p.address)}</small>` : ""}</li>`).join("")}</ul>`;
+const gfRecuesBouton = (v) => (v.fait ? `<p class="ville-note">✓ Gardées dans Mes listes</p>` : `<button class="btn primary" data-gf-ville-garder>Garder ${v.places.length > 1 ? `ces ${v.places.length} adresses` : "cette adresse"}</button>`);
 // Ouverture d'un lien ?ville=… : appelé au démarrage (app.js). Renvoie true si le lien a été pris en charge.
 function gfVilleFromLink(qs) {
   const id = qs.get("ville");
@@ -547,10 +551,9 @@ function gfVilleFromLink(qs) {
   if (recues.length) {
     // Les adresses de l'ami d'abord (une page à part), avec de quoi les garder et, s'il y en a, celles de Cozy Spots.
     gfOpen({ villeRecue: { id, nom: c ? c.name : id.startsWith("v:") ? id.slice(2, 42) : id, places: recues, base } });
-    return true;
-  }
-  if (!base) { toast("Cette ville n'est pas encore dans Cozy Spots"); return true; }
-  gfVilleOuvrir(id);
+  } else if (!base) toast("Cette ville n'est pas encore dans Cozy Spots");
+  else gfVilleOuvrir(id);
+  if (recues.illisible) toast(GF_LIEN_COUPE);
   return true;
 }
 function gfVilleOuvrir(id) {
@@ -563,16 +566,15 @@ function gfVilleOuvrir(id) {
 // Page des adresses reçues : une ligne par adresse (rien à toucher tant qu'elles ne sont pas gardées).
 function gfVilleRecueBody(L, head) {
   const v = L.villeRecue, n = v.places.length;
-  const rows = v.places.map((p) => `<li><b>${esc(p.name)}</b><small>${esc([p.cat, p.arr ? `Paris ${p.arr === 1 ? "1er" : p.arr + "e"}` : p.city].filter(Boolean).join(" · "))}</small>${p.address ? `<small>${esc(p.address)}</small>` : ""}</li>`).join("");
   return head(esc(v.nom), `<p class="coll-sub">Envoyé par un ami · ${gfCount(n)} de sa liste</p>
-    <div class="coll-acts">${v.fait ? `<p class="ville-note">✓ Gardées dans Mes listes</p>` : `<button class="btn primary" data-gf-ville-garder>Garder ces ${n > 1 ? `${n} adresses` : "adresse"}</button>`}
+    <div class="coll-acts">${gfRecuesBouton(v)}
     ${v.base || v.fait ? `<button class="btn" data-gf-ville-voir>Voir ${esc(v.nom)}${v.base ? ` · ${gfVilleNb(v.id)}` : ""}</button>` : ""}</div>`)
-    + `<ul class="ville-recue">${rows}</ul>`;
+    + gfRecuesListe(v.places);
 }
 // Garder les adresses reçues : elles deviennent les miennes (dans Mes listes), sauf celles que j'ai déjà.
 function gfVilleGarder() {
-  const v = GF.list && GF.list.villeRecue;
-  if (!v || v.fait) return;
+  const v = GF.list && (GF.list.villeRecue || GF.list.sharedColl);
+  if (!v || !v.places?.length || v.fait) return;
   const neuves = v.places.filter((p) => !dejaLa(p)).map((p) => ({ ...p, want: true, createdAt: Date.now() }));
   if (neuves.length) { store.set("custom", [...neuves, ...store.get("custom", [])]); rebuild(); }
   v.fait = true; gfOpen(GF.list, true);

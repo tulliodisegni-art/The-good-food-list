@@ -1,6 +1,6 @@
 /* Pages légales de Cozy Spots (confidentialité, conditions, mentions, suppression du compte). */
-:root { --bg: #f4f5f1; --fg: #14182a; --muted: #5c6584; --line: #e2e0d8; --accent: #1d3b78; --card: #fff; color-scheme: light dark; }
-@media (prefers-color-scheme: dark) { :root { --bg: #0f1b38; --fg: #eef0f6; --muted: #a3abc4; --line: #2b4078; --accent: #8fb0ff; --card: #172752; } }
+:root { --bg: #f4f5f1; --fg: #14182a; --muted: #5c6584; --line: #e2e0d8; --accent: #1d3b78; --card: #fff; --on-acc: #fff; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0f1b38; --fg: #eef0f6; --muted: #a3abc4; --line: #2b4078; --accent: #8fb0ff; --card: #172752; --on-acc: #0b1430; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main { max-width: 760px; margin: 0 auto; padding: 28px 16px 64px; }
@@ -11,17 +11,18 @@ h1 { font-size: 1.875rem; line-height: 1.2; margin: 0 0 6px; }
 h2 { font-size: 1.0625rem; margin: 28px 0 8px; }
 p, li { color: var(--fg); }
 .muted { color: var(--muted); font-size: .9375rem; }
-a { color: var(--accent); }
+a { color: var(--accent); overflow-wrap: anywhere; }
 table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: .9375rem; }
 th, td { text-align: left; vertical-align: top; padding: 8px; border-bottom: 1px solid var(--line); }
 th { color: var(--muted); font-weight: 600; }
 .table-wrap { overflow-x: auto; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 16px 0; }
-label { display: grid; gap: 4px; font-size: .9375rem; font-weight: 600; color: var(--muted); margin: 10px 0; }
-input[type=email], input[type=password] { font: inherit; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--fg); }
-.check { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; color: var(--fg); }
-button { font: inherit; font-weight: 700; padding: 12px 16px; border-radius: 12px; border: 0; background: var(--accent); color: #fff; cursor: pointer; }
-button.danger { background: #c8352b; }
+label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-size: .9375rem; font-weight: 600; color: var(--muted); margin: 10px 0; }
+fieldset { min-width: 0; max-width: 100%; }
+input[type=email], input[type=password] { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; font: inherit; padding: 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); color: var(--fg); }
+.check { display: flex; min-width: 0; gap: 8px; align-items: flex-start; font-weight: 400; color: var(--fg); }
+button { font: inherit; font-weight: 700; padding: 12px 16px; border-radius: 12px; border: 0; background: var(--accent); color: var(--on-acc); cursor: pointer; }
+button.danger { background: #c8352b; color: #fff; }
 button:disabled { opacity: .55; cursor: default; }
 .msg { min-height: 1.4em; margin-top: 10px; }
 .msg.err { color: #c8352b; } .msg.ok { color: #1e9c80; }

@@ -2248,7 +2248,7 @@ async function aiResume() {
     aiCompte();
     status.className = "ai-status ok";
     status.textContent = r.doubt ? `Fiche remplie. À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";
-    setTimeout(() => $(r.doubt ? "#formTitle" : "#placeForm").scrollIntoView({ behavior: "smooth" }), 80);
+    setTimeout(() => $("#formTitle").scrollIntoView({ behavior: "smooth" }), 80); // marge sous l'en-tête : style.css
   } catch (err) { status.className = "ai-status err"; status.textContent = aiError(err); aiGarde(p.link, p.texte); }
   finally { fini(); aiReprise = ""; }
 }
@@ -2338,8 +2338,9 @@ function fillFromAi(r, link) {
   const n = aiExtra.autres.length;
   $("#formTitle").textContent = "Vérifie la fiche" + (aiExtra.branches.length > 1 ? ` · chaîne de ${aiExtra.branches.length} adresses` : "") + (n ? ` · + ${gfAutres(n)}` : "");
   montrerAutres(aiExtra.autres);
-  // Le doute de l'IA s'affiche en haut de la fiche : en bas de l'écran (#aiStatus) on ne le voit pas.
-  $("#formDoubt").textContent = r.doubt ? `À vérifier : ${r.doubt}` : ""; $("#formDoubt").hidden = !r.doubt;
+  // Le message (et le doute de l'IA) s'affiche en haut de la fiche : #aiStatus reste hors de l'écran.
+  $("#formDoubt").textContent = r.doubt ? `À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";
+  $("#formDoubt").className = `ai-status ${r.doubt ? "err" : "ok"}`; $("#formDoubt").hidden = false;
   $("#fCancel").hidden = false;
 }
 
@@ -2386,7 +2387,7 @@ $("#aiForm").addEventListener("submit", async (e) => {
     status.className = "ai-status ok";
     status.textContent = r.doubt ? `Fiche remplie. À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";
     aiImages = []; renderThumbs(); $("#linkUrl").value = ""; $("#aiText").value = "";
-    setTimeout(() => $(r.doubt ? "#formTitle" : "#placeForm").scrollIntoView({ behavior: "smooth" }), 80);
+    setTimeout(() => $("#formTitle").scrollIntoView({ behavior: "smooth" }), 80); // marge sous l'en-tête : style.css
   } catch (err) {
     status.className = "ai-status err";
     status.textContent = err?.message === "FB"
@@ -2416,7 +2417,7 @@ $("#listPending").addEventListener("click", (e) => {
       if (p.texteRecu) $("#aiText").value = p.texteRecu;
     }
     $("#fId").value = p.id; if (!lu) $("#fName").focus();
-    $("#placeForm").scrollIntoView({ behavior: "smooth" });
+    $("#formTitle").scrollIntoView({ behavior: "smooth" });
   }
 });
 
@@ -2442,16 +2443,30 @@ function editPlace(id) {
   $("#fCity").hidden = p.list !== "villes"; $("#fCityLabel").hidden = p.list !== "villes";
   formAvant = { id: p.id, v: Object.fromEntries(Object.keys(FORM_CHAMPS).map((f) => [f, $("#" + f).value])) };
   $("#formTitle").textContent = "Modifier l'adresse"; $("#fSubmit").textContent = "Enregistrer"; $("#fCancel").hidden = false;
-  setTimeout(() => $("#placeForm").scrollIntoView({ behavior: "smooth" }), 50);
+  setTimeout(() => $("#formTitle").scrollIntoView({ behavior: "smooth" }), 50);
 }
 $("#fCancel").addEventListener("click", resetForm);
+$("#versMain").addEventListener("click", () => $("#formTitle").scrollIntoView({ behavior: "smooth" }));
 $("#placeForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const id = $("#fId").value || uid();
-  const list = $("#fList").value;
+  let list = $("#fList").value;
   let address = $("#fAddress").value.trim();
-  const arr = +$("#fArr").value || null;
-  if (address && list === "paris" && arr && !/750\d\d/.test(address)) address += `, 750${String(arr).padStart(2, "0")} Paris`;
+  // Code postal hors Paris et hors Île-de-France (« 69002 Lyon ») : la fiche passe seule sur « Autre ville ».
+  // (L'Île-de-France reste traitée plus bas : « Autour de Paris ».)
+  let ailleurs = "";
+  const cp = list === "paris" && !/\b75\d{3}\b/.test(address) && [...address.matchAll(/\b\d{5}\b/g)].pop();
+  if (cp && !/^(77|78|91|92|93|94|95)/.test(cp[0])) {
+    const apres = address.slice(cp.index + 5).split(",")[0].replace(/\bcedex\b.*$/i, "").trim();
+    // « …, New York, NY 10001 » : la ville est avant le code.
+    const avant = address.slice(0, cp.index).split(",").map((s) => s.trim()).filter((s) => s && !/\d/.test(s) && !/^[A-Z]{2}$/.test(s)).pop();
+    ailleurs = (apres || avant || "").slice(0, 60);
+    list = "villes"; $("#fList").value = list; $("#fArr").value = ""; $("#fCity").value = ailleurs;
+    $("#fCity").hidden = false; $("#fCityLabel").hidden = false;
+    if (!ailleurs) { $("#fCity").focus(); toast("Indique la ville, puis touche encore « " + $("#fSubmit").textContent + " »"); return; }
+  }
+  const arr = +$("#fArr").value || (/\b75116\b/.test(address) ? 16 : null);
+  if (address && list === "paris" && arr && !/75(0\d\d|116)/.test(address)) address += `, 750${String(arr).padStart(2, "0")} Paris`;
   for (const f of ["#fMenu", "#fSource", "#fPhoto"]) {
     const u = gfLien($(f).value);
     // Une fiche « à compléter » peut avoir été gardée avec un lien bizarre : on ne bloque que ce qui est tapé ici.
@@ -2533,7 +2548,7 @@ $("#placeForm").addEventListener("submit", (e) => {
   const nouvelles = [...(connu ? [] : [p, ...extra]), ...plus.fiches];
   const n = plus.groupes.length, attente = plus.attente.length;
   const message = (connu ? `${gfNomCourt(connu.name)} gardé dans Mes listes` : modif ? "Adresse modifiée" : extra.length ? `${gfNomCourt(p.name)} ajouté avec ses ${extra.length + 1} adresses` : `${gfNomCourt(p.name)} ajouté`)
-    + (n ? ` + ${gfAutres(n)}` : "") + (plus.envies.length ? ` · ${plus.envies.length} déjà là, dans Mes listes` : "") + (attente ? ` · ${attente} dans « À compléter »` : "");
+    + (ailleurs ? ` dans « Autre ville » (${ailleurs})` : "") + (n ? ` + ${gfAutres(n)}` : "") + (plus.envies.length ? ` · ${plus.envies.length} déjà là, dans Mes listes` : "") + (attente ? ` · ${attente} dans « À compléter »` : "");
   // Fenêtre « Partager » (extension iPhone) : tout part en une fois dans le trousseau partagé, l'appli l'ajoute à sa prochaine ouverture.
   if (window.GF_FENETRE) {
     gfFenetre.envoyer({ places: [...nouvelles, ...plus.attente], modif, ...(envies.length ? { envies } : {}) }, message);
@@ -2722,7 +2737,7 @@ function start() {
       // Plus de lecture gratuite ce mois-ci : le lien partagé va dans la fiche à la main au lieu d'une lecture refusée.
       pendingShare(null);
       if (url) { $("#fSource").value = url; $("#linkUrl").value = url; }
-      setTimeout(() => { $("#placeForm").scrollIntoView({ block: "start" }); $("#fName").focus(); }, 300);
+      setTimeout(() => { $("#formTitle").scrollIntoView({ block: "start" }); $("#fName").focus({ preventScroll: true }); }, 300);
       $("#aiText").value = rest;
       const garde = !dehors && aiGarde(url, rest);
       toast(`${aiPlus() || aiAccueil() ? aiFini() : "Lectures gratuites du mois utilisées"}. ${garde === "deja" ? "Ce lien est déjà dans tes adresses." : `${garde ? `${url ? "Lien" : "Texte"} gardé dans « À compléter ». ` : ""}Tu peux remplir la fiche à la main, puis toucher Ajouter.`}`);
