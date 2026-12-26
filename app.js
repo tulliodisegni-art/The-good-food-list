@@ -968,7 +968,7 @@ function openSheet(id, keepScroll) {
           : (p.resa === "telephone" || p.resa === "inconnu") && p.phone ? `<a class="q" href="${esc(L.call)}">${icon("book")}<span>Réserver</span><i>par tél.</i></a>`
           : p.closed ? `<span class="q off">${icon("book")}<span>Réserver</span></span>`
           : `<button class="q missing" data-need="booking">${icon("book")}<span>Réserver</span><i>+ lien</i></button>`}
-        <a class="q" href="${esc(L.menu)}" target="_blank" rel="noopener">${icon("menu")}<span>Menu</span></a>
+        ${menuQuick(p, L)}
         ${igHandle(p) ? `<button class="q" data-ig="${esc(igHandle(p))}">${icon("insta")}<span>Instagram</span></button>`
           : /instagram\.com/.test(p.source || "") ? `<a class="q" href="${esc(p.source)}" target="_blank" rel="noopener">${icon("insta")}<span>Instagram</span></a>`
           : p.noInsta ? `<span class="q off">${icon("insta")}<span>Instagram</span><i>pas de compte</i></span>`
@@ -1037,7 +1037,9 @@ function openSheet(id, keepScroll) {
           : p.resa === "telephone" ? infoRow("book", "Réservation", p.phone ? "Pas de résa en ligne : par téléphone uniquement" : "Par téléphone uniquement", p.phone ? L.call : "")
           : p.resa === "inconnu" ? infoRow("book", "Réservation", p.phone ? "Pas de résa en ligne : appelle pour réserver" : "Pas de réservation en ligne", p.phone ? L.call : "")
           : infoRow("book", "Réservation", "", "")}
-        ${infoRow("menu", "Menu", p.menuSrc === "google" ? "Voir le menu sur Google" : p.menu ? (/\.pdf($|\?)/i.test(p.menu) ? "Voir le menu (PDF)" : "Voir le menu") : p.noMenu ? "Pas de menu en ligne : voir sur Google" : "Chercher le menu sur Google", L.menu)}
+        ${p.menu ? infoRow("menu", "Menu", /\.pdf($|\?)/i.test(p.menu) ? "Voir le menu (PDF)" : "Voir le menu", p.menu)
+          : sansCarte(p) ? "" : p.website ? infoRow("menu", "Menu", "Pas de carte en ligne : voir le site", p.website)
+          : infoRow("menu", "Menu", "Chercher le menu sur Google", L.menu)}
         ${infoRow("insta", "Instagram", igHandle(p) ? "@" + igHandle(p) : p.noInsta ? "Pas de compte Instagram" : "", igHandle(p) ? L.insta : "")}
         ${p.source && p.source !== L.insta ? infoRow("insta", "Publication", "Voir la publication", p.source) : ""}
         ${infoRow("web", "Site web", p.website ? p.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") : "", p.website)}
@@ -1125,6 +1127,16 @@ function nearbyHtml(p) {
   return `<section class="block"><h3>Juste à côté</h3><div class="near-list">${near.map(([o, d]) => `
     <button class="near" data-goto="${esc(o.id)}">${thumbHtml(o)}<span class="rtext"><span class="row-name">${esc(o.name)}</span>
       <span class="row-meta">${esc(o.cat || "")} · ${fmtDist(d)}${o.tested ? " · testé" : ""}</span></span></button>`).join("")}</div></section>`;
+}
+// Bouton « Menu » : il ouvre la carte elle-même quand on a son lien. Sinon il dit la vérité :
+// le site du lieu (pas de carte en ligne), une recherche Google, ou rien pour une activité ou une soirée.
+const SANS_CARTE = /^(activit|soir|mus|stand-?up|spectacle|cin|th[ée][âa]tre|club|bo[iî]te)/i;
+function sansCarte(p) { return !p.menu && SANS_CARTE.test(p.cat || ""); }
+function menuQuick(p, L) {
+  if (p.menu) return `<a class="q" href="${esc(p.menu)}" target="_blank" rel="noopener">${icon("menu")}<span>Menu</span></a>`;
+  if (sansCarte(p)) return p.website ? `<a class="q" href="${esc(p.website)}" target="_blank" rel="noopener">${icon("web")}<span>Site</span></a>` : "";
+  if (p.website) return `<a class="q" href="${esc(p.website)}" target="_blank" rel="noopener">${icon("web")}<span>Site</span><i>pas de carte en ligne</i></a>`;
+  return `<a class="q" href="${esc(L.menu)}" target="_blank" rel="noopener">${icon("menu")}<span>Menu</span><i>sur Google</i></a>`;
 }
 function infoRow(ic, label, value, href) {
   const v = value ? (href ? `<a href="${esc(href)}" ${href.startsWith("tel:") ? "" : 'target="_blank" rel="noopener"'}>${esc(value)}</a>` : `<span>${esc(value)}</span>`) : `<span class="empty-val">À compléter</span>`;
