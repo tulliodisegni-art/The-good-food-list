@@ -777,7 +777,9 @@
   "list": "sorties"
  },
  "ig-paris-chalet-des-iles-daumesnil": {
-  "list": "sorties"
+  "list": "sorties",
+  "closed": 1,
+  "closedSrc": "https://actu.fr/ile-de-france/paris_75056/paris-ferme-depuis-des-mois-ce-restaurant-chic-du-bois-de-vincennes-cherche-un-repreneur_63879797.html"
  },
  "ig-paris-rehab": {
   "list": "sorties"
