@@ -18028,7 +18028,18 @@
   "resa": "inconnu",
   "ohTry": "2026-12-12",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "",
+   "",
+   "23:55-06:00",
+   "23:55-06:00",
+   "23:55-06:00",
+   "23:55-05:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-boum-boum",
@@ -18055,7 +18066,18 @@
   "bookingOk": 2,
   "ohTry": "2026-12-12",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "",
+   "23:30-06:00",
+   "",
+   "23:30-06:00",
+   "23:30-06:00",
+   "23:30-06:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-pachamama",
@@ -18081,15 +18103,26 @@
   "lng": 2.372527,
   "ohTry": "2026-12-12",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "",
+   "",
+   "20:00-04:30",
+   "20:00-05:30",
+   "20:00-05:30",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-deflower",
   "list": "sorties",
-  "arr": null,
+  "arr": 8,
   "cat": "Soirée",
   "name": "Deflower",
-  "address": "",
+  "address": "23 Rue de Ponthieu, 75008 Paris",
   "mark": "👌🏼",
   "price": 3,
   "priceSrc": "estim",
@@ -18107,7 +18140,18 @@
   "photo": "https://www.matt-concierge.com/wp-content/uploads/2026/09/deflower-paris-neon-sign.webp",
   "photoSrc": "https://www.matt-concierge.com/listings/deflower-paris/",
   "photoManual": 1,
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "oh": [
+   "23:30-05:00",
+   "23:30-05:00",
+   "23:30-05:00",
+   "23:30-05:00",
+   "23:30-05:00",
+   "23:30-05:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-le-son-des-guitares",
@@ -18161,7 +18205,18 @@
   "ohTry": "2026-12-12",
   "menu": "https://mamashelter.com/paris-east/#menu",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "07:00-10:30,11:00-23:30",
+   "07:00-10:30,11:00-23:30",
+   "07:00-10:30,11:00-23:30",
+   "07:00-10:30,11:00-01:00",
+   "07:00-10:30,11:00-01:00",
+   "07:00-10:30,11:00-01:00",
+   "07:00-10:30,11:00-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-le-marta",
@@ -18218,7 +18273,18 @@
   "menuSrc": "google",
   "ogTry": 4,
   "photo": "https://raspoutine.com/wp-content/uploads/2022/08/JCR_8796.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "",
+   "",
+   "",
+   "23:30-05:00",
+   "23:30-05:00",
+   "23:30-05:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-komma",
@@ -18268,7 +18334,18 @@
   "ohTry": "2026-12-12",
   "menu": "https://www.matignon-paris.com/restaurant/menu",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "08:00-05:00",
+   "08:00-05:00",
+   "08:00-05:00",
+   "08:00-05:00",
+   "08:00-05:00",
+   "10:00-05:00",
+   "10:00-02:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-medellin",
@@ -18294,15 +18371,26 @@
   "lng": 2.302296,
   "ohTry": "2026-12-12",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "23:30-06:00",
+   "23:30-06:00",
+   "23:30-06:00",
+   "23:30-06:00",
+   "23:30-06:00",
+   "23:30-06:00",
+   "23:30-06:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-rose-bonbon",
   "list": "sorties",
-  "arr": null,
+  "arr": 15,
   "cat": "Soirée",
   "name": "Rose Bonbon",
-  "address": "",
+  "address": "5 Rue Lucien Bossoutrot, 75015 Paris",
   "mark": "✔️",
   "price": 2,
   "priceSrc": "estim",
@@ -18318,7 +18406,18 @@
   "resa": "inconnu",
   "ohTry": "2026-12-12",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "",
+   "",
+   "20:00-02:00",
+   "20:00-02:00",
+   "20:00-02:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-chez-mila",
@@ -18396,15 +18495,26 @@
   "menuSrc": "site",
   "ogTry": 4,
   "photo": "https://resizer.otstatic.com/v4/photos/49667208-3?width=640&height=640",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "12:00-14:30,18:00-02:00",
+   "12:00-14:30,18:00-02:00",
+   "12:00-14:30,18:00-02:00",
+   "12:00-14:30,18:00-02:00",
+   "12:00-14:30,18:00-02:00",
+   "18:00-02:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-le-mirage",
   "list": "precieuses",
-  "arr": null,
+  "arr": 8,
   "cat": "Soirée",
   "name": "Le Mirage",
-  "address": "",
+  "address": "65 Rue Pierre Charron, 75008 Paris",
   "mark": "👌🏼",
   "price": 3,
   "priceSrc": "estim",
@@ -18419,7 +18529,18 @@
   "noPhone": 1,
   "ohTry": "2026-12-12",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "",
+   "",
+   "00:30-07:00",
+   "00:30-07:00",
+   "00:30-07:00",
+   "00:30-07:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-le-bristol",
@@ -18452,7 +18573,18 @@
   "menuSrc": "site",
   "enriched": 5,
   "website": "https://www.oetkerhotels.com",
-  "bookingScan": 1
+  "bookingScan": 1,
+  "oh": [
+   "18:00-01:00",
+   "18:00-01:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-01:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-l-aventure",
@@ -18480,7 +18612,18 @@
   "ohTry": "2026-12-12",
   "menu": "https://www.laventurehotel.com/fr/restaurant/menu",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "07:30-02:00",
+   "07:30-02:00",
+   "07:30-02:00",
+   "07:30-06:00",
+   "07:30-06:00",
+   "08:00-06:00",
+   "08:00-02:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-le-gate",
@@ -18506,7 +18649,18 @@
   "resa": "inconnu",
   "ohTry": "2026-12-12",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "",
+   "",
+   "",
+   "23:30-06:00",
+   "23:30-06:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-le-kiwi",
@@ -24227,7 +24381,18 @@
   "photoSrc": "https://www.businessmarches.com/bar-audiophile-wax-paris-cocktails-inspirations-franco-japonaises/",
   "photoManual": 1,
   "ohTry": "2026-12-14",
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "oh": [
+   "",
+   "18:30-00:30",
+   "18:30-01:45",
+   "18:30-01:45",
+   "18:30-01:45",
+   "18:30-01:45",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-vice-versa",
@@ -24257,7 +24422,18 @@
   "photoSrc": "https://damenation.fr/vice-versa-paris-bar-cocktails-secret-room/",
   "photoManual": 1,
   "ohTry": "2026-12-14",
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "oh": [
+   "",
+   "",
+   "",
+   "19:00-02:00",
+   "19:00-05:00",
+   "19:00-05:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-bambino",
@@ -24288,7 +24464,18 @@
   "photoManual": 1,
   "ohTry": "2026-12-14",
   "menu": "https://bambinoparis.com/",
-  "menuSrc": "site"
+  "menuSrc": "site",
+  "oh": [
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-andy-wahloo",
@@ -24316,7 +24503,18 @@
   "menuSrc": "site",
   "ogTry": 4,
   "photo": "https://static.wixstatic.com/media/ad9ccd_f7796dba8d9743b98ed7d411657aa478~mv2.png/v1/fill/w_1200,h_900,al_c,q_80,enc_auto/photo.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "",
+   "19:00-01:00",
+   "19:00-01:00",
+   "19:00-02:00",
+   "19:00-02:00",
+   "19:00-02:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-mira",
@@ -24342,7 +24540,18 @@
   "ohTry": "2026-12-14",
   "menu": "https://miraparis.fr/fr/services",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "19:00-02:00",
+   "19:00-02:00",
+   "19:00-02:00",
+   "19:00-02:00",
+   "19:00-02:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-frequence",
@@ -24368,7 +24577,18 @@
   "resa": "sans",
   "ohTry": "2026-12-14",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-04:00",
+   "18:00-04:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-mishmish",
@@ -24398,7 +24618,18 @@
   "photoSrc": "https://anousparis.fr/bar-paris/mishmish-bar-bistronomique-musical-paris-10e-37782",
   "photoManual": 1,
   "ohTry": "2026-12-14",
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "oh": [
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-la-patate-douce",
@@ -24424,7 +24655,18 @@
   "noPhone": 1,
   "ohTry": "2026-12-14",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-le-discobar",
@@ -24454,7 +24696,18 @@
   "photoSrc": "https://lefooding.com/bars/le-discobar",
   "photoManual": 1,
   "ohTry": "2026-12-14",
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "oh": [
+   "",
+   "18:00-01:00",
+   "18:00-01:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-notre-dame-music-bar",
@@ -24480,7 +24733,18 @@
   "noPhone": 1,
   "ohTry": "2026-12-14",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "18:00-23:30",
+   "18:00-23:30",
+   "18:00-23:30",
+   "18:00-01:00",
+   "18:00-01:00",
+   "18:00-01:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-ika",
@@ -24712,7 +24976,18 @@
   "menuSrc": "site",
   "ogTry": 4,
   "photo": "https://i0.wp.com/starvingclub.fr/wp-content/uploads/2025/03/N1_1.jpg?w=1000&ssl=1",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "",
+   "11:00-00:00",
+   "11:00-00:00",
+   "11:00-00:00",
+   "11:00-00:00",
+   "11:00-00:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-gatsby",
@@ -24738,7 +25013,18 @@
   "ohTry": "2026-12-14",
   "menu": "https://legatsby.fr/carte/",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-03:00",
+   "18:30-03:00",
+   "18:30-02:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-miamor",
@@ -24903,7 +25189,18 @@
   "photoSrc": "https://bar-a-tapas.autour-de-moi.com/f/besame-mucho-6327270/",
   "photoManual": 1,
   "ohTry": "2026-12-14",
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "oh": [
+   "",
+   "",
+   "18:00-00:30",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-chope-moi",
@@ -24958,7 +25255,18 @@
   "menuSrc": "site",
   "ogTry": 4,
   "photo": "https://static.wixstatic.com/media/932d9b_68a212c243af4bc3840bf0dafcf8390e~mv2.jpg/v1/fill/w_1200,h_900,al_c,q_80,enc_auto/photo.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-baba-louni",
@@ -25093,7 +25401,18 @@
   "ohTry": "2026-12-14",
   "menu": "https://www.lesoixantedouze.com/carte.html",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "10:00-15:00,17:00-23:00",
+   "10:00-15:00,17:00-23:30",
+   "10:00-15:00,17:00-23:30",
+   "10:00-15:00,17:00-23:30",
+   "10:00-15:00,17:00-23:30",
+   "10:00-15:00,17:00-23:30",
+   "10:00-15:00,17:00-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-petit-bain",
@@ -25120,7 +25439,18 @@
   "photo": "https://petitbain.org/wp-content/uploads/2026/05/water-damage-etran-de-lair-square-500x500.png",
   "ohTry": "2026-12-14",
   "menuSrc": "site",
-  "menu": "https://petitbain.org/wp-content/uploads/2026/05/menu-site.pdf"
+  "menu": "https://petitbain.org/wp-content/uploads/2026/05/menu-site.pdf",
+  "oh": [
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-06:00",
+   "18:00-06:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-chalet-des-iles",
