@@ -1343,6 +1343,7 @@ $("#sheet").addEventListener("click", async (e) => {
     if (current.commentDraft != null) patch.commentDraft = null;
     if (!current.tested && (current.rating || texte.trim())) patch.tested = true;
     setEdit(id, patch);
+    window.AvisVocal?.oublier(id);
     try { localStorage.removeItem("gfl.avisEnCours"); } catch (e) {}
     openSheet(id, true); renderPlusTard();
     const acc = window.Account && window.Account.user, p = current;
@@ -1395,6 +1396,7 @@ $("#sheet").addEventListener("click", async (e) => {
   if (t.hasAttribute("data-edit")) { const id = current.id; closeSheet(); editPlace(id); return; }
   if (t.hasAttribute("data-remove")) {
     if (t.dataset.confirm) {
+      if (Date.now() - t.dataset.confirm < 700) return; // double toucher : ce n'est pas une confirmation
       const id = current.id, name = current.name;
       const mine = store.get("custom", []).find((c) => c.id === id);
       // Supprimée pour tous avec la clé de publication ; sinon seulement sur ce téléphone.
@@ -1404,7 +1406,7 @@ $("#sheet").addEventListener("click", async (e) => {
       // « supprimé » seulement quand c'est vrai : sa propre adresse jamais publiée, ou la clé de publication.
       const vrai = store.get("ghToken", "") || (mine && !mine.published);
       rebuild(); closeSheet(); renderAll(); toast(`${gfNomCourt(name)} ${vrai ? "supprimé" : "masquée chez toi"}`);
-    } else { t.dataset.confirm = "1"; t.textContent = "Touche encore pour confirmer"; }
+    } else { t.dataset.confirm = Date.now(); t.textContent = "Touche encore pour confirmer"; }
   }
 });
 $("#backdrop").addEventListener("click", closeSheet);
@@ -1436,7 +1438,7 @@ function toast(msg) {
   const t = $("#toast"); t.hidden = false; t.textContent = vers ? `${msg} · Voir ›` : msg; // visible d'abord : le lecteur d'écran l'annonce
   t.style.cursor = vers ? "pointer" : "";
   t.onclick = vers ? () => { t.hidden = true; voirAttente(); } : null;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), vers ? 5000 : 2600);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), vers ? 5000 : msg.length > 40 ? 4000 : 2600);
 }
 function voirAttente() {
   closeSheet();
@@ -1469,6 +1471,7 @@ function show(view) {
   for (const a of $$(".tabs a")) a.classList.toggle("on", a.dataset.tab === view);
   $("#viewKicker").textContent = view === "accueil" ? greeting() : VIEWS[view][0];
   $("#viewTitle").textContent = VIEWS[view][1];
+  titreAjouter();
   $("#searchWrap").hidden = view === "carte" || view === "ajouter";
   closeSheet();
   if (view !== "carte" && typeof stopWatch === "function") stopWatch();
@@ -1477,6 +1480,13 @@ function show(view) {
   window.scrollTo(0, 0);
   // « Mes listes » s'ouvre sur son titre, sinon son contenu reste caché sous la photo (tous les écrans, iPad compris).
   if (gf && S.view === "accueil" && location.hash === "#envies") $("#home .list-h")?.scrollIntoView({ block: "start" });
+}
+// En haut de l'écran : « Modifier l'adresse » tant que le formulaire modifie une fiche (bouton Annuler visible).
+function titreAjouter() {
+  if (S.view !== "ajouter") return;
+  const modif = !$("#fCancel").hidden;
+  $("#viewKicker").textContent = modif ? "Modifier l'adresse" : VIEWS.ajouter[0];
+  $("#viewTitle").textContent = modif ? "Enregistrer" : VIEWS.ajouter[1];
 }
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
 
@@ -2370,8 +2380,17 @@ $("#aiForm").addEventListener("submit", async (e) => {
   const text = [$("#aiText").value.trim(), around].filter(Boolean).join("\n");
   const status = $("#aiStatus"), go = $("#aiGo");
   if (go.classList.contains("busy")) return;
+  const cozy = gfLienCozy(raw); // un lien Cozy Spots s'ouvre, il ne se « lit » pas
+  if (cozy) { $("#linkUrl").value = ""; gfOuvrirCozy(cozy); return; }
   // Lecture d'un partage reçu par l'appli (Android, lien cozyspots://) qui ne se fait pas : on le garde.
   const garderPartage = () => { if (!window.GF_FENETRE && pendingShare()) aiGarde(link, text); };
+  if (navigator.onLine === false && (link || text || aiImages.length)) {
+    // Le lien collé se garde comme un lien reçu par « Partager ».
+    const garde = (link || (!window.GF_FENETRE && pendingShare())) && aiGarde(link, text);
+    status.hidden = false; status.className = "ai-status err";
+    status.textContent = HORS_LIGNE + (!garde ? "" : garde === "deja" ? " Ce lien est déjà dans tes adresses." : ` Ton ${link ? "lien" : "texte"} est gardé dans « À compléter ».`);
+    return;
+  }
   // Téléphone lent : la config n'est peut-être pas encore lue (lecture lancée toute seule après un partage).
   if (!store.get("aiKey", "") && !aiServer() && (link || text || aiImages.length)) {
     go.disabled = true; go.classList.add("busy");
@@ -2383,7 +2402,6 @@ $("#aiForm").addEventListener("submit", async (e) => {
   if (!aiImages.length && !text && !(link && aiServer())) { toast(window.GF_FENETRE ? (link ? "Lecture impossible pour l'instant : garde juste le lien" : "Colle le lien ou le texte de la publication") : link ? "Ajoute une capture, ou garde juste le lien" : "Colle un lien ou ajoute une capture"); return; }
   if (!store.get("aiKey", "") && !aiServer()) { $("#aiKeyBox").open = true; $("#aiKey").focus(); toast("Ajoute d'abord la clé de l'IA"); return; }
   if (aiReste() <= 0) { status.hidden = false; status.className = "ai-status err"; status.textContent = `${aiFini()}. Remplis la fiche à la main juste au-dessus.${aiPropose()}`; return; }
-  if (navigator.onLine === false) { garderPartage(); status.hidden = false; status.className = "ai-status err"; status.textContent = HORS_LIGNE; return; }
   if (!aiConsent()) { garderPartage(); return; }
   go.disabled = true; go.classList.add("busy");
   status.hidden = false; status.className = "ai-status"; status.textContent = `Lecture ${aiImages.length ? "des captures" : link ? "du lien" : "du texte"} et recherche de l'adresse…`;
@@ -2436,6 +2454,7 @@ $("#listPending").addEventListener("click", (e) => {
 function resetForm() {
   $("#placeForm").reset(); $("#fId").value = ""; aiExtra = null;
   $("#formTitle").textContent = "Ajouter à la main"; $("#fSubmit").textContent = "Ajouter"; $("#fCancel").hidden = true;
+  titreAjouter();
   $("#formDoubt").hidden = true;
   montrerAutres([]);
   $("#fCity").hidden = true; $("#fCityLabel").hidden = true;
@@ -2455,6 +2474,7 @@ function editPlace(id) {
   $("#fCity").hidden = p.list !== "villes"; $("#fCityLabel").hidden = p.list !== "villes";
   formAvant = { id: p.id, v: Object.fromEntries(Object.keys(FORM_CHAMPS).map((f) => [f, $("#" + f).value])) };
   $("#formTitle").textContent = "Modifier l'adresse"; $("#fSubmit").textContent = "Enregistrer"; $("#fCancel").hidden = false;
+  titreAjouter();
   setTimeout(() => $("#formTitle").scrollIntoView({ behavior: "smooth" }), 50);
 }
 $("#fCancel").addEventListener("click", resetForm);
@@ -2720,6 +2740,37 @@ function reprendreAvis() {
     setTimeout(() => $("#comment")?.scrollIntoView({ block: "center" }), 100);
   }
 }
+// Lien Cozy Spots (adresse, collection ou ville) dans un texte partagé ou collé : ses paramètres, sinon null.
+function gfLienCozy(texte) {
+  for (const u of String(texte || "").match(/(?:https?|cozyspots):\/\/[^\s<>"]+/g) || []) {
+    let x; try { x = new URL(u); } catch { continue; }
+    const app = x.protocol === "cozyspots:";
+    if (!app && x.origin !== location.origin && !(x.hostname === "tulliodisegni-art.github.io" && /^\/The-good-food-list(\/|$)/.test(x.pathname))) continue;
+    const q = x.searchParams;
+    if (app && q.get("id") && !q.get("lieu")) q.set("lieu", q.get("id"));
+    if (q.get("lieu") || q.get("collection") || q.get("ville")) return q;
+  }
+  return null;
+}
+// L'ouvrir directement, sans lecture par l'IA. La fenêtre « Partager » de l'iPhone ne peut que le laisser à l'appli.
+function gfOuvrirCozy(q) {
+  pendingShare(null);
+  if (window.GF_FENETRE) {
+    gfFenetre.cozy(`${window.GATE_CFG?.link || "https://tulliodisegni-art.github.io/The-good-food-list/"}?${q}`);
+    const s = $("#aiStatus"); s.hidden = false; s.className = "ai-status ok"; s.textContent = "Ouvre Cozy Spots pour voir ce lien.";
+    setTimeout(() => s.scrollIntoView({ block: "center" }), 100);
+    return;
+  }
+  if (collFromLink(q) || (typeof gfVilleFromLink === "function" && gfVilleFromLink(q))) return;
+  const id = q.get("lieu");
+  history.replaceState(null, "", location.pathname);
+  show("accueil");
+  let essais = 0;
+  const t = setInterval(() => { // la liste à jour peut arriver un peu après
+    if (S.places.some((p) => p.id === id)) { clearInterval(t); openSheet(id); }
+    else if (++essais > 40) { clearInterval(t); toast("Cette adresse n'est pas dans Cozy Spots"); }
+  }, 250);
+}
 function start() {
   // L'appli s'ouvre toujours sur l'accueil, sauf lien direct vers la carte ou l'ajout.
   const h0 = location.hash.slice(1);
@@ -2740,6 +2791,10 @@ function start() {
   else if (!qs.toString()) shared = pendingShare() || "";
   if (collFromLink(qs)) { /* collection reçue par lien */ }
   else if (typeof gfVilleFromLink === "function" && gfVilleFromLink(qs)) { /* ville reçue par lien */ }
+  else if (shared && gfLienCozy(shared)) {
+    if (window.GF_FENETRE) { location.hash = "ajouter"; show("ajouter"); }
+    gfOuvrirCozy(gfLienCozy(shared));
+  }
   else if (shared) {
     history.replaceState(null, "", location.pathname + "#ajouter");
     const url = (shared.match(/https?:\/\/\S+/) || [""])[0];

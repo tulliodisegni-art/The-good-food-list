@@ -101,6 +101,16 @@
     }
     tx.append(ul);
   };
+  // Collection ou ville : même bouton que pour une adresse. L'adresse « lieu » est la seule qu'Android laisse ouvrir depuis
+  // une page web (AndroidManifest.xml) : native.js recharge l'appli avec ces paramètres.
+  const ouvrir = (tx, el, cle) => {
+    if (!/iPhone|iPad|iPod|Android/.test(navigator.userAgent)) return;
+    const q = new URLSearchParams(location.search), p = new URLSearchParams();
+    for (const k of [cle, "x"]) if (q.get(k)) p.set(k, q.get(k));
+    const a = el("a", "ouvrir", "Ouvrir dans l'appli");
+    a.href = "cozyspots://lieu?" + p;
+    tx.append(a, el("p", "muted aide", "Rien ne s'ouvre ? L'appli n'est pas encore installée sur ce téléphone."));
+  };
   // Adresse partagée depuis l'appli (?lieu=identifiant) : on la présente en haut de la page.
   const lieu = new URLSearchParams(location.search).get("lieu");
   if (lieu) fetch("data/places.json").then((r) => r.json()).then((L) => {
@@ -138,6 +148,7 @@
       const box = $("lieu"), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
       const tx = el("div", "tx"), ul = el("ul");
       tx.append(el("div", "k", "Collection · " + total + " adresse" + (total > 1 ? "s" : "")), el("h2", "", o.n.slice(0, 40)));
+      ouvrir(tx, el, "collection");
       if (illisible) tx.append(el("p", "aide muted", ILLISIBLE));
       if (siennes.length) { siennesUl(tx, el, siennes); if (items.length) tx.append(el("p", "aide muted", "Et dans Cozy Spots :")); }
       for (const p of items) {
@@ -179,6 +190,7 @@
     const n = ville === "paris" ? items.filter((p) => p.list !== "villes" && p.arr).length : items.length;
     const haut = Math.ceil(n / 100) * 100, nb = n <= 100 ? n + " adresses" : (haut - n <= haut * 0.1 ? "Près de " + haut : "Plus de " + Math.floor(n / 100) * 100) + " adresses";
     tx.append(el("div", "k", "Ville · " + (items.length ? nb : siennes.length + " adresse" + (siennes.length > 1 ? "s" : ""))), el("h2", "", nom));
+    ouvrir(tx, el, "ville");
     if (illisible) tx.append(el("p", "aide muted", ILLISIBLE));
     if (siennes.length) { siennesUl(tx, el, siennes); if (items.length) tx.append(el("p", "aide muted", "Et dans Cozy Spots :")); }
     for (const p of apercu) {

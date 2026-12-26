@@ -177,7 +177,8 @@ const collNom = (n) => (window.Moderation && !window.Moderation.propre(n) ? "Col
 function collLine(p) {
   const mine = colls().filter((c) => c.ids.includes(p.id));
   return `<div class="coll-line">${mine.map((c) => `<button class="coll-chip" data-coll-open="${esc(c.id)}">${esc(c.name)}</button>`).join("")}
-    <button class="link-btn" data-coll-pick>${mine.length ? "Modifier" : "＋ Ajouter à une collection"}</button></div>
+    <button class="link-btn" data-coll-pick>${mine.length ? "Modifier" : "＋ Ajouter à une collection"}</button>
+    <button class="link-btn coll-envie${p.want ? " on" : ""}" data-want aria-pressed="${!!p.want}">${HEART}<span>${p.want ? "Envie notée" : "Envie"}</span></button></div>
     <div class="coll-pick" id="collPick" hidden></div>`;
 }
 // Sans Cozy+ (seulement quand il est ouvert) : 3 collections au plus. Celles qui existent déjà restent toutes.

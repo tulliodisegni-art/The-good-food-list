@@ -200,12 +200,15 @@
       if (x.protocol !== "cozyspots:") return;
       if (x.host === "connexion") return; // retour de « Continuer avec Google » : lu par account.js
       // widget de l'écran d'accueil : cozyspots://lieu?id=… ouvre la fiche, cozyspots://ouvrir ouvre juste l'appli
-      if (x.host === "lieu" || x.host === "ouvrir") { if (x.host === "lieu") ouvrirLieu(x.searchParams.get("id")); return; }
+      // cozyspots://lieu?collection=… ou ?ville=… (rejoindre.html) : rechargée avec ces paramètres, comme un lien du site.
+      const recu = x.searchParams.has("collection") || x.searchParams.has("ville");
+      const hote = x.host || x.pathname.replace(/^\/+/, "").split("/")[0]; // anciens Android : l'hôte reste dans le chemin
+      if (!recu && (hote === "lieu" || hote === "ouvrir")) { if (hote === "lieu") ouvrirLieu(x.searchParams.get("id")); return; }
       if (!x.search) return;
       try { if (auLancement && sessionStorage.getItem("partage.lu") === u) return; sessionStorage.setItem("partage.lu", u); } catch (e) {}
       // iPhone : l'extension n'ouvre pas l'appli, ce lien vient donc d'ailleurs (page web…) : pas de lecture toute seule.
       // Android : c'est le menu Partager (MainActivity.java), le seul à pouvoir ouvrir « partage ».
-      location.replace(location.pathname + x.search + (platform === "ios" ? "&dehors=1" : ""));
+      location.replace(location.pathname + x.search + (platform === "ios" && !recu ? "&dehors=1" : ""));
     };
     App.getLaunchUrl().then((r) => r && r.url && recevoir(r.url, true)).catch(() => {});
     App.addListener("appUrlOpen", (e) => e && e.url && recevoir(e.url, false));

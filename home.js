@@ -356,7 +356,7 @@ function gfHero() {
     <a class="ibtn add" href="#ajouter" aria-label="Ajouter"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></a></div></div>
     <div class="cities">${gfShown().map((x) => `<button class="city ${x.id === GF.city ? "on" : ""}" data-gf-city="${x.id}">${esc(x.name)}<b>${n(x.id)}</b></button>`).join("")}<button class="city edit" data-gf-cities aria-label="Choisir les villes affichées">${gfHidden().size ? `+${gfHidden().size} masquée${gfHidden().size > 1 ? "s" : ""}` : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> Villes'}</button></div>
     <span class="credit">${esc(GF_CREDIT[GF.prec || c.other ? "nuit" : GF.city] || "")}</span>
-    <label class="gsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gfQ" type="search" enterkeyhint="search" placeholder="Resto, envie, quartier…" value="${esc(GF.list?.q || "")}"></label>
+    <label class="gsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gfQ" type="search" enterkeyhint="search" placeholder="Resto, envie…" value="${esc(GF.list?.q || "")}"></label>
   </header>`;
 }
 
@@ -839,6 +839,13 @@ function gfSearchRes(v) {
   if (precis.length) for (const p of pool) {
     const nm = ` ${norm(p.name).replace(/[^a-z0-9]+/g, " ")}`, k = precis.filter((x) => nm.includes(` ${x}`)).length;
     if (k) put(p, 70 + k);
+  }
+  // Ses propres adresses d'une autre ville se trouvent par le nom de la ville, même seule (sous GF_VILLE_MIN).
+  for (const p of S.places) {
+    const c = p.list === "villes" && gfMien(p) && gfVisible(p) && !p.closed ? gfPlat(p.city) : "";
+    if (!c || !` ${gfPlat(n)} `.includes(` ${c} `)) continue;
+    const reste = ` ${gfPlat(n)} `.replace(` ${c} `, " ").split(" ").filter((x) => x.length > 1 && !GF_MOTS.test(x));
+    if (reste.every((x) => gfPlat(`${p.name} ${p.cat} ${p.cuisine || ""}`).includes(x))) put(p, 80);
   }
   const w = gfWish(v, pool);
   w.res.forEach((x, i) => put(x.p, 60 - i / 1000));

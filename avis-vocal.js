@@ -288,7 +288,10 @@ Avis :
   // Le bouton « Réécrire » apparaît dès qu'on a écrit quelques mots (tapés ou dictés).
   document.getElementById("sheet").addEventListener("input", (e) => {
     if (e.target.id !== "comment") return;
+    if (current) oublier(current.id);
     const b = document.querySelector("[data-av-tidy]"); if (b) b.hidden = e.target.value.trim().length < 8;
   });
-  window.AvisVocal = { sheetHtml, hideField, cardHtml, friendHtml, oneLine, parse };
+  // « Revenir à mon texte » n'a plus lieu d'être une fois l'avis enregistré ou retapé à la main.
+  const oublier = (id) => { delete prev[id]; document.querySelector("#sheet [data-av-undo]")?.remove(); };
+  window.AvisVocal = { oublier, sheetHtml, hideField, cardHtml, friendHtml, oneLine, parse };
 })();

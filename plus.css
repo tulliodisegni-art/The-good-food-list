@@ -45,6 +45,11 @@ body.gf-prec .gf .tag.open { color: #7fd8a0; border-color: #24563a; background: 
 /* Collections : sur la fiche */
 .coll-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: -2px; }
 .coll-line .link-btn { padding: 4px 2px; }
+/* « Envie » en haut de la fiche : même état que le grand cœur, sous « Ton avis ». */
+.coll-line .coll-envie { margin-left: auto; }
+.coll-envie svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.coll-envie.on { color: #d63a50; }
+.coll-envie.on svg { fill: #e0475b; stroke: #e0475b; }
 .coll-chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 4px 11px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .coll-pick { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .coll-opts { display: flex; flex-wrap: wrap; gap: 6px; }
