@@ -649,6 +649,9 @@ button { -webkit-tap-highlight-color: transparent; }
 .thumb button { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; cursor: pointer; }
 .ai-status { scroll-margin-bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); margin: 4px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 13px; background: color-mix(in srgb, var(--plaque) 8%, var(--surface)); }
 #formTitle { scroll-margin-top: calc(var(--head-h, 140px) + 10px); }
+/* Vides mais toujours là : VoiceOver n'annonce un role="status" que s'il existait avant qu'on y écrive. */
+.ai-status:empty { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+#formTitle:focus { outline: none; }
 .ai-status.ok { background: color-mix(in srgb, var(--ok) 12%, var(--surface)); }
 .ai-status.err { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger); }
 /* Les autres lieux d'un même reel, à cocher au-dessus de la fiche. */

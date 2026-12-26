@@ -291,8 +291,11 @@
  "precieuses-0-resto-onyx": {
   "cuisine": "Fusion"
  },
+ "paris-8-thailandais-mun": {
+  "cat": "Fusion"
+ },
  "precieuses-0-resto-mun-paris": {
-  "cuisine": "Coréen",
+  "cuisine": "Fusion",
   "name": "Mun"
  },
  "precieuses-0-resto-dame": {

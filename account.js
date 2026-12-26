@@ -232,7 +232,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ac-ov{--ac-acc:#86a6ea;--ac-on:#0A1330}} :root[data-theme="dark"] .ac-ov{--ac-acc:#86a6ea;--ac-on:#0A1330}
 .ac-card button:disabled{opacity:.45;cursor:default}
 .ac-card button.ghost{color:#0A1330;background:none;box-shadow:none;border:1px solid rgba(10,19,48,.16);font-weight:500}
-.ac-pw{position:relative;display:block} .ac-pw input{padding-right:92px}
+.ac-pw{position:relative;display:block;margin-top:-8px} .ac-pw input{padding-right:92px}
 .ac-card button.ac-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:40px;padding:6px 12px;background:none;box-shadow:none;font-weight:500;font-size:.8125rem;color:#4A5270}
 .ac-card button.soc{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;box-shadow:none;border:1px solid rgba(10,19,48,.16);color:#0A1330;font-weight:600}
 .ac-or{display:flex;align-items:center;gap:10px;color:#4A5270;font-size:.8125rem;margin:2px 0}.ac-or::before,.ac-or::after{content:"";flex:1;height:1px;background:rgba(10,19,48,.12)}
@@ -268,7 +268,7 @@
         ${why ? `<p><b>${esc(why)}</b></p>` : ""}
         <div id="ac-soc" style="display:grid;gap:8px"></div>
         <label>E-mail<input id="ac-mail" type="email" autocomplete="username" inputmode="email" autocapitalize="off" value="${esc(lastMail)}"></label>
-        <label>Mot de passe<span class="ac-pw"><input id="ac-pass" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="current-password"><button type="button" class="ac-eye" id="ac-eye" aria-pressed="false" aria-controls="ac-pass">Afficher</button></span></label>
+        <label for="ac-pass">Mot de passe</label><span class="ac-pw"><input id="ac-pass" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="current-password"><button type="button" class="ac-eye" id="ac-eye" aria-pressed="false" aria-controls="ac-pass" aria-label="Afficher le mot de passe">Afficher</button></span>
         <div class="err" id="ac-err" role="alert"></div>
         <button id="ac-in">Se connecter</button><button class="ghost" id="ac-up">Créer mon compte</button><button class="link" id="ac-otp">Me connecter sans mot de passe</button><button class="link" id="ac-fg">Mot de passe oublié</button>
         ${C.guest ? `<button class="link" id="ac-skip">${later ? "Plus tard" : "Découvrir sans compte"}</button>` : ""}
@@ -346,7 +346,7 @@
         if ($("#ac-x")) $("#ac-x").onclick = () => $("#ac-skip").click();
         if ($("#ac-skip")) $("#ac-skip").onclick = () => { LS.set(guestKey(), true); try { window.mesure && mesure("sans_compte"); } catch (e) {} finish(null); };
         $("#ac-pass").onkeydown = (e) => { if (e.key === "Enter") go(false); };
-        $("#ac-eye").onclick = () => { const p = $("#ac-pass"), show = p.type === "password"; p.type = show ? "text" : "password"; $("#ac-eye").textContent = show ? "Masquer" : "Afficher"; $("#ac-eye").setAttribute("aria-pressed", String(show)); p.focus(); };
+        $("#ac-eye").onclick = () => { const p = $("#ac-pass"), show = p.type === "password"; p.type = show ? "text" : "password"; $("#ac-eye").textContent = show ? "Masquer" : "Afficher"; $("#ac-eye").setAttribute("aria-pressed", String(show)); $("#ac-eye").setAttribute("aria-label", `${show ? "Masquer" : "Afficher"} le mot de passe`); p.focus(); };
       }
       // kind : "inscription" (confirmer l'adresse), "connexion" (sans mot de passe) ou "oubli" (nouveau mot de passe)
       function codeStep(kind, email) {
@@ -354,7 +354,7 @@
         d.innerHTML = `<div class="ac-card"><h1>Code reçu par e-mail</h1>
         <p>On vient d'envoyer un code à 6 chiffres à <b>${esc(email)}</b>. ${oubli ? "Tape-le, puis choisis ton nouveau mot de passe." : "Tape-le ici pour continuer."} Regarde aussi dans les indésirables.</p>
         <label>Code<input id="ac-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" autocapitalize="off"></label>
-        ${oubli ? `<label>Nouveau mot de passe (6 caractères minimum)<span class="ac-pw"><input id="ac-np" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="new-password"><button type="button" class="ac-eye" id="ac-eye" aria-pressed="false" aria-controls="ac-np">Afficher</button></span></label>` : ""}
+        ${oubli ? `<label for="ac-np">Nouveau mot de passe (6 caractères minimum)</label><span class="ac-pw"><input id="ac-np" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="new-password"><button type="button" class="ac-eye" id="ac-eye" aria-pressed="false" aria-controls="ac-np" aria-label="Afficher le mot de passe">Afficher</button></span>` : ""}
         <div class="err" id="ac-err" role="alert"></div>
         <button id="ac-ok">Valider</button><button class="link" id="ac-again">Renvoyer le code</button><button class="link" id="ac-back">Retour</button></div>`;
         const say = sayer(), code = $("#ac-code"), np = $("#ac-np"); setTimeout(() => code.focus(), 100);
@@ -379,7 +379,7 @@
         code.oninput = () => { const t = code.value.replace(/\D/g, ""); if (t.length === 6 && !np) ok(); };
         if (np) {
           np.onkeydown = (e) => { if (e.key === "Enter") ok(); };
-          $("#ac-eye").onclick = () => { const show = np.type === "password"; np.type = show ? "text" : "password"; $("#ac-eye").textContent = show ? "Masquer" : "Afficher"; $("#ac-eye").setAttribute("aria-pressed", String(show)); np.focus(); };
+          $("#ac-eye").onclick = () => { const show = np.type === "password"; np.type = show ? "text" : "password"; $("#ac-eye").textContent = show ? "Masquer" : "Afficher"; $("#ac-eye").setAttribute("aria-pressed", String(show)); $("#ac-eye").setAttribute("aria-label", `${show ? "Masquer" : "Afficher"} le mot de passe`); np.focus(); };
         }
         $("#ac-again").onclick = async () => {
           say("Envoi d'un nouveau code…", true);

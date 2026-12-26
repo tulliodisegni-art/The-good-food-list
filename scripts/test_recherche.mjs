@@ -164,6 +164,34 @@ const CAS = [
   [P, "resto montparnasse", { min: 3, autour: [48.8430, 2.3240, 1500], label: /Montparnasse/ }],
   [P, "resto panthéon", { min: 3, autour: [48.8462, 2.3458, 1500] }],
   [P, "resto notre-dame", { min: 3, autour: [48.853, 2.3499, 1500] }],
+  // « ramène », « fraises », « place d'Italie » : un mot courant n'est pas un plat.
+  ...["ramène moi un bon steak frites", "où ramener mes parents"].map((q) => [P, q, { min: 8, sansLabel: /ramen/ }]),
+  [P, "gâteau aux fraises", { sansLabel: /léger/ }],
+  [P, "resto place d'Italie", { sansLabel: /italien/ }],
+  [P, "épicerie fine", { sansLabel: /épicé/ }],
+  [P, "club sandwich", { sansLabel: /soirée/ }],
+  // Noms avec des fautes : le bon lieu en tête, et jamais « pas encore dans Cozy Spots ».
+  ...[["le procop", /^Le Procope/], ["le train blue", /Train Bleu/], ["la felicit", /Felicit/i], ["Le Tailevent", /Taillevent/], ["le barfleuri", /Bar Fleuri/i],
+    ["Le Royalmonceau", /Royal ?Monceau/i], ["Elsworth", /Elisworth/], ["tailevent", /Taillevent/], ["librto", /Liberto/], ["elisorth", /Elisworth/]]
+    .map(([q, nom]) => [P, q, { nom, sansTexte: /pas \(encore\) dans Cozy Spots/ }]),
+  ...["la felic", "le proco", "le train b", "le taill"].map((q) => [P, q, { sansTexte: /pas \(encore\) dans Cozy Spots/ }]),
+  ...["breizh cafe", "Breizh Cafe", "septime", "cafe de flore"].map((q) => [P, q, { texte: /n.est pas \(encore\) dans Cozy Spots/ }]),
+  ...["resto japonai", "piza pas chere", "ramène moi un steak frites", "terasse au soleil"].map((q) => [P, q, { sansTexte: /pas \(encore\) dans Cozy Spots/ }]),
+  // Négation : viande, poisson.
+  ...["pas envie de viande", "sans viande", "pas de viande ce soir"].map((q) => [P, q, { min: 20, label: /sans viande/, aucunCat: /steak|viande|argentin|burger/, aucun: /steak|boeuf|pied de cochon|asado/, top: /vege|vegan|veggie/ }]),
+  ...["pas de poisson", "sans poisson"].map((q) => [P, q, { min: 20, label: /sans poisson/, aucun: /poisson|sushi|fruits de mer|huitre/ }]),
+  // Allergies et régimes : seulement les fiches qui le disent.
+  [P, "resto sans gluten", { min: 1, max: 12, tous: /gluten/, texte: /vérifie/i }],
+  [NY, "sans gluten", { max: 0, texte: /Pas encore indiqué sur les fiches/ }],
+  [P, "vegan", { min: 3, max: 60, tous: /vegan|vegetalien/ }],
+  [P, "halal", { min: 1, max: 40, drapeau: "halal" }],
+  [P, "casher", { min: 1, max: 200, drapeau: "kasher" }],
+  // Bière, musique, boulangerie : les fiches qui en parlent.
+  [P, "un bar à bières", { min: 1, max: 30, tous: /biere|beer|\bpub\b|brasserie artisanale|brassage/ }],
+  [P, "bière artisanale", { max: 30, tous: /biere|beer|\bpub\b|brasserie artisanale|brassage/ }],
+  [P, "bar avec de la musique live", { min: 1, max: 30, tous: /concert|musique|\blive\b|jazz|musicien|piano/ }],
+  [P, "concert", { max: 30, tous: /concert|musique|\blive\b|jazz|musicien|piano/ }],
+  [P, "boulangerie", { min: 1, max: 20, tous: /boulang|bakery/ }],
 ];
 
 let echecs = 0;
@@ -187,7 +215,7 @@ try {
       return {
         texte: document.querySelector("#home .gf-main").innerText,
         labels: x.labels.join(" · "),
-        res: x.res.map((p) => ({ nom: p.name, t: norm(`${p.cat} ${p.cuisine || ""} ${p.name} ${p.summary || ""} ${p.note || ""}`), prix: p.price, arr: p.arr, c: norm(`${p.cat} ${p.cuisine || ""}`), ouvertA: ouvertA == null ? null : openState(p, { day: ohWall(new Date(), OH_TZ.paris).day, m: ouvertA })?.open ?? null, ville: gfCityOf(p), lat: p.lat, lng: p.lng, tard: !!gfLate(p) })),
+        res: x.res.map((p) => ({ nom: p.name, t: norm(`${p.cat} ${p.cuisine || ""} ${p.name} ${p.summary || ""} ${p.note || ""}`), prix: p.price, arr: p.arr, c: norm(`${p.cat} ${p.cuisine || ""}`), ouvertA: ouvertA == null ? null : openState(p, { day: ohWall(new Date(), OH_TZ.paris).day, m: ouvertA })?.open ?? null, ville: gfCityOf(p), lat: p.lat, lng: p.lng, tard: !!gfLate(p), halal: !!p.halal, kasher: !!p.kasher })),
       };
     }, [ville, q, a.ouvertA ?? null]);
     const L = r.res, pb = [], n = L.length;
@@ -208,6 +236,8 @@ try {
     if (a.parmi && !L.slice(0, a.parmi[1]).some((p) => a.parmi[0].test(p.t))) pb.push(`absent de la tête : ${a.parmi[0]} (${L.slice(0, a.parmi[1]).map((p) => p.nom).join(", ")})`);
     if (a.sansLabel && a.sansLabel.test(r.labels)) pb.push(`étiquettes « ${r.labels} »`);
     if (a.sansTexte && a.sansTexte.test(r.texte)) pb.push(`page : « ${r.texte.slice(0, 110).replace(/\n/g, " ")} »`);
+    if (a.nom && !(n && a.nom.test(L[0].nom))) pb.push(`en tête : ${L[0]?.nom}`);
+    if (a.drapeau) tous((p) => p[a.drapeau], a.drapeau);
     if (a.arr) tous((p) => p.arr === a.arr, "arrondissement");
     if (a.ville) tous((p) => p.ville === a.ville, "ville");
     if (a.autour) tous((p) => dist(p, a.autour) <= a.autour[2], "distance");

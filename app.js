@@ -928,7 +928,7 @@ function openSheet(id, keepScroll) {
   // Les parties dépliées restent dépliées quand la fiche se redessine (note, envie…).
   const openFolds = keepScroll ? [...sheet.querySelectorAll("details[data-fold][open]")].map((d) => d.dataset.fold) : [];
   const plaque = p.list === "paris" && p.arr
-    ? `<span class="plaque"><span class="p-kick">Arrondt</span><span class="p-num">${arrHtml(p.arr)}</span></span>`
+    ? `<span class="plaque" aria-hidden="true"><span class="p-kick">Arrondt</span><span class="p-num">${arrHtml(p.arr)}</span></span>`
     : `<span class="plaque"><span class="p-kick">${p.list === "precieuses" ? "Précieuses" : p.list === "sorties" ? "Sortie" : esc(p.city || (p.list === "paris" ? "Paris" : "Ville"))}</span><span class="p-num" style="font-size:17px">${esc(p.cat || "")}</span></span>`;
   const r = p.rating || 0;
   // La photo Google déjà affichée est gardée quand la fiche se redessine (chaque affichage neuf compte chez Google).
@@ -2321,7 +2321,7 @@ async function aiResume() {
     aiCompte();
     status.className = "ai-status ok";
     status.textContent = r.doubt ? `Fiche remplie. À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";
-    setTimeout(() => $("#formTitle").scrollIntoView({ behavior: "smooth" }), 80); // marge sous l'en-tête : style.css
+    setTimeout(gfVoirFiche, 80);
   } catch (err) {
     status.className = "ai-status err"; status.textContent = aiError(err);
     // Le lien et le texte reviennent dans les champs : « Lire avec l'IA » peut être touché tout de suite.
@@ -2423,10 +2423,16 @@ function fillFromAi(r, link) {
   $("#fCancel").hidden = false;
 }
 
+// Après une lecture réussie : la fiche à l'écran, et le curseur de VoiceOver sur son titre (sauf si une boîte est ouverte).
+function gfVoirFiche() {
+  $("#formTitle").scrollIntoView({ behavior: "smooth" }); // marge sous l'en-tête : style.css
+  if (!document.querySelector("dialog[open]")) $("#formTitle").focus({ preventScroll: true });
+}
+
 // Chaque message de lecture est ramené dans la partie visible, au-dessus de la barre du bas (marge : .ai-status dans style.css).
 {
   const s = $("#aiStatus");
-  new MutationObserver(() => { if (!s.hidden) s.scrollIntoView({ block: "nearest" }); }).observe(s, { childList: true, attributes: true });
+  new MutationObserver(() => { if (!s.hidden && s.textContent) s.scrollIntoView({ block: "nearest" }); }).observe(s, { childList: true, attributes: true });
 }
 $("#aiForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -2454,7 +2460,7 @@ $("#aiForm").addEventListener("submit", async (e) => {
     go.disabled = true; go.classList.add("busy");
     status.hidden = false; status.className = "ai-status"; status.textContent = "Préparation de la lecture…";
     await aiPret();
-    go.classList.remove("busy"); aiBouton(); status.hidden = true;
+    go.classList.remove("busy"); aiBouton(); status.textContent = "";
     if (!aiServer() && window.GF_NATIVE) { garderPartage(); status.hidden = false; status.className = "ai-status err"; status.textContent = "La lecture n'est pas prête (connexion trop lente ?). Touche « Lire avec l'IA » pour réessayer, ou « Garder juste le lien »."; return; }
   }
   if (!aiImages.length && !text && !(link && aiServer())) { toast(window.GF_FENETRE ? (link ? "Lecture impossible pour l'instant : garde juste le lien" : "Colle le lien ou le texte de la publication") : link ? "Ajoute une capture, ou garde juste le lien" : "Colle un lien ou ajoute une capture"); return; }
@@ -2475,7 +2481,7 @@ $("#aiForm").addEventListener("submit", async (e) => {
     status.className = "ai-status ok";
     status.textContent = r.doubt ? `Fiche remplie. À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";
     aiImages = []; renderThumbs(); $("#linkUrl").value = ""; $("#aiText").value = "";
-    setTimeout(() => $("#formTitle").scrollIntoView({ behavior: "smooth" }), 80); // marge sous l'en-tête : style.css
+    setTimeout(gfVoirFiche, 80);
   } catch (err) {
     status.className = "ai-status err";
     status.textContent = err?.message === "FB"
@@ -2513,7 +2519,7 @@ function resetForm() {
   $("#placeForm").reset(); $("#fId").value = ""; aiExtra = null;
   $("#formTitle").textContent = "Ajouter à la main"; $("#fSubmit").textContent = "Ajouter"; $("#fCancel").hidden = true;
   titreAjouter();
-  $("#formDoubt").hidden = true;
+  $("#formDoubt").textContent = "";
   montrerAutres([]);
   $("#fCity").hidden = true; $("#fCityLabel").hidden = true;
 }

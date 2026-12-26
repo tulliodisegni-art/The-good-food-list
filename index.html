@@ -144,7 +144,7 @@
           <button class="btn primary" type="submit" id="aiGo">Lire avec l'IA</button>
           <button class="btn ghost" type="button" id="keepLink">Garder juste le lien</button>
         </div>
-        <p class="ai-status" id="aiStatus" hidden></p>
+        <p class="ai-status" id="aiStatus" role="status"></p>
       </form>
       <details class="ai-key" id="aiKeyBox">
         <summary>Clé de l'IA <span id="aiKeyState"></span></summary>
@@ -158,8 +158,8 @@
     </div>
 
     <div class="card">
-      <h2 id="formTitle">Ajouter à la main</h2>
-      <p class="ai-status err" id="formDoubt" hidden></p>
+      <h2 id="formTitle" tabindex="-1">Ajouter à la main</h2>
+      <p class="ai-status err" id="formDoubt" role="status"></p>
       <form id="placeForm" class="stack">
         <input type="hidden" id="fId">
         <label for="fName">Nom</label>
