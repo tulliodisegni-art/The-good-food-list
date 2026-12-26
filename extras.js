@@ -556,12 +556,12 @@ async function activerNotifs() {
   try {
     const r = await window.GFPush.enable();
     toast(r === "ok" ? "Notifications activées" : r === "refusee" ? "Notifications refusées : active-les dans les Réglages du téléphone" : "Notifications indisponibles sur ce téléphone");
-  } catch (e) { toast("Notifications indisponibles"); }
+  } catch (e) { toast(gfSansReseau(e) ? PAS_CONNEXION : "Les notifications n'ont pas pu être activées. Réessaie dans un moment.", { retry: activerNotifs }); }
   setTimeout(etatNotifs, 1500); // le jeton du téléphone arrive un instant après
   etatNotifs();
 }
 async function couperNotifs() {
-  if (!navigator.onLine) { toast("Pas de connexion, réessaie"); return; }
+  if (!navigator.onLine) { toast(PAS_CONNEXION, { retry: couperNotifs }); return; }
   localStorage.setItem("gfl.pushCoupe", "1");
   try { await window.GFPush.forget(); } catch (e) {}
   toast("Notifications coupées"); etatNotifs();
@@ -640,7 +640,7 @@ async function deleteAccount() {
   if (!A || !A.user) return;
   if (!confirm(`Supprimer définitivement ton compte ${A.user.email} ?\n\nTes notes, envies, adresses ajoutées, abonnés et abonnements seront effacés. ${A.shared === false ? "" : "Ce compte sert aussi pour Repz, Mijonote et Jobello : leurs données seront effacées aussi.\n\n"}C'est irréversible.`)) return;
   if ((prompt("Pour confirmer, écris SUPPRIMER") || "").trim().toUpperCase() !== "SUPPRIMER") { toast("Suppression annulée"); return; }
-  toast("Suppression en cours…");
+  toast("Suppression en cours…", "attente");
   try {
     await A.deleteAccount(async () => {
       // Les 7 jours de bienvenue et les lectures du mois restent au téléphone : supprimer son compte ne les remet pas à zéro.
@@ -648,7 +648,7 @@ async function deleteAccount() {
       for (const k of Object.keys(localStorage)) if ((k.startsWith("gfl.") || k.startsWith("acct.")) && !gardes.includes(k)) localStorage.removeItem(k);
       localStorage.removeItem("widget.pos");
     });
-  } catch (e) { alert(e.message || "Ton compte n'est pas encore supprimé. Réessaie avec du réseau."); }
+  } catch (e) { $("#toast").hidden = true; alert(gfSansReseau(e) ? PAS_CONNEXION : e.message || "Ton compte n'est pas encore supprimé. Réessaie dans un moment."); }
 }
 
 // Déconnexion : on efface de ce téléphone les notes du compte (elles restent en ligne), puis l'écran de connexion revient.
@@ -727,7 +727,7 @@ document.addEventListener("click", (e) => {
   if (t.closest("[data-delete-account]")) { deleteAccount(); return; }
   if (t.closest("[data-push-on]")) { activerNotifs(); return; }
   if (t.closest("[data-push-off]")) { couperNotifs(); return; }
-  if (t.closest("[data-push-test]")) { window.GFPush.test().then(() => toast("Essai envoyé : il arrive dans la minute")).catch(() => toast("Envoi impossible")); return; }
+  if (t.closest("[data-push-test]")) { window.GFPush.test().then(() => toast("Essai envoyé : il arrive dans la minute")).catch((e) => toast(gfSansReseau(e) ? PAS_CONNEXION : "Essai non envoyé. Réessaie dans un moment.")); return; }
   if (t.closest("[data-signout]")) { if (confirm("Te déconnecter ? Tes notes restent sauvegardées sur ton compte.")) gfSignOut(); return; }
   if (t.closest("[data-compte]")) { openCompte(); return; }
   if (t.closest("[data-owner-code]") && window.Gate) { window.Gate.ownerLogin().then((ok) => { if (ok) { toast("Mode propriétaire activé"); openSettings(); } }); return; }
@@ -764,7 +764,7 @@ async function checkToken(k) {
     if (r.status === 401) throw new Error("Clé refusée par GitHub");
     if (!r.ok && r.status !== 404) throw new Error(`GitHub répond ${r.status}`);
     store.set("ghToken", k); toast("Clé enregistrée : tes ajouts seront publiés pour tous"); openSettings();
-  } catch (e) { toast(e.name === "Error" ? e.message : "Pas de connexion, réessaie"); }
+  } catch (e) { toast(gfSansReseau(e) ? PAS_CONNEXION : e.name === "Error" && e.message ? e.message : "La clé n'a pas pu être vérifiée. Réessaie dans un moment."); }
 }
 
 /* Partage de l'appli réservé au propriétaire : reconnu par sa clé GitHub de publication, ou par le code propriétaire. */
@@ -823,7 +823,7 @@ async function publishFix(id, fix, attempt = 0, quiet = false) {
     if ((put.status === 409 || put.status === 422) && attempt < 2) return publishFix(id, fix, attempt + 1, quiet);
     if (!put.ok) throw new Error(`Publication refusée (${put.status})`);
     if (!quiet) toast("Modification publiée pour tous");
-  } catch (e) { toast(e.name === "Error" && e.message ? e.message : "Modification gardée sur ce téléphone seulement"); }
+  } catch (e) { toast(gfSansReseau(e) ? "Pas de connexion : modification gardée sur ce téléphone seulement" : e.name === "Error" && e.message ? e.message : "Modification gardée sur ce téléphone seulement", gfSansReseau(e) ? { retry: () => publishFix(id, fix, 0, quiet) } : undefined); }
 }
 
 const PERSONAL = ["tested", "rating", "comment", "commentDraft", "commentAvant", "toOrder", "ft", "want", "published", "createdAt", "mark"];
@@ -856,7 +856,10 @@ async function publishPlace(id, attempt = 0, quiet = false) {
       if (store.get("ghToken", "")) publishFix(id, { valide: true }, 0, true);
       if (!quiet) toast(`${gfNomCourt(place.name)} publié pour tous`);
       if (current?.id === id) openSheet(id, true);
-    } catch (x) { toast(/Connecte-toi|Beaucoup/.test(x.message) ? x.message : "Publication impossible, vérifie ta connexion et réessaie depuis la fiche"); }
+    } catch (x) {
+      if (/Connecte-toi|Crée ton compte|Beaucoup/.test(x.message)) toast(x.message);
+      else toast(gfSansReseau(x) ? PAS_CONNEXION : "Publication impossible. Réessaie dans un moment.", { retry: () => publishPlace(id) });
+    }
     return;
   }
   if (!k) return;
@@ -878,7 +881,7 @@ async function publishPlace(id, attempt = 0, quiet = false) {
     setEdit(id, { published: true });
     toast(`${gfNomCourt(place.name)} publié pour tous`);
     if (current?.id === id) openSheet(id, true);
-  } catch (e) { toast(e.name === "Error" && e.message ? e.message : "Publication impossible, réessaie depuis la fiche"); }
+  } catch (e) { toast(gfSansReseau(e) ? PAS_CONNEXION : e.name === "Error" && e.message ? e.message : "Publication impossible. Réessaie dans un moment.", /refusée/.test(e && e.message || "") ? undefined : { retry: () => publishPlace(id) }); }
 }
 
 // ---------- Avis des amis ----------

@@ -80,7 +80,7 @@
         const r = await rpc("app_redeem", { p_app: C.app, p_code: code, p_device: dev() });
         if (r === "ok") { try { window.mesure && mesure("invitation_validee"); } catch (e) {} ls.set("ok", "1"); ls.set("code", code); unlock(); return; }
         err.textContent = r === "used" ? "Ce code a déjà été utilisé sur un autre téléphone." : r === "revoked" ? "Ce code n'est plus valable." : "Code inconnu. Vérifie les lettres et les chiffres.";
-      } catch (e) { err.textContent = "Pas de connexion. Réessaie avec du réseau."; }
+      } catch (e) { err.textContent = "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie."; }
       go.disabled = false;
     };
     go.onclick = submit; inp.onkeydown = (e) => { if (e.key === "Enter") submit(); };
@@ -100,7 +100,7 @@
         const v = k.value.trim().toUpperCase(); if (!v) return; e.textContent = "Vérification…";
         const ok = () => { ls.set("admin", v); d.remove(); res(true); document.dispatchEvent(new Event("gate-owner")); };
         try { if (await rpc("app_is_admin", { p_key: v })) ok(); else e.textContent = "Clé incorrecte."; }
-        catch (x) { if (await localKeyOk(v)) ok(); else e.textContent = missing(x) ? "Clé incorrecte." : "Pas de connexion. Réessaie avec du réseau."; }
+        catch (x) { if (await localKeyOk(v)) ok(); else e.textContent = missing(x) ? "Clé incorrecte." : "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie."; }
       };
     });
   }
@@ -125,7 +125,7 @@
         draw();
         try { await navigator.clipboard.writeText(code); } catch (x) {}
         e.style.color = "#1E9C80"; e.textContent = "Code de revue : " + code + " (copié). Valable sur 50 appareils.";
-      } catch (x) { e.textContent = /autoris/.test(x.message) ? "Clé propriétaire refusée." : "Pas de connexion."; }
+      } catch (x) { e.textContent = /autoris/.test(x.message) ? "Clé propriétaire refusée." : "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie."; }
     };
     d.addEventListener("click", (ev) => { if (ev.target === d) d.remove(); });
     const draw = async () => {
@@ -150,7 +150,7 @@
         try { if (navigator.share) { await navigator.share({ title: C.name, text, url }); return; } } catch (x) { if (x && x.name === "AbortError") return; }
         try { await navigator.clipboard.writeText(text + "\n" + url); e.style.color = "#1E9C80"; e.textContent = "Message copié : colle-le à " + (who || "ton invité") + "."; } catch (x) { e.textContent = "Code : " + code; }
       } catch (x) {
-        if (!missing(x)) { e.textContent = /autoris/.test(x.message) ? "Clé propriétaire refusée." : "Pas de connexion."; return; }
+        if (!missing(x)) { e.textContent = /autoris/.test(x.message) ? "Clé propriétaire refusée." : "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie."; return; }
         // invitations pas encore installées sur le serveur : l'appli s'ouvre sans code, on envoie juste le lien
         e.textContent = "";
         const text = `${who ? who + ", je" : "Je"} t'invite sur ${C.name}. Ouvre le lien dans Safari, puis Partager › « Sur l'écran d'accueil ».`;

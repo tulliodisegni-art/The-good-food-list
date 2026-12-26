@@ -281,18 +281,19 @@
           box.innerHTML = ps.map((p) => `<button class="soc" data-p="${p}">${SOC_ICON[p]}Continuer avec ${SOC_NAME[p]}</button>`).join("") + '<div class="ac-or">ou avec ton e-mail</div>';
           box.querySelectorAll("[data-p]").forEach((b) => (b.onclick = async () => {
             say("Un instant…", true);
+            b.disabled = true; setTimeout(() => (b.disabled = false), 4000); // contre le double toucher
             if (b.dataset.p === "apple" && appleNatif()) {
               try { const r = await appleNatifConnexion(sb); if (r.error) throw r.error; try { window.mesure && mesure("connexion"); } catch (e) {} finish(r.data.user); }
-              catch (e) { const m = String((e && (e.code || e.message)) || ""); say(/ANNULE/.test(m) ? "" : offline(m) ? "Pas de connexion. Réessaie avec du réseau." : "Connexion avec Apple impossible pour l'instant."); }
+              catch (e) { const m = String((e && (e.code || e.message)) || ""); say(/ANNULE/.test(m) ? "" : offline(m) ? "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie." : "Connexion avec Apple impossible pour l'instant."); }
               return;
             }
             if (b.dataset.p === "google" && window.GF_NATIVE) {
               try { const r = await googleNatif(); if (r.error) throw r.error; try { window.mesure && mesure("connexion"); } catch (e) {} finish(r.data.user); }
-              catch (e) { const m = String((e && (e.code || e.message)) || ""); say(/ANNULE/.test(m) ? "" : offline(m) ? "Pas de connexion. Réessaie avec du réseau." : "Connexion avec Google impossible pour l'instant."); }
+              catch (e) { const m = String((e && (e.code || e.message)) || ""); say(/ANNULE/.test(m) ? "" : offline(m) ? "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie." : "Connexion avec Google impossible pour l'instant."); }
               return;
             }
             const r = await sb.auth.signInWithOAuth({ provider: b.dataset.p, options: { redirectTo: C.link } });
-            if (r.error) say(offline(r.error.message) ? "Pas de connexion. Réessaie avec du réseau." : "Connexion avec " + SOC_NAME[b.dataset.p] + " impossible pour l'instant.");
+            if (r.error) say(offline(r.error.message) ? "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie." : "Connexion avec " + SOC_NAME[b.dataset.p] + " impossible pour l'instant.");
           }));
         });
         const creds = () => ({ email: $("#ac-mail").value.trim(), password: $("#ac-pass").value });
@@ -324,7 +325,7 @@
               const s = await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: C.link } });
               if (!s.error || tooSoon(s.error.message)) return codeStep("inscription", email);
             }
-            return say(/invalid login/i.test(m) ? "E-mail ou mot de passe incorrect. Pas sûr de ton mot de passe ? Touche « Me connecter sans mot de passe » : tu recevras un code par e-mail." : /already registered|already exists/i.test(m) ? "Ce compte existe déjà : connecte-toi." : /confirm/i.test(m) ? "Confirme d'abord ton e-mail avec le code reçu." : offline(m) ? "Pas de connexion. Réessaie avec du réseau." : "Impossible pour l'instant, réessaie.");
+            return say(/invalid login/i.test(m) ? "E-mail ou mot de passe incorrect. Pas sûr de ton mot de passe ? Touche « Me connecter sans mot de passe » : tu recevras un code par e-mail." : /already registered|already exists/i.test(m) ? "Ce compte existe déjà : connecte-toi." : /confirm/i.test(m) ? "Confirme d'abord ton e-mail avec le code reçu." : offline(m) ? "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie." : "Impossible pour l'instant, réessaie.");
           }
           // adresse déjà inscrite : Supabase ne le dit pas et n'envoie rien
           if (up && r.data.user && Array.isArray(r.data.user.identities) && !r.data.user.identities.length) return say("Ce compte existe déjà : connecte-toi, ou reçois un code de connexion.");
@@ -336,9 +337,15 @@
         const sendCode = async (kind) => {
           const { email } = creds(); lastMail = email;
           if (!isMail(email)) { say("Entre d'abord ton adresse e-mail."); $("#ac-mail").focus(); return; }
+          if (enCours) return;
           say("Envoi du code…", true);
-          const r = kind === "oubli" ? await sb.auth.resetPasswordForEmail(email, { redirectTo: C.link }) : await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: C.link } });
-          if (r.error && !tooSoon(r.error.message)) return say(offline(r.error.message) ? "Pas de connexion. Réessaie avec du réseau." : "Envoi impossible, réessaie dans un moment.");
+          const boutons = ["#ac-in", "#ac-up", "#ac-otp", "#ac-fg"].map($).filter(Boolean);
+          enCours = true; boutons.forEach((b) => (b.disabled = true));
+          let r;
+          try { r = kind === "oubli" ? await sb.auth.resetPasswordForEmail(email, { redirectTo: C.link }) : await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: C.link } }); }
+          catch (e) { r = { error: e || { message: "" } }; }
+          finally { enCours = false; boutons.forEach((b) => (b.disabled = false)); }
+          if (r.error && !tooSoon(r.error.message)) return say(offline(r.error.message) ? "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie." : "Envoi impossible, réessaie dans un moment.");
           codeStep(kind, email);
         };
         $("#ac-in").onclick = () => go(false); $("#ac-up").onclick = () => go(true);
@@ -358,15 +365,19 @@
         <div class="err" id="ac-err" role="alert"></div>
         <button id="ac-ok">Valider</button><button class="link" id="ac-again">Renvoyer le code</button><button class="link" id="ac-back">Retour</button></div>`;
         const say = sayer(), code = $("#ac-code"), np = $("#ac-np"); setTimeout(() => code.focus(), 100);
+        let occupe = false; // le 6e chiffre valide tout seul : « Valider » touché en même temps n'envoie pas deux fois
+        const libre = () => { occupe = false; const v = $("#ac-ok"); if (v) v.disabled = false; };
         const ok = async () => {
+          if (occupe) return;
           const token = code.value.replace(/\D/g, "");
           if (token.length < 6) return say("Entre le code à 6 chiffres reçu par e-mail.");
           if (oubli && np.value.length < 6) return say("Nouveau mot de passe : 6 caractères minimum.");
           say("Un instant…", true);
+          occupe = true; $("#ac-ok").disabled = true;
           if (oubli) codeRecovery = true;
           let r = await sb.auth.verifyOtp({ email, token, type: oubli ? "recovery" : "email" });
           if (r.error && kind === "inscription") r = await sb.auth.verifyOtp({ email, token, type: "signup" });
-          if (r.error) { codeRecovery = false; return say(offline(r.error.message) ? "Pas de connexion. Réessaie avec du réseau." : "Code incorrect ou expiré. Vérifie-le, ou demande un nouveau code."); }
+          if (r.error) { codeRecovery = false; libre(); return say(offline(r.error.message) ? "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie." : "Code incorrect ou expiré. Vérifie-le, ou demande un nouveau code."); }
           try { window.mesure && mesure(kind === "inscription" ? "compte_confirme" : "connexion"); } catch (e) {} 
           if (oubli) {
             const u = await sb.auth.updateUser({ password: np.value }); codeRecovery = false;
@@ -383,9 +394,11 @@
         }
         $("#ac-again").onclick = async () => {
           say("Envoi d'un nouveau code…", true);
+          $("#ac-again").disabled = true;
           const r = kind === "oubli" ? await sb.auth.resetPasswordForEmail(email, { redirectTo: C.link })
             : kind === "inscription" ? await sb.auth.resend({ type: "signup", email, options: { emailRedirectTo: C.link } })
             : await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true, emailRedirectTo: C.link } });
+          const encore = $("#ac-again"); if (encore) encore.disabled = false;
           say(!r.error ? "Nouveau code envoyé." : tooSoon(r.error.message) ? "Attends une minute avant de redemander un code." : "Envoi impossible, réessaie dans un moment.", !r.error);
         };
         $("#ac-back").onclick = () => main();
