@@ -228,9 +228,10 @@
 .ac-card h1{margin:0;text-align:center;font-size:1.5rem;font-weight:600} .ac-card p{margin:0;color:#4A5270;font-size:.9375rem;text-align:center;line-height:1.4}
 .ac-card label{font-size:.8125rem;font-weight:500;color:#626A87;display:grid;gap:4px}
 .ac-card input{font:inherit;font-size:1.0625rem;padding:12px 14px;min-height:48px;border-radius:12px;border:1px solid rgba(10,19,48,.16);background:#F4F5F8;color:#0A1330;width:100%;box-sizing:border-box}
-.ac-card button{font:inherit;font-weight:600;min-height:48px;padding:12px 20px;border-radius:12px;border:0;background:var(--ac-acc,#E9B949);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);color:var(--ac-on,#0A1330);cursor:pointer}
+.ac-card button{font:inherit;font-weight:600;min-height:48px;padding:12px 20px;border-radius:12px;border:0;background:var(--ac-acc,#1d3b78);box-shadow:inset 0 1px 0 rgba(255,255,255,.3);color:var(--ac-on,#fff);cursor:pointer}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ac-ov{--ac-acc:#86a6ea;--ac-on:#0A1330}} :root[data-theme="dark"] .ac-ov{--ac-acc:#86a6ea;--ac-on:#0A1330}
 .ac-card button:disabled{opacity:.45;cursor:default}
-.ac-card button.ghost{background:none;box-shadow:none;border:1px solid rgba(10,19,48,.16);font-weight:500}
+.ac-card button.ghost{color:#0A1330;background:none;box-shadow:none;border:1px solid rgba(10,19,48,.16);font-weight:500}
 .ac-pw{position:relative;display:block} .ac-pw input{padding-right:92px}
 .ac-card button.ac-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:40px;padding:6px 12px;background:none;box-shadow:none;font-weight:500;font-size:.8125rem;color:#4A5270}
 .ac-card button.soc{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;box-shadow:none;border:1px solid rgba(10,19,48,.16);color:#0A1330;font-weight:600}

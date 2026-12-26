@@ -257,7 +257,7 @@ function cardHtml(p, sub) {
   </button>`;
 }
 const carousel = (items, sub) => `<div class="carousel">${items.map((p) => cardHtml(p, sub ? sub(p) : undefined)).join("")}</div>`;
-const placeSub = (p) => (p.list === "paris" ? `${p.cat} · ${arrLabel(p.arr)}` : p.list === "villes" ? `${p.cat} · ${p.city}` : p.cat);
+const placeSub = (p) => (p.list === "paris" ? `${p.cat} · ${p.arr ? arrLabel(p.arr) : "Paris"}` : p.list === "villes" ? `${p.cat} · ${p.city}` : p.cat);
 
 // Tirage du jour : le même toute la journée, différent le lendemain.
 function dailyPick(items, n) {
@@ -1100,17 +1100,25 @@ function goLinks(p, mode) {
     bike: [["Google Maps", g("bicycling"), "google"], ["Citymapper", L2.citymapper, "citymapper"]],
   }[mode];
 }
+// Le repère du lieu où l'on va (par-dessus les grappes de repères).
+const repereArrivee = (p) => L.marker([p.lat, p.lng], { icon: L.divIcon({ className: "pin-wrap", html: `<div class="pin" style="--pc:${catVar(p.cat)}"></div>`, iconSize: [20, 20], iconAnchor: [10, 10] }), title: p.name, zIndexOffset: 1000 });
 function drawRoute() {
   const p = S.places.find((x) => x.id === RT.id);
   if (!p || !map) return;
   if (RT.line) { map.removeLayer(RT.line); RT.line = null; }
   map.invalidateSize();
   const r = RT.mode === "car" && RT.alt && RT.res.car?.alt ? RT.res.car.alt : RT.res[RT.mode];
-  const pad = { paddingTopLeft: [30, 110], paddingBottomRight: [30, ($("#routeCard").offsetHeight || 220) + 30] };
+  // Le tracé dans ce qui reste visible : sous les filtres (ou tout en haut s'ils sont masqués), au-dessus de la carte.
+  const m = $("#map").getBoundingClientRect(), ui = $("#view-carte .map-ui").getBoundingClientRect();
+  const haut = $("#view-carte").classList.contains("rt-serre") ? 24 : Math.max(24, ui.bottom - m.top + 16);
+  const bas = Math.max(24, m.bottom - $("#routeCard").getBoundingClientRect().top + 16);
+  const serre = Math.min(1, Math.max(0, m.height - 60) / (haut + bas)); // jamais plus de marge que de carte
+  const pad = { paddingTopLeft: [30, Math.round(haut * serre)], paddingBottomRight: [30, Math.round(bas * serre)] };
   if (r && r.geo) {
     RT.line = L.layerGroup([
       L.geoJSON(r.geo, { style: { color: "#fff", weight: 9, opacity: 0.9 } }),
       L.geoJSON(r.geo, { style: { color: RT.mode === "car" ? "#1d3b78" : RT.mode === "bike" ? "#2c7a4b" : "#2f6fed", weight: 5, opacity: 1, dashArray: RT.mode === "foot" ? "2 9" : null, lineCap: "round" } }),
+      repereArrivee(p),
     ]).addTo(map);
     if (RT.follow && S.me) followView(Math.max(map.getZoom(), 17)); else map.fitBounds(L.geoJSON(r.geo).getBounds(), pad);
   } else if (S.me) {
@@ -1157,16 +1165,24 @@ function renderRouteCard() {
     card.innerHTML = `<div class="rt-head"><div><b>${esc(p.name)}</b><span>${d != null && d < 30 ? "Tu es arrivé" : `Encore ${dTxt} à vol d'oiseau`}${r ? ` · trajet ${fmtMin(r.min)} ${MODES.find((m) => m[0] === RT.mode)[1].toLowerCase()}` : ""}</span></div>
       <button class="rt-close" data-route-close aria-label="Fermer l'itinéraire"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <button class="rt-guide on" data-route-guide>Arrêter le guidage</button>`;
-    card.classList.add("guiding"); card.hidden = false; return;
+    card.classList.remove("rt-mini"); card.classList.add("guiding"); card.hidden = false; return;
   }
   card.classList.remove("guiding");
-  card.innerHTML = `<div class="rt-head"><div><b>${esc(p.name)}</b><span>${r ? `${r.km.toFixed(1).replace(".", ",")} km${r.est ? " · estimation, horaires exacts dans Citymapper" : ""}` : r === null ? "Trajet indisponible pour l'instant" : "Calcul du trajet…"}</span></div>
+  card.classList.toggle("rt-mini", !!RT.mini);
+  card.innerHTML = `<div class="rt-head"><div><b>${esc(p.name)}</b><span>${r ? `${r.km.toFixed(1).replace(".", ",")} km${RT.mini ? ` · ${fmtMin(r.min)} ${MODES.find((m) => m[0] === RT.mode)[1].toLowerCase()}` : ""}${r.est && !RT.mini ? " · estimation, horaires exacts dans Citymapper" : ""}` : r === null ? "Trajet indisponible pour l'instant" : "Calcul du trajet…"}</span></div>
+      <button class="rt-close rt-fold" data-route-fold aria-expanded="${!RT.mini}" aria-label="${RT.mini ? "Agrandir" : "Réduire"} l'itinéraire"><svg viewBox="0 0 24 24"><path d="${RT.mini ? "m6 15 6-6 6 6" : "m6 9 6 6 6-6"}"/></svg></button>
       <button class="rt-close" data-route-close aria-label="Fermer l'itinéraire"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="rt-modes">${MODES.map(([k, l, e]) => `<button class="${k === RT.mode ? "on" : ""}" data-route-mode="${k}"><span>${e}</span><b>${time(k)}</b><small>${l}</small></button>`).join("")}</div>
     ${RT.mode === "car" && r !== null ? rushNote(r) : ""}
-    ${S.me && r !== null ? `<button class="rt-guide" data-route-guide><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 19 21 12 17 5 21Z"/></svg>Me guider sur la carte</button>` : ""}
-    <div class="rt-go${r === null ? " seul" : ""}"><span>Y aller avec</span>${goLinks(p, RT.mode).map(([l, u, c]) => `<a class="nav-app ${c}" href="${esc(u)}" target="_blank" rel="noopener"><span class="app-dot"></span>${l}</a>`).join("")}</div>`;
+    ${S.me && r !== null ? `<button class="rt-guide" data-route-guide><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 19 21 12 17 5 21Z"/></svg>${RT.mini ? "Me guider" : "Me guider sur la carte"}</button>` : ""}
+    <div class="rt-go${r === null ? " seul" : ""}"><span>Y aller avec</span>${goLinks(p, RT.mode).map(([l, u, c]) => `<a class="nav-app ${c}" href="${esc(u)}" target="_blank" rel="noopener"><span class="app-dot"></span>${l}</a>`).join("")}</div>
+    <button class="rt-plus" data-route-fold>Autres trajets</button>`;
   card.hidden = false;
+  // La carte d'itinéraire ne doit pas cacher le tracé : les filtres s'effacent s'il reste peu de place sous eux, et sur
+  // petit écran ou grand texte elle s'ouvre repliée (on la déplie avec la flèche).
+  const m = $("#map").getBoundingClientRect(), ui = $("#view-carte .map-ui").getBoundingClientRect(), dessus = card.getBoundingClientRect().top;
+  if (dessus - Math.max(m.top, ui.bottom) < 120) $("#view-carte").classList.add("rt-serre");
+  if (RT.mini === undefined && dessus - m.top < 130) { RT.mini = true; $("#view-carte").classList.add("rt-serre"); renderRouteCard(); }
 }
 async function showRoute(id) {
   startCompass(); // dans le toucher sur « Itinéraire » : permission boussole sur iPhone
@@ -1177,7 +1193,8 @@ async function showRoute(id) {
   if (!map) await initMap();
   if (!map) return;
   map.invalidateSize();
-  RT.id = id; RT.res = {}; RT.follow = false; RT.sansPos = false; $("#view-carte").classList.remove("rt-serre");
+  mapCentered = true; // sinon le centrage sur moi (ouverture de la carte) arrive après et sort le tracé de l'écran
+  RT.id = id; RT.res = {}; RT.follow = false; RT.sansPos = false; RT.mini = undefined; $("#view-carte").classList.remove("rt-serre");
   if (RT.line) { map.removeLayer(RT.line); RT.line = null; }
   renderRouteCard();
   // Au bout de 12 s (position comprise) sans réponse, on le dit (une réponse plus tardive s'affiche quand même).
@@ -1193,7 +1210,7 @@ async function showRoute(id) {
     // Sans position : la carte se centre sur le lieu et les applis de trajet restent proposées.
     RT.sansPos = true; renderRouteCard();
     if (RT.line) map.removeLayer(RT.line);
-    RT.line = L.marker([p.lat, p.lng], { icon: L.divIcon({ className: "pin-wrap", html: `<div class="pin" style="--pc:${catVar(p.cat)}"></div>`, iconSize: [20, 20], iconAnchor: [10, 10] }), title: p.name }).addTo(map);
+    RT.line = repereArrivee(p).addTo(map);
     // Le lieu au milieu de la partie visible, au-dessus de la carte d'itinéraire.
     map.setView([p.lat, p.lng], 16, { animate: false });
     const m = $("#map").getBoundingClientRect(), bas = $("#routeCard").getBoundingClientRect().top, vue = $("#view-carte");
@@ -1244,6 +1261,7 @@ document.addEventListener("click", (e) => {
     else drawRoute();
     return;
   }
+  if (e.target.closest("[data-route-fold]")) { RT.mini = !RT.mini; renderRouteCard(); drawRoute(); return; }
   const t = e.target.closest("[data-route-mode],[data-route-close],[data-route-sheet]");
   if (!t) return;
   if (t.hasAttribute("data-route-sheet")) { startCompass(); const id = current?.id; closeSheet(); if (id) setTimeout(() => showRoute(id), 80); return; }

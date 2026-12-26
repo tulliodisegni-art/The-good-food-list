@@ -498,14 +498,14 @@ function renderParis() {
     return;
   }
   if (S.group === "arr") {
-    const groups = groupBy(items, (p) => p.arr);
-    const keys = [...groups.keys()].sort((a, b) => a - b);
+    const groups = groupBy(items, (p) => p.arr || 0);
+    const keys = [...groups.keys()].sort((a, b) => (a || 99) - (b || 99)); // sans arrondissement à la fin
     el.innerHTML = keys.map((arr) => {
       const list = groups.get(arr);
       const byCat = groupBy(list, (p) => p.cat);
       return `<section class="group" id="arr-${arr}">
-        <div class="group-head"><span class="plaque"><span class="p-kick">Arrondt</span><span class="p-num">${arrHtml(arr)}</span></span>
-          <div><h2>${arr === 1 ? "Premier" : arrLabel(arr) + " arrondissement"}</h2><span class="count" data-compteur="arr-${arr}">${list.length} adresse${list.length > 1 ? "s" : ""}</span></div></div>
+        <div class="group-head">${arr ? `<span class="plaque"><span class="p-kick">Arrondt</span><span class="p-num">${arrHtml(arr)}</span></span>` : ""}
+          <div><h2>${!arr ? "Sans arrondissement" : arr === 1 ? "Premier" : arrLabel(arr) + " arrondissement"}</h2><span class="count" data-compteur="arr-${arr}">${list.length} adresse${list.length > 1 ? "s" : ""}</span></div></div>
         ${[...byCat.entries()].map(([cat, ps]) => `<div class="subhead" style="--sc:${catVar(cat)}"><span class="dot" style="background:${catVar(cat)}"></span>${esc(cat)} <span class="sub-n">${ps.length}</span></div>
           <div class="rows">${ps.map((p) => rowHtml(p, esc(street(p.address)) || "Adresse à compléter")).join("")}</div>`).join("")}
       </section>`;
@@ -514,7 +514,7 @@ function renderParis() {
     const groups = groupBy(items, (p) => p.cat);
     const keys = [...groups.keys()].sort((a, b) => groups.get(b).length - groups.get(a).length);
     el.innerHTML = keys.map((cat) => {
-      const ps = groups.get(cat).sort((a, b) => a.arr - b.arr);
+      const ps = groups.get(cat).sort((a, b) => (a.arr || 99) - (b.arr || 99));
       return `<section class="group"><div class="group-head"><span class="tag" style="--tc:${catVar(cat)}">${ps.length}</span><h2>${esc(cat)}</h2></div>
         <div class="rows">${ps.map((p) => rowHtml(p, `${p.arr ? arrLabel(p.arr) + " · " : ""}${esc(street(p.address))}`)).join("")}</div></section>`;
     }).join("");
@@ -929,7 +929,7 @@ function openSheet(id, keepScroll) {
   const openFolds = keepScroll ? [...sheet.querySelectorAll("details[data-fold][open]")].map((d) => d.dataset.fold) : [];
   const plaque = p.list === "paris" && p.arr
     ? `<span class="plaque"><span class="p-kick">Arrondt</span><span class="p-num">${arrHtml(p.arr)}</span></span>`
-    : `<span class="plaque"><span class="p-kick">${p.list === "precieuses" ? "Précieuses" : p.list === "sorties" ? "Sortie" : esc(p.city || "Ville")}</span><span class="p-num" style="font-size:17px">${esc(p.cat || "")}</span></span>`;
+    : `<span class="plaque"><span class="p-kick">${p.list === "precieuses" ? "Précieuses" : p.list === "sorties" ? "Sortie" : esc(p.city || (p.list === "paris" ? "Paris" : "Ville"))}</span><span class="p-num" style="font-size:17px">${esc(p.cat || "")}</span></span>`;
   const r = p.rating || 0;
   // La photo Google déjà affichée est gardée quand la fiche se redessine (chaque affichage neuf compte chez Google).
   const oldSlide = sheet.querySelector(".gslide.on"), oldG = oldSlide && oldSlide.querySelector("gmp-place-details-compact");
@@ -1150,7 +1150,7 @@ function classifyForm(p) {
     <label for="c-list">Liste</label>
     <select id="c-list" name="list">${opt("paris", "Paris", p.list)}${opt("precieuses", "Précieuses (haut de gamme)", p.list)}${opt("sorties", "Sorties & activités", p.list)}${opt("villes", "Autre ville", p.list)}</select>
     <div data-for="paris" ${p.list !== "paris" ? "hidden" : ""}><label for="c-arr">Arrondissement</label>
-      <select id="c-arr" name="arr">${opt("", "Choisir", "")}${Array.from({ length: 20 }, (_, i) => opt(String(i + 1), `${arrLabel(i + 1)} arrondissement`, String(p.arr || ""))).join("")}</select></div>
+      <select id="c-arr" name="arr">${opt("", "Choisir", "")}${opt("0", "Je ne sais pas", p.list === "paris" && !p.arr ? "0" : "")}${Array.from({ length: 20 }, (_, i) => opt(String(i + 1), `${arrLabel(i + 1)} arrondissement`, String(p.arr || ""))).join("")}</select></div>
     <div data-for="villes" ${p.list !== "villes" ? "hidden" : ""}><label for="c-city">Ville</label><input id="c-city" name="city" maxlength="60" value="${esc(p.city || "")}" placeholder="Ex. New York"></div>
     <label for="c-cat">Type</label>
     <input id="c-cat" name="cat" maxlength="40" value="${esc(p.cat || "")}" list="c-cats" placeholder="Ex. Italien, Japonais…">
@@ -1284,7 +1284,7 @@ $("#sheet").addEventListener("submit", (e) => {
     const patch = { list, cat: f.cat.value.trim() || current.cat, arr: list === "paris" ? +f.arr.value || null : null,
       city: list === "villes" ? f.city.value.trim() : "", prec: list === "paris" ? f.prec.value : "",
       kasher: f.kasher.checked, halal: f.halal.checked };
-    if (list === "paris" && !patch.arr) { toast("Choisis l'arrondissement"); return; }
+    if (list === "paris" && !patch.arr && f.arr.value !== "0") { toast("Choisis l'arrondissement"); return; }
     if (list === "villes" && !patch.city) { toast("Indique la ville"); return; }
     for (const k of Object.keys(patch)) if ((patch[k] || "") === (current[k] || "")) delete patch[k];
     if (patch.kasher === false && !current.kasher) delete patch.kasher;
@@ -1918,7 +1918,7 @@ async function geocodeMissing() {
 
 // ---------- Ajout ----------
 const fArr = $("#fArr");
-fArr.innerHTML = `<option value="">—</option>` + Array.from({ length: 20 }, (_, i) => `<option value="${i + 1}">${arrLabel(i + 1)}</option>`).join("");
+fArr.innerHTML = `<option value="">—</option><option value="0">Je ne sais pas</option>` + Array.from({ length: 20 }, (_, i) => `<option value="${i + 1}">${arrLabel(i + 1)}</option>`).join("");
 function fillCatOptions() {
   $("#catOptions").innerHTML = [...new Set(S.places.map((p) => p.cat).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), "fr")).map((c) => `<option value="${esc(c)}">`).join("");
 }
@@ -2526,7 +2526,7 @@ function editPlace(id) {
   if (!p) return;
   location.hash = "ajouter"; show("ajouter");
   $("#fId").value = p.id; $("#fName").value = p.name || ""; $("#fAddress").value = p.address || "";
-  $("#fList").value = p.list; $("#fArr").value = p.arr || ""; $("#fCat").value = p.cat || "";
+  $("#fList").value = p.list; $("#fArr").value = p.arr || (p.list === "paris" ? "0" : ""); $("#fCat").value = p.cat || "";
   $("#fCity").value = p.city || ""; $("#fMenu").value = p.menu || ""; $("#fSource").value = p.source || "";
   $("#fPhoto").value = p.photo || ""; $("#fSummary").value = p.summary || ""; $("#fPrice").value = p.price || "";
   $("#fCity").hidden = p.list !== "villes"; $("#fCityLabel").hidden = p.list !== "villes";
@@ -2571,7 +2571,7 @@ $("#placeForm").addEventListener("submit", (e) => {
   };
   // Arrondissement lu dans le code postal (« 12 rue X, 75011 ») : plus besoin de le choisir à la main.
   if (list === "paris" && !p.arr) { const z = address.match(/\b750(\d\d)\b/); if (z && +z[1] >= 1 && +z[1] <= 20) p.arr = +z[1]; }
-  if (list === "paris" && !p.arr) {
+  if (list === "paris" && !p.arr && ($("#fArr").value !== "0" || /\b(77|78|91|92|93|94|95)\d{3}\b/.test(address))) {
     // Code postal d'Île-de-France hors Paris : l'adresse va dans « Autour de Paris » au lieu d'être bloquée.
     if (/\b(77|78|91|92|93|94|95)\d{3}\b/.test(address)) { p.list = "villes"; p.city = "Autour de Paris"; p.arr = null; }
     else {
@@ -2627,7 +2627,7 @@ $("#placeForm").addEventListener("submit", (e) => {
     const zip = String(b.address).match(/750(\d\d)/);
     const a2 = b.arr >= 1 && b.arr <= 20 ? +b.arr : zip ? +zip[1] : null;
     return { ...p, id: `${id}-${i + 2}`, address: b.address, arr: p.list === "villes" ? null : a2 };
-  }).filter((b) => list !== "paris" || b.arr);
+  }).filter((b) => list !== "paris" || b.arr || !p.arr);
   custom.unshift(...extra);
   const plus = autresFiches(autres, p.source, connu ? [] : [p, ...extra]);
   const envies = [...new Set([...(connu ? [connu.id] : []), ...plus.envies])];

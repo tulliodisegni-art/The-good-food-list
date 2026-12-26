@@ -24,7 +24,8 @@ const fin = () => { serveur.kill(); rmSync(tmp, { recursive: true, force: true }
 
 // Attentes : min / max (nombre de résultats), top (les 3 premiers : cat, cuisine, nom ou résumé), tous (tous les
 // résultats), premier (le premier), villeTete (ville des 3 premiers), prix (prix maximal de tous les résultats), arr, ville (de tous), label (étiquettes affichées),
-// texte (page affichée), autour ([lat, lng, mètres] pour tous les résultats), tard (tous ferment à minuit ou après).
+// prixMin, aucun / aucunCat (aucun résultat ne doit correspondre), tousCat, parmi ([regex, N] parmi les N premiers), sansLabel, sansTexte, ouvertA
+// (minute de la journée), texte (page affichée), autour ([lat, lng, mètres] pour tous les résultats), tard (tous ferment à minuit ou après).
 const P = "paris", NY = "ny";
 const GARE_LYON = [48.8443, 2.3744, 1500], BOBIGNY = [48.909, 2.44, 8000];
 const CAS = [
@@ -109,6 +110,60 @@ const CAS = [
   [NY, "pizza", { min: 1, villeTete: "ny", top: /pizz|italien/ }],
   [NY, "kebab", { max: 3 }],
   [NY, "soho", { min: 1, ville: "ny" }],
+  // « est » : le verbe n'est pas l'Est de Paris.
+  [P, "on est 8 un resto italien", { min: 20, tous: /italien|pizz/, sansLabel: /\bEst\b/ }],
+  [P, "mon copain est vegan", { min: 3, tous: /vege|vegan|vegetari|veggie/, sansLabel: /\bEst\b/ }],
+  [P, "qui est bon en pizza", { min: 10, tous: /pizz/, sansLabel: /\bEst\b/ }],
+  [P, "resto à l'est", { min: 10, label: /\bEst\b/ }],
+  [P, "un verre dans l'est", { min: 5, label: /\bEst\b/ }],
+  [P, "paris est", { min: 10, label: /\bEst\b/ }],
+  [P, "est parisien", { min: 10, label: /\bEst\b/ }],
+  [P, "est", { min: 10, label: /\bEst\b/ }],
+  // Synonymes.
+  [P, "un endroit sympa pour un premier rendez-vous", { min: 10, label: /romantique/ }],
+  [P, "sympa pour un rencard", { min: 10, label: /romantique/ }],
+  [P, "premier rdv", { min: 10, label: /romantique/ }],
+  [P, "quelque chose à faire avec les gosses", { min: 1, tousCat: /activit|stand/, label: /enfants/ }],
+  [P, "brunsh", { min: 3, top: /brunch|cafe/, label: /brunch/ }],
+  [P, "brunsh a volonté", { min: 3, top: /brunch|cafe/, label: /brunch/ }],
+  [P, "un truc à faire quand il pleut", { min: 10, tousCat: /activit|stand/, label: /activité/ }],
+  [P, "activité", { min: 10, top: /activit|jeu|stand/ }],
+  [P, "où emmener mes parents ce midi", { min: 10, max: 320, label: /classique/, aucunCat: /soiree|boire un verre|activite|stand|burger|bar a/ }],
+  [P, "resto italien avec mes parents", { min: 5, tous: /italien|pizz/ }],
+  [P, "j'ai faim", { min: 100, aucunCat: /soiree|activite|stand|boire un verre/ }],
+  // Gastronomique / étoilé : des restaurants chers, les étoilés d'abord.
+  ...["gastronomique", "étoilé", "table étoilée"].map((q) => [P, q, { min: 8, prixMin: 3, aucunCat: /soiree|activite|stand|boire un verre|bar a|festif/, aucun: /disneyland|raspoutine|matignon|boum boum/, top: /etoil|michelin|gastronom/ }]),
+  // Des mots courts pris au milieu d'un autre (« immersif », « huile »).
+  [P, "fruits de mer", { min: 5, tous: /fruits de mer|huitre|ecaill|poisson|produits de la mer/, aucun: /boum boum|medellin/, top: /fruits de mer|huitre/ }],
+  [P, "huîtres", { min: 3, tous: /fruits de mer|huitre|ecaill|poisson|produits de la mer/, aucun: /boum boum|medellin/ }],
+  // Une cuisine de région, pas un secteur.
+  [P, "cuisine du sud-ouest", { min: 1, max: 12, tous: /sud.ouest|basque|gascon|perigord|cassoulet|confit/, sansLabel: /(^| · )Ouest\b/ }],
+  [P, "cuisine alsacienne", { min: 1, max: 8, tous: /alsac|choucroute|flammekueche/ }],
+  [P, "cuisine lyonnaise", { max: 8, tous: /lyonnais/ }],
+  [P, "cuisine basque", { max: 8, tous: /basque/ }],
+  [P, "resto sud ouest paris", { min: 0, max: 700 }],
+  [P, "brasserie", { min: 10, max: 60, tous: /brasserie/ }],
+  [P, "une vraie brasserie parisienne", { min: 10, max: 60, tous: /brasserie/, parmi: [/lipp/, 5] }],
+  [P, "salon de thé", { min: 4, max: 30, top: /salon de the/, aucun: /bubble/, parmi: [/angelina/, 3] }],
+  [P, "resto avec jardin", { min: 4, max: 30, tous: /jardin|\bcour\b|patio|terrasse ombragee|verdoy/, aucunCat: /soiree|rooftop|boire un verre|bar a/, parmi: [/cour jardin/, 4] }],
+  [P, "dîner d'affaires 8e", { min: 3, arr: 8, prixMin: 3, aucun: /volonte|brunch/, aucunCat: /soiree|activite/ }],
+  [P, "resto pas italien", { min: 100, aucunCat: /italien/, label: /sans italien/ }],
+  [P, "pas de pizza ce soir", { min: 20, aucunCat: /italien/, aucun: /pizz/ }],
+  [P, "resto pas cher pas loin", { min: 20, prix: 2 }],
+  [P, "resto ouvert à 15h", { min: 20, max: 560, ouvertA: 900, label: /15h/, texte: /sans horaires|horaires (pas )?(toujours )?connus/i }],
+  // Un nom qu'on n'a pas : on le dit.
+  [P, "Café de Flore", { texte: /« Café de Flore » n.est pas \(encore\) dans Cozy Spots/ }],
+  [P, "Septime", { texte: /« Septime » n.est pas \(encore\) dans Cozy Spots/ }],
+  [P, "Tour d'Argent", { texte: /« Tour d.Argent » n.est pas \(encore\) dans Cozy Spots/ }],
+  [P, "Les Deux Magots", { texte: /n.est pas \(encore\) dans Cozy Spots/ }],
+  ...["Romantique", "Resto italien pas cher", "Un resto sympa", "Terminus Nord", "Brunch", "Le Procope", "Chez Janou", "Un verre en terrasse", "Sushi à volonté"].map((q) => [P, q, { sansTexte: q === "Chez Janou" ? /zzzz/ : /pas \(encore\) dans Cozy Spots/ }]),
+  // Repères.
+  [P, "à côté de la Sorbonne pour manger", { min: 3, autour: [48.8487, 2.3431, 1500], label: /Sorbonne/ }],
+  [P, "bar près de l'opéra", { min: 3, autour: [48.8719, 2.3316, 1500], label: /Opéra/ }],
+  [P, "resto châtelet", { min: 3, autour: [48.8586, 2.347, 1600], label: /Châtelet/ }],
+  [P, "resto montparnasse", { min: 3, autour: [48.8430, 2.3240, 1500], label: /Montparnasse/ }],
+  [P, "resto panthéon", { min: 3, autour: [48.8462, 2.3458, 1500] }],
+  [P, "resto notre-dame", { min: 3, autour: [48.853, 2.3499, 1500] }],
 ];
 
 let echecs = 0;
@@ -125,16 +180,16 @@ try {
   await page.goto(`http://127.0.0.1:${PORT}/index.html`);
   await page.waitForFunction(() => typeof S !== "undefined" && S.places.length > 500 && document.querySelector("#gfQ"), null, { timeout: 20000 });
   for (const [ville, q, a] of CAS) {
-    const r = await page.evaluate(([ville, q]) => {
+    const r = await page.evaluate(([ville, q, ouvertA]) => {
       GF.city = ville; GF.prec = false; GF.list = null; renderHome();
       const x = gfSearchRes(q);
       gfLiveSearch(q);
       return {
         texte: document.querySelector("#home .gf-main").innerText,
         labels: x.labels.join(" · "),
-        res: x.res.map((p) => ({ nom: p.name, t: norm(`${p.cat} ${p.cuisine || ""} ${p.name} ${p.summary || ""} ${p.note || ""}`), prix: p.price, arr: p.arr, ville: gfCityOf(p), lat: p.lat, lng: p.lng, tard: !!gfLate(p) })),
+        res: x.res.map((p) => ({ nom: p.name, t: norm(`${p.cat} ${p.cuisine || ""} ${p.name} ${p.summary || ""} ${p.note || ""}`), prix: p.price, arr: p.arr, c: norm(`${p.cat} ${p.cuisine || ""}`), ouvertA: ouvertA == null ? null : openState(p, { day: ohWall(new Date(), OH_TZ.paris).day, m: ouvertA })?.open ?? null, ville: gfCityOf(p), lat: p.lat, lng: p.lng, tard: !!gfLate(p) })),
       };
-    }, [ville, q]);
+    }, [ville, q, a.ouvertA ?? null]);
     const L = r.res, pb = [], n = L.length;
     const dist = (p, [lat, lng]) => (p.lat ? Math.hypot((p.lng - lng) * 73200, (p.lat - lat) * 111200) : Infinity);
     const tous = (f, quoi) => { const k = L.filter((p) => !f(p)); if (k.length) pb.push(`${quoi} : ${k.length} hors attente (ex. ${k[0].nom})`); };
@@ -145,6 +200,14 @@ try {
     if (a.villeTete && L.slice(0, 3).some((p) => p.ville !== a.villeTete)) pb.push("ville des premiers");
     if (a.tous) tous((p) => a.tous.test(p.t), "type");
     if (a.prix) tous((p) => p.prix && p.prix <= a.prix, "prix");
+    if (a.prixMin) tous((p) => p.prix >= a.prixMin, "prix trop bas");
+    if (a.aucun) tous((p) => !a.aucun.test(p.t), "à exclure");
+    if (a.tousCat) tous((p) => a.tousCat.test(p.c), "catégorie");
+    if (a.aucunCat) tous((p) => !a.aucunCat.test(p.c), "catégorie exclue");
+    if (a.ouvertA != null) tous((p) => p.ouvertA !== false, "fermé à cette heure");
+    if (a.parmi && !L.slice(0, a.parmi[1]).some((p) => a.parmi[0].test(p.t))) pb.push(`absent de la tête : ${a.parmi[0]} (${L.slice(0, a.parmi[1]).map((p) => p.nom).join(", ")})`);
+    if (a.sansLabel && a.sansLabel.test(r.labels)) pb.push(`étiquettes « ${r.labels} »`);
+    if (a.sansTexte && a.sansTexte.test(r.texte)) pb.push(`page : « ${r.texte.slice(0, 110).replace(/\n/g, " ")} »`);
     if (a.arr) tous((p) => p.arr === a.arr, "arrondissement");
     if (a.ville) tous((p) => p.ville === a.ville, "ville");
     if (a.autour) tous((p) => dist(p, a.autour) <= a.autour[2], "distance");

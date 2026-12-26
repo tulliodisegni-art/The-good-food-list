@@ -964,6 +964,17 @@ button.q { border: 0; cursor: pointer; font: inherit; font-size: 13px; font-weig
 .rt-head span { font-size: 13px; color: var(--muted); }
 .rt-close { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--surface-2); display: grid; place-items: center; cursor: pointer; flex: none; }
 .rt-close svg { width: 16px; height: 16px; stroke: var(--ink); stroke-width: 2.4; fill: none; stroke-linecap: round; }
+.rt-head > div { flex: 1; min-width: 0; }
+.rt-fold svg { fill: none; }
+.rt-plus { display: none; }
+/* Itinéraire replié (petit écran, grand texte) : le nom, le temps, « Me guider » et de quoi déplier. */
+.route-card.rt-mini { display: flex; flex-wrap: wrap; gap: 6px; }
+.route-card.rt-mini .rt-head { width: 100%; }
+.route-card.rt-mini .rt-note, .route-card.rt-mini .rt-modes, .route-card.rt-mini .rt-go { display: none; }
+.route-card.rt-mini .rt-go.seul { display: flex; width: 100%; }
+.route-card.rt-mini .rt-guide { flex: 1 1 0; width: auto; margin: 0; padding: 8px; }
+.route-card.rt-mini .rt-plus { display: block; flex: 1 1 0; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; padding: 8px; cursor: pointer; }
+.route-card[hidden] { display: none; }
 .rt-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0 10px; }
 .rt-modes button { display: grid; justify-items: center; gap: 1px; padding: 8px 2px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); cursor: pointer; color: var(--ink); font: inherit; }
 .rt-modes button span { font-size: 17px; line-height: 1.2; }
