@@ -543,7 +543,8 @@ function renderNote() {
   const groups = groupBy(all, zoneOf);
   const keys = [...groups.keys()].sort((a, b) => rank(a) - rank(b));
   const label = (z) => (/^\d+$/.test(z) ? `${arrHtml(+z)} arrondissement` : z === "Autres" ? "Sans arrondissement" : esc(z));
-  $("#noteCount").textContent = `${all.length} adresses · ${all.filter((p) => p.tested).length} déjà testées`;
+  const nt = all.filter((p) => p.tested).length;
+  $("#noteCount").textContent = `${all.length} adresse${all.length > 1 ? "s" : ""} · ${nt} déjà testée${nt > 1 ? "s" : ""}`;
   $("#noteArrs").innerHTML = keys.map((z, i) => `<button type="button" data-note-arr="${i}">${/^\d+$/.test(z) ? arrHtml(+z) : z === "Autour de Paris" ? "Autour" : "Autres"}</button>`).join("");
   $("#noteList").innerHTML = keys.map((z, i) => {
     const byCat = [...groupBy(groups.get(z), (p) => p.cat || "Sans type").entries()].sort((a, b) => cord(a[0]) - cord(b[0]));
@@ -2151,10 +2152,12 @@ function aiBouton() {
   // Les 7 jours de bienvenue : dit clairement, avec les jours restants, et ce qui vient après (sans fausse urgence).
   let bienvenue = $("#aiAccueil");
   if (!bienvenue) { bienvenue = document.createElement("p"); bienvenue.id = "aiAccueil"; bienvenue.className = "muted small"; plus.after(bienvenue); }
-  bienvenue.hidden = !(accueil && n);
-  bienvenue.textContent = accueil && n ? `Profites-en : lectures illimitées ${accueil > 1 ? `pendant encore ${accueil} jours` : aiFinAccueil()} pour remplir ta liste. Ensuite, ${AI_GRATUIT} par mois${aiPropose() ? ", ou sans limite avec Cozy+" : ""}.` : "";
+  // Plus de lecture ce mois-ci : quand elles reviennent, et quoi faire en attendant.
+  bienvenue.hidden = !(accueil && n) && n !== 0;
+  bienvenue.textContent = n === 0 ? `Tes lectures reviennent le 1er ${aiMoisSuivant()}. En attendant, remplis la fiche à la main.` : accueil && n ? `Profites-en : lectures illimitées ${accueil > 1 ? `pendant encore ${accueil} jours` : aiFinAccueil()} pour remplir ta liste. Ensuite, ${AI_GRATUIT} par mois${aiPropose() ? ", ou sans limite avec Cozy+" : ""}.` : "";
 }
 window.gfAiReste = aiReste;
+const aiMoisSuivant = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 1).toLocaleDateString("fr-FR", { month: "long" }); };
 // Dernier jour de bienvenue : « jusqu'à demain » ou, si ça finit aujourd'hui, l'heure exacte.
 function aiFinAccueil() {
   const f = new Date(aiDebut() + AI_ACCUEIL_J * 864e5);
@@ -2324,6 +2327,7 @@ async function aiResume() {
     setTimeout(gfVoirFiche, 80);
   } catch (err) {
     status.className = "ai-status err"; status.textContent = aiError(err);
+    aiVoirErreur(status);
     // Le lien et le texte reviennent dans les champs : « Lire avec l'IA » peut être touché tout de suite.
     const garde = aiGarde(p.link, p.texte);
     if (p.link && !$("#linkUrl").value) $("#linkUrl").value = p.link;
@@ -2429,6 +2433,8 @@ function gfVoirFiche() {
   if (!document.querySelector("dialog[open]")) $("#formTitle").focus({ preventScroll: true });
 }
 
+// Échec d'une lecture : VoiceOver et le clavier vont sur le message, comme sur « Vérifie la fiche » quand elle réussit.
+function aiVoirErreur(s) { if (!document.querySelector("dialog[open]")) s.focus({ preventScroll: true }); }
 // Chaque message de lecture est ramené dans la partie visible, au-dessus de la barre du bas (marge : .ai-status dans style.css).
 {
   const s = $("#aiStatus");
@@ -2490,6 +2496,7 @@ $("#aiForm").addEventListener("submit", async (e) => {
     if (err?.message === "FB") { $("#linkUrl").value = link; $("#aiText").focus(); }
     garderPartage();
     if (window.GF_FENETRE && (link || text)) status.textContent = `${status.textContent.replace(/[.\s]*$/, "")}. Si tu fermes, ton ${link ? "lien" : "texte"} est gardé dans « À compléter ».`;
+    if (err?.message !== "FB") aiVoirErreur(status);
   } finally {
     fini();
     go.disabled = false; go.classList.remove("busy"); aiBouton();
@@ -2804,7 +2811,7 @@ function reprendreAvis() {
     setTimeout(() => $("#comment")?.scrollIntoView({ block: "center" }), 100);
   }
 }
-// Lien Cozy Spots (adresse, collection ou ville) dans un texte partagé ou collé : ses paramètres, sinon null.
+// Lien Cozy Spots (adresse, collection, ville ou ami à suivre) dans un texte partagé ou collé : ses paramètres, sinon null.
 function gfLienCozy(texte) {
   for (const u of String(texte || "").match(/(?:https?|cozyspots):\/\/[^\s<>"]+/g) || []) {
     let x; try { x = new URL(u); } catch { continue; }
@@ -2812,7 +2819,7 @@ function gfLienCozy(texte) {
     if (!app && x.origin !== location.origin && !(x.hostname === "tulliodisegni-art.github.io" && /^\/The-good-food-list(\/|$)/.test(x.pathname))) continue;
     const q = x.searchParams;
     if (app && q.get("id") && !q.get("lieu")) q.set("lieu", q.get("id"));
-    if (q.get("lieu") || q.get("collection") || q.get("ville")) return q;
+    if (q.get("lieu") || q.get("collection") || q.get("ville") || q.get("suivre")) return q;
   }
   return null;
 }
@@ -2826,6 +2833,13 @@ function gfOuvrirCozy(q) {
     return;
   }
   if (collFromLink(q) || (typeof gfVilleFromLink === "function" && gfVilleFromLink(q))) return;
+  // Lien d'un ami : « Mes amis » avec son pseudo rempli.
+  if (q.get("suivre") && !q.get("lieu")) {
+    history.replaceState(null, "", location.pathname);
+    show("accueil");
+    if (window.Social?.suivreLien) window.Social.suivreLien(q.get("suivre"));
+    return;
+  }
   const id = q.get("lieu");
   history.replaceState(null, "", location.pathname);
   show("accueil");

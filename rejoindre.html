@@ -111,6 +111,15 @@
     a.href = "cozyspots://lieu?" + p;
     tx.append(a, el("p", "muted aide", "Rien ne s'ouvre ? L'appli n'est pas encore installée sur ce téléphone."));
   };
+  // Invitation d'un ami (?suivre=pseudo) pour qui a déjà l'appli : elle s'ouvre sur « Mes amis », pseudo rempli.
+  const q0 = new URLSearchParams(location.search);
+  if (qui && !q0.get("lieu") && !q0.get("collection") && !q0.get("ville") && /iPhone|iPad|iPod|Android/.test(navigator.userAgent)) {
+    const box = $("lieu"), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+    const tx = el("div", "tx");
+    tx.append(el("div", "k", "Tu as déjà l'appli ?"), el("p", "", "Retrouve @" + qui + " dans Mes amis."));
+    ouvrir(tx, el, "suivre");
+    box.append(tx); box.hidden = false;
+  }
   // Adresse partagée depuis l'appli (?lieu=identifiant) : on la présente en haut de la page.
   const lieu = new URLSearchParams(location.search).get("lieu");
   if (lieu) fetch("data/places.json").then((r) => r.json()).then((L) => {

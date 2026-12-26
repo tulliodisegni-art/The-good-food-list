@@ -192,6 +192,21 @@ const CAS = [
   [P, "bar avec de la musique live", { min: 1, max: 30, tous: /concert|musique|\blive\b|jazz|musicien|piano/ }],
   [P, "concert", { max: 30, tous: /concert|musique|\blive\b|jazz|musicien|piano/ }],
   [P, "boulangerie", { min: 1, max: 20, tous: /boulang|bakery/ }],
+  // Mots et phrases ordinaires : jamais « pas encore dans Cozy Spots ».
+  ...["chien", "piscine", "hammam", "coiffeur", "shopping", "bonjour", "quiz", "golf", "vélo", "citron", "macaron", "vanille", "tomate", "whisky", "yoga", "vacances", "evjf", "poussette", "climatisation", "croissant", "tickets restaurant", "quel", "quelq", "près de chez moi", "la piscine", "le golf", "les vacances", "chez le coiffeur",
+    "Pas loin", "Un truc pas loin", "Coucou", "Surprends-moi", "Brunch avec mon chien", "Un bar avec des fléchettes", "Besoin d'un café", "Trouve-moi un burger", "Une crêpe au nutella", "Bar sportif", "Ce soir on sort", "Envie de tiramisu",
+    "Chien", "Piscine", "Café Gourmand"].map((q) => [P, q, { sansTexte: /pas \(encore\) dans Cozy Spots/ }]),
+  ...["Café de Flore", "Septime", "Tour d'Argent", "Breizh Café", "chez Gladines Inexistant", "Le Zzorglub"].map((q) => [P, q, { texte: /n.est pas \(encore\) dans Cozy Spots/ }]),
+  [P, "jazz", { min: 1, parmi: [/mobster/, 60], sansTexte: /Pas encore indiqué/ }],
+  [P, "parc", { premier: /parc/, pasTete: /^L.Arc/i }],
+  [P, "cabaret", { pasTete: /La Cabane/i }],
+  [P, "mariage", { pasTete: /Le Mirage/i }],
+  [P, "noir", { pasTete: /^Nour/i }],
+  [P, "jour", { pasTete: /^Nour/i }],
+  [P, "thé", { min: 4, pasTete: /Hoxton/i, top: /the|cafe|patisserie/ }],
+  [P, "un thé", { min: 4, pasTete: /Hoxton/i }],
+  [P, "the hoxton", { premier: /hoxton/ }],
+  ...["restau romantique pres de bastille", "restos romantiques près de bastille"].map((q) => [P, q, { min: 1, label: /romantique/, comme: "resto romantique près de bastille" }]),
 ];
 
 let echecs = 0;
@@ -208,16 +223,17 @@ try {
   await page.goto(`http://127.0.0.1:${PORT}/index.html`);
   await page.waitForFunction(() => typeof S !== "undefined" && S.places.length > 500 && document.querySelector("#gfQ"), null, { timeout: 20000 });
   for (const [ville, q, a] of CAS) {
-    const r = await page.evaluate(([ville, q, ouvertA]) => {
+    const r = await page.evaluate(([ville, q, ouvertA, comme]) => {
       GF.city = ville; GF.prec = false; GF.list = null; renderHome();
       const x = gfSearchRes(q);
       gfLiveSearch(q);
       return {
+        comme: comme ? gfSearchRes(comme).res.map((p) => p.name).join("|") : null,
         texte: document.querySelector("#home .gf-main").innerText,
         labels: x.labels.join(" · "),
         res: x.res.map((p) => ({ nom: p.name, t: norm(`${p.cat} ${p.cuisine || ""} ${p.name} ${p.summary || ""} ${p.note || ""}`), prix: p.price, arr: p.arr, c: norm(`${p.cat} ${p.cuisine || ""}`), ouvertA: ouvertA == null ? null : openState(p, { day: ohWall(new Date(), OH_TZ.paris).day, m: ouvertA })?.open ?? null, ville: gfCityOf(p), lat: p.lat, lng: p.lng, tard: !!gfLate(p), halal: !!p.halal, kasher: !!p.kasher })),
       };
-    }, [ville, q, a.ouvertA ?? null]);
+    }, [ville, q, a.ouvertA ?? null, a.comme ?? null]);
     const L = r.res, pb = [], n = L.length;
     const dist = (p, [lat, lng]) => (p.lat ? Math.hypot((p.lng - lng) * 73200, (p.lat - lat) * 111200) : Infinity);
     const tous = (f, quoi) => { const k = L.filter((p) => !f(p)); if (k.length) pb.push(`${quoi} : ${k.length} hors attente (ex. ${k[0].nom})`); };
@@ -237,6 +253,8 @@ try {
     if (a.sansLabel && a.sansLabel.test(r.labels)) pb.push(`étiquettes « ${r.labels} »`);
     if (a.sansTexte && a.sansTexte.test(r.texte)) pb.push(`page : « ${r.texte.slice(0, 110).replace(/\n/g, " ")} »`);
     if (a.nom && !(n && a.nom.test(L[0].nom))) pb.push(`en tête : ${L[0]?.nom}`);
+    if (a.pasTete && L.slice(0, 3).some((p) => a.pasTete.test(p.nom))) pb.push(`à ne pas mettre en tête : ${L.slice(0, 3).map((p) => p.nom).join(", ")}`);
+    if (a.comme && L.map((p) => p.nom).join("|") !== r.comme) pb.push(`diffère de « ${a.comme} » (${L.slice(0, 3).map((p) => p.nom).join(", ")})`);
     if (a.drapeau) tous((p) => p[a.drapeau], a.drapeau);
     if (a.arr) tous((p) => p.arr === a.arr, "arrondissement");
     if (a.ville) tous((p) => p.ville === a.ville, "ville");

@@ -337,7 +337,7 @@ function renderHome() {
 
     ${parisPick.length ? section("À tester dans Paris", "Une sélection du jour parmi tes adresses pas encore testées", carousel(parisPick, placeSub)) : ""}
 
-    ${section("Ton Paris", `${tested} adresses testées sur ${paris.length}`, `
+    ${section("Ton Paris", `${tested} adresse${tested > 1 ? "s testées" : " testée"} sur ${paris.length}`, `
       <div class="progress"><div class="bar"><span style="width:${pct}%"></span></div><b>${pct} %</b></div>
       <div class="heat-grid">${heat}</div>
       <p class="hint">Touche un arrondissement pour voir ses adresses.</p>`)}
@@ -441,8 +441,8 @@ function openSettings() {
   const all = S.places.filter((p) => p.list !== "pending");
   const theme = store.get("theme", "");
   const stats = [
-    [all.length, "adresses au total"], [all.filter((p) => p.tested).length, "testées"],
-    [all.filter((p) => p.rating).length, "notées"], [all.filter((p) => p.want).length, "envies"],
+    [all.length, all.length > 1 ? "adresses au total" : "adresse au total"], [all.filter((p) => p.tested).length, all.filter((p) => p.tested).length > 1 ? "testées" : "testée"],
+    [all.filter((p) => p.rating).length, all.filter((p) => p.rating).length > 1 ? "notées" : "notée"], [all.filter((p) => p.want).length, all.filter((p) => p.want).length > 1 ? "envies" : "envie"],
   ];
   openPanel(`<h2 class="panel-title">Réglages</h2>
     <div class="stats">${stats.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("")}</div>

@@ -200,8 +200,8 @@
       if (x.protocol !== "cozyspots:") return;
       if (x.host === "connexion") return; // retour de « Continuer avec Google » : lu par account.js
       // widget de l'écran d'accueil : cozyspots://lieu?id=… ouvre la fiche, cozyspots://ouvrir ouvre juste l'appli
-      // cozyspots://lieu?collection=… ou ?ville=… (rejoindre.html) : rechargée avec ces paramètres, comme un lien du site.
-      const recu = x.searchParams.has("collection") || x.searchParams.has("ville");
+      // cozyspots://lieu?collection=…, ?ville=… ou ?suivre=… (rejoindre.html) : rechargée avec ces paramètres, comme un lien du site.
+      const recu = x.searchParams.has("collection") || x.searchParams.has("ville") || x.searchParams.has("suivre");
       const hote = x.host || x.pathname.replace(/^\/+/, "").split("/")[0]; // anciens Android : l'hôte reste dans le chemin
       if (!recu && (hote === "lieu" || hote === "ouvrir")) { if (hote === "lieu") ouvrirLieu(x.searchParams.get("id")); return; }
       if (!x.search) return;
@@ -210,7 +210,7 @@
       // Android : c'est le menu Partager (MainActivity.java), le seul à pouvoir ouvrir « partage ».
       if (recu) { // seulement ces paramètres : un lien piégé ne doit pas lancer de lecture IA
         const q = new URLSearchParams();
-        for (const k of ["collection", "ville", "x"]) if (x.searchParams.get(k)) q.set(k, x.searchParams.get(k));
+        for (const k of ["collection", "ville", "x", "suivre"]) if (x.searchParams.get(k)) q.set(k, x.searchParams.get(k));
         location.replace(location.pathname + "?" + q); return;
       }
       location.replace(location.pathname + x.search + (platform === "ios" ? "&dehors=1" : ""));

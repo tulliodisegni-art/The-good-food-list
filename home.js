@@ -30,8 +30,8 @@ const GF_CONCEPTS = [
   { w: /gluten|c(oe|œ)liaque/, label: "sans gluten", must: 1, diete: 1, test: (p) => /sans gluten|gluten.free/.test(gfDit(p)) },
   { w: /lactose/, label: "sans lactose", must: 1, diete: 1, test: (p) => /sans lactose|lactose.free/.test(gfDit(p)) },
   { w: /\bbieres?\b|brasserie artisanale|micro.?brasserie/, label: "bière", must: 1, test: (p) => /\bbieres?\b|\bbeers?\b|\bpub\b|brasserie artisanale|microbrasserie|brassage/.test(gfDit(p)) },
-  { w: /musiques? live|live music|musique en (live|direct)|\bconcerts?\b/, label: "musique live", must: 1, test: (p) => /\bconcerts?\b|musiques? live|live music|musique en direct|\bmusiciens?\b|piano.?bar|\bjazz\b|\blive\b/.test(gfDit(p)) },
-  { w: /\bjazz\b/, label: "jazz", must: 1, test: (p) => /\bjazz\b/.test(gfDit(p)) },
+  { w: /musiques? live|live music|musique en (live|direct)|\bconcerts?\b/, label: "musique live", must: 1, test: (p) => /\bconcerts?\b|musiques? live|live music|musique en direct|\bmusiciens?\b|piano.?bar|\bjazzy?\b|\blive\b/.test(gfDit(p)) },
+  { w: /\bjazzy?\b/, label: "jazz", must: 1, test: (p) => /\bjazzy?\b/.test(gfDit(p)) },
   { w: /boulanger/, label: "boulangerie", must: 1, test: (p) => /boulang|bakery/.test(gfDit(p)) },
   { w: /\bglaces?\b|glacier|gelato/, label: "glace", cat: /Glacier/, txt: /\bglaces?\b|gelato|sorbet/ },
   // Une activité précise (« bowling ») : seulement les lieux qui en parlent ; sinon toutes les activités.
@@ -310,9 +310,15 @@ const GF_DIT = [
 const gfParisArr = (n) => n.replace(/\bparis[ -](1\d|20|[1-9])\b(?! ?(e|eme|er|€|euros?|balles?)(?![a-z]))/g, (m, a) => (a === "1" ? "1er" : `${a}e`));
 // « a 10 balles », « moins de 15 € »
 const GF_SOMME = /(?:\b(?:a|moins de|max(?:imum)?|pour) )?\b(\d{1,3}) ?(?:€|euros?\b|balles?\b)/;
+// « thé » (la boisson) n'est pas l'article anglais « the » (The Hoxton) : on cherche un salon de thé.
+const gfThe = (q) => {
+  const t = String(q).toLowerCase().normalize("NFC");
+  return /(?<![\p{L}])thés?(?![\p{L}])/u.test(t) || /^\s*un the\s*$/.test(t)
+    ? t.replace(/(?<!salons? de )(?<![\p{L}])(thés?|the)(?![\p{L}])/u, "salon de thé") : q;
+};
 function gfWish(q, P) {
   // « est-ce que c'est ouvert » ne parle pas de l'Est de Paris
-  let n = gfParisArr(norm(q)).replace(/\b(c|n|qu)[' ]?est\b|\best-ce\b|\b(mon|ma|mes)\b/g, " ").replace(/\s+/g, " ").trim();
+  let n = gfParisArr(norm(gfThe(q))).replace(/\b(c|n|qu)[' ]?est\b|\best-ce\b|\b(mon|ma|mes)\b/g, " ").replace(/\s+/g, " ").trim();
   const non = gfSans(n); n = non.n;
   const dits = GF_DIT.filter((d) => d.w.test(n)).map((d) => d.id);
   for (const d of GF_DIT) n = n.replace(d.w, " ").trim();
@@ -478,7 +484,7 @@ function gfHero() {
     <a class="ibtn add" href="#ajouter" aria-label="Ajouter"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></a></div></div>
     <div class="cities">${gfShown().map((x) => `<button class="city ${x.id === GF.city ? "on" : ""}" data-gf-city="${x.id}" aria-pressed="${x.id === GF.city}">${esc(x.name)}<b>${n(x.id)}</b></button>`).join("")}<button class="city edit" data-gf-cities aria-label="Choisir les villes affichées">${gfHidden().size ? `+${gfHidden().size} masquée${gfHidden().size > 1 ? "s" : ""}` : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> Villes'}</button></div>
     <span class="credit">${esc(img ? GF_CREDIT[GF.prec && GF.city === "paris" ? "nuit" : GF.city] || "" : "")}</span>
-    <label class="gsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gfQ" type="search" enterkeyhint="search" placeholder="Resto, envie…" value="${esc(GF.list?.q || "")}"></label>
+    <label class="gsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gfQ" type="search" enterkeyhint="search" autocapitalize="off" autocorrect="off" placeholder="Resto, envie…" value="${esc(GF.list?.q || "")}"></label>
   </header>`;
 }
 
@@ -631,7 +637,7 @@ function gfVilleBtn(c) {
   const m = gfVilleMiennes(c.id).length;
   if (!gfVilleIds(c.id).length && !m) return "";
   return `<button class="btn wide" data-gf-ville-share>${icon("share")}Envoyer ${esc(c.name)} à un ami</button>`
-    + (m ? `<p class="ville-note">${m > GF_VILLE_X ? `Tes ${GF_VILLE_X} dernières adresses ajoutées` : `Tes ${m} adresse${m > 1 ? "s" : ""} ajoutée${m > 1 ? "s" : ""}`} partent avec : nom et adresse, sans tes notes.</p>` : "");
+    + (m ? `<p class="ville-note">${m > GF_VILLE_X ? `Tes ${GF_VILLE_X} dernières adresses ajoutées partent` : m > 1 ? `Tes ${m} adresses ajoutées partent` : "Ton adresse ajoutée part"} avec : nom et adresse, sans tes notes.</p>` : "");
 }
 async function gfVilleShare() {
   const c = gfCity(), mine = gfVilleMiennes(c.id).slice(-GF_VILLE_X);
@@ -892,7 +898,7 @@ function gfListBody() {
 }
 
 // Mots courants qui ne désignent pas un nom d'adresse en particulier.
-const GF_MOTS = /^(resto|restaurant|restaurent|diner|dejeuner|manger|table|paris|saint|avec|pour|dans|chez|pres|autour|cote|proximite|trop|cher|raisonnable|ouverte?s?|maintenant|reserver|enfants?|famille|anniversaire|femme|mari|copine|copain|amoureux|amoureuse|quartier|germain|germin|martin|latin|soir|midi|bonne?s?|petite?s?|cuisine|calme|tranquille|happy|hours?|tard|apres|minuit|balles?|euros?|etudiante?s?|gare|metro|station|tour|proche|pas|sans|sympa|endroit|premier|rendez|vous|truc|quelque|chose|quand|pleut|faire|emmener|parents|beaux|gosses|gamins|vraie?|parisienne?|typique|affaires|jardin|ouvert|resto|cuisine|sud|sud-ouest)$/;
+const GF_MOTS = /^(restos|restau|restaus|restaurants|resto|restaurant|restaurent|diner|dejeuner|manger|table|paris|saint|avec|pour|dans|chez|pres|autour|cote|proximite|trop|cher|raisonnable|ouverte?s?|maintenant|reserver|enfants?|famille|anniversaire|femme|mari|copine|copain|amoureux|amoureuse|quartier|germain|germin|martin|latin|soir|midi|bonne?s?|petite?s?|cuisine|calme|tranquille|happy|hours?|tard|apres|minuit|balles?|euros?|etudiante?s?|gare|metro|station|tour|proche|pas|sans|sympa|endroit|premier|rendez|vous|truc|quelque|chose|quand|pleut|faire|emmener|parents|beaux|gosses|gamins|vraie?|parisienne?|typique|affaires|jardin|ouvert|resto|cuisine|sud|sud-ouest)$/;
 // Recherche : d'abord les noms qui commencent par ce qu'on tape, puis les autres noms, puis les envies comprises
 // (« un verre dans l'ouest », « café 16e »), puis le reste du texte (cuisine, rue, résumé). Toutes les listes de la ville.
 // Communes d'Île-de-France qu'on peut chercher : nom, code postal, position du centre.
@@ -913,7 +919,7 @@ function gfVilleTapee(n) {
   const trouve = noms.find(([k]) => t.includes(` ${k} `));
   if (trouve) { c = c || trouve[1]; t = t.replace(` ${trouve[0]} `, " "); }
   if (!c) return null;
-  const reste = t.split(" ").filter((w) => w && !/^(a|au|aux|de|du|des|d|la|le|les|l|en|ou|pres|autour|vers|dans|sur|cote|proche|ville|banlieue|resto|restos|restaurant|restaurants|manger|ouvert|ce|soir|sous|bois|calme|tranquille)$/.test(w) && !GF_CONCEPTS.some((k) => k.w.test(w)));
+  const reste = t.split(" ").filter((w) => w && !/^(a|au|aux|de|du|des|d|la|le|les|l|en|ou|pres|autour|vers|dans|sur|cote|proche|ville|banlieue|restau|restaus|resto|restos|restaurant|restaurants|manger|ouvert|ce|soir|sous|bois|calme|tranquille)$/.test(w) && !GF_CONCEPTS.some((k) => k.w.test(w)));
   return reste.length ? null : { ...c, reste: t.trim(), rue: c.cp === "93200" && !cp };
 }
 function gfVilleRes(ville, v) {
@@ -924,7 +930,7 @@ function gfVilleRes(ville, v) {
     return (!!ville.cp && !!z && z[0] === ville.cp) || gfPlat(p.city || "") === cle || (` ${a} `).includes(` ${ville.cp} ${cle} `) || a.endsWith(` ${cle}`) && !/(^| )(rue|avenue|boulevard|place|porte|quai|route) /.test(a.slice(-cle.length - 20));
   };
   // « resto près de Bobigny » : « resto » reste demandé, y compris parmi les plus proches.
-  const table = /\b(restos?|restaurants?|manger)\b/.test(ville.reste || "") && GF_ENVIES.find((f) => f.id === "e:manger").test;
+  const table = /\b(restos?|restaus?|restaurants?|manger)\b/.test(ville.reste || "") && GF_ENVIES.find((f) => f.id === "e:manger").test;
   let sansVin = false;
   const envie = (L) => { const w = gfWish(ville.reste || "", L); sansVin = w.sansVin; return w.labels.length ? w.res.map((x) => x.p) : table ? L.filter(table) : L; };
   const la = envie(tous.filter(dedans));
@@ -953,7 +959,7 @@ function gfReste(reste, liste) {
   const w = gfWish(reste, liste);
   if (w.labels.length) return { ...w, res: w.res.map((x) => x.p) };
   const mots = reste.split(" ").filter((m) => m.length > 1 && !GF_MOTS.test(m) && !/^(a|au|aux|de|du|des|la|le|les|en|ou)$/.test(m));
-  const L = /\b(restos?|restaurants?|manger)\b/.test(reste) ? liste.filter(GF_ENVIES.find((f) => f.id === "e:manger").test) : liste;
+  const L = /\b(restos?|restaus?|restaurants?|manger)\b/.test(reste) ? liste.filter(GF_ENVIES.find((f) => f.id === "e:manger").test) : liste;
   return { labels: [], res: L.filter((p) => { const d = gfPlat(`${p.name} ${p.cat} ${p.cuisine || ""} ${p.address || ""} ${p.summary || ""}`); return mots.every((m) => d.includes(m)); }) };
 }
 // Repères de Paris : « resto près de la gare de Lyon » = à moins de 1,5 km, les plus proches d'abord.
@@ -1074,8 +1080,10 @@ function gfEcart(q, nom) {
   }
   return { entier: ligne[nom.length], debut: Math.min(...ligne) };
 }
-// Un mot que l'appli comprend : des fiches, de la liste des mots courants, d'une envie ou d'un quartier.
-const gfConnu = (m) => m.length <= 2 || /^\d/.test(m) || GF_MOTS.test(m) || GF_PHRASE.test(m) || gfVocab().has(m)
+// Mots français de tous les jours : jamais un nom d'adresse mal tapé, jamais « n'est pas dans Cozy Spots ».
+const GF_COURANTS = new Set(`a abord accueil achat agneau ai aide ail aime aimerais air alcool aller alors amande ami amie amis amour ananas ancien animaux annee anniv apres argentique aussi autre avant avion bague baguette bain bal balade ballet banane bar bars basilic bateau beau beaucoup beignet belle besoin beurre bien bientot billard biscuit blanc bleu boire bois boisson bonbon bonjour bonsoir boum bouteille bowling brioche brocante bruit bureau cabaret cadeau cafe cafes calin camion canard caramel carotte carte cave cerise chaise chambre champignon chanter chapeau chat chaud cherche cheval chien chiens chiot choisir chose cidre cinema cirque citron clafoutis client clim climatisation clope coco coiffeur coin colis colle comme comment confit confiture connais connait copain copine corse coucou couleur courir cours court creme crepe crepes crevette cuisiner danse danser date debout dehors deja dejeuner demain depuis dernier dessous dessus deux dire disco docteur donne dore dormir douche doux dring eau ecole ecran ecrire elle encore endroit enfant enterrement entre entree envie epices est et ete etre evenement evg evjf faim faire fait famille fatigue femme fenetre ferme fete feu fiche fille filles film fin flan flechettes fleur foie foire fois fonds foot foret forme frais fraise francais froid fromage fruit fumer fumeur garcon gare gateau gens gin glace glacee golf gout grand gratin gratuit gros halloween hammam heure hier homme hopital hotel huile idee il ile ils jamais jardin je jeu jeux jouer jour journee jus juste karting lac lait lapin laverie leger lettre levre libre linge liqueur lire lit livre loin long lundi lune macaron machine magasin magret main maintenant mais maison mal mange manger mangue marche marcher mardi mari mariage matin mauvais meilleur melon menthe menu mer merci mercredi mere miam midi miel mieux minuit moche moderne moi moins mois mon monde montagne montre mort mot moule mousse moutarde mur musee musique nage nageur neige noel noir noisette nom non nourriture nouveau nuit nutella ok on oncle opera orange original originale ou oui ouvert pain panier papa papier paquet parc parce parfait parfum parler part pas passer pate pause payer paysage peche perdu pere personne petit peu peur pharmacie photo piece pied piment pique piscine pistache pizza place plage plaisir plan plat plein pleut pluie plus poche poire poisson poivre pomme pont porc port porte porto poste potiron poulet pour pourboire pourquoi poussette prendre pres presse prix prochain proche promenade propose propre prune pub quand quel quelle quelq quelque qui quiche quiz quoi raconte ramene rapide recette regarder repas reserver reste retour reve rhum rien riviere robe rose rouge rue rugby sac sage saison salade sale salle salon salut samedi sans sante sauce saumon sauna savoir semaine sent serveur serveuse serviette seul shopping si sieste simple sirop smoothie soda soeur soif soir soiree sol soldes soleil sombre sommeil sorbet sort sorte sortie sortir souper sourire sous souvent spa spectacle sport sportif sportive stage sucre suis super sur surprends surprise tabac table tante tard tarte tasse taxi tele telephone temps tennis tete the theatre thes thon ticket tickets tiramisu toilettes toit tomate tot toujours tour tourisme tous tout train tranquille travail travailler tres triste trop trouve trouver truc truffe tu un une urgence va vacances vache vais vanille veau velo vendredi venir vent verre vers vert veste vetement veut veux viande vie vieux ville vin vinaigre vite vodka voici voila voir voiture vol vouloir vous voyage vrai week whisky yaourt yoga zoo`.split(/\s+/));
+// Un mot que l'appli comprend : des fiches, des mots courants, d'une envie ou d'un quartier.
+const gfConnu = (m) => m.length <= 2 || /^\d/.test(m) || GF_MOTS.test(m) || GF_PHRASE.test(m) || GF_COURANTS.has(m) || gfVocab().has(m)
   || GF_CONCEPTS.some((c) => c.w.test(m)) || GF_QUARTIERS.some((s) => s.w.test(m)) || GF_SECTS.some((s) => s.w.test(m));
 let GF_APPROCHE = null;
 function gfApproche(n) {
@@ -1084,6 +1092,9 @@ function gfApproche(n) {
   let r = [];
   if (q.length >= 4 && q.length <= 40 && mots.length <= 6) {
     const faute = mots.some((m) => !gfConnu(m));
+    // Que des mots de tous les jours ou de la recherche (le vocabulaire des fiches ne compte pas ici).
+    const courant = mots.every((m) => GF_MOTS.test(m) || GF_PHRASE.test(m) || GF_COURANTS.has(m)
+      || GF_CONCEPTS.some((c) => c.w.test(m)) || GF_QUARTIERS.some((s) => s.w.test(m)) || GF_SECTS.some((s) => s.w.test(m)));
     // Une envie bien écrite (« italien marais », « bar à vin ») n'est pas un nom mal tapé.
     const envie = !faute && gfWish(n, []).labels.length > 0;
     const max = q.length <= 6 ? 1 : 2;
@@ -1096,6 +1107,8 @@ function gfApproche(n) {
         if (nom === q) { d = 0; debut = 0; break; }
         if (envie || nom.length + max < q.length) continue;
         const e = gfEcart(q, nom);
+        // Que des mots courants (« parc », « noir », « jour ») : pas de rapprochement à une ou deux lettres.
+        if (courant) { if (!e.debut && d > 0) { d = 0; debut = 1; } continue; }
         if (e.entier <= max && e.entier < d + (debut ? 1 : 0)) { d = e.entier; debut = 0; }
         // Début de nom (frappe en cours) : sans faute, ou une seule à partir de 6 lettres.
         else if (e.debut <= (faute && q.length >= 6 ? 1 : 0) && e.debut < d) { d = e.debut; debut = 1; }
@@ -1139,8 +1152,8 @@ function gfHeureRes(n) {
     : `Horaires pas connus pour confirmer l'ouverture à ${quand} : vérifie avant d'y aller.`;
   return { ...w, res: ouverts.length ? ouverts : w.res.filter((p) => !hasOh(p)), labels: [...w.labels, `ouvert à ${quand}`], jourNote: note };
 }
-// Un nom qu'on n'a pas (« Café de Flore », « Septime ») : la phrase ressemble à un nom (majuscule, « café de », « chez »,
-// « le … ») et contient un mot qu'aucune fiche n'emploie.
+// Un nom qu'on n'a pas (« Café de Flore », « Septime ») : on ne le dit que si la phrase est clairement un nom de lieu
+// (« chez X », « café de X », « le X », une majuscule ailleurs qu'au premier mot) avec un mot qui n'est pas courant.
 let GF_VOCAB = null;
 function gfVocab() {
   if (GF_VOCAB && GF_VOCAB.n === S.places.length) return GF_VOCAB.mots;
@@ -1148,6 +1161,8 @@ function gfVocab() {
   return GF_VOCAB.mots;
 }
 const GF_PHRASE = /^(un|une|des|de|du|d|la|le|les|l|a|au|aux|en|ou|et|the|chez|cafe|bar|je|j|on|nous|veux|voudrais|cherche|trouve|qui|que|quoi|est|sont|bon|bonne|bien|meilleur|meilleure|meilleurs|super|top|joli|jolie|beau|belle|beaux|nouveau|nouvelle|nouveaux|ambiance|ville|coin|aujourd|hui|demain|weekend|week|end|cosy|chill|branche|stylé|style|insta|instagrammable|volonte|emporter|livraison|groupe|amis|potes|seul|deux|personnes|soiree|sortie|sorties|idee|idees|adresse|adresses|lieu|lieux|spot|spots|faim|soif|envie|coup|boire|pot|filles|garcons|mecs|fromage|traiteur|afterwork|after|mimosa|cremant|champagne|chocolat|chaud|froid|artisanal|artisanale|culturel|culturelle|the|lait|jus|biere|bieres|vin|vins|pain|boulangerie|charcuterie|salade|soupe|dessert|poulet|frites|nouilles|riz|oeufs?|pancakes?|gaufres?|cookies?|sandwich|wrap|bowl|buffet|formule|menu|carte|gratuit|wifi|travailler|teletravail|reviser|lire|danser|chanter|jouer|rire|sortir|diner|souper|collation|apero|aperitif|digestif|repas|nourriture|bouffe|graille|casse|croute)$/;
+// Adresses célèbres que Cozy Spots n'a pas : reconnues même sans majuscule.
+const GF_CELEBRES = /^(?:le |la |les )?(septime|clamato|cafe de flore|deux magots|tour d argent|breizh cafe)$/;
 function gfInconnu(v) {
   const brut = String(v).trim(), q = gfPlat(brut).trim();
   if (q.length < 4) return "";
@@ -1158,17 +1173,18 @@ function gfInconnu(v) {
   // Un nom proche existe, ou on est en train d'en taper le début : surtout pas « pas dans Cozy Spots ».
   const serre = gfSerre(q);
   if (tous.some((p) => nom(p.name).includes(cle) || gfSerre(p.name).startsWith(serre)) || gfNomExact(q).length || gfApproche(q).length) return "";
-  const vocab = gfVocab(), liste = [...vocab];
-  // Un mot inconnu : ni compris par l'appli, ni le début ou la faute d'une lettre d'un mot des fiches.
+  if (GF_CELEBRES.test(q)) return brut;
+  const liste = [...gfVocab(), ...GF_COURANTS];
+  // Un mot inconnu : ni compris par l'appli, ni le début ou la faute d'une lettre d'un mot connu.
   const inconnu = (m) => m.length > 2 && !gfConnu(m) && !liste.some((w) => w.length > 3 && (w.startsWith(m) || gfPresque(m, w)));
-  // Avec une majuscule, « chez », « café de » ou « le … », un seul mot inconnu suffit ; sinon il faut que tout le reste
-  // le soit, à part le genre du lieu (« breizh cafe »).
-  if (/^\p{Lu}/u.test(brut) || /\b(cafe de|chez)\b|^(le|la|les) /.test(q)) return mots.some((m) => m.length > 2 && !gfConnu(m)) ? brut : "";
-  const reste = mots.filter((m) => !/^(cafe|bar|chez|resto|restaurant|brasserie|bistrot|le|la|les|l|de|du|des|d|au|aux)$/.test(m));
-  return reste.length && reste.length <= 2 && reste.every(inconnu) ? brut : "";
+  const lieu = q.match(/(?:^| )(?:chez|cafe de) (.+)$/) || q.match(/^(?:le|la|les) (.+)$/);
+  if (lieu && lieu[1].split(" ").some(inconnu)) return brut;
+  // La majuscule du premier mot ne veut rien dire (début de phrase) : seulement celles d'après.
+  const majuscule = brut.split(/[^\p{L}\p{N}]+/u).filter(Boolean).slice(1).some((w) => /^\p{Lu}/u.test(w) && inconnu(gfPlat(w)));
+  return majuscule ? brut : "";
 }
 function gfSearchRes(v) {
-  let n = gfParisArr(gfAlias(norm(v).trim())); if (!n) return { res: [], labels: [] };
+  let n = gfParisArr(gfAlias(norm(gfThe(v)).trim())); if (!n) return { res: [], labels: [] };
   // « mes envies » : ses envies (puis le reste de la phrase) ; « mon », « ma », « mes » ne changent rien.
   const envies = /\bmes (envies|coups de c(oe|œ)ur)\b/.test(n);
   n = n.replace(/\bmes (envies|coups de c(oe|œ)ur)\b|\b(mon|ma|mes)\b/g, " ").replace(/\s+/g, " ").trim();

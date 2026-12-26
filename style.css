@@ -651,7 +651,9 @@ button { -webkit-tap-highlight-color: transparent; }
 #formTitle { scroll-margin-top: calc(var(--head-h, 140px) + 10px); }
 /* Vides mais toujours là : VoiceOver n'annonce un role="status" que s'il existait avant qu'on y écrive. */
 .ai-status:empty { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
-#formTitle:focus { outline: none; }
+#formTitle:focus, #aiStatus:focus { outline: none; }
+/* Plus de lecture ce mois-ci : bouton grisé, pas un gros bouton bleu qui ne répond pas. */
+#aiGo:disabled:not(.busy) { opacity: .5; background: var(--muted); border-color: var(--muted); }
 .ai-status.ok { background: color-mix(in srgb, var(--ok) 12%, var(--surface)); }
 .ai-status.err { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger); }
 /* Les autres lieux d'un même reel, à cocher au-dessus de la fiche. */

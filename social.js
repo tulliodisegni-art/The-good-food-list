@@ -774,13 +774,28 @@
         return sec("Amis", mutual.length, mutual.map((u) => row(u, sub(u), see(u) + (u === SO.ownerId ? "" : `<button class="btn ghost small" data-social-unfollow="${u}">Ne plus suivre</button>${block(u)}`))).join(""), "Vous vous suivez : chacun voit les adresses de l'autre.")
           + sec("Je suis", onlyMe.length + [...sent].filter((u) => !fol.has(u)).length,
             onlyMe.map((u) => row(u, sub(u), see(u) + (u === SO.ownerId ? "" : `<button class="btn ghost small" data-social-unfollow="${u}">Ne plus suivre</button>${block(u)}`))).join("")
-            + pend.filter((f) => !fol.has(f.followee)).map((f) => row(f.followee, "demande envoyée, en attente de son accord", `<button class="linkish" data-social-unfollow="${f.followee}">annuler</button>`)).join(""), "Tu vois leurs adresses, eux ne te suivent pas.")
+            + pend.filter((f) => !fol.has(f.followee)).map((f) => row(f.followee, "En attente de réponse", `<button class="linkish" data-social-unfollow="${f.followee}">annuler</button>`)).join(""), onlyMe.length ? "Tu vois leurs adresses, eux ne te suivent pas." : "")
           + sec("Me suivent", onlyThem.length, onlyThem.map((u) => row(u, sent.has(u) ? "ta demande de suivi est envoyée" : "voit tes adresses",
             (sent.has(u) ? "" : `<button class="btn primary small" data-social-followback="${u}">Suivre aussi</button>`) + `<button class="btn ghost small" data-social-remove="${u}">Retirer</button>${block(u)}`)).join(""), "Ils voient tes adresses. Suis-les aussi pour voir les leurs.");
       })()}
       ${publicBlock()}
       <p class="muted small fr-note">Tes amis voient les adresses que tu as ajoutées et celles que tu as testées, avec ta note, tes photos, tes bons plans, et ton commentaire si la case est cochée sous ton avis. Quand tu réponds à l'avis d'un ami, vous êtes les seuls à voir vos réponses. Tes envies restent privées, et tu peux masquer une adresse depuis sa fiche.</p>
     </div>`;
+  }
+  // Lien d'un ami (?suivre=pseudo) : « Mes amis » avec son pseudo rempli. Rien n'est envoyé sans toucher « Suivre ».
+  function montrerAmi(q) {
+    const hq = toHandle(q);
+    if (!hq || hq === (SO.me && SO.me.handle)) return;
+    openFriends();
+    const i = document.getElementById("socialFollow");
+    if (i) { i.value = hq; search(hq); }
+  }
+  // Le même lien collé ou partagé dans l'appli, déjà ouverte.
+  async function suivreLien(q) {
+    if (Acc.user) return montrerAmi(q);
+    const hq = toHandle(q); if (!hq) return;
+    try { localStorage.setItem("gfl.suivre", hq); } catch (x) {}
+    if (confirm(`Pour suivre @${hq}, crée ton compte gratuit (ou connecte-toi). Continuer ?`) && Acc.signIn) await Acc.signIn();
   }
   function openFriends() {
     if (typeof openPanel !== "function") return;
@@ -908,7 +923,7 @@
   /* ---------- démarrage ---------- */
   fromCache();
   ensureButton(); updateBadge();
-  window.Social = { publishNow, avisEtat, retirerAvis, videoUrl, videoHaut, echangesHtml, photoConsent: (id) => SO.consent.has(id), sheetMore, claimHtml, homeHtml, extraPhotos, openFriends, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length + SO.askPublic.length + videosAVoir().length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, friendReviews, shareBox, friendCount, showOnMap, renderBars, sheetHtml, settingsHtml, state: SO };
+  window.Social = { publishNow, avisEtat, retirerAvis, videoUrl, videoHaut, echangesHtml, photoConsent: (id) => SO.consent.has(id), sheetMore, claimHtml, homeHtml, extraPhotos, openFriends, suivreLien, isOf, nameOf, badgeHtml: () => { const n = Acc.user ? requests().length + ownerClaims().length + SO.askPublic.length + videosAVoir().length : 0; return `<span class="fr-badge"${n ? "" : " hidden"}>${n > 9 ? "9+" : n}</span>`; }, reload: () => load().then(refresh).catch(() => {}), decorate, match, mapMatch, publish, friendReviews, shareBox, friendCount, showOnMap, renderBars, sheetHtml, settingsHtml, state: SO };
   (async () => {
     await Acc.ready;
     if (!Acc.user) { const etat = () => JSON.stringify([SO.publics, SO.videos]), avant = etat(); await loadPublics().catch(() => {}); if (etat() !== avant) refresh(); }
@@ -934,7 +949,7 @@
     // Sans compte : on garde le pseudo et on propose de créer un compte ; le suivi est proposé après la connexion.
     if (q && !Acc.user) { const hq = toHandle(q); if (hq) { try { localStorage.setItem("gfl.suivre", hq); } catch (x) {} if (confirm(`Pour suivre @${hq}, crée ton compte gratuit (ou connecte-toi). Continuer ?`) && Acc.signIn) await Acc.signIn(); } q = null; }
     else if (Acc.user) { try { q = q || localStorage.getItem("gfl.suivre"); localStorage.removeItem("gfl.suivre"); } catch (x) {} }
-    if (q) { const hq = toHandle(q); if (hq && hq !== (SO.me && SO.me.handle) && confirm(`Suivre @${hq} ? Tu verras ses adresses dès son accord. Cette personne ne verra les tiennes que si tu acceptes à ton tour sa demande.`)) { try { const p = await follow(hq); toast(accepted().includes(p.user_id) ? followed(p) : `${followed(p)} : ses adresses apparaîtront dès son accord`); } catch (x) { toast(dire(x)); } openFriends(); } }
+    if (q) montrerAmi(q);
     const n = requests().length; if (n) toast(n === 1 ? `${nameOf(requests()[0].follower)} veut te suivre : touche le bouton Amis en haut` : `${n} demandes d'amis : touche le bouton Amis en haut`);
     refresh(); publish(); majStatut(); ouvrirAvis();
     try { if (sessionStorage.getItem("gfl.ouvrirAmis")) { sessionStorage.removeItem("gfl.ouvrirAmis"); openFriends(); } } catch (x) {}
