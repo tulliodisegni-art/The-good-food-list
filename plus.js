@@ -266,9 +266,11 @@ const b64d = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(
 // (nom et adresse, jamais les notes, 50 au plus). Celles reçues d'un ami ne repartent pas.
 function collEnvoi(c) {
   const base = new Set(S.base.map((p) => p.id)), la = S.places.filter((p) => c.ids.includes(p.id));
-  const ids = c.ids.filter((id) => base.has(id));
+  // Jamais une adresse masquée (pour mes amis, ou retirée de chez moi) : seulement celles visibles ici.
+  const visibles = new Set(la.filter((p) => !p.hidden).map((p) => p.id));
+  const ids = c.ids.filter((id) => base.has(id) && visibles.has(id));
   const miennes = la.filter((p) => !base.has(p.id) && !p.fromFriend && !p.hidden && p.list !== "pending").slice(-GF_VILLE_X);
-  return { ids, miennes, restent: la.filter((p) => !base.has(p.id)).length - miennes.length };
+  return { ids, miennes, restent: c.ids.length - ids.length - miennes.length };
 }
 // Envoie, sauf si des adresses doivent rester : on le dit d'abord, et un 2e toucher envoie
 // (un deuxième toucher plutôt qu'une question : la fenêtre de partage de l'iPhone exige un toucher direct).
@@ -278,7 +280,7 @@ function envoyerColl(bouton, c, horsListe = 0) {
   if (restent && !bouton.dataset.confirm) {
     bouton.dataset.confirm = "1";
     bouton.textContent = `Envoyer les ${n} autres`;
-    toast(`${restent} adresse${restent > 1 ? "s" : ""} (reçue${restent > 1 ? "s" : ""} d'un ami, par exemple) ne ${restent > 1 ? "peuvent" : "peut"} pas être envoyée${restent > 1 ? "s" : ""}. Touche encore pour envoyer le reste.`);
+    toast(`${restent} adresse${restent > 1 ? "s" : ""} (masquée${restent > 1 ? "s" : ""} ou reçue${restent > 1 ? "s" : ""} d'un ami) ne ${restent > 1 ? "peuvent" : "peut"} pas être envoyée${restent > 1 ? "s" : ""}. Touche encore pour envoyer le reste.`);
     return;
   }
   shareColl(c);
@@ -366,7 +368,7 @@ document.addEventListener("click", (e) => {
   if (b.dataset.listsTab) { gfOpen({ want: 1, tab: b.dataset.listsTab }, true); return; }
   if (b.hasAttribute("data-top-share")) {
     // Celles qui ne peuvent pas partir (reçues d'un ami) sont retirées avant de prendre les 20 premières.
-    const base = new Set(S.base.map((p) => p.id)), tout = topTri(), ok = tout.filter((p) => base.has(p.id) || (!p.fromFriend && !p.hidden && p.list !== "pending")), top = ok.slice(0, 20);
+    const base = new Set(S.base.map((p) => p.id)), tout = topTri(), ok = tout.filter((p) => !p.hidden && (base.has(p.id) || (!p.fromFriend && p.list !== "pending"))), top = ok.slice(0, 20);
     envoyerColl(b, { name: `Mon top ${top.length}`, ids: top.map((p) => p.id) }, tout.length - ok.length);
     return;
   }
