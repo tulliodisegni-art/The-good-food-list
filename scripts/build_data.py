@@ -113,6 +113,11 @@ def main():
                     p.pop(key, None)
                 else:
                     p[key] = val
+    # Paris : l'arrondissement suit le code postal de l'adresse (75116 = 16e), pas la section des notes.
+    for p in places:
+        m = re.search(r"\b75(0[0-2]\d|116)\b", p.get("address") or "")
+        if m and p.get("list") != "villes":
+            p["arr"] = 16 if m.group(1) == "116" else int(m.group(1))
     # Vignette de la liste : sans photo principale, on prend la première de la galerie (relue à l'œil).
     # Photos mortes : data/photos-cassees.json (relevées par scripts/photos_manquantes.mjs), jamais affichées.
     gal_file, dead_file = DATA / "photos.json", DATA / "photos-cassees.json"
