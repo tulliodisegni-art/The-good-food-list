@@ -59,7 +59,8 @@
  "precieuses-0-resto-tout-le-monde-en-parle": {
   "cuisine": "Français",
   "list": "paris",
-  "cat": "Français"
+  "cat": "Français",
+  "website": ""
  },
  "precieuses-0-resto-le-relais-de-venise": {
   "cuisine": "Français",
@@ -298,7 +299,9 @@
   "institution": true
  },
  "precieuses-0-resto-ao-izakaya": {
-  "cuisine": "Japonais"
+  "cuisine": "Japonais",
+  "website": "",
+  "booking": ""
  },
  "precieuses-0-resto-siena": {
   "cuisine": "Italien"
@@ -775,7 +778,8 @@
   "list": "sorties"
  },
  "ig-paris-silencio-des-pres": {
-  "list": "sorties"
+  "list": "sorties",
+  "website": ""
  },
  "ig-paris-grand-duc": {
   "list": "sorties"
@@ -793,7 +797,9 @@
   "list": "sorties"
  },
  "ig-paris-candelaria": {
-  "list": "sorties"
+  "list": "sorties",
+  "website": "",
+  "photo": ""
  },
  "ig-paris-moonshiner": {
   "list": "sorties"
@@ -915,5 +921,69 @@
  },
  "maison-sauvage-victor-hugo": {
   "valide": true
+ },
+ "paris-2-italien-maker": {
+  "website": ""
+ },
+ "paris-2-vegan-mama-nissa": {
+  "website": ""
+ },
+ "paris-6-indien-desi-road": {
+  "website": ""
+ },
+ "paris-7-burger-burger-pere-fils": {
+  "website": ""
+ },
+ "paris-9-bar-a-cocktails-moloko": {
+  "website": "",
+  "photo": "",
+  "booking": ""
+ },
+ "paris-10-burger-blossom-burgers-beers": {
+  "website": ""
+ },
+ "paris-10-japonais-john-weng": {
+  "website": "",
+  "photo": ""
+ },
+ "paris-11-francais-city-barbecue": {
+  "website": ""
+ },
+ "paris-14-americain-broadway-cafe": {
+  "website": ""
+ },
+ "paris-15-italien-fratelli-castellano": {
+  "website": ""
+ },
+ "paris-15-vegan-polichinelles": {
+  "website": ""
+ },
+ "paris-18-italien-constantia": {
+  "website": ""
+ },
+ "paris-18-americain-the-flow": {
+  "website": ""
+ },
+ "paris-18-vegan-sweet-rawmance": {
+  "website": ""
+ },
+ "paris-20-burger-avec-amour-burger": {
+  "website": "",
+  "booking": ""
+ },
+ "ig-paris-il-gelato-del-marchese": {
+  "website": ""
+ },
+ "ig-paris-villa-maasai": {
+  "website": ""
+ },
+ "ig-tel-aviv-cafe-puaa": {
+  "website": ""
+ },
+ "ig-tel-aviv-speakeasy": {
+  "website": ""
+ },
+ "ig-new-york-milon": {
+  "website": ""
  }
 }

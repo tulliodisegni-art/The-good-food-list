@@ -231,7 +231,8 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-09",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://drive.google.com/file/d/1_5lY35Im5MmrIgeb6eNBsXtZl1395_cd/view"
  },
  {
   "id": "paris-1-francais-la-poule-au-pot",
@@ -527,10 +528,11 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-09",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "ogTry": 4,
   "photo": "https://enyaa-paris.fr/cdn/shop/files/Facade_parisienne_elegante_ENYAA_1080x.png?v=1792070471",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "menu": "https://enyaa-paris.com/pdf/EnyaaMenuDiner.pdf"
  },
  {
   "id": "paris-1-japonais-japanos-ramen-bar",
@@ -666,7 +668,6 @@
   "resa": "inconnu",
   "noInsta": 1,
   "noPhone": 1,
-  "noMenu": 1,
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
@@ -674,7 +675,8 @@
   "photo": "https://resizer.otstatic.com/v4/photos/77025450-2?width=640&height=640",
   "photoSrc": "https://www.opentable.fr/r/pink-koi-paris",
   "photoManual": 1,
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://pinkkoi.fr/menu"
  },
  {
   "id": "paris-1-japonais-yamato-grill",
@@ -810,7 +812,8 @@
   "commonsTry": 1,
   "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Ravioli_Nord-Est_%40_Paris_%2835244967706%29.jpg/1280px-Ravioli_Nord-Est_%40_Paris_%2835244967706%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "ohTry": "2026-12-09",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://www.raviolinordest.fr/menu"
  },
  {
   "id": "paris-1-coreen-dongne-chicken",
@@ -944,8 +947,9 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-09",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://www.jjanparis.fr/_files/ugd/aa84fc_36dc6fa9f69e473ebb72b9c48377fc5d.pdf"
  },
  {
   "id": "paris-1-indonesien-djakarta-bali",
@@ -1063,7 +1067,8 @@
   "photo": "https://immersionparis.fr/wp-content/uploads/2025/03/DSC03489-1-scaled.jpg",
   "photoSrc": "https://immersionparis.fr/restaurant-vendome/",
   "photoManual": 1,
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://immersionparis.fr/restaurant-vendome#menu"
  },
  {
   "id": "paris-1-cafe-le-tiki-rose",
@@ -1238,9 +1243,8 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-09",
-  "menuSrc": "site",
-  "ogTry": 4,
-  "menu": "https://akiparis.fr/pages/aki-restaurant"
+  "menuSrc": "google",
+  "ogTry": 4
  },
  {
   "id": "paris-1-cafe-musset",
@@ -1304,9 +1308,8 @@
   "phone": "01 80 40 76 40",
   "summary": "Perché sur le toit de l'Hôtel Madame Rêve, ce rooftop végétalisé offre des cocktails créatifs d'inspiration japonaise et une vue panoramique imprenable sur Paris dans une ambiance feutrée et luxueuse.",
   "ohTry": "2026-12-09",
-  "menuSrc": "site",
-  "ogTry": 4,
-  "menu": "https://madamereve.com/wp-content/uploads/2023/03/Roof-Menu-75.pdf"
+  "menuSrc": "google",
+  "ogTry": 4
  },
  {
   "id": "paris-2-francais-strogoff",
@@ -1849,7 +1852,6 @@
   "lng": 2.344481,
   "enriched": 5,
   "phone": "01 42 36 11 68",
-  "website": "http://maker.pizza/",
   "instagram": "B200M",
   "price": 2,
   "priceSrc": "estim",
@@ -2044,7 +2046,8 @@
   "photo": "https://www.parisgourmand.com/images/17-restaurants/cali-sisters-restaurant-ouve.jpg",
   "photoSrc": "https://www.parisgourmand.com/restaurant-paris/restaurant-cali-sisters.html",
   "photoManual": 1,
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://calisisters.thecalisisters.com/wp-content/uploads/2025/06/CS1-DINNER-0425.pdf"
  },
  {
   "id": "paris-2-japonais-gyoza-bar",
@@ -2842,8 +2845,9 @@
   "aiFill": 1,
   "summary": "Une table corse authentique et raffinée au cœur du 2e arrondissement. On y savoure des spécialités de l'île et des tapas de charcuterie dans une ambiance chaleureuse et élégante.",
   "ohTry": "2026-12-09",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://userdocs.zenchef.com/354151/o0tjz95ELlKPehzR9COiO8ixcwPjlWkx4UdbFwUd.pdf"
  },
  {
   "id": "paris-2-vegan-mopa",
@@ -2874,7 +2878,8 @@
   "photo": "https://lh3.googleusercontent.com/p/AF1QipPd6UJbuvq6JZZhwPbpSvfUuKNF0OwO5YemPbpx=w408-h446-k-no",
   "photoSrc": "https://resto-pres-de-moi.fr/fiche/mopa-sentier-paris/",
   "photoManual": 1,
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://mopa-concept.fr/menu/"
  },
  {
   "id": "paris-2-vegan-mama-nissa",
@@ -2886,7 +2891,6 @@
   "mark": "",
   "lat": 48.865772,
   "lng": 2.345326,
-  "website": "https://www.mamanissa.fr",
   "enriched": 5,
   "phone": "01 42 36 52 15",
   "price": 2,
@@ -3096,7 +3100,7 @@
   "photo": "https://parisiantables.com/wp-content/uploads/2024/02/IMG_2057-scaled.jpg",
   "photoSrc": "https://parisiantables.com/restaurateur/mr-t/",
   "photoManual": 1,
-  "menuSrc": "google",
+  "menuSrc": "site",
   "oh": [
    "",
    "",
@@ -3107,7 +3111,8 @@
    "12:15-14:30,19:30-22:30"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-09"
+  "ohAt": "2026-12-09",
+  "menu": "https://mrt-restaurant.fr/menus/"
  },
  {
   "id": "paris-3-francais-supernova",
@@ -3704,7 +3709,7 @@
   "ohAt": "2026-11-09",
   "menuSrc": "site",
   "ogTry": 4,
-  "menu": "https://matkarestaurant.fr/en/menu"
+  "menu": "https://matkarestaurant.fr/en/menu/our-menu"
  },
  {
   "id": "paris-3-fusion-goku-asian-canteen",
@@ -3829,7 +3834,7 @@
   "ogTry": 4,
   "photo": "https://thehungryfamily.com/storage/2024/01/Design-sans-titre-3.png",
   "menuSrc": "site",
-  "menu": "https://thehungryfamily.com/santa-lyna/"
+  "menu": "https://thehungryfamily.com/menuSL"
  },
  {
   "id": "paris-3-cafe-cafe-creme",
@@ -3868,9 +3873,10 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-09",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "photo": "https://lecreme.cafe/images/cafe-creme-marais-terrasse-paris.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "menu": "https://assets.lovelace-balzac.com/cafecreme/menu-midi-cafe-creme-marais.pdf"
  },
  {
   "id": "paris-3-cafe-cafe-des-musees",
@@ -4009,9 +4015,10 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-09",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9Rb-YMfsga1P9b4OuGKoGodKMw-4OQmtNdwQwEITwRca9EgNYvZUr3t7dLBAlfomaA2ITpg9oDZtrSGzp2QhK_gtL4HKlIYQGCgN-148q7ffWxEJrK_BqVQyBJ_mbd2BlyTverAOQ=w1200-h900-k-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "menu": "https://relaisdevenise.com/media/paris-menu-baguette.pdf"
  },
  {
   "id": "paris-4-francais-bonnie",
@@ -4243,7 +4250,7 @@
   "bookingScan": 1,
   "resa": "sans",
   "ohTry": "2026-12-09",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "oh": [
    "12:00-15:30,18:30-22:30",
    "12:00-15:30,18:30-22:30",
@@ -4255,7 +4262,8 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-12-09",
-  "ogTry": 4
+  "ogTry": 4,
+  "menu": "https://homerfoodgroup.com/menu-janet"
  },
  {
   "id": "paris-4-cacher-tekes",
@@ -4283,7 +4291,8 @@
   "ohTry": "2026-12-09",
   "ogTry": 4,
   "photo": "https://static.wixstatic.com/media/d44a12_91f87df2a8cc42b5928ab4fc21c542d8%7Emv2.png/v1/fit/w_2500,h_1330,al_c/d44a12_91f87df2a8cc42b5928ab4fc21c542d8%7Emv2.png",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://www.tekesrestaurant.com/menu-fr"
  },
  {
   "id": "paris-4-tapas-la-mangerie",
@@ -4439,8 +4448,9 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-09",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://lor.paris/m/la-favorite-saint-paul-paris"
  },
  {
   "id": "paris-5-francais-pee-bee",
@@ -4493,7 +4503,7 @@
   "ohTry": "2026-12-09",
   "menuSrc": "site",
   "ogTry": 4,
-  "menu": "https://www.bibie-paris.com/restaurant"
+  "menu": "https://www.bibie-paris.com/_files/ugd/731ff6_db612414f1b6409fa61822445d04c4cc.pdf"
  },
  {
   "id": "paris-5-italien-pepe-pizza",
@@ -4517,7 +4527,7 @@
   "phone": "01 43 31 15 00",
   "summary": "Peppe Pizza régale les amateurs de cuisine italienne avec ses pizzas d'exception aux saveurs napolitaines authentiques. L'ambiance y est vibrante et décontractée, idéale pour un moment gourmand rue Mouffetard.",
   "ohTry": "2026-12-09",
-  "menuSrc": "site",
+  "menuSrc": "google",
   "oh": [
    "12:00-14:30,19:00-22:30",
    "12:00-14:30,19:00-22:30",
@@ -4530,8 +4540,7 @@
   "ohSrc": "web",
   "ohAt": "2026-12-09",
   "ogTry": 4,
-  "photo": "",
-  "menu": "https://www.peppeparis.fr/la-carte/"
+  "photo": ""
  },
  {
   "id": "paris-5-italien-pepita",
@@ -4557,7 +4566,7 @@
   "aiFill": 1,
   "summary": "Pepita invite au voyage en Italie avec des pizzas généreuses et des plats signatures savoureux. Le tout dans un décor élégant et festif sur le boulevard Saint-Germain.",
   "ohTry": "2026-12-09",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "oh": [
    "12:00-14:30,19:00-22:30",
    "12:00-14:30,19:00-22:30",
@@ -4569,7 +4578,8 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-12-09",
-  "ogTry": 4
+  "ogTry": 4,
+  "menu": "https://userdocs.zenchef.com/354149/FJsA5JAEZHTJQYQnfY200b7oCfAAOw69FysyG3aY.pdf"
  },
  {
   "id": "paris-5-italien-respiro",
@@ -4600,7 +4610,8 @@
   "photo": "https://cdn.prod.website-files.com/661907ea15c845f6026a0817/6669a8931b79520c2b6f42e1_DSCF5697-min.webp",
   "photoSrc": "https://www.respiro-paris.fr/",
   "photoManual": 1,
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://www.thefork.fr/restaurant/respiro-r539635/menu"
  },
  {
   "id": "paris-5-italien-arrivederci",
@@ -4703,14 +4714,14 @@
   "phone": "09 82 27 05 53",
   "summary": "Découvrez des nouilles ramen authentiques et savoureuses dans un cadre chaleureux et intime. L'ambiance y est conviviale, parfaite pour un repas réconfortant au cœur du 5e arrondissement.",
   "resa": "sans",
-  "noMenu": 1,
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
   "ohTry": "2026-12-09",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SSREXUnfY06qqMcBIatTr40lIK0wLma5ZDYW8GnR0u1sybF2m4QCuuCADkzkwqRiWbzFHZGjAmAejs7Z8JyM9-9NJOyiZHoyGQb_3OZahg1S_EQpf5jvdW_BhLnXTI-RnBdGd4PgwhyzWi=w900-h600-k-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "menu": "https://res.cloudinary.com/tf-lab/image/upload/menu/ff5dcb4a-2ade-4127-abff-7396fafd5574/e660669f-c192-4deb-bad8-dd8a904ebc42.pdf"
  },
  {
   "id": "paris-5-burger-shiso-burger",
@@ -4834,8 +4845,9 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-09",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://www.laperouse.com/wp-content/uploads/2026/09/LAPEROUSE-FOOD-FR-JUIN-26-.pdf"
  },
  {
   "id": "paris-6-francais-le-sixieme",
@@ -5058,7 +5070,8 @@
   "photo": "https://lh3.googleusercontent.com/p/AF1QipNwIoY3HO5OoILHhsu0ZJkuFZKhrIi7bnEjpg30=w426-h240-k-no",
   "photoSrc": "https://resto-pres-de-moi.fr/fiche/vita-ristorante-paris/",
   "photoManual": 1,
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://www.thefork.fr/restaurant/vita-ristorante-r682359/menu"
  },
  {
   "id": "paris-6-italien-anima",
@@ -5226,8 +5239,9 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-09",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://static.wixstatic.com/ugd/9439fc_c41dbecd1a1c4fb4aeacf75604ff0688.pdf"
  },
  {
   "id": "paris-6-japonais-o-kome",
@@ -5397,7 +5411,6 @@
   "mark": "",
   "lat": 48.855645,
   "lng": 2.340015,
-  "website": "http://desiroadrestaurant.com",
   "enriched": 5,
   "instagram": "demo",
   "price": 2,
@@ -5652,7 +5665,6 @@
   "mark": "",
   "lat": 48.854522,
   "lng": 2.325558,
-  "website": "https://perefilsparalleno.com",
   "enriched": 5,
   "price": 1,
   "priceSrc": "estim",
@@ -5755,7 +5767,8 @@
   "ohAt": "2026-11-09",
   "ogTry": 4,
   "photo": "https://cdn.prod.website-files.com/657ebf942cf08a351e21c1b1/6ad8a72b79c91a29549a886c_og-fitz-group-evenements.jpg",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://www.fitz-group.fr/vesper/menus"
  },
  {
   "id": "paris-7-indien-new-jawad-new-balal",
@@ -5834,9 +5847,8 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-09",
-  "menuSrc": "site",
-  "ogTry": 4,
-  "menu": "https://kozy.fr/brunch-coffee/"
+  "menuSrc": "google",
+  "ogTry": 4
  },
  {
   "id": "paris-7-cafe-cuppa-cafe",
@@ -5987,7 +5999,7 @@
   "ohSrc": "web",
   "ohAt": "2026-12-09",
   "ogTry": 4,
-  "menu": "https://lepiaf-restaurant.com/paris/menus/"
+  "menu": "https://lepiaf-restaurant.com/paris/uploads/sites/3/2026/10/lepiaf-cartefood-en.pdf"
  },
  {
   "id": "paris-8-francais-sphere",
@@ -6251,7 +6263,8 @@
   "photo": "https://resizer.otstatic.com/v4/photos/97220452-2?width=640&height=640",
   "photoSrc": "https://www.opentable.fr/r/shinko-paris",
   "photoManual": 1,
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://shinkoparis.com/menu--madeleine"
  },
  {
   "id": "paris-8-japonais-akira-back",
@@ -6446,8 +6459,9 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-10",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://www.thefork.fr/restaurant/enni-udon-r807278/menu"
  },
  {
   "id": "paris-8-japonais-salvaje",
@@ -7086,8 +7100,9 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-10",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://lerougealevres.fr/rouge-a-levres"
  },
  {
   "id": "paris-9-francais-mon-paris",
@@ -7277,8 +7292,9 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-10",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://www.perlousepigalle.com/wp-content/uploads/2026/01/FRM.pdf"
  },
  {
   "id": "paris-9-francais-le-roi-du-pot-au-feu",
@@ -7881,7 +7897,7 @@
   "commonsTry": 1,
   "photo": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Ravioli_Nord-Est_%40_Paris_%2835244967706%29.jpg/1280px-Ravioli_Nord-Est_%40_Paris_%2835244967706%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
   "ohTry": "2026-12-10",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "oh": [
    "11:30-15:00,18:00-22:30",
    "11:30-15:00,18:00-22:30",
@@ -7892,7 +7908,8 @@
    "11:30-15:00,18:00-22:30"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-10"
+  "ohAt": "2026-12-10",
+  "menu": "https://www.raviolinordest.fr/menu"
  },
  {
   "id": "paris-9-chinois-yoom",
@@ -8086,8 +8103,9 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-10",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://drive.google.com/file/d/1z8lseLcaZjg0Qgc_kdACGlPeNUKAdcxe/view"
  },
  {
   "id": "paris-9-cubain-manigua",
@@ -8554,9 +8572,8 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-10",
-  "menuSrc": "site",
-  "ogTry": 4,
-  "menu": "https://kozy.fr/brunch-coffee/"
+  "menuSrc": "google",
+  "ogTry": 4
  },
  {
   "id": "paris-9-cafe-braun-notes-coffee",
@@ -8719,12 +8736,9 @@
   "mark": "",
   "lat": 48.882226,
   "lng": 2.333771,
-  "website": "https://molokoparis.com",
   "enriched": 5,
-  "booking": "https://molokoparis.com/las-vegas-alberghi/",
   "price": 2,
   "priceSrc": "estim",
-  "photo": "https://molokoparis.com/wp-content/uploads/2026/09/menage-a-domicile-150x150.webp",
   "searched": 1,
   "igSearched": 1,
   "instagram": "molokoparis",
@@ -9100,7 +9114,6 @@
   "mark": "",
   "lat": 48.876921,
   "lng": 2.353162,
-  "website": "https://www.blossomburgers.com",
   "enriched": 5,
   "price": 1,
   "priceSrc": "estim",
@@ -9163,7 +9176,6 @@
   "aiFill": 1,
   "resa": "inconnu",
   "noPhone": 1,
-  "noMenu": 1,
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
@@ -9171,7 +9183,8 @@
   "photo": "https://cdn.sortiraparis.com/images/80/109462/1151512-coderak-burger-effiloche-de-poulet-tajine.jpg",
   "photoSrc": "https://www.sortiraparis.com/hotel-restaurant/restaurant/articles/325294-coderak-des-burgers-delicieux-aux-recettes-marocaines-traditionnelles",
   "photoManual": 1,
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://coderak.fr/menu/"
  },
  {
   "id": "paris-10-japonais-john-weng",
@@ -9183,7 +9196,6 @@
   "mark": "",
   "lat": 48.872278,
   "lng": 2.348002,
-  "website": "https://johnwengparis.com",
   "enriched": 5,
   "price": 2,
   "priceSrc": "estim",
@@ -9197,7 +9209,6 @@
   "resa": "inconnu",
   "ohTry": "2026-12-10",
   "ogTry": 4,
-  "photo": "https://johnwengparis.com/wp-content/uploads/2025/10/Sexy-blonde-woman-in-lingerie-in-the-interior-1024x682.jpg",
   "menuSrc": "google"
  },
  {
@@ -9314,7 +9325,7 @@
   "menuSrc": "site",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9TJCG2Xoq4XOmXyU5aDNTI0MaPhbdZcSdTmgIFFs0tkwCl9EUq3ujAKjLFXtF9RND3g_mc_Pv62JPyUNhfcUxr-frHC5qs8Th4sY_k2Eelbd5BHjgF_PJvuwz-jlKXEmYdEsec=w1200-h900-k-no",
   "photoSrc": "galerie",
-  "menu": "https://www.espacejapon.com/espace-gohan/"
+  "menu": "https://espacegohan.com/izakaya/"
  },
  {
   "id": "paris-10-chinois-la-taverne-de-zhao",
@@ -9794,9 +9805,10 @@
   "pressTry": 1,
   "commonsTry": 1,
   "ohTry": "2026-12-11",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "photo": "https://www.petitfute.com/images/adresse/img-default-share-poi.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "menu": "https://wiicmenu-qrcode.com/app/index.php?c=9110&r=958"
  },
  {
   "id": "paris-10-vegan-ora",
@@ -9921,7 +9933,7 @@
   "ohAt": "2026-11-11",
   "menuSrc": "site",
   "ogTry": 4,
-  "menu": "https://immersionparis.fr/restaurant-republique/"
+  "menu": "https://immersionparis.fr/wp-content/uploads/2026/11/Menu-Immersion-Automne-Hiver.pdf.png"
  },
  {
   "id": "paris-10-cafe-residence-kann",
@@ -10082,8 +10094,7 @@
   "photo": "https://storage.googleapis.com/mon-resto-halal/restaurants/9f4fea49-c89d-41fe-8833-e664488c89f4/thumb@1024_a9a9ce52-0877-44cb-aeb8-03da2bdf6f99.jpg",
   "photoSrc": "https://mon-resto-halal.com/restaurant/taem-boucherie-and-restaurant-paris",
   "photoManual": 1,
-  "menuSrc": "site",
-  "menu": "https://taem-clickandcollect.tastycloud.menu/"
+  "menuSrc": "google"
  },
  {
   "id": "paris-11-francais-city-barbecue",
@@ -10095,7 +10106,6 @@
   "mark": "",
   "lat": 48.852278,
   "lng": 2.39001,
-  "website": "https://citybarbecueparis.com",
   "enriched": 5,
   "price": 2,
   "priceSrc": "estim",
@@ -10894,10 +10904,11 @@
   "resa": "inconnu",
   "noPhone": 1,
   "ohTry": "2026-12-11",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "ogTry": 4,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SIEMHL_j9asHtAJkDgb_gdXmjxMytOu7ItgqqLTtzITL432sPEk02Zg95MMPlNEEv-l3k_FbS9HGda5QKlycKFsThXknSr3CxmNgYGmpPBStgpn13R5DTCT_ApQbveOZu4kIZk=w1200-h900-k-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "menu": "https://yoru.fr/carte-des-plats"
  },
  {
   "id": "paris-11-japonais-aoba",
@@ -11337,7 +11348,6 @@
   "aiFill": 1,
   "summary": "Un magnifique restaurant aux inspirations méditerranéennes doté d'un incroyable jardin caché en plein Paris. On y savoure des plats fusion gorgés de soleil dans une ambiance végétale et bohème très dépaysante.",
   "resa": "inconnu",
-  "noMenu": 1,
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
@@ -11345,7 +11355,7 @@
   "photo": "https://resizer.otstatic.com/v4/photos/29145544-2?width=640&height=640",
   "photoSrc": "https://www.opentable.fr/r/laia-paris",
   "photoManual": 1,
-  "menuSrc": "google",
+  "menuSrc": "site",
   "oh": [
    "12:00-15:00,19:30-23:00",
    "12:00-15:00,19:30-23:00",
@@ -11356,7 +11366,8 @@
    "12:00-15:00,19:30-23:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-11"
+  "ohAt": "2026-12-11",
+  "menu": "https://cdn.prod.website-files.com/65cfd65e40a11657644709a5/69f36a7b489567c4be9b7cbc_Carte%20Laia%2030-04-2026.pdf"
  },
  {
   "id": "paris-11-brunch-kafkaf",
@@ -11659,7 +11670,8 @@
   "photo": "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=1200",
   "photoSrc": "https://www.whereinparis.com/places/cafe-mericourt",
   "photoManual": 1,
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://www.cafemericourt.com/s/C-MENU-2601.pdf"
  },
  {
   "id": "paris-11-cafe-le-charbon",
@@ -11724,7 +11736,8 @@
   "pressTry": 1,
   "commonsTry": 1,
   "ohTry": "2026-12-11",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://cafepompom.fr/menus-carte/"
  },
  {
   "id": "paris-11-cafe-on-partage",
@@ -11845,8 +11858,9 @@
   "summary": "Un rooftop incontournable perché sur les toits du 11e arrondissement, parfait pour boire un verre en profitant d'une vue panoramique imprenable sur Paris dans une ambiance branchée.",
   "resa": "inconnu",
   "ohTry": "2026-12-11",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://leperchoir.fr/menus/le-perchoir-menilmontant-le-bar"
  },
  {
   "id": "paris-12-francais-jango",
@@ -12016,7 +12030,7 @@
   "aiFill": 1,
   "summary": "Une table japonaise raffinée qui propose des plats traditionnels soignés et savoureux, à déguster dans un cadre épuré et intimiste.",
   "ohTry": "2026-12-12",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "oh": [
    "12:00-14:30,19:00-22:30",
    "12:00-14:30,19:00-22:30",
@@ -12028,7 +12042,8 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-12-12",
-  "ogTry": 4
+  "ogTry": 4,
+  "menu": "https://www.towarestaurantparis.fr/menus-carte"
  },
  {
   "id": "paris-12-japonais-jinchan-shokudo",
@@ -12056,7 +12071,7 @@
   "pressTry": 1,
   "commonsTry": 1,
   "ohTry": "2026-12-12",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "oh": [
    "",
    "12:00-14:30,19:00-22:30",
@@ -12069,7 +12084,8 @@
   "ohSrc": "web",
   "ohAt": "2026-12-12",
   "photo": "https://lh3.googleusercontent.com/geougc-cs/AA-BZgjtrb20A3R5c7-DSlMf1RVUMEcUL1NZJUH2ycj-La6ZrsUwqTHSZF4JiGYQ_73KKNZ3e70FD-kMr91BSgZ4sJ_mUAIUSXq9EKct6VRZ5RBQKm5mncsCgf4vcwM-FZ-y0rhnYHiHM61zQJsH2gIjyWk6fMwobFsv1WUBRhL7YzGbgtc1I-aepAlu66nUhxQHnZgFuwlkMpor=h400-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "menu": "https://jinchangroup.com/assets_user/restaurants/menus/aki-shokudo-2026.pdf"
  },
  {
   "id": "paris-12-chinois-mr-zhao-x-ground-control",
@@ -12743,9 +12759,10 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-11",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "photo": "https://v2.image-flow.fr/media/6eefe34e-fee5-48dd-bd84-9e5015136f6d/85659b06-8073-41aa-907e-644af46df8d4.webp",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "menu": "https://www.bouquet-alesia.fr/la-carte/"
  },
  {
   "id": "paris-14-francais-maison-edgard",
@@ -12834,7 +12851,6 @@
   "mark": "",
   "lat": 48.841628,
   "lng": 2.330097,
-  "website": "https://www.broadway-caffe-paris.fr",
   "enriched": 5,
   "phone": "01 43 20 71 01",
   "price": 1,
@@ -13195,7 +13211,6 @@
   "mark": "",
   "lat": 48.847676,
   "lng": 2.294432,
-  "website": "https://www.pizzeriafratellicastellanoparis.fr",
   "enriched": 5,
   "phone": "01 45 77 61 93",
   "instagram": "fratellicastellano",
@@ -13848,7 +13863,6 @@
   "mark": "",
   "lat": 48.850746,
   "lng": 2.284263,
-  "website": "https://polichinelle-restaurant.com",
   "enriched": 5,
   "phone": "01 87 44 69 14",
   "price": 2,
@@ -14375,7 +14389,6 @@
   "booking": "https://module.lafourchette.com/fr_FR/module/742111-57697",
   "noInsta": 1,
   "noPhone": 1,
-  "noMenu": 1,
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
@@ -14623,7 +14636,7 @@
   "summary": "Une adresse incontournable de la haute gastronomie italienne à Paris, réputée pour ses poissons d'exception et ses pizzas haut de gamme. Le cadre est élégant et le service attentionné.",
   "resa": "inconnu",
   "ohTry": "2026-12-12",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "oh": [
    "12:00-14:30,19:30-22:45",
    "12:00-14:30,19:30-22:45",
@@ -14635,7 +14648,8 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-12-12",
-  "ogTry": 4
+  "ogTry": 4,
+  "menu": "https://giuliorebellato.com/wp-content/uploads/2026/01/Menu-Giulio-Rebellato-N.pdf"
  },
  {
   "id": "paris-16-italien-sorella",
@@ -14711,7 +14725,7 @@
   "ohSrc": "web",
   "ohAt": "2026-12-12",
   "ogTry": 4,
-  "menu": "https://bambini-restaurant.com/paris/menus/"
+  "menu": "https://bambini-restaurant.com/paris/uploads/sites/2/2026/04/carte-food-ete-26.pdf"
  },
  {
   "id": "paris-16-italien-cavalieri",
@@ -14821,8 +14835,9 @@
   "summary": "Une table japonaise élégante et festive aux accents floraux, idéale pour déguster des créations de sushis raffinées. L'ambiance est chic, branchée et rythmée par une atmosphère musicale soignée.",
   "resa": "inconnu",
   "ohTry": "2026-12-12",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://drive.google.com/file/d/10NHPQTknidz3KVr-1-sifwfwFBLdUf83/view"
  },
  {
   "id": "paris-16-japonais-sushi-marche",
@@ -15458,8 +15473,9 @@
   "booking": "https://www.thefork.fr/restaurant/mapitom-r745771",
   "summary": "Un restaurant israélien chaleureux où l'on déguste de savoureux pitas généreusement garnis et des spécialités aux accents méditerranéens. L'ambiance y est conviviale et décontractée, idéale pour un déjeuner ou un dîner entre amis.",
   "ohTry": "2026-12-12",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://cdn.shopify.com/s/files/1/0899/3252/9930/files/Menu_Mapitom_hiver_25-26.pdf?v=1764180448"
  },
  {
   "id": "paris-17-israelien-vicky",
@@ -15511,8 +15527,9 @@
   "aiFill": 1,
   "summary": "Une adresse orientale raffinée qui revisite les grands classiques de la cuisine du Maghreb avec élégance et générosité. On y savoure des couscous et tajines parfumés dans un décor chic, feutré et chaleureux.",
   "ohTry": "2026-12-12",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://www.thefork.fr/restaurant/sonia-r698973/menu"
  },
  {
   "id": "paris-17-oriental-figuig",
@@ -15935,14 +15952,14 @@
   "aiFill": 1,
   "resa": "inconnu",
   "noPhone": 1,
-  "noMenu": 1,
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
   "ohTry": "2026-12-12",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "photo": "https://cdn.prod.website-files.com/6a184fcc8185835991207651/6a58f207dccbb87384651900_Edmond%20restaurant%20terrass%20hotel.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "menu": "https://cdn.prod.website-files.com/6a184fcc8185835991207651/6b20fed6e798198f9d882070_Edmond_menu_2026-FR%2014.12.26.pdf"
  },
  {
   "id": "paris-18-italien-constantia",
@@ -15954,7 +15971,6 @@
   "mark": "",
   "lat": 48.884,
   "lng": 2.339818,
-  "website": "https://www.constantiaparis.com",
   "enriched": 5,
   "price": 2,
   "priceSrc": "estim",
@@ -16021,8 +16037,7 @@
   "ohAt": "2026-11-11",
   "ogTry": 4,
   "photo": "https://lebobby.com/wp-content/uploads/2026/10/menu.bobby_.automne.26.png",
-  "menuSrc": "site",
-  "menu": "https://lebobby.com/menu/"
+  "menuSrc": "google"
  },
  {
   "id": "paris-18-americain-the-flow",
@@ -16034,7 +16049,6 @@
   "mark": "",
   "lat": 48.888941,
   "lng": 2.326247,
-  "website": "https://the-flow.fr",
   "enriched": 5,
   "price": 1,
   "priceSrc": "estim",
@@ -16222,9 +16236,10 @@
   "pressTry": 1,
   "commonsTry": 1,
   "ohTry": "2026-12-12",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "photo": "https://media-cdn.tripadvisor.com/media/photo-o/24/f6/ba/f0/tacos-burritos-et-plus.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "menu": "https://acarestaurants.fr/wp-content/uploads/2024/10/MENU-PIGALLE-FR_EN_ES.pdf"
  },
  {
   "id": "paris-18-vegan-sweet-rawmance",
@@ -16236,7 +16251,6 @@
   "mark": "",
   "lat": 48.835707,
   "lng": 2.324688,
-  "website": "https://www.sweetrawmance.com",
   "enriched": 5,
   "instagram": "teepublic",
   "price": 2,
@@ -16303,7 +16317,7 @@
   "aiFill": 1,
   "summary": "Un concept original imaginé par le chef Julien Duboué, célèbre pour son énorme buffet de brunch à volonté généreux et gourmand dans une ambiance animée.",
   "ohTry": "2026-12-12",
-  "menuSrc": "site",
+  "menuSrc": "google",
   "oh": [
    "12:00-14:30,19:30-22:30",
    "12:00-14:30,19:30-22:30",
@@ -16317,8 +16331,7 @@
   "ohAt": "2026-12-12",
   "ogTry": 4,
   "photo": "https://static.wixstatic.com/media/b40850_c67e39920d974a67b6bfa72b27b9c331~mv2_d_3360_2240_s_2.jpg/v1/fill/w_1200,h_900,al_c,q_80,enc_auto/photo.jpg",
-  "photoSrc": "galerie",
-  "menu": "https://www.boulom.net/restaurant"
+  "photoSrc": "galerie"
  },
  {
   "id": "paris-18-cafe-ola-s",
@@ -16606,7 +16619,7 @@
   "photo": "https://privateaser-media.s3.eu-west-1.amazonaws.com/etab_photos/40231/750x375/639212.jpg",
   "photoSrc": "https://www.privateaser.com/lieu/40231-coquin-et-coquine",
   "photoManual": 1,
-  "menuSrc": "google",
+  "menuSrc": "site",
   "oh": [
    "12:00-14:30,19:00-22:30",
    "12:00-14:30,19:00-22:30",
@@ -16617,7 +16630,8 @@
    "12:00-15:00,19:00-22:30"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-12"
+  "ohAt": "2026-12-12",
+  "menu": "https://coquin-paris.webflow.io/menu"
  },
  {
   "id": "paris-20-francais-kheops",
@@ -16784,14 +16798,12 @@
   "mark": "",
   "lat": 48.875062,
   "lng": 2.392401,
-  "website": "https://avec-amour-burger.com",
   "enriched": 5,
   "instagram": "avecamourburger",
   "price": 1,
   "priceSrc": "estim",
   "searched": 1,
   "bookingScan": 1,
-  "booking": "https://avec-amour-burger.com/",
   "bookingOk": 2,
   "aiFill": 1,
   "summary": "Une adresse chaleureuse où l'on savoure des burgers faits maison préparés avec des produits frais, le tout dans une atmosphère accueillante et sympathique.",
@@ -18623,9 +18635,8 @@
   "phone": "01 43 22 38 10",
   "summary": "Une adresse péruvienne festive et élégante qui propose des ceviches raffinés et des pisco sours, le tout dans un décor jungle chic.",
   "ohTry": "2026-12-12",
-  "menuSrc": "site",
-  "ogTry": 4,
-  "menu": "https://coyarestaurant.com/uploads/content/eat_menu/alc_outside_menu_170624.pdf"
+  "menuSrc": "google",
+  "ogTry": 4
  },
  {
   "id": "precieuses-0-resto-teppanyaki",
@@ -18890,7 +18901,6 @@
   "aiFill": 1,
   "phone": "01 43 35 35 00",
   "instagram": "tlmep_paris",
-  "website": "https://www.tlmep.com",
   "summary": "Un restaurant panoramique perché au sommet de la Tour Montparnasse, idéal pour dîner ou faire la fête. L'ambiance y est festive avec des dîners-spectacles, des soirées clubbing et une vue imprenable sur la capitale.",
   "lat": 48.843134,
   "lng": 2.323799,
@@ -19995,7 +20005,8 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-11",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://shinkoparis.com/menu--madeleine"
  },
  {
   "id": "precieuses-0-resto-sinner-paris",
@@ -20073,8 +20084,9 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-11",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://www.laperouse.com/wp-content/uploads/2026/09/LAPEROUSE-FOOD-FR-JUIN-26-.pdf"
  },
  {
   "id": "precieuses-0-resto-ephemera-group",
@@ -20225,7 +20237,8 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-11",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://boeufsurletoit.com/wp-content/uploads/2025/07/BRASSERIE-MH.pdf"
  },
  {
   "id": "precieuses-0-resto-bumbu",
@@ -20632,7 +20645,8 @@
   "ogTry": 4,
   "photo": "https://cdn.prod.website-files.com/657ebf942cf08a351e21c1b1/6ad8a72b79c91a29549a886c_og-fitz-group-evenements.jpg",
   "ohTry": "2026-12-12",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://www.fitz-group.fr/vesper/menus"
  },
  {
   "id": "precieuses-0-resto-la-scene-theleme",
@@ -20725,8 +20739,9 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-11",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://restaurantdragon.com/wp-content/uploads/sites/8/2026/11/2026-11-26_MENU-DRAGON-FR.pdf"
  },
  {
   "id": "precieuses-0-resto-terra",
@@ -20990,8 +21005,7 @@
   "pressTry": 1,
   "commonsTry": 1,
   "ohTry": "2026-12-12",
-  "menuSrc": "site",
-  "menu": "https://images.restorationhardware.com/media/menus/PARIS_Lejardin_Allday.pdf"
+  "menuSrc": "google"
  },
  {
   "id": "precieuses-0-resto-onyx",
@@ -21160,8 +21174,6 @@
   "cuisine": "Japonais",
   "aiFill": 1,
   "phone": "01 42 68 55 82",
-  "website": "https://www.aoizakaya.com",
-  "booking": "https://www.aoizakaya.com/reservation",
   "summary": "Une izakaya moderne et élégante qui revisite les tapas japonaises et propose des sushis d'exception ainsi qu'une belle carte de sakés. L'ambiance y est feutrée, design et chaleureuse.",
   "lat": 48.871125,
   "lng": 2.328184,
@@ -21592,8 +21604,9 @@
   "aiFill": 1,
   "summary": "Lieu mythique du Marais mêlant table gastronomique, bar à cocktails et club branché. On y vient pour savourer une cuisine créative dans une atmosphère artistique et survoltée.",
   "ohTry": "2026-12-13",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://cdn.prod.website-files.com/658b3736856973b37f32c726/6b22788c2ef4c260d6c09526_6acf34d0f338e70aff47bfab_Carte%20Roxo%20-%20Diner%20-%20Octobre%202026%20!-avec%20compression.pdf"
  },
  {
   "id": "precieuses-0-resto-festif-gallopin",
@@ -21779,7 +21792,6 @@
   "instagram": "coco_paris_",
   "summary": "Un cadre somptueux et théâtral au cœur du Palais Garnier pour déguster une cuisine élégante dans une ambiance chic et feutrée.",
   "resa": "inconnu",
-  "noMenu": 1,
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
@@ -21787,7 +21799,7 @@
   "photoSrc": "https://restaurant-beaucoco.com/paris-fr/",
   "photoManual": 1,
   "ohTry": "2026-12-13",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "oh": [
    "12:00-02:00",
    "12:00-02:00",
@@ -21798,7 +21810,8 @@
    "12:00-02:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-13"
+  "ohAt": "2026-12-13",
+  "menu": "https://restaurant-beaucoco.com/paris-fr/uploads/sites/4/2026/10/beaucoco-paris-cartefood-autome-2026.pdf"
  },
  {
   "id": "precieuses-0-salon-de-the-angelina",
@@ -22085,7 +22098,7 @@
   "menuSrc": "site",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RMPS2PVpcKb2Slkai1EygQj348oK72C8smIJ20RwghsSySD12y8UCxxCEOf4m57vhGlXcvQBje4CcWydqfeiinvxQR5NLbXAmVc1uLpT-tFxUTargANMrHvMO93CYBbM0CI-1H7w=w1200-h900-k-no",
   "photoSrc": "galerie",
-  "menu": "https://www.shangri-la.com/paris/shangrila/dining/restaurants/maison-roland/"
+  "menu": "https://sitecore-cd.shangri-la.com/-/media/Shangri-La/paris_shangrila/dining/restaurants/maison-roland/202610_Maison_Roland_Djeuner_Diner_FR_EN.pdf"
  },
  {
   "id": "precieuses-0-rooftop-four-seasons-george-v",
@@ -22165,7 +22178,7 @@
   "photo": "https://gigi-restaurant.com/app/app-uploads/2023/10/Gigi-Val-d-isere-banner-1.jpg",
   "ohTry": "2026-12-13",
   "menuSrc": "site",
-  "menu": "https://gigi-restaurant.com/paris-fr/menus/"
+  "menu": "https://gigi-restaurant.com/paris-fr/uploads/sites/3/2026/04/gigi-paris-carte-food.pdf"
  },
  {
   "id": "precieuses-0-rooftop-mama-shelter",
@@ -22230,7 +22243,7 @@
   "ohSrc": "web",
   "ohAt": "2026-12-13",
   "ogTry": 4,
-  "menu": "https://girafe-restaurant.com/paris/menus/"
+  "menu": "https://girafe-restaurant.com/paris/uploads/sites/3/2026/10/carte-en-girafe-carte-automne.pdf"
  },
  {
   "id": "precieuses-0-rooftop-madame-reve",
@@ -22255,8 +22268,9 @@
   "aiFill": 1,
   "summary": "Un rooftop suspendu au cœur de Paris offrant une vue panoramique époustouflante sur les monuments de la capitale. On y profite d'une cuisine aux accents méditerranéens dans un décor végétalisé et feutré.",
   "ohTry": "2026-12-13",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://madamereve.com/restaurants/roof"
  },
  {
   "id": "precieuses-0-rooftop-chez-mila",
@@ -22332,7 +22346,6 @@
   "lng": 2.299052,
   "resa": "sans",
   "noPhone": 1,
-  "noMenu": 1,
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
@@ -22340,7 +22353,8 @@
   "photoSrc": "https://www.therooftopguide.com/rooftop-bars-in-paris/frame-brasserie-and-rooftop.html",
   "photoManual": 1,
   "ohTry": "2026-12-13",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://rooftop10eciel.fr/media/data/infos/documents/fichier-infos_id13-1793888087.pdf"
  },
  {
   "id": "precieuses-0-rooftop-too-hotel",
@@ -22501,9 +22515,8 @@
   "phone": "01 80 40 77 70",
   "summary": "Situé sur le toit de l'Hôtel Madame Rêve, ce rooftop végétalisé offre un panorama d'exception sur l'église Saint-Eustache pour savourer des cocktails signatures dans une atmosphère feutrée et branchée.",
   "ohTry": "2026-12-13",
-  "menuSrc": "site",
-  "ogTry": 4,
-  "menu": "https://madamereve.com/wp-content/uploads/2023/03/Roof-Menu-75.pdf"
+  "menuSrc": "google",
+  "ogTry": 4
  },
  {
   "id": "precieuses-0-rooftop-terraza-mikuna",
@@ -22892,7 +22905,8 @@
   "ogTry": 4,
   "photo": "https://www.hotelparticulier.com/wp-content/uploads/2026/10/HP-intro-img.png",
   "ohTry": "2026-12-13",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://www.hotelparticulier.com/restaurant"
  },
  {
   "id": "precieuses-0-boire-un-verre-secret-8",
@@ -23048,9 +23062,10 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-13",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "photo": "https://images.rosewoodhotels.com/is/image/rwhg/hotel-de-crillon-bar-les-ambassadeurs-adrian-houston-2019-1-1",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "menu": "https://picasso.rosewoodhotelgroup.com/asset/7a9888c1-91ce-4309-b981-7d596eeb638f/RWCRI_Bar-Les-Ambassadeurs_Cocktails_Festive-Menu_FR.pdf"
  },
  {
   "id": "precieuses-0-boire-un-verre-grouvie",
@@ -23071,7 +23086,6 @@
   "summary": "Un bar à cocktails confidentiel et chaleureux situé dans le 6e arrondissement, idéal pour siroter des créations originales dans une ambiance intimiste.",
   "resa": "inconnu",
   "noPhone": 1,
-  "noMenu": 1,
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
@@ -23079,7 +23093,8 @@
   "photoSrc": "https://www.timeout.fr/paris/bars/grouvie",
   "photoManual": 1,
   "ohTry": "2026-12-13",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://lanouvellegarde.com/wp-content/uploads/Carte-Cocktails-Grouvie.pdf"
  },
  {
   "id": "precieuses-0-boire-un-verre-bar-de-l-escadrille",
@@ -23183,7 +23198,8 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-13",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://cdn-assets-dynamic.frontify.com/4001946/eyJhc3NldF9pZCI6NTc3NjUsInNjb3BlIjoiYXNzZXQ6dmlldyJ9:mandarin-oriental-hotel-group:f5gmGhuiOiqN2C_4TMnQAptzqoYXyiL4jWN1bc_Xnbw"
  },
  {
   "id": "precieuses-0-boire-un-verre-bar-hemingway",
@@ -23226,7 +23242,8 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-13",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://hapi.mmcreation.com/hapidam/80b21c28-71aa-452d-a925-4a59935c134c/BAR-HEMINGWAY-Carte-Bar.pdf.pdf"
  },
  {
   "id": "precieuses-0-boire-un-verre-bar-botaniste",
@@ -23354,7 +23371,7 @@
   "ohTry": "2026-12-13",
   "menuSrc": "site",
   "ogTry": 4,
-  "menu": "https://maisonrevka.com/paris/menus/"
+  "menu": "https://maisonrevka.com/paris/uploads/sites/3/2025/11/maisonrevka-carte-bar.pdf"
  },
  {
   "id": "precieuses-0-boire-un-verre-hotel-lancaster",
@@ -23379,7 +23396,7 @@
   "aiFill": 1,
   "summary": "Le bar de l'Hôtel Lancaster offre un cadre intimiste et feutré, parfait pour déguster des cocktails créatifs dans une atmosphère artistique et luxueuse. Un véritable havre de paix au cœur de Paris.",
   "ohTry": "2026-12-13",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "oh": [
    "00:00-23:59",
    "00:00-23:59",
@@ -23391,7 +23408,8 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-12-13",
-  "ogTry": 4
+  "ogTry": 4,
+  "menu": "https://www.hotel-lancaster.com/download/143947"
  },
  {
   "id": "precieuses-0-boire-un-verre-la-marta",
@@ -23527,8 +23545,9 @@
   "instagram": "le404paris",
   "summary": "Un restaurant berbère incontournable qui propose un copieux brunch oriental aux saveurs réconfortantes, composé de couscous, tajines, pâtisseries marocaines et thés à la menthe. L'ambiance y est chaleureuse, ethnique et dépaysante.",
   "ohTry": "2026-12-14",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://www.thefork.fr/restaurant/404-r8981/menu"
  },
  {
   "id": "precieuses-0-brunch-le-royal-monceau",
@@ -24997,9 +25016,8 @@
   "aiFill": 1,
   "resa": "inconnu",
   "ohTry": "2026-12-14",
-  "menuSrc": "site",
-  "ogTry": 4,
-  "menu": "https://doron-restaurants.fr/doron-restaurant/doron-17-villiers/"
+  "menuSrc": "google",
+  "ogTry": 4
  },
  {
   "id": "ig-paris-too-tac-tac",
@@ -25019,7 +25037,6 @@
   "aiFill": 1,
   "phone": "01 78 90 74 00",
   "resa": "inconnu",
-  "noMenu": 1,
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
@@ -25027,7 +25044,8 @@
   "photoSrc": "https://tootactac.menuderestaurant.fr/",
   "photoManual": 1,
   "ohTry": "2026-12-14",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://toohotel.com/tac-tac-skybar"
  },
  {
   "id": "ig-paris-le-soixante-douze",
@@ -25106,7 +25124,7 @@
   "ogTry": 4,
   "photo": "https://chalet-des-iles.com/wp-content/uploads/2024/05/240511-Chalet-des-Iles-%C2%A9-Julien-de-Gasquet-DSCF0543-uai-1032x580.jpg",
   "photoSrc": "galerie",
-  "menu": "https://chalet-des-iles.com/restaurant/"
+  "menu": "https://chalet-des-iles.com/wp-content/uploads/2026/11/Carte-automne-hiver-26-27-1-1.pdf"
  },
  {
   "id": "ig-paris-le-pavillon-des-canaux",
@@ -25130,7 +25148,7 @@
   "aiFill": 1,
   "resa": "inconnu",
   "ohTry": "2026-12-14",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "ogTry": 4,
   "oh": [
    "10:00-00:00",
@@ -25144,7 +25162,8 @@
   "ohSrc": "web",
   "ohAt": "2026-12-14",
   "photo": "https://static.wixstatic.com/media/0bca40_9626469d7ce2422a9f13e6916a19b5a8~mv2.jpg/v1/fill/w_944,h_1344,fp_0.50_0.50,q_85,usm_0.66_1.00_0.01,enc_auto/LPDC-D%C3%AEnerInt%C3%A9rieur_AliceCasenave02.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "menu": "https://www.pavillondescanaux.com/_files/ugd/0bca40_8cd8443b9757481e99aa84e48b51dce8.pdf"
  },
  {
   "id": "ig-autour-de-paris-polpo",
@@ -25429,9 +25448,10 @@
   "pressTry": 1,
   "commonsTry": 1,
   "ohTry": "2026-12-14",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "photo": "https://lh3.googleusercontent.com/geougc-cs/AA-BZgjQ9T7bbuwzUFVKrgGZS6D-DNvz9UvvSlB_k5NhYhAAyEoix3iNX8zmCKqeAG7Wx7Jyo5orpTAtRfwGeJnassBokV2beAqHxoITcLRIHWXQ2l7GC8ZFinvyZsCVyFozJIrQ76YhpRmusjBElmiVxGe-rehI1WZ1VXuwIEkm_ysWTNuOgKeobNg7YOjqZxIUZ6vFyeRgpeKx=h400-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "menu": "https://dorchestercollection.com/media/javgrdd2/menu-prolongation-cj-2026-fr.pdf"
  },
  {
   "id": "ig-paris-riviera-paris",
@@ -25480,7 +25500,6 @@
   "aiFill": 1,
   "phone": "01 44 94 36 00",
   "resa": "inconnu",
-  "noMenu": 1,
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
@@ -25488,7 +25507,8 @@
   "photoSrc": "https://www.rosewoodhotels.com/en/hotel-de-crillon/dining/nonos-comestibles-paul-pairet",
   "photoManual": 1,
   "ohTry": "2026-12-14",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://picasso.rosewoodhotelgroup.com/asset/4d2c5703-e8c7-41a8-ba5d-21da9c3024d0/Hotel-de-Crillon-Nonos-par-Paul-Pairet-menu-dejeuner-FR.pdf"
  },
  {
   "id": "ig-paris-wukong-temple",
@@ -25685,7 +25705,6 @@
   "lat": 48.851688,
   "lng": 2.338146,
   "phone": "01 46 34 75 63",
-  "website": "https://www.ilgelatodelmarchese.com/",
   "enriched": 5,
   "searched": 1,
   "bookingScan": 1,
@@ -25764,7 +25783,6 @@
   "aiFill": 1,
   "phone": "01 42 63 05 31",
   "instagram": "villamaasai",
-  "website": "https://villamaasai.fr",
   "enriched": 5,
   "bookingScan": 1,
   "resa": "inconnu",
@@ -26113,7 +26131,6 @@
   "aiFill": 1,
   "phone": "01 43 26 84 36",
   "resa": "inconnu",
-  "noMenu": 1,
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
@@ -26121,7 +26138,8 @@
   "photoSrc": "https://mapstr.com/place/CRtNuVwuA9g/jun-paris-restaurant-japonais-asiatique-tapas-bar",
   "photoManual": 1,
   "ohTry": "2026-12-15",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://cdn.prod.website-files.com/65515efc10a99fe2ed89aa00/655382b5d5d75837c92523b1_JUN%2075006%20A4%20%E5%AF%B9%E6%8A%98%E8%8F%9C%E5%8D%95.pdf"
  },
  {
   "id": "ig-paris-tanori",
@@ -26610,7 +26628,6 @@
   "aiFill": 1,
   "resa": "inconnu",
   "noPhone": 1,
-  "noMenu": 1,
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
@@ -26618,7 +26635,8 @@
   "photoSrc": "https://www.privateaser.com/lieu/76-le-rehab-hotel-normandy",
   "photoManual": 1,
   "ohTry": "2026-12-15",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://hapi.mmcreation.com/hapidam/bee77a9e-6056-41a2-b815-2073c7d37136/Rehab-carte-summer-26-v2.pdf.pdf?size="
  },
  {
   "id": "ig-paris-le-syndicat",
@@ -26666,14 +26684,14 @@
   "aiFill": 1,
   "resa": "inconnu",
   "noPhone": 1,
-  "noMenu": 1,
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
   "ohTry": "2026-12-15",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9RJ4dpOt8vc4nEm1IF1kM0xIoXSW1ktHN7wLFrYTpBAKB47_KNDshVNjsIWa5M3t77sTKoUDFoeRHgi5UIj9AhSyMUEQUY82Zneo1xq9mcS5SvYXEsmNCcNzy0DBgmjittesXWD=w1200-h900-k-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "menu": "https://www.cravanparis.com/fr/menu/menu-cravan-16"
  },
  {
   "id": "ig-paris-silencio-des-pres",
@@ -26688,7 +26706,6 @@
   "priceSrc": "estim",
   "lat": 48.854634,
   "lng": 2.333302,
-  "website": "http://www.silenciodespres.com",
   "enriched": 5,
   "searched": 1,
   "bookingScan": 1,
@@ -26852,10 +26869,8 @@
   "priceSrc": "estim",
   "lat": 48.862988,
   "lng": 2.364007,
-  "website": "http://candelariaparis.com",
   "enriched": 5,
   "searched": 1,
-  "photo": "https://www.candelariaparis.com/wp-content/uploads/2019/10/candelariaparis.png",
   "bookingScan": 1,
   "igSearched": 1,
   "instagram": "candelariaparis",
@@ -27065,8 +27080,9 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-14",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://cdn.prod.website-files.com/6916f4b152577355a6e928e6/69692764a79ed280820322aa_La%20Dame%20de%20Pic%20Paris%20_%20MENU%205%20SEQUENCES%20FR%20prix.pdf"
  },
  {
   "id": "ig-paris-lasserre",
@@ -27534,7 +27550,7 @@
   "phone": "+1 212-656-9739",
   "resa": "sans",
   "ohTry": "2026-12-15",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "ogTry": 4,
   "oh": [
    "09:00-17:00",
@@ -27546,7 +27562,8 @@
    "09:00-17:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-15"
+  "ohAt": "2026-12-15",
+  "menu": "https://pickleguys.com/collections/pickles"
  },
  {
   "id": "ig-new-york-kikoo-sushi",
@@ -27740,8 +27757,7 @@
   "pressTry": 1,
   "photo": "https://media.timeout.com/images/100532263/image.jpg",
   "ohTry": "2026-12-15",
-  "menuSrc": "site",
-  "menu": "https://www.zincbar.com/portfolio-item/our-menu/"
+  "menuSrc": "google"
  },
  {
   "id": "ig-new-york-tavern-29",
@@ -28065,8 +28081,9 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-14",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://lexingtoncandyshop.com/s/Lexington-Candy-Shop_076-382663_5264700_042024_to-go-PRINT-NO-CROP.pdf"
  },
  {
   "id": "ig-new-york-levain-bakery",
@@ -28385,8 +28402,9 @@
   "aiFill": 1,
   "phone": "+1 212-689-8999",
   "ohTry": "2026-12-15",
-  "menuSrc": "google",
-  "ogTry": 4
+  "menuSrc": "site",
+  "ogTry": 4,
+  "menu": "https://www.kaitenzushiusa.com/menu"
  },
  {
   "id": "ig-new-york-lost-in-paradise",
@@ -28955,10 +28973,11 @@
   "phone": "+1 718-336-7245",
   "resa": "inconnu",
   "ohTry": "2026-12-15",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "ogTry": 4,
   "photo": "https://sushitokyo.com/wp-content/uploads/2024/01/78660Tsunami_Roll.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "menu": "https://sushitokyo.com/brooklyn-menu"
  },
  {
   "id": "ig-new-york-elsie-rooftop",
@@ -29191,7 +29210,6 @@
   "aiFill": 1,
   "resa": "sans",
   "noPhone": 1,
-  "noMenu": 1,
   "ogTry": 2,
   "pressTry": 1,
   "commonsTry": 1,
@@ -29199,7 +29217,8 @@
   "photoSrc": "https://www.restaurantji.com/ny/new-york/shawarma-shabazi-/",
   "photoManual": 1,
   "ohTry": "2026-12-15",
-  "menuSrc": "google"
+  "menuSrc": "site",
+  "menu": "https://shabazinyc.com/wp-content/uploads/2025/11/Shabazi-NOV-25-page-001.jpg"
  },
  {
   "id": "ig-new-york-maison-valero",
@@ -30043,8 +30062,7 @@
   "photoSrc": "https://www.alloj.com/fr/restaurant-cacher/o-toro-tel-aviv.html",
   "photoManual": 1,
   "ohTry": "2026-12-16",
-  "menuSrc": "site",
-  "menu": "https://indd.adobe.com/view/1c06c02a-e6a5-4cfb-9244-3b1bfcb59999"
+  "menuSrc": "google"
  },
  {
   "id": "ig-tel-aviv-malka",
@@ -30364,9 +30382,8 @@
   "photo": "https://openpizzamap.com/uploads/places/693734/la-piedra-jerusalem/1.jpg",
   "photoSrc": "https://openpizzamap.com/place/693734/la-piedra-jerusalem",
   "photoManual": 1,
-  "menuSrc": "site",
-  "ohTry": "2026-12-16",
-  "menu": "https://www.lapiedra.co.il/en/jerusalem-menu/"
+  "menuSrc": "google",
+  "ohTry": "2026-12-16"
  },
  {
   "id": "ig-jerusalem-zuta",
@@ -32903,15 +32920,15 @@
   "ogTry": "2||",
   "aiFill": 1,
   "noPhone": 1,
-  "noMenu": 1,
   "searched": 1,
   "resa": "sans",
   "pressTry": 1,
   "photo": "https://uminosushi.co.il/assets/img/og-image-v2.jpg",
   "photoSrc": "https://uminosushi.co.il/",
   "photoManual": 1,
-  "menuSrc": "google",
-  "ohTry": "2026-12-16"
+  "menuSrc": "site",
+  "ohTry": "2026-12-16",
+  "menu": "https://app.storyrest.com/menu/umino"
  },
  {
   "id": "ig-rishon-lezion-sorrento",
@@ -32966,7 +32983,7 @@
   "photoManual": 1,
   "menuSrc": "site",
   "ohTry": "2026-12-16",
-  "menu": "https://www.italianospizza.co.il/menu/"
+  "menu": "https://www.italianospizza.co.il/menu-cat/%d7%a4%d7%99%d7%a6%d7%95%d7%aa/"
  },
  {
   "id": "ig-beer-yaakov-mao-sushi",
@@ -33300,9 +33317,8 @@
   "photo": "https://cdn.foodbox.co.il/wp-content/uploads/sites/41/2020/02/18112345/%D7%A4%D7%AA%D7%97-%D7%AA%D7%A7%D7%95%D7%95%D7%94.jpg",
   "photoSrc": "https://www.memphis.co.il/branch/%D7%A4%D7%AA%D7%97-%D7%AA%D7%A7%D7%95%D7%95%D7%94/",
   "photoManual": 1,
-  "menuSrc": "site",
-  "ohTry": "2026-12-16",
-  "menu": "https://www.memphis.co.il/en/%D7%AA%D7%A4%D7%A8%D7%99%D7%98%D7%99%D7%9D"
+  "menuSrc": "google",
+  "ohTry": "2026-12-16"
  },
  {
   "id": "ig-jerusalem-nevel-david-brasserie",
@@ -33570,7 +33586,6 @@
   "city": "Tel Aviv",
   "source": "Liste Tel-Aviv de Tullio",
   "phone": "+972 3-682-3821",
-  "website": "http://www.puaa.co.il/",
   "ogTry": "2|http://www.puaa.co.il/|",
   "aiFill": 1,
   "instagram": "cafepuaa",
@@ -34392,7 +34407,6 @@
   "priceSrc": "estim",
   "city": "Tel Aviv",
   "source": "Liste Tel-Aviv de Tullio",
-  "website": "https://speakeasy.co.il/",
   "noPhone": 1,
   "ogTry": 4,
   "aiFill": 1,
@@ -34484,7 +34498,7 @@
   "searched": 1,
   "enriched": 5,
   "bookingScan": 1,
-  "menuSrc": "google",
+  "menuSrc": "site",
   "ohTry": "2026-12-17",
   "oh": [
    "18:30-02:00",
@@ -34496,7 +34510,8 @@
    "18:30-02:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-17"
+  "ohAt": "2026-12-17",
+  "menu": "https://www.gazzetta.co.il/_files/ugd/8ab69b_d1d12e543e93435c8266bfe0d1b30e10.pdf"
  },
  {
   "id": "ig-tel-aviv-bellboy",
@@ -34721,7 +34736,7 @@
   "searched": 1,
   "enriched": 5,
   "bookingScan": 1,
-  "menuSrc": "google",
+  "menuSrc": "site",
   "ohTry": "2026-12-17",
   "oh": [
    "18:00-23:00",
@@ -34733,7 +34748,8 @@
    "18:00-23:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-17"
+  "ohAt": "2026-12-17",
+  "menu": "https://naifa.co.il/wp-content/uploads/2026/02/NAIFA-MENU-EN.pdf"
  },
  {
   "id": "ig-tel-aviv-animar",
@@ -36015,8 +36031,9 @@
   "enriched": 5,
   "booking": "https://tabitisrael.co.il/online-reservations/create-reservation?step=search&orgId=5a6d9ad952ddc02400a507a1&locale=en-US&source=website",
   "bookingOk": 2,
-  "menuSrc": "google",
-  "ohTry": "2026-12-17"
+  "menuSrc": "site",
+  "ohTry": "2026-12-17",
+  "menu": "https://www.hotelmontefiore.co.il/the-restaurant-hotel-montefiore"
  },
  {
   "id": "ig-tel-aviv-tyo",
@@ -36328,7 +36345,7 @@
   "ohAt": "2026-12-17",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SFtCFGf4qHfiiFUKznFuB63vRCJRiBfu_E6aGnF6chBfrLya-NopP9bfsh3H-lAzwoIT97DoKOJYOELEQSjVax5_VvItVJOjFel5igZEjakgEGYl_pMdpZYyW1kUR9pGjG2A8JKw=w1200-h900-k-no",
   "photoSrc": "galerie",
-  "menu": "https://www.rustico.co.il/rothschild/"
+  "menu": "https://www.rustico.co.il/wp-content/uploads/2025/06/RUS_MENU_ROTSCHILD_ENG.pdf"
  },
  {
   "id": "ig-tel-aviv-rustico-basel",
@@ -36857,7 +36874,7 @@
   "enriched": 5,
   "bookingScan": 1,
   "searched": 1,
-  "menuSrc": "site",
+  "menuSrc": "google",
   "ohTry": "2026-12-17",
   "oh": [
    "11:30-23:30",
@@ -36869,8 +36886,7 @@
    "11:30-23:30"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-17",
-  "menu": "https://delivery.itzikhagadol.co.il/pages/menu"
+  "ohAt": "2026-12-17"
  },
  {
   "id": "ig-tel-aviv-beit-kandinof",
@@ -37084,7 +37100,7 @@
   "searched": 1,
   "enriched": 5,
   "bookingScan": 1,
-  "menuSrc": "google",
+  "menuSrc": "site",
   "ohTry": "2026-11-16",
   "oh": [
    "11:30-22:00",
@@ -37096,7 +37112,8 @@
    "11:30-22:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-11-16"
+  "ohAt": "2026-11-16",
+  "menu": "https://www.pekingduckhousenyc.com/chinatown"
  },
  {
   "id": "ig-new-york-joe-s-shanghai",
@@ -39245,7 +39262,7 @@
   "enriched": 5,
   "booking": "https://resy.com/cities/ny/cafe-mogador-williamsburg?date=2023-01-11&gclid=CjwKCAiA2fmdBhBpEiwA4CcHzebvAWNsWM83JqBWBbPEQmkzisCkfFwwgSsEyQI8B8E6GAgw7TTE9BoCHaoQAvD_BwE&gclsrc=aw.ds&seats=2&utm_%3Futm_Paid&utm_campaign=Evergreen&utm_medium=Search",
   "bookingOk": 2,
-  "menuSrc": "google",
+  "menuSrc": "site",
   "ohTry": "2026-11-16",
   "oh": [
    "09:00-23:00",
@@ -39257,7 +39274,8 @@
    "09:00-23:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-11-16"
+  "ohAt": "2026-11-16",
+  "menu": "http://cafemogador.com/s/Cafe-Mogador-EV-Menu-8r68.pdf"
  },
  {
   "id": "ig-new-york-little-ruby-s-east-village",
@@ -39523,7 +39541,7 @@
   "enriched": 5,
   "booking": "https://www.opentable.com/r/robertas-culver-city-2",
   "bookingOk": 2,
-  "menuSrc": "google",
+  "menuSrc": "site",
   "ohTry": "2026-11-18",
   "oh": [
    "11:00-23:00",
@@ -39535,7 +39553,8 @@
    "11:00-23:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-11-18"
+  "ohAt": "2026-11-18",
+  "menu": "https://cdn.prod.website-files.com/696159b904660542e3efba81/6b1add636414ad590a68c712_Bushwick%20Dinner%2012_10_26%20-%20CC%20MENU.pdf"
  },
  {
   "id": "ig-new-york-roberta-s-madison-square-garden",
@@ -39562,7 +39581,7 @@
   "enriched": 5,
   "booking": "https://www.opentable.com/r/robertas-culver-city-2",
   "bookingOk": 2,
-  "menuSrc": "google",
+  "menuSrc": "site",
   "ohTry": "2026-12-18",
   "oh": [
    "11:30-22:00",
@@ -39574,7 +39593,8 @@
    "11:30-22:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-18"
+  "ohAt": "2026-12-18",
+  "menu": "https://cdn.prod.website-files.com/696159b904660542e3efba81/6b298e257708073ba0c28dc0_Penn%20Lunch%20Dinner%2012.21.pdf"
  },
  {
   "id": "ig-new-york-ellen-s-stardust-diner",
@@ -39824,7 +39844,6 @@
   "priceSrc": "estim",
   "city": "New York",
   "phone": "+1 212-228-4896",
-  "website": "https://milonindianrestaurant.com/",
   "resa": "inconnu",
   "noMenu": 1,
   "ogTry": 4,
@@ -40502,7 +40521,7 @@
   "enriched": 5,
   "booking": "https://thesmithrestaurant.com/locations/",
   "bookingOk": 2,
-  "menuSrc": "google",
+  "menuSrc": "site",
   "ohTry": "2026-11-18",
   "oh": [
    "09:00-00:00",
@@ -40514,7 +40533,8 @@
    "09:00-00:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-11-18"
+  "ohAt": "2026-11-18",
+  "menu": "https://thesmithrestaurant.com/location/nomad"
  },
  {
   "id": "ig-new-york-the-smith-east-village",
@@ -40541,7 +40561,7 @@
   "searched": 1,
   "enriched": 5,
   "bookingOk": 2,
-  "menuSrc": "google",
+  "menuSrc": "site",
   "ohTry": "2026-11-18",
   "oh": [
    "09:00-00:00",
@@ -40553,7 +40573,8 @@
    "09:00-00:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-11-18"
+  "ohAt": "2026-11-18",
+  "menu": "https://thesmithrestaurant.com/location/east-village"
  },
  {
   "id": "ig-new-york-the-smith-lincoln-square",
@@ -40580,7 +40601,7 @@
   "searched": 1,
   "enriched": 5,
   "bookingOk": 2,
-  "menuSrc": "google",
+  "menuSrc": "site",
   "ohTry": "2026-11-18",
   "oh": [
    "09:00-00:00",
@@ -40592,7 +40613,8 @@
    "09:00-00:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-11-18"
+  "ohAt": "2026-11-18",
+  "menu": "https://thesmithrestaurant.com/location/lincoln-square"
  },
  {
   "id": "ig-new-york-the-smith-midtown",
@@ -41331,10 +41353,11 @@
   "pressTry": 1,
   "commonsTry": 1,
   "ohTry": "2026-12-15",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "valide": true,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QJxghVQxdXMCA3orGs7z_xAQGf4QkOQZyz7vw2b79-x5kjTKNqrI5vbKHE7raVvLbiof3k1b3L9Au3uscQ96IjvHL_EF7MVBiQJ-z2JMoxuQohSySUAB1VT2GUvKAcC2LG=w1200-h900-k-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "menu": "https://www.kodawari-ramen.com/la-carte"
  },
  {
   "id": "u-mw93a0ymmt97-2",
@@ -41362,7 +41385,7 @@
   "pressTry": 1,
   "commonsTry": 1,
   "ohTry": "2026-12-15",
-  "menuSrc": "google",
+  "menuSrc": "site",
   "valide": true,
   "oh": [
    "12:00-15:00,18:30-22:30",
@@ -41376,7 +41399,8 @@
   "ohSrc": "web",
   "ohAt": "2026-12-15",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QJxghVQxdXMCA3orGs7z_xAQGf4QkOQZyz7vw2b79-x5kjTKNqrI5vbKHE7raVvLbiof3k1b3L9Au3uscQ96IjvHL_EF7MVBiQJ-z2JMoxuQohSySUAB1VT2GUvKAcC2LG=w1200-h900-k-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "menu": "https://www.kodawari-ramen.com/la-carte"
  },
  {
   "id": "u-mw9eh3oygqxo",
