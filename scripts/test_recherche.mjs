@@ -265,6 +265,17 @@ const CAS = [
   [P, "bowling entre amis", { sansLabel: /festif/, aucunCat: /soiree/ }],
   [P, "soirée entre amis", { min: 10, label: /festif|soirée/ }],
   [P, "musée avec les enfants", { min: 4, premier: /musee|museum|expo/, tousCat: /activit/ }],
+  // 26/12 (nuit, h16) : « quoi faire », activités dans Paris d'abord, expos et musées, bars cachés, déjeuner, « arc ».
+  ...["quoi faire samedi après-midi à deux", "que faire ce week-end", "idée de sortie dimanche", "que faire cet après-midi", "une activité originale en couple", "quoi faire à deux"]
+    .map((q) => [P, q, { min: 10, tousCat: /activit|stand/, teteParis: 5, pasTete: /disney|ast[ée]rix|urban jump/i, finit: /disney|ast[ée]rix/i, sansTexte: /pas \(encore\) dans|pas compris|Rien trouvé/ }]),
+  ...["parc d'attractions", "un parc d'attraction à deux", "disney"].map((q) => [P, q, { min: 1, max: 4, premier: /disney|asterix/ }]),
+  ...["une expo ou un musée sympa", "expo", "exposition", "musée", "un musée", "galerie d'art"].map((q) => [P, q, { min: 3, premier: /musee|museum|expo/, tousCat: /activit/, teteParis: 3 }]),
+  [P, "Café des Musées", { premier: /cafe des musees/ }],
+  ...["cocktails dans un bar caché", "bar secret", "speakeasy", "un bar caché"].map((q) => [P, q, { min: 3, max: 10, tous: /cache|secret|speakeasy|derriere/, aucunCat: /^resto|francais|japonais/, contient: [/secret 8/i, /mobster/i], pasTete: /^Cach[ée]$/ }]),
+  [P, "resto caché", { min: 2, max: 12, contient: [/^cach[ée]$/i], tous: /cache|secret|speakeasy|derriere/ }],
+  [P, "Caché", { premier: /cache/, nom: /^cach[ée]$/i }],
+  ...["déjeuner en terrasse dans le marais", "dîner en terrasse", "manger en terrasse"].map((q) => [P, q, { min: 3, aucunCat: /glacier|salon de the|patisserie|boire un verre|activite/, label: /terrasse/ }]),
+  [P, "arc", { min: 1, max: 15, premier: /l.arc/, aucun: /urban jump/ }],
 ];
 
 let echecs = 0;
@@ -323,6 +334,8 @@ try {
     if (a.ville) tous((p) => p.ville === a.ville, "ville");
     if (a.autour) tous((p) => dist(p, a.autour) <= a.autour[2], "distance");
     for (const re of a.contient || []) if (!L.some((p) => re.test(p.nom))) pb.push(`manque ${re}`);
+    if (a.teteParis && L.slice(0, a.teteParis).some((p) => !p.arr && !/\b750\d\d\b/.test(p.adr))) pb.push(`hors Paris en tête : ${L.slice(0, a.teteParis).map((p) => p.nom).join(", ")}`);
+    if (a.finit && L.some((p, i) => a.finit.test(p.nom) && i < L.length - 3)) pb.push(`pas en fin de liste : ${a.finit}`);
     if (a.tard) tous((p) => p.tard, "tard");
     if (a.label && !a.label.test(r.labels)) pb.push(`étiquettes « ${r.labels} »`);
     if (a.texte && !a.texte.test(r.texte)) pb.push(`page : « ${r.texte.slice(0, 110).replace(/\n/g, " ")} »`);
