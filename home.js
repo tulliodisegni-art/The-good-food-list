@@ -695,12 +695,12 @@ function gfHomeBody() {
   ${GF.prec ? "" : gfDealsSec()}
   ${gfNearSec()}
   ${!GF.prec && window.Social && window.Social.homeHtml ? window.Social.homeHtml() : ""}
-  <section class="sec"><div class="sec-h"><h2>${esc(c.zoneTitle)}</h2>${GF.city === "paris" && !GF.prec ? `<button class="all" data-gf-allz>Tout voir ›</button>` : `<span>${gfCount(P.length)}</span>`}</div>
+  ${GF.prec && !P.length ? `<p class="none">Pas encore de Précieuses à ${esc(c.name)}</p>` : `<section class="sec"><div class="sec-h"><h2>${esc(c.zoneTitle)}</h2>${GF.city === "paris" && !GF.prec ? `<button class="all" data-gf-allz>Tout voir ›</button>` : `<span>${gfCount(P.length)}</span>`}</div>
     <div class="zrail">${ks.map((z) => `<button class="zp" data-gf-zone="${esc(z)}">${gfSign(z)}<small>${gfCount(Z[z])}</small></button>`).join("")}</div>
     ${GF.prec ? "" : gfVilleBtn(c)}</section>
   <section class="sec"><div class="sec-h"><h2>Une envie ?</h2></div>
     <div class="wish"><textarea id="gfWish" rows="2" placeholder="Ex. : italien en terrasse, pas trop cher"></textarea><button data-gf-wish>Trouver</button></div>
-    <div class="ex">${["Chaleureux, réconfortant et gourmand", "Léger et frais, pas cher", "Romantique avec une belle vue", "Festif entre amis, ça bouge", "Sushi de qualité", "Sucré pour le goûter"].map((x) => `<button data-gf-ex="${esc(x)}">${esc(x)}</button>`).join("")}</div></section>
+    <div class="ex">${["Chaleureux, réconfortant et gourmand", "Léger et frais, pas cher", "Romantique avec une belle vue", "Festif entre amis, ça bouge", "Sushi de qualité", "Sucré pour le goûter"].map((x) => `<button data-gf-ex="${esc(x)}">${esc(x)}</button>`).join("")}</div></section>`}
   ${moms.length ? `<section class="sec"><div class="sec-h"><h2>Ta liste</h2></div>
     <div class="rail">${moms.map(([n, v], i) => `<button class="tile cuis" data-gf-mom="${esc(n)}" ${gfBg(gfPhoto(P.filter((p) => gfMoment(p) === n), i), i + 1, n)}><div class="t"><h3>${esc(n)}</h3><p>${gfCount(v)}</p></div></button>`).join("")}</div></section>` : ""}
   ${cats.length ? `<section class="sec"><div class="sec-h"><h2>Par cuisine</h2><button class="all" data-gf-allcats>Tout voir ›</button></div>
@@ -812,19 +812,55 @@ function gfVilleRes(ville, v) {
   const proches = centre ? envie(tous.filter((p) => p.lat)).map((p) => [p, distM(centre, p)]).filter((x) => x[1] < 100000).sort((a, b) => a[1] - b[1]).slice(0, 10) : [];
   return { res: proches.map((x) => x[0]), dist: new Map(proches), labels: [], ville, aucune: true, autres: tous.some(dedans), sansVin };
 }
-// Une ville de « Mes villes » tapée dans la recherche (« brunch new york », « bar à Lyon ») : on cherche dedans.
-// « avenue de New York », « gare de Lyon » ou un nom d'adresse restent une recherche ordinaire.
-function gfGrandeVille(n) {
-  const t = ` ${gfPlat(n)} `, masquees = gfHidden();
-  const ville = gfCities().filter((x) => x.id !== "paris" && !masquees.has(x.id)).map((x) => ({ ...x, k: gfPlat(x.name) }))
-    .sort((a, b) => b.k.length - a.k.length).find((x) => x.k && t.includes(` ${x.k} `));
+// « ny » seul veut dire New York (« cocktail ny »), sauf si un nom d'adresse s'écrit ainsi.
+function gfAlias(n) {
+  n = n.replace(/\bnyc\b/g, "new york");
+  const t = ` ${gfPlat(n)} `;
+  return / ny /.test(t) && !S.places.some((p) => p.list !== "pending" && !p.closed && gfVisible(p) && ` ${gfPlat(p.name)} `.includes(t)) ? n.replace(/\bny\b/g, "new york") : n;
+}
+// Villes connues qu'on peut taper sans qu'elles aient leur page (avec les villes des données et celles en pause).
+const GF_AUTRES_VILLES = ["Lyon", "Marseille", "Toulouse", "Nice", "Nantes", "Montpellier", "Strasbourg", "Bordeaux", "Lille", "Rennes", "Reims", "Toulon", "Grenoble", "Dijon", "Angers", "Nîmes", "Annecy", "Biarritz", "Cannes", "Aix-en-Provence", "Avignon", "La Rochelle", "Deauville", "Tours", "Rouen", "Metz", "Nancy", "Clermont-Ferrand", "Saint-Étienne", "Le Havre", "Brest", "Bayonne", "Perpignan", "Caen", "Orléans", "Besançon", "Amiens", "Limoges"];
+const GF_VOIE = / (rue|avenue|av|boulevard|bd|place|quai|pont|porte|gare|passage|square|cours)( (de|du|des|d|la|le|l))*$/;
+// Une adresse est-elle dans cette ville (champ ville, ou fin de l'adresse hors nom de rue) ?
+function gfDansVille(p, k) {
+  const a = ` ${gfPlat(p.address || "")} `;
+  return gfPlat(p.city || "") === k || new RegExp(` \\d{5} ${k} `).test(a) || (a.endsWith(` ${k} `) && !GF_VOIE.test(a.slice(0, -k.length - 2)));
+}
+// Une ville tapée dans la recherche (« brunch new york », « bar à Lyon ») : on cherche dedans. Paris aussi quand une
+// autre ville est choisie. « avenue de New York », « gare de Lyon » ou un nom d'adresse restent une recherche ordinaire.
+function gfGrandeVille(v) {
+  const n = gfAlias(norm(v).trim()), t = ` ${gfPlat(n)} `, masquees = gfHidden();
+  const cherche = (L) => L.map((x) => ({ ...x, k: gfPlat(x.name) })).sort((a, b) => b.k.length - a.k.length).find((x) => x.k && t.includes(` ${x.k} `));
+  const connues = gfCities().filter((x) => !(x.id === "paris" && GF.city === "paris") && !masquees.has(x.id));
+  let ville = cherche(connues);
+  const sansPage = !ville;
+  if (sansPage) {
+    const pages = new Set(gfCities().map((x) => x.id));
+    ville = cherche([...new Set([...GF_AUTRES_VILLES, ...GF_CITIES.filter((c) => !pages.has(c.id) && c.id !== "paris").map((c) => c.name),
+      ...S.places.map(gfCityOf).filter((id) => id.startsWith("v:") && !pages.has(id)).map((id) => id.slice(2))])].map((name) => ({ name })));
+  }
   if (!ville) return null;
-  const i = t.indexOf(` ${ville.k} `), avant = t.slice(0, i);
-  if (/ (rue|avenue|av|boulevard|bd|place|quai|pont|porte|gare|passage|square|cours)( (de|du|des|d|la|le|l))*$/.test(avant)) return null;
+  const i = t.indexOf(` ${ville.k} `), avant = t.slice(0, i), apres = t.slice(i + ville.k.length + 2);
+  if (GF_VOIE.test(avant)) return null;
+  // « Paris-Brest », « Strasbourg Saint-Denis », « un verre de Bordeaux » ne désignent pas une ville.
+  if ((ville.k === "brest" && / paris$/.test(avant)) || (ville.k === "paris" && /^brest /.test(apres)) || (ville.k === "strasbourg" && /^saint denis /.test(apres)) || / (vin|verre|bouteille|canele)s? de$/.test(avant)) return null;
   const noms = S.places.filter((p) => p.list !== "pending" && !p.closed && gfVisible(p) && ` ${gfPlat(p.name)} `.includes(t));
-  if (t.trim() !== ville.k && noms.length) return null;
-  const reste = `${avant.replace(/( (a|au|en|in|sur|dans|vers|de|d|pres|autour|cote|proche))+$/, "")} ${t.slice(i + ville.k.length + 2)}`.trim();
-  let res = gfUniq(S.places.filter((p) => gfCityOf(p) === ville.id && p.list !== "pending" && !p.closed && (!GF.prec || gfIsPrec(p))));
+  if ((sansPage || t.trim() !== ville.k) && noms.length) return null;
+  if (ville.id === "paris") {
+    if (/ autour de$/.test(avant)) return null;
+    // Comme si Paris était la ville choisie ; « Paris 11 » garde son arrondissement.
+    const q = n.replace(/(?:\b(?:a|au|sur|dans|en|vers|de|pres) )*\bparis\b(?:[ -](\d{1,2})\b(?! ?(?:e|eme|er)\b))?/g, (m, a) => (!a ? "" : ` ${a === "1" ? "1er" : `${a}e`}`)).replace(/\s+/g, " ").trim();
+    const ici = GF.city; GF.city = "paris";
+    try {
+      const r = q ? gfSearchRes(q) : { res: GF.prec ? gfPool() : gfQuickPool(), labels: [] };
+      return { ...r, res: r.res.filter((p) => gfCityOf(p) === "paris"), labels: ["Paris", ...r.labels] };
+    } finally { GF.city = ici; }
+  }
+  const reste = `${avant.replace(/( (a|au|en|in|sur|dans|vers|de|d|pres|autour|cote|proche))+$/, "")} ${apres}`.trim();
+  const toutes = S.places.filter((p) => (sansPage ? gfVisible(p) && gfDansVille(p, ville.k) : gfCityOf(p) === ville.id) && p.list !== "pending" && !p.closed);
+  // Ses propres adresses là-bas : la recherche ordinaire les trouve.
+  if (sansPage && toutes.some(gfMien)) return null;
+  let res = gfUniq(toutes.filter((p) => !GF.prec || gfIsPrec(p)));
   let w = { labels: [] };
   if (reste) {
     w = gfWish(reste, res);
@@ -835,7 +871,7 @@ function gfGrandeVille(n) {
       res = res.filter((p) => { const d = gfPlat(`${p.name} ${p.cat} ${p.cuisine || ""} ${p.address || ""} ${p.summary || ""}`); return mots.every((m) => d.includes(m)); });
     }
   }
-  if (!res.length) return { res, dist: new Map(), labels: [], ville: { nom: ville.name }, aucune: true, autres: true };
+  if (!res.length) return { res, dist: new Map(), labels: [], ville: { nom: ville.name }, aucune: true, autres: toutes.length > 0 };
   return { res, labels: [ville.name, ...w.labels], partiel: w.partiel, sansVin: w.sansVin };
 }
 // Un nom d'adresse tapé presque en entier (une lettre près), d'au moins deux mots.
@@ -857,7 +893,7 @@ function gfJourRes(n) {
   return { ...w, res, labels: [...w.labels, m[1]], jourNote: res.some((p) => !sait(p)) ? `Horaires du ${m[1]} pas toujours connus.` : "" };
 }
 function gfSearchRes(v) {
-  let n = norm(v).trim().replace(/\bnyc\b/g, "new york"); if (!n) return { res: [], labels: [] };
+  let n = gfAlias(norm(v).trim()); if (!n) return { res: [], labels: [] };
   // « mes envies » : ses envies (puis le reste de la phrase) ; « mon », « ma », « mes » ne changent rien.
   const envies = /\bmes (envies|coups de c(oe|œ)ur)\b/.test(n);
   n = n.replace(/\bmes (envies|coups de c(oe|œ)ur)\b|\b(mon|ma|mes)\b/g, " ").replace(/\s+/g, " ").trim();
@@ -880,6 +916,8 @@ function gfSearchRes(v) {
   for (const p of S.places) {
     if (!gfVisible(p) || p.list === "pending" || p.closed) continue;
     const nm = norm(p.name), bonus = here.has(p) ? 0 : -60;
+    // Précieuses : la ville choisie ; ailleurs, seulement un nom précis (pas une envie comme « rooftop »).
+    if (GF.prec && gfCityOf(p) !== GF.city && !(nm.startsWith(n) && !GF_CONCEPTS.some((c) => c.w.test(n)))) continue;
     if (nm.startsWith(n)) put(p, 100 + bonus); else if (wordStart.test(nm)) put(p, 90 + bonus);
   }
   // Un mot précis du nom (« pizza napoletana » → Peppe Pizzeria Napoletana) : ces adresses passent devant.

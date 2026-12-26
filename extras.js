@@ -1177,7 +1177,7 @@ async function showRoute(id) {
   if (!map) await initMap();
   if (!map) return;
   map.invalidateSize();
-  RT.id = id; RT.res = {}; RT.follow = false; RT.sansPos = false;
+  RT.id = id; RT.res = {}; RT.follow = false; RT.sansPos = false; $("#view-carte").classList.remove("rt-serre");
   if (RT.line) { map.removeLayer(RT.line); RT.line = null; }
   renderRouteCard();
   // Au bout de 12 s (position comprise) sans réponse, on le dit (une réponse plus tardive s'affiche quand même).
@@ -1196,7 +1196,11 @@ async function showRoute(id) {
     RT.line = L.marker([p.lat, p.lng], { icon: L.divIcon({ className: "pin-wrap", html: `<div class="pin" style="--pc:${catVar(p.cat)}"></div>`, iconSize: [20, 20], iconAnchor: [10, 10] }), title: p.name }).addTo(map);
     // Le lieu au milieu de la partie visible, au-dessus de la carte d'itinéraire.
     map.setView([p.lat, p.lng], 16, { animate: false });
-    map.panBy([0, Math.round($("#routeCard").offsetHeight / 2)], { animate: false });
+    const m = $("#map").getBoundingClientRect(), bas = $("#routeCard").getBoundingClientRect().top, vue = $("#view-carte");
+    let haut = Math.max(m.top, $("#view-carte .map-ui").getBoundingClientRect().bottom);
+    // Petit écran ou grand texte : plus de place entre les filtres et la carte du bas, les filtres s'effacent.
+    if (bas - haut < 48) { vue.classList.add("rt-serre"); haut = m.top; }
+    map.panBy([0, Math.round(m.top + m.height / 2 - (haut + bas) / 2)], { animate: false });
     return;
   }
   if (RT.id !== id) return;
@@ -1225,7 +1229,7 @@ async function showRoute(id) {
   renderRouteCard();
 }
 function closeRoute() {
-  RT.id = null; RT.follow = false; $("#routeCard").hidden = true;
+  RT.id = null; RT.follow = false; $("#routeCard").hidden = true; $("#view-carte").classList.remove("rt-serre");
   if (RT.line && map) { map.removeLayer(RT.line); RT.line = null; }
 }
 document.addEventListener("click", (e) => {
