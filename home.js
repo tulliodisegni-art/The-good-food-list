@@ -491,7 +491,8 @@ function gfCountLabel(city = GF.city) {
 // restent sur ce téléphone (comme pour les collections).
 // « près de 800 adresses » à Paris (même compte que l'accueil), le nombre exact ailleurs.
 const gfVilleNb = (id) => (id === "paris" ? gfCountLabel(id).replace(/^P/, "p").replace(/ à Paris$/, "") : gfCount(gfQuickPool(id).length));
-const gfVilleIds = (city = GF.city) => { const base = new Set(S.base.map((p) => p.id)); return gfQuickPool(city).filter((p) => base.has(p.id)); };
+// Sans le filtre des villes masquées : un ami qui avait masqué la ville reçue la voit réapparaître (relecture #177).
+const gfVilleIds = (city = GF.city) => { const base = new Set(S.base.map((p) => p.id)); return S.places.filter((p) => base.has(p.id) && gfCityOf(p) === city && !p.closed && p.list !== "pending"); };
 function gfVilleBtn(c) {
   // Tel-Aviv / Jérusalem : seul le propriétaire les voit. Un ami ne recevrait rien, donc pas de bouton.
   if (GF_PAUSE.has(c.id)) return `<p class="ville-note">${esc(c.name)} est en pause pour les autres : un ami qui recevrait cette ville ne verrait rien.</p>`;
