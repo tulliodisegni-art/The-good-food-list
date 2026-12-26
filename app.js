@@ -2235,6 +2235,23 @@ const aiMois = () => { const d = new Date(); return `${d.getFullYear()}-${String
 const AI_ACCUEIL_J = 7;
 const aiDebut = () => { let d = +store.get("aiDebut", 0); if ((!d && window.GF_NATIVE) || d > Date.now()) { d = Date.now(); store.set("aiDebut", d); } return d; }; // horloge reculée : pas de jours en plus
 const aiAccueil = () => { const d = aiDebut(); return d ? Math.max(0, Math.ceil((d + AI_ACCUEIL_J * 864e5 - Date.now()) / 864e5)) : 0; };
+// Le départ de la bienvenue suit le téléphone (appareil.js + supabase/essai-par-appareil.sql) : réinstaller ne la redonne pas.
+// La date du serveur ne sert que si elle est plus ancienne ; sans réponse, rien ne change. La fenêtre « Partager » reçoit
+// la date de l'appli (native.js), elle ne demande rien.
+async function aiDebutServeur() {
+  const sb = window.Account && window.Account.sb;
+  if (!window.GF_NATIVE || window.GF_FENETRE || !window.Appareil || !sb) return;
+  try {
+    const empreinte = await window.Appareil.empreinte();
+    if (!empreinte) return;
+    const { data, error } = await sb.rpc("gf_appareil_debut", { p_empreinte: empreinte });
+    const premier = !error && data ? Date.parse(data) : 0;
+    if (!(premier > 0 && premier < aiDebut())) return;
+    store.set("aiDebut", premier);
+    aiBouton();
+    if (window.gfContexte) window.gfContexte(); // la fenêtre « Partager » de l'iPhone
+  } catch (e) {}
+}
 const aiMoi = () => typeof isOwner === "function" && isOwner();
 // Les lectures faites pendant les 7 jours de bienvenue ne mangent pas les 5 du mois (« aiLuAccueil », par mois).
 const aiLus = () => ((store.get("aiLectures", {}) || {})[aiMois()] || 0);
@@ -3036,6 +3053,7 @@ function start() {
     aiResume();
   }
   aiBouton();
+  aiDebutServeur();
   gfHeadH(); addEventListener("resize", gfHeadH);
   // L'en-tête est absent sur l'accueil (0 px) et change de hauteur selon l'écran : on le remesure dès qu'il change.
   if (window.ResizeObserver) new ResizeObserver(gfHeadH).observe($(".top"));
