@@ -267,7 +267,7 @@ const b64d = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(
 function collEnvoi(c) {
   const base = new Set(S.base.map((p) => p.id)), la = S.places.filter((p) => c.ids.includes(p.id));
   const ids = c.ids.filter((id) => base.has(id));
-  const miennes = la.filter((p) => !base.has(p.id) && !p.fromFriend && p.list !== "pending").slice(-GF_VILLE_X);
+  const miennes = la.filter((p) => !base.has(p.id) && !p.fromFriend && !p.hidden && p.list !== "pending").slice(-GF_VILLE_X);
   return { ids, miennes, restent: la.filter((p) => !base.has(p.id)).length - miennes.length };
 }
 // Envoie, sauf si des adresses doivent rester : on le dit d'abord, et un 2e toucher envoie
@@ -366,7 +366,7 @@ document.addEventListener("click", (e) => {
   if (b.dataset.listsTab) { gfOpen({ want: 1, tab: b.dataset.listsTab }, true); return; }
   if (b.hasAttribute("data-top-share")) {
     // Celles qui ne peuvent pas partir (reçues d'un ami) sont retirées avant de prendre les 20 premières.
-    const base = new Set(S.base.map((p) => p.id)), tout = topTri(), ok = tout.filter((p) => base.has(p.id) || (!p.fromFriend && p.list !== "pending")), top = ok.slice(0, 20);
+    const base = new Set(S.base.map((p) => p.id)), tout = topTri(), ok = tout.filter((p) => base.has(p.id) || (!p.fromFriend && !p.hidden && p.list !== "pending")), top = ok.slice(0, 20);
     envoyerColl(b, { name: `Mon top ${top.length}`, ids: top.map((p) => p.id) }, tout.length - ok.length);
     return;
   }

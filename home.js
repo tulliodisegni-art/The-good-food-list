@@ -704,7 +704,7 @@ const gfVilleNb = (id) => (id === "paris" ? gfCountLabel(id).replace(/^P/, "p").
 const gfVilleIds = (city = GF.city) => { const base = new Set(S.base.map((p) => p.id)); return S.places.filter((p) => base.has(p.id) && gfCityOf(p) === city && !p.closed && p.list !== "pending"); };
 // Mes adresses ajoutées à la main dans cette ville (pas celles des amis), 50 au plus pour garder un lien raisonnable.
 const GF_VILLE_X = 50;
-const gfVilleMiennes = (city = GF.city) => { const base = new Set(S.base.map((p) => p.id)); return S.places.filter((p) => !base.has(p.id) && !p.fromFriend && gfCityOf(p) === city && !p.closed && p.list !== "pending"); };
+const gfVilleMiennes = (city = GF.city) => { const base = new Set(S.base.map((p) => p.id)); return S.places.filter((p) => !base.has(p.id) && !p.fromFriend && !p.hidden && gfCityOf(p) === city && !p.closed && p.list !== "pending"); };
 // Ce qui voyage d'une adresse ajoutée à la main : rien de personnel.
 const gfVilleX = (p) => {
   const o = { n: p.name, a: p.address || "", c: p.cat || "", l: p.list, y: p.city || "", r: p.arr || 0, w: p.website || "", i: p.instagram || "" };
@@ -743,7 +743,7 @@ function gfVilleRecues(raw, id) {
     id: `${uid()}${k}`, name: t(o.n, 80), address: t(o.a, 200), cat: t(o.c, 40), city: t(o.y, 60),
     list: ["paris", "precieuses", "sorties", "villes"].includes(o.l) ? o.l : "villes", arr: o.r, lat: o.la, lng: o.lo,
     website: t(o.w, 300), instagram: t(o.i, 60).replace(/[^\w.]/g, ""),
-  })).filter((p) => p && (id === null || gfCityOf(p) === id) && !gfPaused(p)); // id null : collection, toutes villes
+  })).filter((p) => p && (!window.Moderation || window.Moderation.propre([p.name, p.address, p.cat, p.city].join(" "))) && (id === null || gfCityOf(p) === id) && !gfPaused(p)); // id null : collection, toutes villes
 }
 const GF_LIEN_COUPE = "Une partie du lien n'a pas pu être lue";
 // Les adresses reçues (ville ou collection) : une ligne par adresse, rien à toucher tant qu'elles ne sont pas gardées.
