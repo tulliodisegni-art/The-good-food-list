@@ -42371,7 +42371,7 @@
   "cat": "Israélien",
   "address": "34 rue des Rosiers, 75004 Paris",
   "arr": 4,
-  "summary": "Falafel et shawarma cacher (Beth Din) au cœur du Marais.",
+  "summary": "Falafel et shawarma cacher au cœur du Marais.",
   "source": "https://pariskosher.fyi",
   "kasher": true
  },
@@ -42382,7 +42382,7 @@
   "cat": "Italien",
   "address": "18 rue des Écouffes, 75004 Paris",
   "arr": 4,
-  "summary": "Pizzeria cacher (Rav Rottenberg) dans le Marais.",
+  "summary": "Pizzeria cacher dans le Marais.",
   "source": "https://pariskosher.fyi",
   "kasher": true
  },
@@ -42393,7 +42393,7 @@
   "cat": "Italien",
   "address": "98 rue Montmartre, 75002 Paris",
   "arr": 2,
-  "summary": "Italien cacher viande (Beth Din).",
+  "summary": "Italien cacher viande.",
   "source": "https://pariskosher.fyi",
   "kasher": true
  },
@@ -42404,7 +42404,7 @@
   "cat": "Japonais",
   "address": "225 boulevard Voltaire, 75011 Paris",
   "arr": 11,
-  "summary": "Sushis et cuisine asiatique cacher (Beth Din).",
+  "summary": "Sushis et cuisine asiatique cacher.",
   "source": "https://pariskosher.fyi",
   "kasher": true
  },
@@ -42415,7 +42415,7 @@
   "cat": "Italien",
   "address": "256 boulevard Voltaire, 75011 Paris",
   "arr": 11,
-  "summary": "Italien cacher lait (Beth Din).",
+  "summary": "Italien cacher lait.",
   "source": "https://pariskosher.fyi",
   "kasher": true
  },
@@ -42426,7 +42426,7 @@
   "cat": "Oriental",
   "address": "40 rue des Boulets, 75011 Paris",
   "arr": 11,
-  "summary": "Cuisine tunisienne cacher viande (Beth Din).",
+  "summary": "Cuisine tunisienne cacher viande.",
   "source": "https://pariskosher.fyi",
   "kasher": true
  },
@@ -42437,7 +42437,7 @@
   "cat": "Français",
   "address": "45 rue de Montreuil, 75011 Paris",
   "arr": 11,
-  "summary": "Bistronomie cacher (Rabbinat Loubavitch).",
+  "summary": "Bistronomie cacher.",
   "source": "https://pariskosher.fyi",
   "kasher": true
  },
@@ -42448,7 +42448,7 @@
   "cat": "Français",
   "address": "19 rue Jean Mermoz, 75008 Paris",
   "arr": 8,
-  "summary": "Version lait du Kavod, cacher (Beth Din).",
+  "summary": "Version lait du Kavod, cacher.",
   "source": "https://pariskosher.fyi",
   "kasher": true
  },
@@ -42459,7 +42459,7 @@
   "cat": "Israélien",
   "address": "11 rue Spontini, 75016 Paris",
   "arr": 16,
-  "summary": "Cuisine israélienne et française cacher (Rav Rottenberg).",
+  "summary": "Cuisine israélienne et française cacher.",
   "source": "https://pariskosher.fyi",
   "kasher": true
  },
@@ -42470,7 +42470,7 @@
   "cat": "Oriental",
   "address": "15 rue d'Héliopolis, 75017 Paris",
   "arr": 17,
-  "summary": "Grill du Moyen-Orient cacher viande (Beth Din).",
+  "summary": "Grill du Moyen-Orient cacher viande.",
   "source": "https://pariskosher.fyi",
   "kasher": true
  }
