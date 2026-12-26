@@ -95,7 +95,7 @@ const CAS = [
   [P, "halal pas cher", { min: 1, prix: 2 }],
   [P, "chinois belleville", { min: 1, top: /chinois/ }],
   [P, "le train bleu", { min: 1, max: 5, premier: /train bleu/ }],
-  [P, "bowling", { max: 3 }],
+  [P, "bowling", { min: 10, tousCat: /activit|stand/, texte: /Pas encore de bowling dans Cozy Spots : voici d.autres activités/ }],
   [P, "kebab 11e", { max: 3 }],
   [NY, "new york", { min: 100, ville: "ny" }],
   [NY, "brunch", { min: 3, villeTete: "ny", top: /brunch|cafe|petit/ }],
@@ -296,6 +296,31 @@ const CAS = [
   [P, "restaurant chic pas trop cher samedi midi", { texte: /Plus large/i }],
   [P, "le marais", { min: 10, villeTete: "paris", arrTete: [3, 4] }],
   [P, "Le Procope", { premier: /procope/, sansTexte: /Plus large/i }],
+  // Fautes et écriture SMS.
+  ...["pa cher", "pa chere", "pas chere", "pas chèr", "pas chers"].map((c) => [P, `resto ${c}`, { min: 3, prix: 2, label: /€/ }]),
+  [P, "pa cher pres de chez moi", { moi: [48.8566, 2.3522], min: 1, prix: 2, label: /€/ }],
+  [P, "resto pa chere dans le 20eme ouvert ce soir", { min: 1, prix: 2, arr: 20 }],
+  [P, "resto terasse", { min: 5, label: /terrasse/ }],
+  [P, "resto terrase 11 eme", { min: 1, arr: 11, label: /terrasse/ }],
+  [P, "bar 20 eme", { min: 1, arr: 20 }],
+  [P, "bar 20ème", { min: 1, arr: 20 }],
+  [P, "quoi faire cet aprem", { min: 10, tousCat: /activit|stand/ }],
+  [P, "koi faire cet apres midi", { min: 10, tousCat: /activit|stand/ }],
+  [P, "brunch vegé", { min: 1, label: /végétarien/ }],
+  [P, "resto veggie", { min: 1, label: /végétarien/ }],
+  [P, "goutter", { min: 10, label: /sucré/, top: /cafe|patisserie|the|glacier/ }],
+  [P, "ptit dej", { min: 3, label: /brunch/ }],
+  // Lieu vide : les plus proches, avec un message.
+  ...["gouter dans le 20e", "un gateau dans le 20e", "chocolat chaud et gateau dans le 20e", "un brunch veggie pour 4 ce matin dans le 20eme"].map((q) => [P, q, { min: 1, texte: /Rien dans le 20e : voici les plus proches/ }]),
+  // Ados.
+  ...["sortie avec des ados", "qu'est ce qu'on peut faire cet aprem avec des ados", "quoi faire cet après-midi avec 2 ados"].map((q) => [P, q, { min: 10, tousCat: /activit|stand/ }]),
+  // « près de chez moi », « pas loin »…
+  [P, "un resto pas cher pres de chez moi ce soir", { moi: [48.8566, 2.3522], min: 1, prix: 2, sansTexte: /pas compris/, label: /Près de moi/ }],
+  [P, "un resto pres de chez moi ce midi", { moi: [48.8566, 2.3522], min: 1, sansTexte: /pas compris/ }],
+  ...["bar pas loin", "bar à côté", "bar dans le coin", "bar pa loin"].map((q) => [P, q, { moi: [48.8566, 2.3522], min: 3, label: /Près de moi/, parDistance: true }]),
+  [P, "bar pas loin de bastille", { min: 3, arrTete: [4, 11, 12], sansLabel: /Près de moi/ }],
+  [P, "gouter pres de chez moi", { moi: [48.8566, 2.3522], min: 3, top: /patisserie|salon de the|glacier/, aucunCat: /francais|brasserie/ }],
+  [P, "un gouter pas loin", { moi: [48.8566, 2.3522], min: 3, label: /Près de moi/, top: /patisserie|salon de the|glacier/ }],
 ];
 
 let echecs = 0;

@@ -286,7 +286,7 @@
       let p = by.get(r.id);
       const fp = r.data.place && window.gfCleanPlace ? window.gfCleanPlace({ ...r.data.place, id: String(r.id) }) : null;
       if (!p && fp && typeof gfPaused === "function" && gfPaused(fp)) continue; // Tel-Aviv / Jérusalem : en pause sauf pour le propriétaire
-      if (!p && fp) { delete fp.comment; delete fp.commentDraft; delete fp.toOrder; p = { ...fp, id: r.id, fromFriend: r.owner, tested: false, rating: 0, want: false, mine: false, friends: [] }; places.push(p); by.set(r.id, p); }
+      if (!p && fp) { delete fp.comment; delete fp.commentDraft; delete fp.commentAvant; delete fp.toOrder; p = { ...fp, id: r.id, fromFriend: r.owner, tested: false, rating: 0, want: false, mine: false, friends: [] }; places.push(p); by.set(r.id, p); }
       const fr = Math.round(Number(r.data.rating) || 0);
       if (p) p.friends.push({ uid: r.owner, tested: !!r.data.tested, rating: fr >= 0 && fr <= 5 ? fr : 0, added: !!r.data.place, collab: r.data.collab === true, video: videoUrl(r.data.video),
         comment: typeof r.data.comment === "string" ? gfCoupe(r.data.comment, 1000) : "", deal: r.data.deal && typeof r.data.deal.t === "string" ? { t: gfCoupe(r.data.deal.t, 200), until: /^\d{4}-\d{2}-\d{2}$/.test(r.data.deal.until || "") ? r.data.deal.until : null } : null,
@@ -326,7 +326,7 @@
   }
 
   /* ---------- ce que je partage ---------- */
-  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "deal", "shareComment", "toOrder", "collab", "video", "videoPhoto", "commentDraft", "ft", "texteRecu", "lu"];
+  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "deal", "shareComment", "toOrder", "collab", "video", "videoPhoto", "commentDraft", "commentAvant", "ft", "texteRecu", "lu"];
   let pubT = null;
   let chaine = Promise.resolve(), echec = false, panneReseau = false;
   const refuses = new Map(); // id → contenu que la base a refusé (message honnête, sans bloquer les autres avis)

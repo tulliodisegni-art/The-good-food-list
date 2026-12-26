@@ -280,6 +280,8 @@ const qi = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${QUICK_ICONS[k]}
 function renderHome() {
   const home = $("#home"), res = $("#homeResults");
   if (!home) return;
+  // Appelé avant les données (avis chargés au démarrage) : rien à montrer, surtout pas des « 0 ».
+  if (!S.base?.length && !S.charge) { home.innerHTML = `<p class="none">Chargement des adresses…</p>`; return; }
   const q = norm(S.q).trim();
   res.hidden = !q; home.hidden = !!q;
   if (q) { renderSearch(q); return; }
@@ -824,7 +826,7 @@ async function publishFix(id, fix, attempt = 0, quiet = false) {
   } catch (e) { toast(e.name === "Error" && e.message ? e.message : "Modification gardée sur ce téléphone seulement"); }
 }
 
-const PERSONAL = ["tested", "rating", "comment", "commentDraft", "toOrder", "ft", "want", "published", "createdAt", "mark"];
+const PERSONAL = ["tested", "rating", "comment", "commentDraft", "commentAvant", "toOrder", "ft", "want", "published", "createdAt", "mark"];
 // Publier ne demande plus de clé : l'adresse part dans la base Supabase (table « ajouts »),
 // tout le monde la voit au prochain chargement, et la mise en ligne l'enrichit (carte, photo…).
 // Publier pour tout le monde passe par la fonction « publier », qui vérifie que la personne est connectée

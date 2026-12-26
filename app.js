@@ -167,7 +167,7 @@ const NUM_KEYS = { arr: [1, 20, true], price: [1, 4, true], gRating: [0, 5, fals
 // Champs qui ne sont jamais que du texte : un nombre à la place (« cat »: 5, envoyé à la main par un autre compte)
 // faisait planter tous les tris, et plus aucune adresse ne s'affichait.
 const TEXT_KEYS = new Set(["id", "name", "cat", "cuisine", "address", "city", "country", "zone", "chain", "summary", "note",
-  "comment", "commentDraft", "instagram", "toOrder", "list", "mark", "prec", "hours", "resa", "menuSrc", "priceSrc",
+  "comment", "commentDraft", "commentAvant", "instagram", "toOrder", "list", "mark", "prec", "hours", "resa", "menuSrc", "priceSrc",
   "photoSrc", "ohSrc", "ohAt", "addedAt", "author"]);
 const NOMBRE_KEYS = new Set(["createdAt", "updatedAt", "at"]);
 function cleanPlace(p) {
@@ -304,7 +304,7 @@ function rebuild() {
   const edits = store.get("edits", {});
   if (custom.some((p) => ids.has(p.id))) {
     for (const p of custom.filter((c) => ids.has(c.id))) {
-      const mine = Object.fromEntries(["tested", "rating", "comment", "commentDraft", "want", "toOrder"].filter((k) => p[k] !== undefined).map((k) => [k, p[k]]));
+      const mine = Object.fromEntries(["tested", "rating", "comment", "commentDraft", "commentAvant", "want", "toOrder"].filter((k) => p[k] !== undefined).map((k) => [k, p[k]]));
       edits[p.id] = { ...mine, ...(edits[p.id] || {}) };
     }
     forgetCustom(custom.filter((p) => ids.has(p.id)).map((p) => p.id)); // sinon la synchro la reprend du compte, en boucle
@@ -1390,7 +1390,7 @@ $("#sheet").addEventListener("click", async (e) => {
     const id = current.id, video = current.videoPhoto;
     if (!confirm("Supprimer ton avis (note, « testé » et commentaire) ? Tes amis ne le verront plus.")) return;
     clearTimeout(commentTimer);
-    setEdit(id, { tested: false, rating: 0, comment: "", commentDraft: null, shareComment: undefined, collab: false, video: "", videoPhoto: "" }, ["commentDraft"]);
+    setEdit(id, { tested: false, rating: 0, comment: "", commentDraft: null, commentAvant: null, shareComment: undefined, collab: false, video: "", videoPhoto: "" }, ["commentDraft"]);
     try { localStorage.removeItem("gfl.avisEnCours"); } catch (e) {}
     openSheet(id, true); renderPlusTard();
     if (window.Account && window.Account.user && window.Social && window.Social.retirerAvis) {
@@ -2859,6 +2859,7 @@ async function boot() {
   const fresh = await arrivee;
   loadGallery(); // photos des lieux (~gros fichier) : après la liste, pour qu'elle arrive en premier
   if (fresh) S.base = fresh.list; else if (!shown) S.base = [];
+  S.charge = true;
   const before = localStorage.getItem("gfl.sharedCache") + localStorage.getItem("gfl.masques");
   await loadShared();
   const changed = !shown || (fresh && !fresh.same) || before !== localStorage.getItem("gfl.sharedCache") + localStorage.getItem("gfl.masques");

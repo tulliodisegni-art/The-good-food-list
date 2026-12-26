@@ -26,7 +26,9 @@
   // « Réécrire » : pour tout le monde, appli des stores comprise (compte Gemini payant depuis le 16/12/2026 :
   // les textes ne servent pas à entraîner l'IA). La lecture d'une capture, elle, reste réservée au propriétaire dans l'appli.
   const canTidy = () => typeof AVIS !== "undefined" && !!AVIS.url && typeof aiAsk === "function";
-  const prev = {}; // texte d'avant le rangement, pour « Revenir à mon texte »
+  // Texte d'avant le rangement (« commentAvant », gardé avec le brouillon), pour « Revenir à mon texte » même après
+  // avoir fermé la fiche. Il ne sert que tant que le brouillon n'est pas enregistré.
+  const avant = (id) => { const p = S.places.find((x) => x.id === id); return p && p.commentDraft != null ? p.commentAvant ?? null : null; };
   let rec = null, recBase = "", recText = "", recId = null, editing = null;
 
   // Un avis est « rangé » si au moins deux lignes commencent par une rubrique.
@@ -59,7 +61,7 @@
       <div class="av-tools">
         ${tidy ? `<button type="button" class="av-btn av-rewrite" data-av-tidy${avisTexte(p).trim().length >= 8 ? "" : " hidden"}>Réécrire</button>` : ""}
         ${rows && editing !== p.id ? `<button type="button" class="av-btn" data-av-edit>Modifier</button>` : ""}
-        ${prev[p.id] != null ? `<button type="button" class="av-btn ghost" data-av-undo>Revenir à mon texte</button>` : ""}
+        ${avant(p.id) != null ? `<button type="button" class="av-btn ghost" data-av-undo>Revenir à mon texte</button>` : ""}
       </div>
       <p class="av-hint muted small" id="avHint" hidden></p>`;
   }
@@ -165,7 +167,7 @@ Laisse une rubrique vide ("") si la personne n'en parle pas. Chaque rubrique fai
       const raw = ((base && !parse(base) ? base + "\n" : "") + said).slice(0, 2000);
       const lines = RUBS.map(([k, l]) => (clean(j[k]) ? `${l} : ${clean(j[k])}` : "")).filter(Boolean);
       const patch = { comment: lines.length >= 2 && !(base && !parse(base)) ? gfCoupe(lines.join("\n"), 1000) : raw };
-      if (patch.comment !== raw) prev[id] = raw;
+      if (patch.comment !== raw) patch.commentAvant = raw;
       if (!p.toOrder && clean(j.commander)) patch.toOrder = clean(j.commander).slice(0, 120);
       editing = null; saveNow(id, patch); reopen(id);
       toast(patch.comment === raw ? "Avis écrit" : "Avis écrit et rangé");
@@ -244,11 +246,10 @@ Avis :
       const lines = RUBS.map(([k, l]) => (clean(j[k]) ? `${l} : ${clean(j[k])}` : "")).filter(Boolean);
       const propre = String(j.propre || "").replace(/\s+/g, " ").trim().slice(0, 600);
       if (lines.length < 2 && !propre) throw new Error("réponse illisible");
-      prev[id] = text;
       const p = S.places.find((x) => x.id === id) || {};
       // Peu de choses dites : une ou deux jolies phrases. Beaucoup : rangé par rubriques (plats, ambiance, service…).
       const long = text.length >= 180;
-      const patch = { comment: gfCoupe((long && lines.length >= 2) || !propre ? lines.join("\n") : propre, 1000) };
+      const patch = { comment: gfCoupe((long && lines.length >= 2) || !propre ? lines.join("\n") : propre, 1000), commentAvant: text };
       if (!p.toOrder && clean(j.commander)) patch.toOrder = clean(j.commander).slice(0, 120);
       editing = null;
       libre();
@@ -273,9 +274,9 @@ Avis :
       // le texte tapé juste avant est enregistré tout de suite (sinon l'enregistrement différé écraserait la réécriture)
       if (typeof commentTimer !== "undefined") clearTimeout(commentTimer);
       if (f && !f.hidden && cur !== avisTexte(current).trim()) saveNow(id, { comment: cur });
-      tidy(id, parse(cur) && prev[id] ? prev[id] : cur); return; }
+      tidy(id, parse(cur) && avant(id) ? avant(id) : cur); return; }
     if (t.hasAttribute("data-av-edit")) { editing = id; reopen(id); setTimeout(() => { const f = field(); if (f) f.focus(); }, 50); return; }
-    if (t.hasAttribute("data-av-undo")) { const old = prev[id]; delete prev[id]; editing = null; saveNow(id, { comment: old }); reopen(id); }
+    if (t.hasAttribute("data-av-undo")) { const old = avant(id); if (old == null) return; editing = null; saveNow(id, { comment: old, commentAvant: null }); reopen(id); }
   });
   // Fermer la fiche ou en ouvrir une autre arrête la dictée en cours.
   const sheetEl = document.getElementById("sheet");
@@ -292,6 +293,9 @@ Avis :
     const b = document.querySelector("[data-av-tidy]"); if (b) b.hidden = e.target.value.trim().length < 8;
   });
   // « Revenir à mon texte » n'a plus lieu d'être une fois l'avis enregistré ou retapé à la main.
-  const oublier = (id) => { delete prev[id]; document.querySelector("#sheet [data-av-undo]")?.remove(); };
+  const oublier = (id) => {
+    if (S.places.find((x) => x.id === id)?.commentAvant != null) saveNow(id, { commentAvant: null });
+    document.querySelector("#sheet [data-av-undo]")?.remove();
+  };
   window.AvisVocal = { oublier, sheetHtml, hideField, cardHtml, friendHtml, oneLine, parse };
 })();
