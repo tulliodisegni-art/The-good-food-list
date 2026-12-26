@@ -1365,7 +1365,9 @@
   "photo": "https://lh3.googleusercontent.com/places/AAcXr8oL_K31saR9C2MTxJ4PzkJB3GxwNt36aWTSdgPmnWZ_p8zICiAE5EkacvGN_Q_G4vHa8P0x_kElXWpKJ3gTgJVhj_UneOWVgqA=s1600-w640",
   "photoSrc": "https://mapstr.com/place/LQMHLBO49t/les-carnivores-paris-restaurant-viande-francais-a_emporter-frites",
   "photoManual": 1,
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "closed": 1,
+  "closedSrc": "https://www.ubereats.com/fr/store/les-carnivores/SC2EiQ04T3ODM0rNVYInDw"
  },
  {
   "id": "paris-2-francais-one-and-one",
@@ -1666,7 +1668,9 @@
   "ohTry": "2026-12-09",
   "menuSrc": "google",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9Qrzl5KqsfYOCzmFNm-hCF1IKYKENLCCJ5cUt-StFwbhv3ZJVbUIW2i0i8tBmJP9Pq2yjywWSSXcOyXGYRx2JVse1oxSHCRtZVc6L90zOkHkPnJ8rr4uJ11TyJN_V3gikC8Ae3c=w1200-h900-k-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "closed": 1,
+  "closedSrc": "https://www.parisbouge.com/places/5275"
  },
  {
   "id": "paris-2-italien-rivolta",
@@ -3796,7 +3800,9 @@
   "summary": "Niché au cœur de Paris, Inka propose une cuisine fusion originale aux influences péruviennes et japonaises dans une ambiance chaleureuse et feutrée. On y déguste de délicieux sushis revisités et des cocktails signature créatifs.",
   "ohTry": "2026-12-09",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "closed": 1,
+  "closedSrc": "https://www.inka-restaurant.fr"
  },
  {
   "id": "paris-3-brunch-santa-lyna",
@@ -4540,7 +4546,9 @@
   "ohSrc": "web",
   "ohAt": "2026-12-09",
   "ogTry": 4,
-  "photo": ""
+  "photo": "",
+  "closed": 1,
+  "closedSrc": "https://restaurantguru.com/Chez-Pepe-Paris"
  },
  {
   "id": "paris-5-italien-pepita",
@@ -6344,7 +6352,9 @@
   "photo": "https://cdn.sortiraparis.com/images/80/97758/739534-kokuban-nos-photos.jpg",
   "photoSrc": "https://www.sortiraparis.com/en/where-to-eat-in-paris/restaurant/articles/273418-kokuban-the-restaurant-shining-a-light-on-the-japanese-gastronomy-s-richness-in-paris",
   "photoManual": 1,
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "closed": 1,
+  "closedSrc": "https://kokuban.fr/fr/menu/"
  },
  {
   "id": "paris-8-japonais-weito",
@@ -7658,7 +7668,9 @@
   "photo": "https://www.parisgourmand.com/images/16-restaurants/kokuban-restaurant-paris-ouve.jpg",
   "photoSrc": "https://www.parisgourmand.com/restaurant-paris/restaurant-kokuban.html",
   "photoManual": 1,
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "closed": 1,
+  "closedSrc": "https://kokuban.fr/fr/menu/"
  },
  {
   "id": "paris-9-japonais-okito",
@@ -10335,7 +10347,9 @@
   "ohTry": "2026-12-11",
   "menuSrc": "google",
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9Th5ZZMKChQzmglKs79qswY4oD8gXLuvnPWo7FDkSQaQy_YwzrypFOk2QRERTcR6XN42pR2UzUQxJ7l9IDzurIiys5wRdcYznn3FlVCLW5K7EfT8K_xjgobhUmqh5FaDS21qiGf2A=w1200-h900-k-no",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "closed": 1,
+  "closedSrc": "https://mapstr.com/place/hZ3Y3Bm8GR"
  },
  {
   "id": "paris-11-italien-itaglio",
@@ -11105,7 +11119,9 @@
   "resa": "inconnu",
   "ohTry": "2026-12-11",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "closed": 1,
+  "closedSrc": "https://www.pappers.fr/entreprise/chakchouka-833228091"
  },
  {
   "id": "paris-11-oriental-bladi",
@@ -16000,7 +16016,9 @@
   "photo": "https://img5.digsty.com/IbSmTvpsdJz5NrXjPCP46FsKdoKp2ZKHrzjpeDgnvhs/rs:fill:1500:1500:1/g:fp:0.5:0.5/czM6Ly9hcm91bmR1cy82Mi8xNzI2MjcxOTMtNTMwZTYzNzMuanBn.jpg",
   "photoSrc": "https://aroundus.com/p/172598980-constantia",
   "photoManual": 1,
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "closed": 1,
+  "closedSrc": "https://www.parisbouge.com/places/5471"
  },
  {
   "id": "paris-18-italien-bobby",
@@ -19288,7 +19306,9 @@
   ],
   "ohSrc": "web",
   "ohAt": "2026-11-11",
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "closed": 1,
+  "closedSrc": "https://www.parisbouge.com/places/1941"
  },
  {
   "id": "precieuses-0-resto-miznon",

@@ -117,7 +117,9 @@
  "precieuses-0-resto-naritake-ramen": {
   "cuisine": "Japonais",
   "list": "paris",
-  "cat": "Japonais"
+  "cat": "Japonais",
+  "closed": 1,
+  "closedSrc": "https://www.parisbouge.com/places/1941"
  },
  "precieuses-0-resto-miznon": {
   "cuisine": "Israélien",
@@ -898,7 +900,9 @@
   "valide": true
  },
  "paris-5-italien-pepe-pizza": {
-  "photo": ""
+  "photo": "",
+  "closed": 1,
+  "closedSrc": "https://restaurantguru.com/Chez-Pepe-Paris"
  },
  "paris-9-italien-peppe": {
   "photo": "",
@@ -959,7 +963,9 @@
   "website": ""
  },
  "paris-18-italien-constantia": {
-  "website": ""
+  "website": "",
+  "closed": 1,
+  "closedSrc": "https://www.parisbouge.com/places/5471"
  },
  "paris-18-americain-the-flow": {
   "website": ""
@@ -985,5 +991,33 @@
  },
  "ig-new-york-milon": {
   "website": ""
+ },
+ "paris-2-francais-les-carnivores": {
+  "closed": 1,
+  "closedSrc": "https://www.ubereats.com/fr/store/les-carnivores/SC2EiQ04T3ODM0rNVYInDw"
+ },
+ "paris-2-italien-pizz-aria": {
+  "closed": 1,
+  "closedSrc": "https://www.parisbouge.com/places/5275"
+ },
+ "paris-3-fusion-inka": {
+  "closed": 1,
+  "closedSrc": "https://www.inka-restaurant.fr"
+ },
+ "paris-8-japonais-kokuban": {
+  "closed": 1,
+  "closedSrc": "https://kokuban.fr/fr/menu/"
+ },
+ "paris-9-japonais-kokuban": {
+  "closed": 1,
+  "closedSrc": "https://kokuban.fr/fr/menu/"
+ },
+ "paris-11-italien-pupetta-beaumarchais": {
+  "closed": 1,
+  "closedSrc": "https://mapstr.com/place/hZ3Y3Bm8GR"
+ },
+ "paris-11-oriental-chakchouka": {
+  "closed": 1,
+  "closedSrc": "https://www.pappers.fr/entreprise/chakchouka-833228091"
  }
 }
