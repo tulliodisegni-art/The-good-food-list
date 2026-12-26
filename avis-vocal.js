@@ -175,7 +175,7 @@ Laisse une rubrique vide ("") si la personne n'en parle pas. Chaque rubrique fai
     } catch (e) {
       done();
       hint(e && e.slow ? "L'IA met trop de temps à répondre. Réessaie, ou touche le micro 🎤 du clavier."
-        : "Je n'ai pas réussi à écrire ton avis (" + (typeof aiError === "function" ? aiError(e) : (e && e.message) || "erreur") + "). Tu peux aussi toucher le micro 🎤 du clavier.");
+        : "Je n'ai pas réussi à écrire ton avis. " + (typeof aiError === "function" ? aiError(e).replace(/^La lecture a échoué( : |\. )/, "").replace(/[.\s]*$/, "") + ". " : "") + "Tu peux aussi toucher le micro 🎤 du clavier.");
     }
   }
 
