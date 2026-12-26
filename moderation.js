@@ -50,19 +50,36 @@
 
   /* ---------- signaler ---------- */
   const isHidden = (kind, id) => get(KEY, []).includes(kind + ":" + id);
-  async function report(kind, target, label, targetUser, hide) {
+  async function report(kind, target, label, targetUser, hide, bouton) {
     const a = acc();
     const masquer = () => { if (!hide) return; const l = get(KEY, []); l.push(kind + ":" + target); set(KEY, l);
       // Le profil signalé était ouvert : on le referme.
       if (kind === "membre" && document.querySelector(`[data-inf-panel="${target}"]`) && typeof closeSheet === "function") closeSheet();
       redraw(); };
-    if (!a) { masquer(); if (hide) say("Masqué chez toi. Envoie l'e-mail qui s'ouvre pour qu'on le retire pour tous."); location.href = `mailto:${CONTACT}?subject=${encodeURIComponent("Signalement Cozy Spots")}&body=${encodeURIComponent(`Contenu signalé : ${label || target}\nRaison : `)}`; return; }
+    if (!a) { sansCompte(label || target, hide, masquer, bouton); return; }
     const reason = prompt(`Pourquoi signales-tu ${label ? "« " + label + " »" : "ce contenu"} ?\n(choquant, faux, spam, harcèlement, erreur sur la fiche…)`, "");
     if (reason === null) return;
     const { error } = await a.sb.from("gf_reports").insert({ kind, target: gfCoupe(target, 200), target_user: targetUser || null, label: gfCoupe(label, 200), reason: gfCoupe(reason.trim(), 1000) });
     if (error) { say(`Signalement non envoyé : écris-nous à ${CONTACT}`); return; }
     masquer();
     say(hide ? "Merci, c'est signalé. Nous regardons sous 24 h, et ce contenu est masqué pour toi." : "Merci, c'est signalé. Nous regardons sous 24 h.");
+  }
+
+  // Sans compte : un e-mail prêt à partir. Comme pour « Corriger ou retirer », l'adresse reste affichée et le texte est
+  // copié, sinon sans appli d'e-mail le bouton semblait mort.
+  async function sansCompte(quoi, hide, masquer, bouton) {
+    const sujet = "Signalement Cozy Spots", corps = `Contenu signalé : ${quoi}\nRaison : `;
+    let copie = false;
+    try { await navigator.clipboard.writeText(`À : ${CONTACT}\nObjet : ${sujet}\n\n${corps}`); copie = true; } catch (e) {}
+    masquer();
+    if (hide) say("Masqué chez toi. Envoie l'e-mail pour qu'on le retire pour tous.");
+    const note = document.createElement("span");
+    note.className = "note mail-note sig-note"; note.setAttribute("role", "status"); note.style.display = "block";
+    note.textContent = copie ? `Aucun e-mail ne s'ouvre ? Le texte est copié : colle-le dans un message à ${CONTACT}.` : `Aucun e-mail ne s'ouvre ? Écris à ${CONTACT} avec le nom du contenu.`;
+    // Le contenu masqué a disparu avec son bouton : le message va en bas de la fiche ou de la page.
+    const ou = bouton && bouton.isConnected ? bouton.parentNode : document.querySelector("#sheet:not([hidden])") || document.querySelector("#home");
+    if (ou) { ou.querySelector(".sig-note")?.remove(); ou.appendChild(note); note.scrollIntoView({ block: "nearest" }); }
+    location.href = `mailto:${CONTACT}?subject=${encodeURIComponent(sujet)}&body=${encodeURIComponent(corps)}`;
   }
 
   /* ---------- bloquer ---------- */
@@ -106,7 +123,7 @@
         <a class="btn ghost small" href="${PAGES.cgu}" target="_blank" rel="noopener">Conditions d'utilisation</a>
         <a class="btn ghost small" href="${PAGES.mentions}" target="_blank" rel="noopener">Mentions légales</a></div>
       <h4>Lecture par l'IA</h4>
-      <p class="muted small">${ai ? "Autorisée" : "Pas autorisée"} : pour remplir une fiche, tes captures, le lien et le texte sont envoyés à un service d'IA (Google Gemini ou Anthropic Claude). Rien ne part sans ton accord.</p>
+      <p class="muted small">${ai ? "Autorisée" : "Pas autorisée"} : pour lire une capture, réécrire ton avis ou compléter une fiche, Cozy Spots envoie ce que tu lui confies (captures d'écran, lien, texte de ton avis, et le nom et l'adresse des lieux que tu ajoutes, pour compléter leur fiche) à un service d'IA (Google Gemini ou Anthropic Claude). Rien ne part sans ton accord.</p>
       <div class="row-actions"><button class="btn small" data-mod-ai="${ai ? "0" : "1"}">${ai ? "Retirer mon accord" : "Autoriser"}</button></div>
       ${acc() ? `<h4>Membres bloqués</h4><ul class="social-list" data-blocked-list><li><span class="muted small">Chargement…</span></li></ul>` : ""}
     </section>`;
@@ -126,7 +143,7 @@
     // « Enregistrer mon avis » : on arrête avant app.js si le commentaire est refusé (social.js ne l'envoie pas non plus).
     if (e.target.closest("[data-avis-save]") && refus((document.getElementById("comment") || {}).value)) { e.preventDefault(); e.stopPropagation(); return; }
     const r = e.target.closest("[data-mod-report]");
-    if (r) { e.preventDefault(); e.stopPropagation(); report(r.dataset.modReport, r.dataset.target, r.dataset.label, r.dataset.uid, r.hasAttribute("data-hide")); return; }
+    if (r) { e.preventDefault(); e.stopPropagation(); report(r.dataset.modReport, r.dataset.target, r.dataset.label, r.dataset.uid, r.hasAttribute("data-hide"), r); return; }
     const b = e.target.closest("[data-mod-block]");
     if (b) { e.preventDefault(); e.stopPropagation(); block(b.dataset.modBlock, b.dataset.name || "ce membre"); return; }
     const u = e.target.closest("[data-mod-unblock]");

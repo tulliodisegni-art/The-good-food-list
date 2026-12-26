@@ -182,7 +182,8 @@
   "cuisine": "Italien",
   "list": "paris",
   "cat": "Italien",
-  "photo": ""
+  "photo": "",
+  "name": "Peppe Pizzeria"
  },
  "precieuses-0-resto-andia": {
   "cuisine": "Latino"
@@ -290,8 +291,12 @@
  "precieuses-0-resto-onyx": {
   "cuisine": "Fusion"
  },
+ "paris-8-thailandais-mun": {
+  "cat": "Fusion"
+ },
  "precieuses-0-resto-mun-paris": {
-  "cuisine": "Coréen"
+  "cuisine": "Fusion",
+  "name": "Mun"
  },
  "precieuses-0-resto-dame": {
   "cuisine": "Français"
@@ -335,7 +340,8 @@
   "cuisine": "Fusion"
  },
  "precieuses-0-resto-festif-noto-paris": {
-  "cuisine": "Italien"
+  "cuisine": "Italien",
+  "name": "Noto"
  },
  "precieuses-0-resto-festif-les-bains": {
   "cuisine": "Français"
@@ -345,7 +351,9 @@
   "institution": true
  },
  "precieuses-0-resto-festif-salvaje": {
-  "cuisine": "Fusion"
+  "cuisine": "Fusion",
+  "closed": 1,
+  "closedSrc": "https://www.sortiraparis.com/hotel-restaurant/restaurant/articles/275623-salvaje-paris-definitivement-ferme"
  },
  "precieuses-0-resto-festif-mamamia": {
   "cuisine": "Italien"
@@ -640,7 +648,8 @@
  "precieuses-0-salon-de-the-angelina": {
   "list": "paris",
   "cat": "Salon de thé",
-  "institution": true
+  "institution": true,
+  "phone": "01 42 60 82 00"
  },
  "precieuses-0-salon-de-the-fattyferia": {
   "list": "paris",
@@ -768,7 +777,9 @@
   "list": "sorties"
  },
  "ig-paris-chalet-des-iles-daumesnil": {
-  "list": "sorties"
+  "list": "sorties",
+  "closed": 1,
+  "closedSrc": "https://actu.fr/ile-de-france/paris_75056/paris-ferme-depuis-des-mois-ce-restaurant-chic-du-bois-de-vincennes-cherche-un-repreneur_63879797.html"
  },
  "ig-paris-rehab": {
   "list": "sorties"
@@ -1019,5 +1030,12 @@
  "paris-11-oriental-chakchouka": {
   "closed": 1,
   "closedSrc": "https://www.pappers.fr/entreprise/chakchouka-833228091"
+ },
+ "paris-2-thailandais-brique-machine": {
+  "cat": "Bar"
+ },
+ "paris-1-francais-pied-de-cochon": {
+  "name": "Au Pied de Cochon",
+  "institution": true
  }
 }

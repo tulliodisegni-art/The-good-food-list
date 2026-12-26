@@ -91,7 +91,7 @@ Mr Zhao | 37 rue des Jeûneurs
 Hang-a-ri | 7 rue de Louvois
 Sam Chic | 11 rue Rameau
 ## Thaïlandais
-Bomba | 35 Boulevard de Bonne Nouvelle | 10
+Bomba | 35 Boulevard de Bonne Nouvelle
 Brique machine | 161 rue Montmartre
 ## Libanais
 Noura | 29 boulevard des Italiens | *
@@ -233,7 +233,7 @@ Yakuza katsu sando & Coffee | 3-5 rue des Quatre Vents
 Thoumieux | 79 Rue Saint-Dominique
 Mersea | 53-57 Rue de Grenelle
 ## Italien
-Solum | Pont Alexandre III | 8
+Solum | Pont Alexandre III
 ## Burger
 Burger Père & Fils | 53 Rue de Grenelle
 ## Japonais
@@ -603,7 +603,7 @@ Sir Winston | 5 rue de Presbourg
 Les Marches | 5 Rue de la Manutention
 Le Petit Victor Hugo | 143 avenue Victor Hugo
 Monsieur Bleu | 20 Avenue de New York
-Le Touring | 61 avenue de la Grande Armée | * 17
+Le Touring | 61 avenue de la Grande Armée | *
 Margaux | 10 avenue de New York
 ## Burger
 Sma Ma Mash | 22 rue Lauriston | *
@@ -720,7 +720,7 @@ Peppe Pizzeria | 2 place Saint-Blaise | *
 Juicy Pop | 21 rue des Rigoles
 ## Burger
 Austin Boys Burger | 77 rue d'Avron
-Avec Amour Burger | 78 rue de Belleville | 19
+Avec Amour Burger | 78 rue de Belleville
 Small Cantine | 6 rue de la Martinique | 18
 ## Japonais
 Boken | 196 rue de Belleville

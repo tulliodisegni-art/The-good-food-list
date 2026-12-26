@@ -96,7 +96,7 @@
   "list": "paris",
   "arr": 1,
   "cat": "Français",
-  "name": "Pied de cochon",
+  "name": "Au Pied de Cochon",
   "address": "6 Rue Coquillière, 75001 Paris",
   "mark": "",
   "lat": 48.863494,
@@ -127,7 +127,8 @@
   "ohSrc": "web",
   "ohAt": "2026-11-09",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "institution": true
  },
  {
   "id": "paris-1-francais-inavoue",
@@ -791,7 +792,7 @@
  {
   "id": "paris-1-chinois-ravioli-nord-est",
   "list": "paris",
-  "arr": 1,
+  "arr": 10,
   "cat": "Chinois",
   "name": "Ravioli Nord-Est",
   "address": "11 rue Civiale, 75010 Paris",
@@ -1050,7 +1051,7 @@
   "aiFill": 1,
   "phone": "09 81 25 79 31",
   "instagram": "immersion.paris",
-  "summary": "Un spot de brunch ultra gourmand et lumineux, idéal pour savourer des pancakes ultra moelleux et des plats colorés dans une ambiance branchée.",
+  "summary": "Un lieu de brunch ultra gourmand et lumineux, idéal pour savourer des pancakes ultra moelleux et des plats colorés dans une ambiance branchée.",
   "resa": "sans",
   "ogTry": 2,
   "pressTry": 1,
@@ -1188,7 +1189,7 @@
  {
   "id": "paris-1-cafe-cafe-laperouse",
   "list": "paris",
-  "arr": 1,
+  "arr": 8,
   "cat": "Café",
   "name": "Café Lapérouse",
   "address": "2 Place de la Concorde, 75008 Paris",
@@ -1723,7 +1724,7 @@
   "searched": 1,
   "bookingOk": 2,
   "aiFill": 1,
-  "summary": "Un spot de pizza napolitaine ultra-tendance et néonisé rue Tiquetonne. On y savoure des pizzas créatives et savoureuses dans une ambiance festive et colorée.",
+  "summary": "Un lieu de pizza napolitaine ultra-tendance et néonisé rue Tiquetonne. On y savoure des pizzas créatives et savoureuses dans une ambiance festive et colorée.",
   "noPhone": 1,
   "ogTry": 2,
   "pressTry": 1,
@@ -1830,7 +1831,7 @@
   "bookingScan": 1,
   "aiFill": 1,
   "phone": "01 42 33 22 11",
-  "summary": "Le spot parfait pour savourer des focaccias croustillantes et généreusement garnies de produits frais tout droit venus d'Italie, à déguster sur le pouce dans une ambiance décontractée.",
+  "summary": "Le lieu parfait pour savourer des focaccias croustillantes et généreusement garnies de produits frais tout droit venus d'Italie, à déguster sur le pouce dans une ambiance décontractée.",
   "resa": "sans",
   "ohTry": "2026-11-09",
   "oh": [
@@ -1998,7 +1999,7 @@
   "bookingScan": 1,
   "aiFill": 1,
   "phone": "01 89 71 31 35",
-  "summary": "Un spot dynamique au cœur de Montorgueil qui sert de savoureux burgers d'inspiration belgo-américaine. L'ambiance y est urbaine et conviviale.",
+  "summary": "Un lieu dynamique au cœur de Montorgueil qui sert de savoureux burgers d'inspiration belgo-américaine. L'ambiance y est urbaine et conviviale.",
   "resa": "sans",
   "ohTry": "2026-11-09",
   "oh": [
@@ -2449,7 +2450,7 @@
  {
   "id": "paris-2-chinois-sweetraviolis",
   "list": "paris",
-  "arr": 2,
+  "arr": 1,
   "cat": "Chinois",
   "name": "Sweetraviolis",
   "address": "178 Rue de Rivoli, 75001 Paris",
@@ -2610,7 +2611,7 @@
   "arr": 2,
   "cat": "Thaïlandais",
   "name": "Bomba",
-  "address": "35 Boulevard de Bonne Nouvelle, 75010 Paris",
+  "address": "35 Boulevard de Bonne Nouvelle, 75002 Paris",
   "mark": "",
   "lat": 48.870428,
   "lng": 2.350293,
@@ -2648,7 +2649,7 @@
   "id": "paris-2-thailandais-brique-machine",
   "list": "paris",
   "arr": 2,
-  "cat": "Thaïlandais",
+  "cat": "Bar",
   "name": "Brique machine",
   "address": "161 rue Montmartre, 75002 Paris",
   "mark": "",
@@ -2663,7 +2664,7 @@
   "instagram": "briquemachine",
   "bookingOk": 2,
   "aiFill": 1,
-  "summary": "Une taproom et brasserie artisanale branchée, parfaite pour découvrir des bières locales audacieuses accompagnées de comfort food dans un décor industriel et ludique.",
+  "summary": "Une taproom et brasserie artisanale branchée, parfaite pour découvrir des bières locales audacieuses accompagnées de plats réconfortants dans un décor industriel et ludique.",
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
@@ -3047,7 +3048,7 @@
  {
   "id": "paris-3-francais-benedict",
   "list": "paris",
-  "arr": 3,
+  "arr": 4,
   "cat": "Français",
   "name": "Benedict",
   "address": "19 rue Sainte-Croix-de-la-Bretonnerie, 75004 Paris",
@@ -3187,7 +3188,7 @@
   "searched": 1,
   "bookingScan": 1,
   "aiFill": 1,
-  "summary": "Le spot incontournable du healthy et du brunch, proposant des avocado toasts et des pancakes généreux dans un décor lumineux au style minimaliste.",
+  "summary": "Le lieu incontournable du healthy et du brunch, proposant des avocado toasts et des pancakes généreux dans un décor lumineux au style minimaliste.",
   "resa": "sans",
   "ohTry": "2026-11-09",
   "oh": [
@@ -3311,7 +3312,7 @@
  {
   "id": "paris-3-italien-all-antico-vinaio",
   "list": "paris",
-  "arr": 3,
+  "arr": 5,
   "cat": "Italien",
   "name": "All'antico vinaio",
   "address": "3 Rue du Petit Pont, 75005 Paris",
@@ -3560,7 +3561,7 @@
   "searched": 1,
   "bookingScan": 1,
   "aiFill": 1,
-  "summary": "Un spot branché idéal pour déguster des burgers ultra-gourmands préparés avec des viandes d'exception et des frites croustillantes. L'ambiance y est vibrante et résolument design.",
+  "summary": "Un lieu branché idéal pour déguster des burgers ultra-gourmands préparés avec des viandes d'exception et des frites croustillantes. L'ambiance y est vibrante et résolument design.",
   "resa": "inconnu",
   "ohTry": "2026-12-09",
   "ogTry": 4,
@@ -3581,7 +3582,7 @@
  {
   "id": "paris-3-americain-808-mac-and-cheese",
   "list": "paris",
-  "arr": 3,
+  "arr": 4,
   "cat": "Américain",
   "name": "808 Mac and cheese",
   "address": "21 rue du Temple, 75004 Paris",
@@ -3595,7 +3596,7 @@
   "igSearched": 1,
   "instagram": "808.macandcheese",
   "aiFill": 1,
-  "summary": "Le paradis des amateurs de comfort food américaine, spécialisé dans les mac and cheese ultra-fondants et généreux. L'ambiance est décontractée et rythmée par une vibe hip-hop.",
+  "summary": "Le paradis des amateurs de cuisine réconfortante américaine, spécialisé dans les mac and cheese ultra-fondants et généreux. L'ambiance est décontractée et rythmée par une vibe hip-hop.",
   "resa": "inconnu",
   "noPhone": 1,
   "ogTry": 2,
@@ -4281,7 +4282,7 @@
  {
   "id": "paris-4-cacher-tekes",
   "list": "paris",
-  "arr": 4,
+  "arr": 2,
   "cat": "Israélien",
   "name": "Tekes",
   "address": "4 bis rue Saint-Sauveur, 75002 Paris",
@@ -4329,7 +4330,7 @@
   "instagram": "lamangerie",
   "bookingOk": 2,
   "aiFill": 1,
-  "summary": "Un spot chaleureux et convivial au cœur du Marais, idéal pour déguster des tapas faits maison créatives et savoureuses dans une ambiance décontractée.",
+  "summary": "Un lieu chaleureux et convivial au cœur du Marais, idéal pour déguster des tapas faits maison créatives et savoureuses dans une ambiance décontractée.",
   "ohTry": "2026-12-09",
   "menuSrc": "site",
   "oh": [
@@ -4699,7 +4700,7 @@
   "igSearched": 1,
   "instagram": "mimiramen75",
   "aiFill": 1,
-  "summary": "Un spot chaleureux de nouilles japonaises où l'on déguste des ramens savoureux aux bouillons mijotés. L'ambiance est simple et intimiste, parfaite pour un repas réconfortant.",
+  "summary": "Un lieu chaleureux de nouilles japonaises où l'on déguste des ramens savoureux aux bouillons mijotés. L'ambiance est simple et intimiste, parfaite pour un repas réconfortant.",
   "resa": "sans",
   "noPhone": 1,
   "ogTry": 4,
@@ -4800,7 +4801,7 @@
  {
   "id": "paris-5-thailandais-le-wok-saint-germain",
   "list": "paris",
-  "arr": 5,
+  "arr": 6,
   "cat": "Thaïlandais",
   "name": "Le Wok Saint-Germain",
   "address": "45 rue Dauphine, 75006 Paris",
@@ -5176,7 +5177,7 @@
   "bookingScan": 1,
   "aiFill": 1,
   "phone": "01 43 25 15 15",
-  "summary": "Un spot gourmand inspiré de New York proposant de généreux burgers faits maison et des cheesecakes ultra-gourmands, le tout dans une ambiance branchée et conviviale.",
+  "summary": "Un lieu gourmand inspiré de New York proposant de généreux burgers faits maison et des cheesecakes ultra-gourmands, le tout dans une ambiance branchée et conviviale.",
   "resa": "sans",
   "ohTry": "2026-12-09",
   "closed": 1,
@@ -5572,7 +5573,7 @@
   "booking": "https://www.thefork.fr/restaurant/yakuza-sando-r742909",
   "bookingOk": 2,
   "aiFill": 1,
-  "summary": "Un spot de street food japonaise réputé pour ses katsu sandos croustillants et savoureux, à savourer dans un cadre minimaliste et moderne au cœur de Saint-Germain-des-Prés.",
+  "summary": "Un lieu de street food japonaise réputé pour ses katsu sandos croustillants et savoureux, à savourer dans un cadre minimaliste et moderne au cœur de Saint-Germain-des-Prés.",
   "noPhone": 1,
   "ogTry": 4,
   "pressTry": 1,
@@ -5629,7 +5630,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "phone": "01 42 22 23 48",
-  "summary": "Un fast-good de la mer branché situé dans le complexe Beaupassage, idéal pour goûter des fish & chips revisités et des plats de poisson savoureux dans une ambiance contemporaine.",
+  "summary": "Un comptoir de la mer branché situé dans le complexe Beaupassage, idéal pour goûter des fish & chips revisités et des plats de poisson savoureux dans une ambiance contemporaine.",
   "ohTry": "2026-11-09",
   "oh": [
    "11:30-15:00,18:30-22:30",
@@ -5653,7 +5654,7 @@
   "arr": 7,
   "cat": "Italien",
   "name": "Solum",
-  "address": "Pont Alexandre III, 75008 Paris",
+  "address": "Pont Alexandre III, 75007 Paris",
   "mark": "",
   "menu": "https://solum.paris/wp-content/uploads/2024/05/CARTE_MENU_SOLUM-web-mai24.pdf",
   "enriched": 5,
@@ -6568,7 +6569,7 @@
  {
   "id": "paris-8-coreen-hite",
   "list": "paris",
-  "arr": 8,
+  "arr": 10,
   "cat": "Coréen",
   "name": "Hite",
   "address": "34 bis rue du Faubourg Poissonnière, 75010 Paris",
@@ -6607,7 +6608,7 @@
   "id": "paris-8-thailandais-mun",
   "list": "paris",
   "arr": 8,
-  "cat": "Thaïlandais",
+  "cat": "Fusion",
   "name": "Mun",
   "address": "52 avenue des Champs-Élysées, 75008 Paris",
   "mark": "",
@@ -6808,7 +6809,7 @@
   "searched": 1,
   "bookingOk": 2,
   "aiFill": 1,
-  "summary": "Un spot branché idéal pour partager des tapas méditerranéennes raffinées autour d'un verre, dans une ambiance conviviale et rythmée.",
+  "summary": "Un lieu branché idéal pour partager des tapas méditerranéennes raffinées autour d'un verre, dans une ambiance conviviale et rythmée.",
   "ohTry": "2026-12-10",
   "menuSrc": "site",
   "ogTry": 4,
@@ -7480,7 +7481,7 @@
   "searched": 1,
   "bookingOk": 2,
   "aiFill": 1,
-  "summary": "Un spot incontournable pour les amateurs de pizza napolitaine signatures imaginées par le champion du monde Peppe Cutraro. L'ambiance y est animée et résolument chaleureuse.",
+  "summary": "Un lieu incontournable pour les amateurs de pizza napolitaine signatures imaginées par le champion du monde Peppe Cutraro. L'ambiance y est animée et résolument chaleureuse.",
   "noPhone": 1,
   "ohTry": "2026-12-10",
   "menuSrc": "google",
@@ -7758,7 +7759,7 @@
   "searched": 1,
   "bookingOk": 2,
   "aiFill": 1,
-  "summary": "Un spot branché inspiré des ruelles de Tokyo, parfait pour déguster des nouilles savoureuses et des plats japonais réconfortants. L'ambiance est dynamique et résolument urbaine.",
+  "summary": "Un lieu branché inspiré des ruelles de Tokyo, parfait pour déguster des nouilles savoureuses et des plats japonais réconfortants. L'ambiance est dynamique et résolument urbaine.",
   "ohTry": "2026-12-10",
   "menuSrc": "google",
   "oh": [
@@ -8032,7 +8033,7 @@
   "searched": 1,
   "bookingScan": 1,
   "aiFill": 1,
-  "summary": "Un spot coréen moderne où l'on déguste de savoureux kimbaps et plats réconfortants. L'ambiance est décontractée et parfaite pour un déjeuner sur le pouce.",
+  "summary": "Un lieu coréen moderne où l'on déguste de savoureux kimbaps et plats réconfortants. L'ambiance est décontractée et parfaite pour un déjeuner sur le pouce.",
   "resa": "inconnu",
   "ohTry": "2026-12-10",
   "menuSrc": "site",
@@ -8515,7 +8516,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "phone": "01 42 33 53 82",
-  "summary": "Un fast-good marin branché qui revisite le fish and chips et les burgers de poisson avec des produits frais et de saison.",
+  "summary": "Un comptoir marin branché qui revisite le fish and chips et les burgers de poisson avec des produits frais et de saison.",
   "ohTry": "2026-12-10",
   "ogTry": 4,
   "photo": "https://www.merseaparis.com/wp-content/uploads/2020/06/clients2-1.png",
@@ -8580,7 +8581,7 @@
   "instagram": "kanope.paris",
   "bookingScan": 1,
   "aiFill": 1,
-  "summary": "Un spot chaleureux et incontournable pour savourer de généreux pancakes, des avocado toasts et d'excellents lattes dans une ambiance cosy.",
+  "summary": "Un lieu chaleureux et incontournable pour savourer de généreux pancakes, des avocado toasts et d'excellents lattes dans une ambiance cosy.",
   "resa": "sans",
   "ohTry": "2026-11-10",
   "oh": [
@@ -8767,7 +8768,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "phone": "09 81 40 33 29",
-  "summary": "Un spot branché de Pigalle mêlant bar à cocktails sophistiqués et cuisine aux inspirations asiatiques dans une ambiance festive et tamisée.",
+  "summary": "Un lieu branché de Pigalle mêlant bar à cocktails sophistiqués et cuisine aux inspirations asiatiques dans une ambiance festive et tamisée.",
   "ohTry": "2026-11-10",
   "oh": [
    "18:00-02:00",
@@ -9121,7 +9122,7 @@
   "searched": 1,
   "bookingScan": 1,
   "aiFill": 1,
-  "summary": "Temple de la soul food à Paris, on y déguste de généreux gaufres au poulet frit (chicken and waffles) dans une ambiance chaleureuse et décontractée.",
+  "summary": "Temple de la cuisine du sud des États-Unis à Paris, on y déguste de généreux gaufres au poulet frit (chicken and waffles) dans une ambiance chaleureuse et décontractée.",
   "resa": "inconnu",
   "ohTry": "2026-12-10",
   "menuSrc": "site",
@@ -9405,7 +9406,7 @@
  {
   "id": "paris-10-chinois-bolobolo",
   "list": "paris",
-  "arr": 10,
+  "arr": 2,
   "cat": "Chinois",
   "name": "Bolobolo",
   "address": "10 Rue Saint-Augustin, 75002 Paris",
@@ -9811,7 +9812,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "phone": "01 42 06 14 36",
-  "summary": "Un spot incontournable le long du canal Saint-Martin spécialisé dans les bao burgers fusion et les frites de patate douce. L'ambiance est conviviale et branchée, idéale pour profiter de la vue sur l'eau.",
+  "summary": "Un lieu incontournable le long du canal Saint-Martin spécialisé dans les bao burgers fusion et les frites de patate douce. L'ambiance est conviviale et branchée, idéale pour profiter de la vue sur l'eau.",
   "ohTry": "2026-12-11",
   "menuSrc": "site",
   "ogTry": 4
@@ -9898,7 +9899,7 @@
   "booking": "https://www.opentable.fr/restref/client/?restref=393372&lang=fr-FR",
   "bookingOk": 2,
   "aiFill": 1,
-  "summary": "Un spot chaleureux et gourmand idéal pour déguster des pancakes moelleux et des brunchs généreux faits maison. L'ambiance y est cosy et conviviale, parfaite pour un moment de détente.",
+  "summary": "Un lieu chaleureux et gourmand idéal pour déguster des pancakes moelleux et des brunchs généreux faits maison. L'ambiance y est cosy et conviviale, parfaite pour un moment de détente.",
   "ohTry": "2026-12-11",
   "menuSrc": "site",
   "ogTry": 4
@@ -10559,7 +10560,7 @@
   "aiFill": 1,
   "phone": "09 81 29 42 27",
   "instagram": "31streetburgers",
-  "summary": "Un spot incontournable pour les amateurs de smash burgers généreux, préparés avec des produits frais dans une ambiance urbaine et branchée.",
+  "summary": "Un lieu incontournable pour les amateurs de smash burgers généreux, préparés avec des produits frais dans une ambiance urbaine et branchée.",
   "resa": "sans",
   "ogTry": 4,
   "pressTry": 1,
@@ -10644,7 +10645,7 @@
   "searched": 1,
   "bookingScan": 1,
   "aiFill": 1,
-  "summary": "Pionnier du burger gourmet à Paris, ce spot régale avec ses smash burgers juteux et ses frites maison dans une ambiance décontractée et rock.",
+  "summary": "Pionnier du burger gourmet à Paris, ce lieu régale avec ses smash burgers juteux et ses frites maison dans une ambiance décontractée et rock.",
   "resa": "sans",
   "ohTry": "2026-12-11",
   "menuSrc": "site",
@@ -10750,7 +10751,7 @@
   "instagram": "wakam___",
   "bookingScan": 1,
   "aiFill": 1,
-  "summary": "Des smash burgers savoureux et généreux préparés avec soin dans un cadre moderne et accueillant. Une adresse incontournable du quartier pour les amateurs de comfort food.",
+  "summary": "Des smash burgers savoureux et généreux préparés avec soin dans un cadre moderne et accueillant. Une adresse incontournable du quartier pour les amateurs de cuisine réconfortante.",
   "resa": "sans",
   "noPhone": 1,
   "ogTry": 4,
@@ -10792,7 +10793,7 @@
   "bookingScan": 1,
   "aiFill": 1,
   "phone": "01 43 73 50 16",
-  "summary": "Un spot chaleureux spécialisé dans les burgers au poulet frit ultra-croustillant, idéal pour les amateurs de comfort food. L'ambiance y est décontractée et conviviale, parfaite pour un repas gourmand sur le pouce.",
+  "summary": "Un lieu chaleureux spécialisé dans les burgers au poulet frit ultra-croustillant, idéal pour les amateurs de cuisine réconfortante. L'ambiance y est décontractée et conviviale, parfaite pour un repas gourmand sur le pouce.",
   "resa": "sans",
   "ogTry": 2,
   "pressTry": 1,
@@ -10914,7 +10915,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "phone": "01 48 05 91 19",
-  "summary": "Un spot chaleureux et décontracté où l'on déguste d'excellents gua baos moelleux garnis de saveurs fusion. L'ambiance y est moderne et conviviale, idéale pour un déjeuner rapide ou un dîner entre amis.",
+  "summary": "Un lieu chaleureux et décontracté où l'on déguste d'excellents gua baos moelleux garnis de saveurs fusion. L'ambiance y est moderne et conviviale, idéale pour un déjeuner rapide ou un dîner entre amis.",
   "ohTry": "2026-12-11",
   "menuSrc": "site",
   "ogTry": 4
@@ -11255,7 +11256,7 @@
   "instagram": "lesfrereshummus",
   "aiFill": 1,
   "phone": "09 81 25 80 84",
-  "summary": "Un spot chaleureux dédié aux saveurs du Levant, où l'on déguste des houmous faits maison déclinés sous toutes les formes. L'ambiance y est conviviale et décontractée.",
+  "summary": "Un lieu chaleureux dédié aux saveurs du Levant, où l'on déguste des houmous faits maison déclinés sous toutes les formes. L'ambiance y est conviviale et décontractée.",
   "resa": "inconnu",
   "ogTry": 2,
   "pressTry": 1,
@@ -11429,7 +11430,7 @@
   "searched": 1,
   "bookingScan": 1,
   "aiFill": 1,
-  "summary": "Un spot chaleureux aux accents levantins idéal pour déguster des shakshukas savoureuses et des pâtisseries maison. L'ambiance y est conviviale, parfaite pour un brunch gourmand entre amis.",
+  "summary": "Un lieu chaleureux aux accents levantins idéal pour déguster des shakshukas savoureuses et des pâtisseries maison. L'ambiance y est conviviale, parfaite pour un brunch gourmand entre amis.",
   "resa": "sans",
   "noPhone": 1,
   "ohTry": "2026-12-11",
@@ -12009,7 +12010,7 @@
   "instagram": "mamajackson_restaurant",
   "bookingOk": 2,
   "aiFill": 1,
-  "summary": "Une adresse incontournable de soul food à Paris, parfaite pour savourer du poulet frit croustillant et des gaufres maison dans une ambiance musicale et chaleureuse.",
+  "summary": "Une adresse incontournable de cuisine du sud des États-Unis à Paris, parfaite pour savourer du poulet frit croustillant et des gaufres maison dans une ambiance musicale et chaleureuse.",
   "ogTry": 4,
   "pressTry": 1,
   "commonsTry": 1,
@@ -12037,7 +12038,7 @@
   "igSearched": 1,
   "instagram": "libertysburger",
   "aiFill": 1,
-  "summary": "Un spot gourmand près du marché d'Aligre proposant des burgers savoureux et généreux, parfaits pour une pause réconfortante.",
+  "summary": "Un lieu gourmand près du marché d'Aligre proposant des burgers savoureux et généreux, parfaits pour une pause réconfortante.",
   "resa": "inconnu",
   "noPhone": 1,
   "ogTry": 4,
@@ -12217,7 +12218,7 @@
  {
   "id": "paris-12-bar-a-cocktails-les-piaules-rooftop",
   "list": "paris",
-  "arr": 12,
+  "arr": 11,
   "cat": "Bar à cocktails",
   "name": "Les Piaules rooftop",
   "address": "Place de la Nation, 75011 Paris",
@@ -12402,7 +12403,7 @@
   "bookingScan": 1,
   "aiFill": 1,
   "phone": "01 45 88 56 31",
-  "summary": "Un spot incontournable pour les amateurs de smash burgers ultra croustillants, préparés avec des produits frais et généreusement garnis.",
+  "summary": "Un lieu incontournable pour les amateurs de smash burgers ultra croustillants, préparés avec des produits frais et généreusement garnis.",
   "resa": "sans",
   "ogTry": 2,
   "pressTry": 1,
@@ -13358,7 +13359,7 @@
   "bookingOk": 2,
   "aiFill": 1,
   "phone": "01 45 32 00 00",
-  "summary": "Un spot italien branché et coloré à la déco soignée. On s'y régale de superbes pâtes fraîches maison, notamment les fameuses recréations à la truffe, dans une ambiance vibrante et animée.",
+  "summary": "Un lieu italien branché et coloré à la déco soignée. On s'y régale de superbes pâtes fraîches maison, notamment les fameuses recréations à la truffe, dans une ambiance vibrante et animée.",
   "ohTry": "2026-11-11",
   "oh": [
    "12:00-14:30,19:00-22:30",
@@ -13461,7 +13462,7 @@
   "aiFill": 1,
   "phone": "09 81 23 45 67",
   "instagram": "burgerbendo",
-  "summary": "Un spot de burgers gourmands aux saveurs généreuses, parfait pour les amateurs de street-food dans une ambiance décontractée.",
+  "summary": "Un lieu de burgers gourmands aux saveurs généreuses, parfait pour les amateurs de street-food dans une ambiance décontractée.",
   "resa": "sans",
   "ogTry": 4,
   "pressTry": 1,
@@ -14392,7 +14393,7 @@
   "arr": 16,
   "cat": "Français",
   "name": "Le Touring",
-  "address": "61 avenue de la Grande Armée, 75017 Paris",
+  "address": "61 avenue de la Grande Armée, 75016 Paris",
   "mark": "✅",
   "lat": 48.876188,
   "lng": 2.28858,
@@ -15770,7 +15771,7 @@
  {
   "id": "paris-17-brunch-rdv",
   "list": "paris",
-  "arr": 17,
+  "arr": 7,
   "cat": "Brunch",
   "name": "Rdv",
   "address": "55 rue de Saxe, 75007 Paris",
@@ -16105,7 +16106,7 @@
   "instagram": "theflowworld",
   "bookingScan": 1,
   "aiFill": 1,
-  "summary": "Un spot de street-food inspiré de la culture américaine, idéal pour déguster des burgers généreux et gourmands dans une atmosphère urbaine et branchée.",
+  "summary": "Un lieu de street-food inspiré de la culture américaine, idéal pour déguster des burgers généreux et gourmands dans une atmosphère urbaine et branchée.",
   "resa": "inconnu",
   "noPhone": 1,
   "ogTry": 2,
@@ -16294,7 +16295,7 @@
  {
   "id": "paris-18-vegan-sweet-rawmance",
   "list": "paris",
-  "arr": 18,
+  "arr": 14,
   "cat": "Vegan",
   "name": "Sweet Rawmance",
   "address": "83 Rue Daguerre, 75014 Paris",
@@ -16308,7 +16309,7 @@
   "searched": 1,
   "bookingScan": 1,
   "aiFill": 1,
-  "summary": "Un spot chaleureux et 100 % végétalien proposant des pâtisseries crues créatives ainsi que des plats réconfortants dans une ambiance douce et accueillante.",
+  "summary": "Un lieu chaleureux et 100 % végétalien proposant des pâtisseries crues créatives ainsi que des plats réconfortants dans une ambiance douce et accueillante.",
   "resa": "inconnu",
   "noPhone": 1,
   "ohTry": "2026-12-12",
@@ -16805,7 +16806,7 @@
   "instagram": "juicypoprestaurant",
   "bookingScan": 1,
   "aiFill": 1,
-  "summary": "Un spot de street-food gourmand idéal pour déguster des burgers juteux et des spécialités américaines dans une ambiance décontractée.",
+  "summary": "Un lieu de street-food gourmand idéal pour déguster des burgers juteux et des spécialités américaines dans une ambiance décontractée.",
   "resa": "sans",
   "ohTry": "2026-12-12",
   "menuSrc": "google",
@@ -16845,7 +16846,7 @@
   "arr": 20,
   "cat": "Burger",
   "name": "Avec Amour Burger",
-  "address": "78 rue de Belleville, 75019 Paris",
+  "address": "78 rue de Belleville, 75020 Paris",
   "mark": "",
   "lat": 48.875062,
   "lng": 2.392401,
@@ -16869,7 +16870,7 @@
  {
   "id": "paris-20-burger-small-cantine",
   "list": "paris",
-  "arr": 20,
+  "arr": 18,
   "cat": "Burger",
   "name": "Small Cantine",
   "address": "6 rue de la Martinique, 75018 Paris",
@@ -18041,7 +18042,7 @@
  {
   "id": "precieuses-0-soiree-l-arc",
   "list": "precieuses",
-  "arr": null,
+  "arr": 16,
   "cat": "Soirée",
   "name": "L'Arc",
   "address": "12 Rue de Presbourg, 75116 Paris",
@@ -18062,7 +18063,18 @@
   "resa": "inconnu",
   "ohTry": "2026-12-12",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "",
+   "",
+   "23:55-06:00",
+   "23:55-06:00",
+   "23:55-06:00",
+   "23:55-05:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-boum-boum",
@@ -18089,7 +18101,18 @@
   "bookingOk": 2,
   "ohTry": "2026-12-12",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "",
+   "23:30-06:00",
+   "",
+   "23:30-06:00",
+   "23:30-06:00",
+   "23:30-06:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-pachamama",
@@ -18115,15 +18138,26 @@
   "lng": 2.372527,
   "ohTry": "2026-12-12",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "",
+   "",
+   "20:00-04:30",
+   "20:00-05:30",
+   "20:00-05:30",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-deflower",
   "list": "sorties",
-  "arr": null,
+  "arr": 8,
   "cat": "Soirée",
   "name": "Deflower",
-  "address": "",
+  "address": "23 Rue de Ponthieu, 75008 Paris",
   "mark": "👌🏼",
   "price": 3,
   "priceSrc": "estim",
@@ -18141,7 +18175,18 @@
   "photo": "https://www.matt-concierge.com/wp-content/uploads/2026/09/deflower-paris-neon-sign.webp",
   "photoSrc": "https://www.matt-concierge.com/listings/deflower-paris/",
   "photoManual": 1,
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "oh": [
+   "23:30-05:00",
+   "23:30-05:00",
+   "23:30-05:00",
+   "23:30-05:00",
+   "23:30-05:00",
+   "23:30-05:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-le-son-des-guitares",
@@ -18195,7 +18240,18 @@
   "ohTry": "2026-12-12",
   "menu": "https://mamashelter.com/paris-east/#menu",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "07:00-10:30,11:00-23:30",
+   "07:00-10:30,11:00-23:30",
+   "07:00-10:30,11:00-23:30",
+   "07:00-10:30,11:00-01:00",
+   "07:00-10:30,11:00-01:00",
+   "07:00-10:30,11:00-01:00",
+   "07:00-10:30,11:00-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-le-marta",
@@ -18252,7 +18308,18 @@
   "menuSrc": "google",
   "ogTry": 4,
   "photo": "https://raspoutine.com/wp-content/uploads/2022/08/JCR_8796.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "",
+   "",
+   "",
+   "23:30-05:00",
+   "23:30-05:00",
+   "23:30-05:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-komma",
@@ -18302,7 +18369,18 @@
   "ohTry": "2026-12-12",
   "menu": "https://www.matignon-paris.com/restaurant/menu",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "08:00-05:00",
+   "08:00-05:00",
+   "08:00-05:00",
+   "08:00-05:00",
+   "08:00-05:00",
+   "10:00-05:00",
+   "10:00-02:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-medellin",
@@ -18328,15 +18406,26 @@
   "lng": 2.302296,
   "ohTry": "2026-12-12",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "23:30-06:00",
+   "23:30-06:00",
+   "23:30-06:00",
+   "23:30-06:00",
+   "23:30-06:00",
+   "23:30-06:00",
+   "23:30-06:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-rose-bonbon",
   "list": "sorties",
-  "arr": null,
+  "arr": 15,
   "cat": "Soirée",
   "name": "Rose Bonbon",
-  "address": "",
+  "address": "5 Rue Lucien Bossoutrot, 75015 Paris",
   "mark": "✔️",
   "price": 2,
   "priceSrc": "estim",
@@ -18352,7 +18441,18 @@
   "resa": "inconnu",
   "ohTry": "2026-12-12",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "",
+   "",
+   "20:00-02:00",
+   "20:00-02:00",
+   "20:00-02:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-chez-mila",
@@ -18430,15 +18530,26 @@
   "menuSrc": "site",
   "ogTry": 4,
   "photo": "https://resizer.otstatic.com/v4/photos/49667208-3?width=640&height=640",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "12:00-14:30,18:00-02:00",
+   "12:00-14:30,18:00-02:00",
+   "12:00-14:30,18:00-02:00",
+   "12:00-14:30,18:00-02:00",
+   "12:00-14:30,18:00-02:00",
+   "18:00-02:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-le-mirage",
   "list": "precieuses",
-  "arr": null,
+  "arr": 8,
   "cat": "Soirée",
   "name": "Le Mirage",
-  "address": "",
+  "address": "65 Rue Pierre Charron, 75008 Paris",
   "mark": "👌🏼",
   "price": 3,
   "priceSrc": "estim",
@@ -18453,7 +18564,18 @@
   "noPhone": 1,
   "ohTry": "2026-12-12",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "",
+   "",
+   "00:30-07:00",
+   "00:30-07:00",
+   "00:30-07:00",
+   "00:30-07:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-le-bristol",
@@ -18486,12 +18608,23 @@
   "menuSrc": "site",
   "enriched": 5,
   "website": "https://www.oetkerhotels.com",
-  "bookingScan": 1
+  "bookingScan": 1,
+  "oh": [
+   "18:00-01:00",
+   "18:00-01:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-01:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-l-aventure",
   "list": "precieuses",
-  "arr": null,
+  "arr": 16,
   "cat": "Soirée",
   "name": "L'Aventure",
   "address": "4 avenue Victor Hugo, 75116 Paris",
@@ -18514,7 +18647,18 @@
   "ohTry": "2026-12-12",
   "menu": "https://www.laventurehotel.com/fr/restaurant/menu",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "07:30-02:00",
+   "07:30-02:00",
+   "07:30-02:00",
+   "07:30-06:00",
+   "07:30-06:00",
+   "08:00-06:00",
+   "08:00-02:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-le-gate",
@@ -18540,7 +18684,18 @@
   "resa": "inconnu",
   "ohTry": "2026-12-12",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "",
+   "",
+   "",
+   "23:30-06:00",
+   "23:30-06:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "precieuses-0-soiree-le-kiwi",
@@ -18667,7 +18822,7 @@
  {
   "id": "precieuses-0-resto-coya",
   "list": "precieuses",
-  "arr": null,
+  "arr": 7,
   "cat": "Resto",
   "name": "Coya",
   "address": "83-85 rue du Bac, 75007 Paris",
@@ -19367,7 +19522,7 @@
   "bookingScan": 1,
   "cuisine": "Israélien",
   "aiFill": 1,
-  "summary": "Un spot incontournable du Marais pour déguster des pitas ultra généreuses, notamment le fameux chou-fleur rôti. L'ambiance y est survoltée, musicale et très conviviale.",
+  "summary": "Un lieu incontournable du Marais pour déguster des pitas ultra généreuses, notamment le fameux chou-fleur rôti. L'ambiance y est survoltée, musicale et très conviviale.",
   "resa": "sans",
   "ohTry": "2026-11-11",
   "oh": [
@@ -19861,7 +20016,7 @@
   "list": "paris",
   "arr": 20,
   "cat": "Italien",
-  "name": "Peppe Pizzeria Napoletana",
+  "name": "Peppe Pizzeria",
   "address": "2 place Saint-Blaise, 75020 Paris",
   "mark": "✅",
   "lat": 48.860255,
@@ -20552,7 +20707,7 @@
  {
   "id": "precieuses-0-resto-mistinguett",
   "list": "precieuses",
-  "arr": null,
+  "arr": 9,
   "cat": "Resto",
   "name": "Mistinguett",
   "address": "16 rue de Clichy, 75009 Paris",
@@ -21100,7 +21255,7 @@
   "list": "precieuses",
   "arr": 8,
   "cat": "Resto",
-  "name": "Mun Paris",
+  "name": "Mun",
   "address": "52 avenue des Champs-Élysées, 75008 Paris",
   "mark": "",
   "lat": 48.870436,
@@ -21115,7 +21270,7 @@
   "priceSrc": "estim",
   "searched": 1,
   "bookingOk": 2,
-  "cuisine": "Coréen",
+  "cuisine": "Fusion",
   "aiFill": 1,
   "summary": "Perché sur les Champs-Élysées, ce restaurant-terrasse propose une cuisine d'inspiration asiatique raffinée dans un décor somptueux aux accents nippons. L'ambiance y est chic, festive et offre une vue imprenable sur tout Paris.",
   "ohTry": "2026-12-12",
@@ -21489,7 +21644,7 @@
  {
   "id": "precieuses-0-resto-festif-victoria",
   "list": "precieuses",
-  "arr": null,
+  "arr": 16,
   "cat": "Resto festif",
   "name": "Victoria",
   "address": "1 rue de Presbourg, 75116 Paris",
@@ -21585,7 +21740,7 @@
  {
   "id": "precieuses-0-resto-festif-manko-paris",
   "list": "precieuses",
-  "arr": null,
+  "arr": 8,
   "cat": "Resto festif",
   "name": "Manko Paris",
   "address": "15 avenue Montaigne, 75008 Paris",
@@ -21615,7 +21770,7 @@
   "list": "precieuses",
   "arr": 8,
   "cat": "Resto festif",
-  "name": "Noto Paris",
+  "name": "Noto",
   "address": "252 bis rue du Faubourg Saint-Honoré, 75008 Paris",
   "mark": "",
   "lat": 48.877028,
@@ -21749,7 +21904,9 @@
    "12:00-14:30,19:00-02:00"
   ],
   "ohSrc": "web",
-  "ohAt": "2026-12-13"
+  "ohAt": "2026-12-13",
+  "closed": 1,
+  "closedSrc": "https://www.sortiraparis.com/hotel-restaurant/restaurant/articles/275623-salvaje-paris-definitivement-ferme"
  },
  {
   "id": "precieuses-0-resto-festif-mamamia",
@@ -21884,7 +22041,7 @@
   "lng": 2.328431,
   "website": "https://www.angelina-paris.fr",
   "enriched": 5,
-  "phone": "07 63 62 22 61",
+  "phone": "01 42 60 82 00",
   "instagram": "angelina_paris",
   "price": 2,
   "priceSrc": "estim",
@@ -23130,7 +23287,7 @@
  {
   "id": "precieuses-0-boire-un-verre-grouvie",
   "list": "precieuses",
-  "arr": null,
+  "arr": 6,
   "cat": "Boire un verre",
   "name": "Grouvie",
   "address": "6 cour du Commerce-Saint-André, 75006 Paris",
@@ -23309,7 +23466,7 @@
  {
   "id": "precieuses-0-boire-un-verre-bar-botaniste",
   "list": "precieuses",
-  "arr": null,
+  "arr": 16,
   "cat": "Boire un verre",
   "name": "Bar Botaniste",
   "address": "10 avenue d'Iéna, 75116 Paris",
@@ -23410,7 +23567,7 @@
  {
   "id": "precieuses-0-boire-un-verre-maison-revka",
   "list": "precieuses",
-  "arr": null,
+  "arr": 16,
   "cat": "Boire un verre",
   "name": "Maison Revka",
   "address": "59 avenue Raymond Poincaré, 75116 Paris",
@@ -23501,7 +23658,7 @@
  {
   "id": "precieuses-0-boire-un-verre-baronne",
   "list": "precieuses",
-  "arr": null,
+  "arr": 16,
   "cat": "Boire un verre",
   "name": "Baronne",
   "address": "34 avenue de New York, 75116 Paris",
@@ -23517,7 +23674,7 @@
   "booking": "https://www.sevenrooms.com/experiences/baronne",
   "bookingOk": 2,
   "aiFill": 1,
-  "summary": "Situé dans un cadre somptueux avec vue sur la Seine, Baronne propose des cocktails raffinés et une ambiance chic et feutrée. C'est le spot idéal pour un verre élégant dans un décor grandiose.",
+  "summary": "Situé dans un cadre somptueux avec vue sur la Seine, Baronne propose des cocktails raffinés et une ambiance chic et feutrée. C'est le lieu idéal pour un verre élégant dans un décor grandiose.",
   "lat": 48.862993,
   "lng": 2.294822,
   "ohTry": "2026-12-14",
@@ -24265,7 +24422,18 @@
   "photoSrc": "https://www.businessmarches.com/bar-audiophile-wax-paris-cocktails-inspirations-franco-japonaises/",
   "photoManual": 1,
   "ohTry": "2026-12-14",
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "oh": [
+   "",
+   "18:30-00:30",
+   "18:30-01:45",
+   "18:30-01:45",
+   "18:30-01:45",
+   "18:30-01:45",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-vice-versa",
@@ -24295,7 +24463,18 @@
   "photoSrc": "https://damenation.fr/vice-versa-paris-bar-cocktails-secret-room/",
   "photoManual": 1,
   "ohTry": "2026-12-14",
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "oh": [
+   "",
+   "",
+   "",
+   "19:00-02:00",
+   "19:00-05:00",
+   "19:00-05:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-bambino",
@@ -24326,7 +24505,18 @@
   "photoManual": 1,
   "ohTry": "2026-12-14",
   "menu": "https://bambinoparis.com/",
-  "menuSrc": "site"
+  "menuSrc": "site",
+  "oh": [
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-andy-wahloo",
@@ -24354,7 +24544,18 @@
   "menuSrc": "site",
   "ogTry": 4,
   "photo": "https://static.wixstatic.com/media/ad9ccd_f7796dba8d9743b98ed7d411657aa478~mv2.png/v1/fill/w_1200,h_900,al_c,q_80,enc_auto/photo.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "",
+   "19:00-01:00",
+   "19:00-01:00",
+   "19:00-02:00",
+   "19:00-02:00",
+   "19:00-02:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-mira",
@@ -24380,7 +24581,18 @@
   "ohTry": "2026-12-14",
   "menu": "https://miraparis.fr/fr/services",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "19:00-02:00",
+   "19:00-02:00",
+   "19:00-02:00",
+   "19:00-02:00",
+   "19:00-02:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-frequence",
@@ -24406,7 +24618,18 @@
   "resa": "sans",
   "ohTry": "2026-12-14",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-04:00",
+   "18:00-04:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-mishmish",
@@ -24436,7 +24659,18 @@
   "photoSrc": "https://anousparis.fr/bar-paris/mishmish-bar-bistronomique-musical-paris-10e-37782",
   "photoManual": 1,
   "ohTry": "2026-12-14",
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "oh": [
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-la-patate-douce",
@@ -24462,7 +24696,18 @@
   "noPhone": 1,
   "ohTry": "2026-12-14",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-le-discobar",
@@ -24492,7 +24737,18 @@
   "photoSrc": "https://lefooding.com/bars/le-discobar",
   "photoManual": 1,
   "ohTry": "2026-12-14",
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "oh": [
+   "",
+   "18:00-01:00",
+   "18:00-01:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-notre-dame-music-bar",
@@ -24518,7 +24774,18 @@
   "noPhone": 1,
   "ohTry": "2026-12-14",
   "menuSrc": "google",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "18:00-23:30",
+   "18:00-23:30",
+   "18:00-23:30",
+   "18:00-01:00",
+   "18:00-01:00",
+   "18:00-01:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-ika",
@@ -24750,7 +25017,18 @@
   "menuSrc": "site",
   "ogTry": 4,
   "photo": "https://i0.wp.com/starvingclub.fr/wp-content/uploads/2025/03/N1_1.jpg?w=1000&ssl=1",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "",
+   "11:00-00:00",
+   "11:00-00:00",
+   "11:00-00:00",
+   "11:00-00:00",
+   "11:00-00:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-gatsby",
@@ -24776,7 +25054,18 @@
   "ohTry": "2026-12-14",
   "menu": "https://legatsby.fr/carte/",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-02:00",
+   "18:30-03:00",
+   "18:30-03:00",
+   "18:30-02:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-miamor",
@@ -24941,7 +25230,18 @@
   "photoSrc": "https://bar-a-tapas.autour-de-moi.com/f/besame-mucho-6327270/",
   "photoManual": 1,
   "ohTry": "2026-12-14",
-  "menuSrc": "google"
+  "menuSrc": "google",
+  "oh": [
+   "",
+   "",
+   "18:00-00:30",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-chope-moi",
@@ -24996,7 +25296,18 @@
   "menuSrc": "site",
   "ogTry": 4,
   "photo": "https://static.wixstatic.com/media/932d9b_68a212c243af4bc3840bf0dafcf8390e~mv2.jpg/v1/fill/w_1200,h_900,al_c,q_80,enc_auto/photo.jpg",
-  "photoSrc": "galerie"
+  "photoSrc": "galerie",
+  "oh": [
+   "",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-baba-louni",
@@ -25135,7 +25446,18 @@
   "ohTry": "2026-12-14",
   "menu": "https://www.lesoixantedouze.com/carte.html",
   "menuSrc": "site",
-  "ogTry": 4
+  "ogTry": 4,
+  "oh": [
+   "10:00-15:00,17:00-23:00",
+   "10:00-15:00,17:00-23:30",
+   "10:00-15:00,17:00-23:30",
+   "10:00-15:00,17:00-23:30",
+   "10:00-15:00,17:00-23:30",
+   "10:00-15:00,17:00-23:30",
+   "10:00-15:00,17:00-23:00"
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-petit-bain",
@@ -25162,7 +25484,18 @@
   "photo": "https://petitbain.org/wp-content/uploads/2026/05/water-damage-etran-de-lair-square-500x500.png",
   "ohTry": "2026-12-14",
   "menuSrc": "site",
-  "menu": "https://petitbain.org/wp-content/uploads/2026/05/menu-site.pdf"
+  "menu": "https://petitbain.org/wp-content/uploads/2026/05/menu-site.pdf",
+  "oh": [
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-02:00",
+   "18:00-06:00",
+   "18:00-06:00",
+   ""
+  ],
+  "ohSrc": "web",
+  "ohAt": "2026-12-26"
  },
  {
   "id": "ig-paris-chalet-des-iles",
@@ -25425,6 +25758,8 @@
   "ogTry": 4
  },
  {
+  "closed": 1,
+  "closedSrc": "https://actu.fr/ile-de-france/paris_75056/paris-ferme-depuis-des-mois-ce-restaurant-chic-du-bois-de-vincennes-cherche-un-repreneur_63879797.html",
   "id": "ig-paris-chalet-des-iles-daumesnil",
   "list": "sorties",
   "name": "Chalet des Îles Daumesnil",
@@ -27327,7 +27662,7 @@
   "cat": "Resto",
   "address": "9 place des Vosges, 75004 Paris",
   "arr": 4,
-  "summary": "Grande table parisienne à connaître.",
+  "summary": "Table française trois étoiles au guide Michelin, installée depuis longtemps place des Vosges.",
   "source": "https://www.instagram.com/reel/C4i9lFRIOR1/",
   "price": 4,
   "priceSrc": "estim",
@@ -40666,7 +41001,7 @@
   "cat": "Américain",
   "address": "1150 Broadway, New York, NY 10010",
   "arr": null,
-  "summary": "NoMad. Brasserie américaine animée : comfort food, fruits de mer, brunch.",
+  "summary": "NoMad. Brasserie américaine animée : plats réconfortants, fruits de mer, brunch.",
   "source": "Liste Google Maps « Resto NYC »",
   "price": 2,
   "priceSrc": "estim",
@@ -40706,7 +41041,7 @@
   "cat": "Américain",
   "address": "55 3rd Ave, New York, NY 10003",
   "arr": null,
-  "summary": "East Village. Brasserie américaine animée : comfort food, fruits de mer, brunch.",
+  "summary": "East Village. Brasserie américaine animée : plats réconfortants, fruits de mer, brunch.",
   "source": "Liste Google Maps « Resto NYC »",
   "price": 2,
   "priceSrc": "estim",
@@ -40746,7 +41081,7 @@
   "cat": "Américain",
   "address": "1900 Broadway, New York, NY 10023",
   "arr": null,
-  "summary": "Lincoln Square. Brasserie américaine animée : comfort food, fruits de mer, brunch.",
+  "summary": "Lincoln Square. Brasserie américaine animée : plats réconfortants, fruits de mer, brunch.",
   "source": "Liste Google Maps « Resto NYC »",
   "price": 2,
   "priceSrc": "estim",
@@ -40786,7 +41121,7 @@
   "cat": "Américain",
   "address": "956 2nd Ave, New York, NY 10022",
   "arr": null,
-  "summary": "Midtown. Brasserie américaine animée : comfort food, fruits de mer, brunch.",
+  "summary": "Midtown. Brasserie américaine animée : plats réconfortants, fruits de mer, brunch.",
   "source": "Liste Google Maps « Resto NYC »",
   "price": 2,
   "priceSrc": "estim",

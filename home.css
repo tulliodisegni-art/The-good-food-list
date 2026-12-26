@@ -5,14 +5,14 @@ body.gf-on #view-accueil { padding: 0; }
 body.gf-ny .gf { --accent: #c23b3b; } body.gf-tlv .gf { --accent: #0f7c8a; } body.gf-jer .gf { --accent: #a86a1f; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .gf { --on-acc: #0b1430; --accent: #86a6ea; --gshadow: 0 6px 20px rgba(0, 0, 0, .35); }
-  :root:not([data-theme="light"]) body.gf-ny .gf { --accent: #ff7a6b; }
-  :root:not([data-theme="light"]) body.gf-tlv .gf { --accent: #46c1cf; }
-  :root:not([data-theme="light"]) body.gf-jer .gf { --accent: #e3a956; }
+  :root:not([data-theme="light"]) body.gf-ny:not(.gf-prec) .gf { --accent: #ff7a6b; }
+  :root:not([data-theme="light"]) body.gf-tlv:not(.gf-prec) .gf { --accent: #46c1cf; }
+  :root:not([data-theme="light"]) body.gf-jer:not(.gf-prec) .gf { --accent: #e3a956; }
 }
 :root[data-theme="dark"] .gf { --on-acc: #0b1430; --accent: #86a6ea; --gshadow: 0 6px 20px rgba(0, 0, 0, .35); }
-:root[data-theme="dark"] body.gf-ny .gf { --accent: #ff7a6b; }
-:root[data-theme="dark"] body.gf-tlv .gf { --accent: #46c1cf; }
-:root[data-theme="dark"] body.gf-jer .gf { --accent: #e3a956; }
+:root[data-theme="dark"] body.gf-ny:not(.gf-prec) .gf { --accent: #ff7a6b; }
+:root[data-theme="dark"] body.gf-tlv:not(.gf-prec) .gf { --accent: #46c1cf; }
+:root[data-theme="dark"] body.gf-jer:not(.gf-prec) .gf { --accent: #e3a956; }
 
 /* Précieuses : bleu nuit profond et or (26/12/2026 : plus de noir pur). */
 :root body.gf-prec, :root[data-theme] body.gf-prec {
@@ -28,8 +28,11 @@ body.gf-prec .gf-hero::after { background: linear-gradient(180deg, rgba(0, 0, 0,
 body.gf-prec .gf .brand small { color: #e9c25a; }
 body.gf-prec .gf .pcard, body.gf-prec .gf .wish, body.gf-prec .gf .diet button { border-color: #6b5420; }
 body.gf-prec .gf .ph, body.gf-prec .gf .tile { box-shadow: 0 0 0 1px #b8862b; }
-body.gf-prec .gf .gsearch { background: #0a0906; border: 1px solid #6b5420; }
-body.gf-prec .tabs { background: rgba(0, 0, 0, .94); border-color: #6b5420; }
+/* Titres dorés lisibles sur une photo claire : un voile un peu plus haut et une ombre sous le texte. */
+body.gf-prec .gf .tile::after { background: linear-gradient(180deg, rgba(0, 0, 0, 0) 25%, rgba(0, 0, 0, .66) 58%, rgba(0, 0, 0, .86)); }
+body.gf-prec .gf .tile .t { text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 10px rgba(0, 0, 0, .7); }
+body.gf-prec .gf .gsearch { background: #081128; border: 1px solid #6b5420; }
+body.gf-prec .tabs { background: rgba(8, 17, 40, .94); border-color: #6b5420; }
 body.gf-prec .tabs a.on { color: #e9c25a !important; }
 body.gf-prec .gf .wish button, body.gf-prec .gf .ibtn.add { background: #e9c25a; color: #000; }
 body.gf-prec .gf .city.on { background: #e9c25a; color: #000; border-color: #e9c25a; }
@@ -45,6 +48,12 @@ body.gf-prec .gf .tag { background: #1a150a; color: #e9c25a; border: 1px solid #
 .gf-hero { position: relative; height: 330px; color: #fff; background: #2a2a2a center/cover no-repeat; transition: background-image .4s; }
 .gf-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .45) 0, rgba(0, 0, 0, .08) 38%, rgba(0, 0, 0, .15) 62%, var(--bg) 100%); }
 .gf-hero > * { position: relative; z-index: 2; }
+/* Ville sans photo : le fond uni de la page (clair, ou bleu nuit en sombre et dans les Précieuses). */
+.gf-hero.gf-uni { background: var(--bg); color: var(--ink); }
+.gf-hero.gf-uni::after { display: none; }
+.gf .gf-uni .brand h1 { color: var(--ink); text-shadow: none; }
+.gf .gf-uni .ibtn, .gf .gf-uni .city { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.gf .gf-uni .ibtn.add, .gf .gf-uni .city.on { background: var(--accent); color: var(--on-acc); border-color: var(--accent); }
 .gf .gtop { padding: max(16px, env(safe-area-inset-top)) 16px 0; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
 .gf .brand small { display: block; font-size: 13px; letter-spacing: 0; font-weight: 500; opacity: .9; }
 .gf .brand h1 { font-size: 34px; line-height: 1.02; margin-top: 3px; text-shadow: 0 2px 18px rgba(0, 0, 0, .35); color: #fff; }
@@ -242,3 +251,8 @@ body.gf-prec .gf .qf button.on { color: #0a0906; }
 /* Grand texte du téléphone : le titre d’une rangée et « Tout voir » passent à la ligne au lieu d’élargir l’écran. */
 .gf .sec-h { flex-wrap: wrap; }
 .gf .sec-h > * { min-width: 0; }
+
+/* Téléphone tourné (écran bas) : le haut est raccourci pour que la recherche reste au-dessus de la barre d'onglets. */
+@media (orientation: landscape) and (max-height: 430px) {
+  .gf-hero { height: 220px; }
+}

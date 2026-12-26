@@ -114,7 +114,9 @@ function autoLocateOnMap() {
   if (!geoOk() || geoDenied || geoOff()) return;
   if (S.me && !isFresh(S.me)) { S.me = null; if (meMarker) { meMarker.remove(); meMarker = null; } }
   if (typeof showMe === "function") showMe();
-  const center = (me) => { if (!mapCentered && typeof map !== "undefined" && map && me) { mapCentered = true; map.setView([me.lat, me.lng], 15); } };
+  // Carte d'une autre ville (New York…) et position loin d'elle : on reste sur la ville choisie.
+  const loin = (me) => typeof gfMapVille === "function" && gfMapVille() !== "paris" && gfMapCentre()?.distanceTo([me.lat, me.lng]) > 100000;
+  const center = (me) => { if (!mapCentered && typeof map !== "undefined" && map && me && !loin(me)) { mapCentered = true; map.setView([me.lat, me.lng], 15); } };
   if (watching != null && isFresh(S.me, 30000)) { center(S.me); return; }
   locateMe(true, true).then(center).catch(() => {});
 }
@@ -205,10 +207,12 @@ async function placeCard(p) {
 let SHARE_CARD = null;
 async function sharePlace(p) {
   window.mesure && mesure("adresse_partagee");
+  // Ouvert depuis sa fiche : la croix y ramène (voir fermerFiche).
+  const retour = !$("#sheet").hidden && current && current.id === p.id ? { id: p.id, y: $("#sheet").scrollTop } : null;
   openPanel(`<h2 class="panel-title">Partager ${esc(p.name)}</h2><p class="panel-sub">Une jolie carte à envoyer, avec le lien de l'adresse.</p>
     <div class="share-card" id="shareCard"><span class="spin">Je prépare la carte…</span></div>
     <div class="share-acts"><button class="btn primary" data-share-card disabled>Envoyer la carte</button><button class="btn" data-share-link>Envoyer juste le lien</button></div>`, "share-panel");
-  SHARE_CARD = { p, blob: null };
+  SHARE_CARD = { p, blob: null, retour };
   let blob = null;
   try { blob = await placeCard(p); } catch (e) { blob = null; }
   if (!SHARE_CARD || SHARE_CARD.p !== p) return;
@@ -255,7 +259,7 @@ function cardHtml(p, sub) {
   </button>`;
 }
 const carousel = (items, sub) => `<div class="carousel">${items.map((p) => cardHtml(p, sub ? sub(p) : undefined)).join("")}</div>`;
-const placeSub = (p) => (p.list === "paris" ? `${p.cat} · ${arrLabel(p.arr)}` : p.list === "villes" ? `${p.cat} · ${p.city}` : p.cat);
+const placeSub = (p) => (p.list === "paris" ? `${p.cat} · ${p.arr ? arrLabel(p.arr) : "Paris"}` : p.list === "villes" ? `${p.cat} · ${p.city}` : p.cat);
 
 // Tirage du jour : le même toute la journée, différent le lendemain.
 function dailyPick(items, n) {
@@ -276,6 +280,8 @@ const qi = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${QUICK_ICONS[k]}
 function renderHome() {
   const home = $("#home"), res = $("#homeResults");
   if (!home) return;
+  // Appelé avant les données (avis chargés au démarrage) : rien à montrer, surtout pas des « 0 ».
+  if (!S.base?.length && !S.charge) { home.innerHTML = `<p class="none">Chargement des adresses…</p>`; return; }
   const q = norm(S.q).trim();
   res.hidden = !q; home.hidden = !!q;
   if (q) { renderSearch(q); return; }
@@ -335,7 +341,7 @@ function renderHome() {
 
     ${parisPick.length ? section("À tester dans Paris", "Une sélection du jour parmi tes adresses pas encore testées", carousel(parisPick, placeSub)) : ""}
 
-    ${section("Ton Paris", `${tested} adresses testées sur ${paris.length}`, `
+    ${section("Ton Paris", `${tested} adresse${tested > 1 ? "s testées" : " testée"} sur ${paris.length}`, `
       <div class="progress"><div class="bar"><span style="width:${pct}%"></span></div><b>${pct} %</b></div>
       <div class="heat-grid">${heat}</div>
       <p class="hint">Touche un arrondissement pour voir ses adresses.</p>`)}
@@ -439,8 +445,8 @@ function openSettings() {
   const all = S.places.filter((p) => p.list !== "pending");
   const theme = store.get("theme", "");
   const stats = [
-    [all.length, "adresses au total"], [all.filter((p) => p.tested).length, "testées"],
-    [all.filter((p) => p.rating).length, "notées"], [all.filter((p) => p.want).length, "envies"],
+    [all.length, all.length > 1 ? "adresses au total" : "adresse au total"], [all.filter((p) => p.tested).length, all.filter((p) => p.tested).length > 1 ? "testées" : "testée"],
+    [all.filter((p) => p.rating).length, all.filter((p) => p.rating).length > 1 ? "notées" : "notée"], [all.filter((p) => p.want).length, all.filter((p) => p.want).length > 1 ? "envies" : "envie"],
   ];
   openPanel(`<h2 class="panel-title">Réglages</h2>
     <div class="stats">${stats.map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join("")}</div>
@@ -463,6 +469,8 @@ function openSettings() {
       <p class="muted small">Choisis les villes affichées sur l'accueil. Une ville masquée n'est pas effacée.</p>
       <button class="btn" data-gf-cities-set>Choisir mes villes</button>
     </section>
+
+    ${gfMasquees().length ? `<section class="block"><button class="btn wide" data-masquees>Adresses masquées (${gfMasquees().length})</button></section>` : ""}
 
     <section class="block"><h3>Ma position</h3>
       <p class="muted small">Sert aux distances, aux adresses proches et au tri « Près de moi ». Elle reste sur ce téléphone.
@@ -499,6 +507,36 @@ function openSettings() {
     ${isOwner() || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ? "" : `<button class="btn ghost small" data-owner-code style="opacity:.6;border:0">Propriétaire ?</button>`}
     <p class="muted small credits">Cartes © OpenStreetMap, Protomaps, CARTO. Infos complétées depuis les sites des restaurants, OpenStreetMap et Google.</p>`, "settings");
   etatNotifs();
+}
+// Les adresses qu'on a masquées soi-même (marque « removed » de ses modifications), une par adresse : les jumelles
+// (version Précieuses) vont ensemble.
+function gfMasquees() {
+  const edits = store.get("edits", {}), custom = new Map(store.get("custom", []).map((p) => [p.id, p])), by = new Map();
+  for (const p of S.removed || []) {
+    if (!(custom.get(p.id) || edits[p.id] || {}).removed) continue;
+    const k = gfCle(p) + "|" + gfCityOf(p);
+    if (!by.has(k)) by.set(k, []);
+    by.get(k).push(p);
+  }
+  return [...by.values()];
+}
+function openMasquees() {
+  const L = gfMasquees();
+  openPanel(`<h2 class="panel-title">Adresses masquées</h2>
+    <p class="panel-sub">Elles n'apparaissent plus dans tes listes ni dans la recherche.</p>
+    ${L.length ? `<div class="masquees">${L.map(([p]) => `<div><span><b>${esc(p.name)}</b><small>${esc([p.cat, p.arr ? arrLabel(p.arr) : p.city].filter(Boolean).join(" · "))}</small></span><button class="btn" data-reafficher="${esc(p.id)}" aria-label="Réafficher ${esc(p.name)}">Réafficher</button></div>`).join("")}</div>` : `<p class="none">Aucune adresse masquée.</p>`}
+    <button class="link-btn" data-open-settings>‹ Réglages</button>`);
+}
+function reafficher(id) {
+  const groupe = gfMasquees().find((g) => g.some((p) => p.id === id));
+  if (!groupe) return;
+  for (const p of groupe) {
+    setEdit(p.id, { removed: false });
+    // Supprimée pour tous avec la clé de publication : on la rétablit de même.
+    const mine = store.get("custom", []).find((c) => c.id === p.id);
+    if (store.get("ghToken", "") && (!mine || mine.published)) publishFix(p.id, { removed: false });
+  }
+  renderAll(); openMasquees(); toast(`${gfNomCourt(groupe[0].name)} réaffichée`);
 }
 // Activées, refusées par le téléphone, ou pas activées (jamais demandées, ou coupées ici).
 async function etatNotifs() {
@@ -537,12 +575,12 @@ async function backup() {
   const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
   // Appli iPhone / Android : le téléchargement par lien n'y fait rien, on passe par la feuille de partage.
   if (window.GF_NATIVE) {
-    try { await window.GFShareFile(blob, `good-food-list-${data.date.slice(0, 10)}.json`, "Mes notes Cozy Spots"); }
+    try { await window.GFShareFile(blob, `cozy-spots-${data.date.slice(0, 10)}.json`, "Mes notes Cozy Spots"); }
     catch (e) { if (!e || e.name !== "AbortError") toast("Export impossible sur ce téléphone"); }
     return;
   }
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob); a.download = `good-food-list-${data.date.slice(0, 10)}.json`;
+  a.href = URL.createObjectURL(blob); a.download = `cozy-spots-${data.date.slice(0, 10)}.json`;
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   toast("Sauvegarde téléchargée");
@@ -601,11 +639,13 @@ async function deleteAccount() {
   const A = window.Account;
   if (!A || !A.user) return;
   if (!confirm(`Supprimer définitivement ton compte ${A.user.email} ?\n\nTes notes, envies, adresses ajoutées, abonnés et abonnements seront effacés. ${A.shared === false ? "" : "Ce compte sert aussi pour Repz, Mijonote et Jobello : leurs données seront effacées aussi.\n\n"}C'est irréversible.`)) return;
-  if (prompt("Pour confirmer, écris SUPPRIMER") !== "SUPPRIMER") { toast("Suppression annulée"); return; }
+  if ((prompt("Pour confirmer, écris SUPPRIMER") || "").trim().toUpperCase() !== "SUPPRIMER") { toast("Suppression annulée"); return; }
   toast("Suppression en cours…");
   try {
     await A.deleteAccount(async () => {
-      for (const k of Object.keys(localStorage)) if (k.startsWith("gfl.") || k.startsWith("acct.")) localStorage.removeItem(k);
+      // Les 7 jours de bienvenue et les lectures du mois restent au téléphone : supprimer son compte ne les remet pas à zéro.
+      const gardes = ["gfl.aiDebut", "gfl.aiLectures", "gfl.aiLuAccueil"];
+      for (const k of Object.keys(localStorage)) if ((k.startsWith("gfl.") || k.startsWith("acct.")) && !gardes.includes(k)) localStorage.removeItem(k);
       localStorage.removeItem("widget.pos");
     });
   } catch (e) { alert(e.message || "Ton compte n'est pas encore supprimé. Réessaie avec du réseau."); }
@@ -672,6 +712,8 @@ document.addEventListener("click", (e) => {
   if (t.closest("#openSettings,[data-open-settings]")) { openSettings(); return; }
   if (t.closest("[data-gf-cities-set]") && window.gfCitiesPanel) { gfCitiesPanel(); return; }
   if (t.closest("[data-close-panel]")) { closeSheet(); return; }
+  if (t.closest("[data-masquees]")) { openMasquees(); return; }
+  if (t.closest("[data-reafficher]")) { reafficher(t.closest("[data-reafficher]").dataset.reafficher); return; }
   const th = t.closest("[data-theme-set]");
   if (th) { store.set("theme", th.dataset.themeSet); applyTheme(th.dataset.themeSet); openSettings(); return; }
   if (t.closest("[data-backup]")) { backup(); return; }
@@ -784,7 +826,7 @@ async function publishFix(id, fix, attempt = 0, quiet = false) {
   } catch (e) { toast(e.name === "Error" && e.message ? e.message : "Modification gardée sur ce téléphone seulement"); }
 }
 
-const PERSONAL = ["tested", "rating", "comment", "commentDraft", "toOrder", "ft", "want", "published", "createdAt", "mark"];
+const PERSONAL = ["tested", "rating", "comment", "commentDraft", "commentAvant", "toOrder", "ft", "want", "published", "createdAt", "mark"];
 // Publier ne demande plus de clé : l'adresse part dans la base Supabase (table « ajouts »),
 // tout le monde la voit au prochain chargement, et la mise en ligne l'enrichit (carte, photo…).
 // Publier pour tout le monde passe par la fonction « publier », qui vérifie que la personne est connectée
@@ -1098,17 +1140,25 @@ function goLinks(p, mode) {
     bike: [["Google Maps", g("bicycling"), "google"], ["Citymapper", L2.citymapper, "citymapper"]],
   }[mode];
 }
+// Le repère du lieu où l'on va (par-dessus les grappes de repères).
+const repereArrivee = (p) => L.marker([p.lat, p.lng], { icon: L.divIcon({ className: "pin-wrap", html: `<div class="pin" style="--pc:${catVar(p.cat)}"></div>`, iconSize: [20, 20], iconAnchor: [10, 10] }), title: p.name, zIndexOffset: 1000 });
 function drawRoute() {
   const p = S.places.find((x) => x.id === RT.id);
   if (!p || !map) return;
   if (RT.line) { map.removeLayer(RT.line); RT.line = null; }
   map.invalidateSize();
   const r = RT.mode === "car" && RT.alt && RT.res.car?.alt ? RT.res.car.alt : RT.res[RT.mode];
-  const pad = { paddingTopLeft: [30, 110], paddingBottomRight: [30, ($("#routeCard").offsetHeight || 220) + 30] };
+  // Le tracé dans ce qui reste visible : sous les filtres (ou tout en haut s'ils sont masqués), au-dessus de la carte.
+  const m = $("#map").getBoundingClientRect(), ui = $("#view-carte .map-ui").getBoundingClientRect();
+  const haut = $("#view-carte").classList.contains("rt-serre") ? 24 : Math.max(24, ui.bottom - m.top + 16);
+  const bas = Math.max(24, m.bottom - $("#routeCard").getBoundingClientRect().top + 16);
+  const serre = Math.min(1, Math.max(0, m.height - 60) / (haut + bas)); // jamais plus de marge que de carte
+  const pad = { paddingTopLeft: [30, Math.round(haut * serre)], paddingBottomRight: [30, Math.round(bas * serre)] };
   if (r && r.geo) {
     RT.line = L.layerGroup([
       L.geoJSON(r.geo, { style: { color: "#fff", weight: 9, opacity: 0.9 } }),
       L.geoJSON(r.geo, { style: { color: RT.mode === "car" ? "#1d3b78" : RT.mode === "bike" ? "#2c7a4b" : "#2f6fed", weight: 5, opacity: 1, dashArray: RT.mode === "foot" ? "2 9" : null, lineCap: "round" } }),
+      repereArrivee(p),
     ]).addTo(map);
     if (RT.follow && S.me) followView(Math.max(map.getZoom(), 17)); else map.fitBounds(L.geoJSON(r.geo).getBounds(), pad);
   } else if (S.me) {
@@ -1135,6 +1185,13 @@ function renderRouteCard() {
   const p = S.places.find((x) => x.id === RT.id);
   const card = $("#routeCard");
   if (!p) { card.hidden = true; return; }
+  if (RT.sansPos) {
+    card.classList.remove("guiding");
+    card.innerHTML = `<div class="rt-head"><div><b>${esc(p.name)}</b><span>Sans ta position, choisis une appli pour y aller</span></div>
+      <button class="rt-close" data-route-close aria-label="Fermer l'itinéraire"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="rt-go seul"><span>Y aller avec</span>${goLinks(p, "car").map(([l, u, c]) => `<a class="nav-app ${c}" href="${esc(u)}" target="_blank" rel="noopener"><span class="app-dot"></span>${l}</a>`).join("")}</div>`;
+    card.hidden = false; return;
+  }
   const r = RT.res[RT.mode];
   const time = (m) => {
     const x = RT.res[m];
@@ -1148,16 +1205,24 @@ function renderRouteCard() {
     card.innerHTML = `<div class="rt-head"><div><b>${esc(p.name)}</b><span>${d != null && d < 30 ? "Tu es arrivé" : `Encore ${dTxt} à vol d'oiseau`}${r ? ` · trajet ${fmtMin(r.min)} ${MODES.find((m) => m[0] === RT.mode)[1].toLowerCase()}` : ""}</span></div>
       <button class="rt-close" data-route-close aria-label="Fermer l'itinéraire"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <button class="rt-guide on" data-route-guide>Arrêter le guidage</button>`;
-    card.classList.add("guiding"); card.hidden = false; return;
+    card.classList.remove("rt-mini"); card.classList.add("guiding"); card.hidden = false; return;
   }
   card.classList.remove("guiding");
-  card.innerHTML = `<div class="rt-head"><div><b>${esc(p.name)}</b><span>${r ? `${r.km.toFixed(1).replace(".", ",")} km${r.est ? " · estimation, horaires exacts dans Citymapper" : ""}` : r === null ? "Trajet indisponible pour l'instant" : "Calcul du trajet…"}</span></div>
+  card.classList.toggle("rt-mini", !!RT.mini);
+  card.innerHTML = `<div class="rt-head"><div><b>${esc(p.name)}</b><span>${r ? `${r.km.toFixed(1).replace(".", ",")} km${RT.mini ? ` · ${fmtMin(r.min)} ${MODES.find((m) => m[0] === RT.mode)[1].toLowerCase()}` : ""}${r.est && !RT.mini ? " · estimation, horaires exacts dans Citymapper" : ""}` : r === null ? "Trajet indisponible pour l'instant" : "Calcul du trajet…"}</span></div>
+      <button class="rt-close rt-fold" data-route-fold aria-expanded="${!RT.mini}" aria-label="${RT.mini ? "Agrandir" : "Réduire"} l'itinéraire"><svg viewBox="0 0 24 24"><path d="${RT.mini ? "m6 15 6-6 6 6" : "m6 9 6 6 6-6"}"/></svg></button>
       <button class="rt-close" data-route-close aria-label="Fermer l'itinéraire"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
     <div class="rt-modes">${MODES.map(([k, l, e]) => `<button class="${k === RT.mode ? "on" : ""}" data-route-mode="${k}"><span>${e}</span><b>${time(k)}</b><small>${l}</small></button>`).join("")}</div>
     ${RT.mode === "car" && r !== null ? rushNote(r) : ""}
-    ${S.me && r !== null ? `<button class="rt-guide" data-route-guide><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 19 21 12 17 5 21Z"/></svg>Me guider sur la carte</button>` : ""}
-    <div class="rt-go${r === null ? " seul" : ""}"><span>Y aller avec</span>${goLinks(p, RT.mode).map(([l, u, c]) => `<a class="nav-app ${c}" href="${esc(u)}" target="_blank" rel="noopener"><span class="app-dot"></span>${l}</a>`).join("")}</div>`;
+    ${S.me && r !== null ? `<button class="rt-guide" data-route-guide><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 19 21 12 17 5 21Z"/></svg>${RT.mini ? "Me guider" : "Me guider sur la carte"}</button>` : ""}
+    <div class="rt-go${r === null ? " seul" : ""}"><span>Y aller avec</span>${goLinks(p, RT.mode).map(([l, u, c]) => `<a class="nav-app ${c}" href="${esc(u)}" target="_blank" rel="noopener"><span class="app-dot"></span>${l}</a>`).join("")}</div>
+    <button class="rt-plus" data-route-fold>Autres trajets</button>`;
   card.hidden = false;
+  // La carte d'itinéraire ne doit pas cacher le tracé : les filtres s'effacent s'il reste peu de place sous eux, et sur
+  // petit écran ou grand texte elle s'ouvre repliée (on la déplie avec la flèche).
+  const m = $("#map").getBoundingClientRect(), ui = $("#view-carte .map-ui").getBoundingClientRect(), dessus = card.getBoundingClientRect().top;
+  if (dessus - Math.max(m.top, ui.bottom) < 120) $("#view-carte").classList.add("rt-serre");
+  if (RT.mini === undefined && dessus - m.top < 130) { RT.mini = true; $("#view-carte").classList.add("rt-serre"); renderRouteCard(); }
 }
 async function showRoute(id) {
   startCompass(); // dans le toucher sur « Itinéraire » : permission boussole sur iPhone
@@ -1168,7 +1233,9 @@ async function showRoute(id) {
   if (!map) await initMap();
   if (!map) return;
   map.invalidateSize();
-  RT.id = id; RT.res = {}; RT.follow = false;
+  mapCentered = true; // sinon le centrage sur moi (ouverture de la carte) arrive après et sort le tracé de l'écran
+  RT.id = id; RT.res = {}; RT.follow = false; RT.sansPos = false; RT.mini = undefined; $("#view-carte").classList.remove("rt-serre");
+  if (RT.line) { map.removeLayer(RT.line); RT.line = null; }
   renderRouteCard();
   // Au bout de 12 s (position comprise) sans réponse, on le dit (une réponse plus tardive s'affiche quand même).
   const res = RT.res;
@@ -1177,7 +1244,22 @@ async function showRoute(id) {
     for (const m of ["car", "transit", "foot", "bike"]) if (res[m] === undefined) res[m] = null;
     renderRouteCard();
   }, 12000);
-  try { await locateMe(true); } catch { RT.id = null; $("#routeCard").hidden = true; return; }
+  try { await locateMe(true, true); } catch {
+    clearTimeout(trop);
+    if (RT.res !== res || RT.id !== id) return;
+    // Sans position : la carte se centre sur le lieu et les applis de trajet restent proposées.
+    RT.sansPos = true; renderRouteCard();
+    if (RT.line) map.removeLayer(RT.line);
+    RT.line = repereArrivee(p).addTo(map);
+    // Le lieu au milieu de la partie visible, au-dessus de la carte d'itinéraire.
+    map.setView([p.lat, p.lng], 16, { animate: false });
+    const m = $("#map").getBoundingClientRect(), bas = $("#routeCard").getBoundingClientRect().top, vue = $("#view-carte");
+    let haut = Math.max(m.top, $("#view-carte .map-ui").getBoundingClientRect().bottom);
+    // Petit écran ou grand texte : plus de place entre les filtres et la carte du bas, les filtres s'effacent.
+    if (bas - haut < 48) { vue.classList.add("rt-serre"); haut = m.top; }
+    map.panBy([0, Math.round(m.top + m.height / 2 - (haut + bas) / 2)], { animate: false });
+    return;
+  }
   if (RT.id !== id) return;
   showMe();
   const a = S.me;
@@ -1204,7 +1286,7 @@ async function showRoute(id) {
   renderRouteCard();
 }
 function closeRoute() {
-  RT.id = null; RT.follow = false; $("#routeCard").hidden = true;
+  RT.id = null; RT.follow = false; $("#routeCard").hidden = true; $("#view-carte").classList.remove("rt-serre");
   if (RT.line && map) { map.removeLayer(RT.line); RT.line = null; }
 }
 document.addEventListener("click", (e) => {
@@ -1219,6 +1301,7 @@ document.addEventListener("click", (e) => {
     else drawRoute();
     return;
   }
+  if (e.target.closest("[data-route-fold]")) { RT.mini = !RT.mini; renderRouteCard(); drawRoute(); return; }
   const t = e.target.closest("[data-route-mode],[data-route-close],[data-route-sheet]");
   if (!t) return;
   if (t.hasAttribute("data-route-sheet")) { startCompass(); const id = current?.id; closeSheet(); if (id) setTimeout(() => showRoute(id), 80); return; }

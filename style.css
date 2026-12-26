@@ -173,6 +173,8 @@ main { max-width: 760px; margin: 0 auto; padding-bottom: calc(var(--tabs-h) + en
   display: flex; gap: 8px; flex-wrap: wrap; pointer-events: none;
 }
 .map-ui > * { pointer-events: auto; }
+#view-carte.rt-serre .map-ui { visibility: hidden; }
+#view-carte.rt-serre .map-ui > * { pointer-events: none; }
 .seg-float, #mapCat { box-shadow: var(--shadow); }
 /* Grand texte sur petit écran : les listes de la carte se font défiler au lieu de sortir de l'écran. */
 .seg-float { max-width: 100%; overflow-x: auto; }
@@ -474,7 +476,11 @@ button { -webkit-tap-highlight-color: transparent; }
 .row-meta { grid-column: auto; }
 .row.is-done .row-name { color: var(--muted); }
 .row.pend { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 11px 14px; }
-.row.pend .row-meta { grid-column: 1; }
+.row.pend .row-meta { grid-column: 1; white-space: normal; }
+@media (max-width: 400px) {
+  .row.pend { grid-template-columns: minmax(0, 1fr); }
+  .row.pend .row-side { grid-column: 1; grid-row: 3; flex-wrap: wrap; margin-top: 6px; }
+}
 
 /* Coche « déjà testé » */
 .check {
@@ -647,6 +653,11 @@ button { -webkit-tap-highlight-color: transparent; }
 .thumb button { position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; border: 0; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; cursor: pointer; }
 .ai-status { scroll-margin-bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px)); margin: 4px 0 0; padding: 10px 12px; border-radius: 12px; font-size: 13px; background: color-mix(in srgb, var(--plaque) 8%, var(--surface)); }
 #formTitle { scroll-margin-top: calc(var(--head-h, 140px) + 10px); }
+/* Vides mais toujours là : VoiceOver n'annonce un role="status" que s'il existait avant qu'on y écrive. */
+.ai-status:empty { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+#formTitle:focus, #aiStatus:focus { outline: none; }
+/* Plus de lecture ce mois-ci : bouton grisé, pas un gros bouton bleu qui ne répond pas. */
+#aiGo:disabled:not(.busy) { opacity: .5; background: var(--muted); border-color: var(--muted); }
 .ai-status.ok { background: color-mix(in srgb, var(--ok) 12%, var(--surface)); }
 .ai-status.err { background: color-mix(in srgb, var(--danger) 10%, var(--surface)); color: var(--danger); }
 /* Les autres lieux d'un même reel, à cocher au-dessus de la fiche. */
@@ -681,6 +692,9 @@ button { -webkit-tap-highlight-color: transparent; }
 /* ---------- v5 : accueil, vignettes, envies, panneaux ---------- */
 /* En-tête : titre et boutons d'action */
 .brand-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+/* Le titre rétrécit : il ne pousse jamais les boutons hors de l'écran. */
+.brand-row > .brand { min-width: 0; overflow-wrap: anywhere; }
+.brand-row > .top-actions { flex: none; }
 .top-actions { display: flex; gap: 8px; padding-bottom: 2px; }
 .icon-btn {
   width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface);
@@ -816,7 +830,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .want-btn.on svg { fill: #e0475b; stroke: #e0475b; }
 .want-btn.pop svg { animation: pop .38s cubic-bezier(.22, 1, .36, 1); }
 .nav-apps { grid-template-columns: repeat(6, 1fr); }
-.nav-app { grid-column: span 2; white-space: nowrap; min-width: 0; }
+.nav-app { grid-column: span 2; min-width: 0; text-align: center; line-height: 1.2; }
 @media (max-width: 420px) { .nav-apps .nav-app { padding-left: 6px; padding-right: 6px; gap: 6px; font-size: 13px; } }
 @media (max-width: 340px) { .nav-apps .nav-app { padding-left: 4px; padding-right: 4px; gap: 4px; font-size: 12px; } }
 .nav-app.citymapper, .nav-app.uber { grid-column: span 3; }
@@ -913,7 +927,13 @@ button { -webkit-tap-highlight-color: transparent; }
 .pill-toggle.diet[aria-pressed="true"] { background: var(--c-it); border-color: var(--c-it); color: #fff; }
 .diet-checks { display: flex; gap: 18px; margin: 10px 0 4px; }
 .diet-checks label { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--ink); }
-.diet-checks input { width: 20px; height: 20px; accent-color: var(--c-it); }
+/* Cases dessinées ici : la case native est un carré gris en mode sombre, qui a l'air désactivée. */
+.diet-checks input { appearance: none; -webkit-appearance: none; flex: none; width: 22px; height: 22px; margin: 0; padding: 0; border: 2px solid var(--muted); border-radius: 6px; background: transparent; }
+.diet-checks input:checked { border-color: var(--c-it); background: var(--c-it) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / 14px no-repeat; }
+.masquees > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.masquees span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.masquees small { color: var(--muted); }
+.masquees .btn { flex: none; }
 .pills { justify-content: flex-start; }
 /* Bouton dont le lien manque : on peut l'ajouter */
 .q.missing { border: 1.5px dashed var(--line); background: transparent; color: var(--muted); cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; }
@@ -962,6 +982,17 @@ button.q { border: 0; cursor: pointer; font: inherit; font-size: 13px; font-weig
 .rt-head span { font-size: 13px; color: var(--muted); }
 .rt-close { width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--surface-2); display: grid; place-items: center; cursor: pointer; flex: none; }
 .rt-close svg { width: 16px; height: 16px; stroke: var(--ink); stroke-width: 2.4; fill: none; stroke-linecap: round; }
+.rt-head > div { flex: 1; min-width: 0; }
+.rt-fold svg { fill: none; }
+.rt-plus { display: none; }
+/* Itinéraire replié (petit écran, grand texte) : le nom, le temps, « Me guider » et de quoi déplier. */
+.route-card.rt-mini { display: flex; flex-wrap: wrap; gap: 6px; }
+.route-card.rt-mini .rt-head { width: 100%; }
+.route-card.rt-mini .rt-note, .route-card.rt-mini .rt-modes, .route-card.rt-mini .rt-go { display: none; }
+.route-card.rt-mini .rt-go.seul { display: flex; width: 100%; }
+.route-card.rt-mini .rt-guide { flex: 1 1 0; width: auto; margin: 0; padding: 8px; }
+.route-card.rt-mini .rt-plus { display: block; flex: 1 1 0; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; padding: 8px; cursor: pointer; }
+.route-card[hidden] { display: none; }
 .rt-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0 10px; }
 .rt-modes button { display: grid; justify-items: center; gap: 1px; padding: 8px 2px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); cursor: pointer; color: var(--ink); font: inherit; }
 .rt-modes button span { font-size: 17px; line-height: 1.2; }
@@ -1187,6 +1218,9 @@ html.fenetre #view-ajouter { display: flex; flex-direction: column; }
 html.fenetre #view-ajouter[hidden] { display: none; }
 /* « Depuis un réseau social » est déjà en premier dans la page (25/12). */
 html.fenetre #formTitle { scroll-margin-top: 10px; }
+/* Fiche lue : « Ajouter » reste en vue en bas, sauf pendant qu'on écrit (pas de barre collée au clavier). */
+html.fenetre #formDoubt:not([hidden]) ~ #placeForm .row-actions { position: sticky; bottom: env(safe-area-inset-bottom, 0px); z-index: 3; background: var(--surface); padding: 8px 0; }
+html.fenetre #formDoubt:not([hidden]) ~ #placeForm:has(input:focus, textarea:focus, select:focus) .row-actions { position: static; }
 html.fenetre .toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
 
 /* Lecture par l'IA : les deux boutons l'un sous l'autre, chacun sur une ligne. */
@@ -1203,7 +1237,7 @@ body:has(#routeCard:not([hidden])) .toast { top: calc(env(safe-area-inset-top, 0
 /* Fiche ouverte : au-dessus d'elle, pour ne pas couvrir le bouton qu'on vient de toucher. */
 @media (max-width: 999px) { html:not(.fenetre) body:has(#sheet:not([hidden])) .toast { top: calc(env(safe-area-inset-top, 0px) + 8px); bottom: auto; } }
 /* Petits écrans (320 px) : « La carte » tient sur une ligne. */
-@media (max-width: 340px) { .brand h1 { font-size: 25px; } .brand-kicker { font-size: 12px; } .top-actions { gap: 4px; } .brand-row { gap: 8px; } }
+@media (max-width: 340px) { .top .brand h1 { font-size: 20px; } .top .brand-kicker { font-size: 10px; letter-spacing: 0; } .top .icon-btn { width: 36px; height: 36px; } .brand h1 { font-size: 25px; } .brand-kicker { font-size: 12px; } .top-actions { gap: 4px; } .brand-row { gap: 4px; } }
 /* Note des amis sous le nom de la fiche */
 .amis-note { border: 0; background: none; padding: 6px 0; margin-top: 2px; font: inherit; font-size: 15px; color: var(--link); cursor: pointer; }
 .amis-note span { color: var(--gold); }
@@ -1228,6 +1262,7 @@ body:has(#routeCard:not([hidden])) .map-vide { display: none; }
 .sheet-body h2, .sheet-body h3, .sheet-body p, .sheet-sub > *, .plaque .p-num, .plaque .p-kick, .top-nom, .near .rtext > *, .info-row a, .info-row span, .toast { min-width: 0; overflow-wrap: anywhere; }
 .sheet-sub > *, .plaque { max-width: 100%; white-space: normal; }
 .toast { max-height: 40vh; overflow: hidden; }
+.toast-annuler { margin-left: 8px; padding: 6px 12px; border: 1px solid currentColor; border-radius: 999px; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
 .pcard b, .pcard small, .coll-sub { overflow-wrap: anywhere; }
 .nb-car { display: block; text-align: right; font-size: 12px; color: var(--muted); }
 /* Titre qui reçoit le focus à l'ouverture d'une fenêtre : pas de cadre. */
@@ -1250,3 +1285,8 @@ body:has(#routeCard:not([hidden])) .map-vide { display: none; }
 .sheet .panel { min-width: 0; }
 .sheet .row-actions { flex-wrap: wrap; }
 .sheet .row-actions > .btn { min-width: min-content; }
+
+/* Grand texte sur petit écran : les quatre boutons de la fiche passent à la ligne au lieu de sortir de l'écran. */
+.sheet .quick { display: flex; flex-wrap: wrap; }
+.sheet .quick > * { flex: 1 1 0; min-width: max-content; }
+.coll-acts .btn:disabled { opacity: .55; cursor: default; }

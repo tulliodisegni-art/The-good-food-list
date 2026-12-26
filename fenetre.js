@@ -30,6 +30,8 @@
       const remplace = reelle ? [...gardes.filter((g, i) => i === gardes.length - 1 || memePartage(g.source, source)).map((g) => g.id), brouillon && (fiche.envie || (fiche.envies && !(fiche.places || []).some((p) => p.id === brouillon.id))) && brouillon.id].filter(Boolean) : [];
       poster({ type: "fiche", fiche: JSON.stringify(remplace.length ? { ...fiche, remplace } : fiche), message: message || "" });
     },
+    // Lien Cozy Spots : rangé tel quel pour l'appli, qui l'ouvrira (gfRecevoirPartage), sans lecture ni adresse ajoutée.
+    cozy(url) { parti = true; poster({ type: "garder", fiche: JSON.stringify({ cozy: String(url).slice(0, 60000) }) }); },
     // Garder le lien « à compléter » sans fermer la fenêtre : on peut encore remplir la fiche à la main.
     garder(url, texte) {
       parti = true;
@@ -141,6 +143,8 @@
       }
       if (!t.startsWith("fiche:")) return false;
       const f = JSON.parse(t.slice(6)) || {};
+      // Lien Cozy Spots partagé vers la fenêtre : on l'ouvre.
+      if (typeof f.cozy === "string") { const q = gfLienCozy(f.cozy); if (q) gfOuvrirCozy(q); return true; }
       // Ce que la fenêtre avait rangé en attendant et que cette fiche remplace.
       const remplace = (Array.isArray(f.remplace) ? f.remplace : []).filter((i) => typeof i === "string");
       const retirer = (ids) => {
@@ -205,6 +209,7 @@
         if (!f.modif) { window.mesure && mesure("adresse_ajoutee", { source: "partage" }); (async () => { for (const n of noms) await completePlace(vraies.filter((p) => p.name === n).map((p) => p.id)); })(); }
         if (canPublish()) vraies.forEach((p, i) => setTimeout(() => publishPlace(p.id), 1200 + 400 * i));
         toast(`${vraies[0].name} ajouté depuis le partage${noms.length > 1 ? ` + ${gfAutres(noms.length - 1)}` : ""}`);
+        if (window.gfPartageLot) window.gfPartageLot.push(...noms);
       } else if (places.length) toast(`${places[0].lu ? "Fiche lue" : places[0].source ? "Lien" : "Texte"} gardé${places[0].lu ? "e" : ""} dans « À compléter »`);
       else toast(doublons.every((x) => x.d.list === "pending") ? "Déjà gardé dans « À compléter »" : "Déjà dans tes adresses");
       return true;

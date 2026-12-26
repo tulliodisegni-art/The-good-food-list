@@ -142,7 +142,12 @@
     if (offre) return touche(offre.querySelector("button[data-offre-fermer]"));
     if (document.documentElement.classList.contains("gfull-on")) return touche(document.querySelector(".gslide.gfull .gframe-close"));
     const sheet = document.getElementById("sheet");
-    if (sheet && !sheet.hidden) { (document.getElementById("backdrop") || sheet).click(); return true; }
+    if (sheet && !sheet.hidden) {
+      // « Adresses masquées » revient aux Réglages ; une fiche ouverte depuis « Juste à côté » revient à la précédente.
+      if (touche(sheet.querySelector(".panel > [data-open-settings]"))) return true;
+      if (typeof ficheAvant === "function" && ficheAvant()) return true;
+      (document.getElementById("backdrop") || sheet).click(); return true;
+    }
     const vue = typeof S !== "undefined" ? S.view : "";
     if (vue === "carte") {
       if (typeof map !== "undefined" && map && document.querySelector("#map .leaflet-popup")) { map.closePopup(); return true; }
@@ -200,11 +205,19 @@
       if (x.protocol !== "cozyspots:") return;
       if (x.host === "connexion") return; // retour de « Continuer avec Google » : lu par account.js
       // widget de l'écran d'accueil : cozyspots://lieu?id=… ouvre la fiche, cozyspots://ouvrir ouvre juste l'appli
-      if (x.host === "lieu" || x.host === "ouvrir") { if (x.host === "lieu") ouvrirLieu(x.searchParams.get("id")); return; }
+      // cozyspots://lieu?collection=…, ?ville=… ou ?suivre=… (rejoindre.html) : rechargée avec ces paramètres, comme un lien du site.
+      const recu = x.searchParams.has("collection") || x.searchParams.has("ville") || x.searchParams.has("suivre");
+      const hote = x.host || x.pathname.replace(/^\/+/, "").split("/")[0]; // anciens Android : l'hôte reste dans le chemin
+      if (!recu && (hote === "lieu" || hote === "ouvrir")) { if (hote === "lieu") ouvrirLieu(x.searchParams.get("id")); return; }
       if (!x.search) return;
       try { if (auLancement && sessionStorage.getItem("partage.lu") === u) return; sessionStorage.setItem("partage.lu", u); } catch (e) {}
       // iPhone : l'extension n'ouvre pas l'appli, ce lien vient donc d'ailleurs (page web…) : pas de lecture toute seule.
       // Android : c'est le menu Partager (MainActivity.java), le seul à pouvoir ouvrir « partage ».
+      if (recu) { // seulement ces paramètres : un lien piégé ne doit pas lancer de lecture IA
+        const q = new URLSearchParams();
+        for (const k of ["collection", "ville", "x", "suivre"]) if (x.searchParams.get(k)) q.set(k, x.searchParams.get(k));
+        location.replace(location.pathname + "?" + q); return;
+      }
       location.replace(location.pathname + x.search + (platform === "ios" ? "&dehors=1" : ""));
     };
     App.getLaunchUrl().then((r) => r && r.url && recevoir(r.url, true)).catch(() => {});
@@ -226,10 +239,15 @@
       if (!a.length) return;
       for (let i = 0; i < 80 && !(window.gfPartagePret && window.gfPartagePret()); i++) await new Promise((r) => setTimeout(r, 250));
       if (!(window.gfPartagePret && window.gfPartagePret())) return; // pas prête : on réessaie à la prochaine ouverture
+      const lot = (window.gfPartageLot = []); // les noms ajoutés par toutes ces fiches
       for (const x of a) {
         let ok = false; try { ok = window.gfRecevoirPartage(x.texte); } catch (e) {}
         if (ok) try { await Pont.partageFait({ id: x.id }); } catch (e) {}
       }
+      window.gfPartageLot = null;
+      // Plusieurs partages : un seul message pour le tout (sinon seul le dernier reste à l'écran).
+      if (lot.length > 1 && a.filter((x) => x.texte.startsWith("fiche:")).length > 1) toast(`${lot.length} adresses ajoutées depuis le partage`);
+      else if (lot.length === 1 && a.length > 1) toast(`${lot[0]} ajouté depuis le partage`);
     };
     const lireGardes = async () => {
       if (pris || enCours) return;

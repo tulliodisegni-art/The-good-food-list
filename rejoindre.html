@@ -14,21 +14,23 @@
 <style>
   .hero { display: flex; align-items: center; gap: 16px; margin: 8px 0 18px; }
   .hero img { width: 84px; height: 84px; border-radius: 20px; box-shadow: 0 8px 24px rgba(20, 24, 42, .18); }
-  .hero h1 { margin: 0; }
+  .hero h1 { margin: 0; overflow-wrap: anywhere; }
+  .hero > div { min-width: 0; }
+  .pseudo { overflow-wrap: anywhere; }
   ol { margin: 0; padding-left: 1.3em; }
   ol li { margin: 10px 0; }
   .stores { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-  .stores a { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 12px; background: var(--accent); color: #fff; font-weight: 700; text-decoration: none; }
+  .stores a { display: inline-flex; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 12px; background: var(--accent); color: var(--on-acc); font-weight: 700; text-decoration: none; }
   .bientot { display: inline-block; margin-top: 8px; padding: 6px 12px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); font-size: .9375rem; }
   .pseudo { font-weight: 700; color: var(--accent); }
-  .lieu { border-radius: 16px; overflow: hidden; background: #fff; border: 1px solid var(--line); margin: 0 0 18px; box-shadow: 0 8px 24px rgba(20, 24, 42, .08); }
+  .lieu { border-radius: 16px; overflow: hidden; background: var(--card); border: 1px solid var(--line); margin: 0 0 18px; box-shadow: 0 8px 24px rgba(20, 24, 42, .08); }
   .lieu .ph { height: 200px; background: #1d3b78 center/cover; }
   .lieu .tx { padding: 14px 16px 16px; }
-  .lieu .k { font-size: .8125rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #1d3b78; }
+  .lieu .k { font-size: .8125rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
   .lieu h2 { margin: 4px 0 6px; }
-  .lieu p { margin: 0; }
+  .lieu p { margin: 0; overflow-wrap: anywhere; }
   .lieu ul { list-style: none; margin: 8px 0 0; padding: 0; }
-  .lieu .ouvrir { display: inline-block; margin-top: 12px; padding: 12px 16px; border-radius: 12px; background: #1d3b78; color: #fff; font-weight: 700; text-decoration: none; }
+  .lieu .ouvrir { display: inline-block; margin-top: 12px; padding: 12px 16px; border-radius: 12px; background: var(--accent); color: var(--on-acc); font-weight: 700; text-decoration: none; }
   .lieu .aide { margin-top: 6px; font-size: .8125rem; }
   .lieu li { padding: 10px 0; border-top: 1px solid var(--line); }
 </style>
@@ -79,6 +81,47 @@
     const c = String(p.city || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9']+/g, " ").trim();
     return /tel ?aviv|^tlv$|jerusal|yerushala|jaffa|yafo|rishon|ramat ?gan|herzliya|holon|bat ?yam|givatayim|petah|petach|bnei ?brak|ramat hasharon|or yehuda|givat ?shmuel|yehud\b|kiryat ono|hod ?hasharon|ra'?anana|kfar ?saba|be'?er ?ya'?akov|rosh ?haayin|nes ?ziona|\blod\b|ramla|airport city|ramat ?efal|mevaseret|ma'?ale adumim/.test(c);
   };
+  // Adresses ajoutées à la main par l'ami (paramètre x, ville ou collection) : seulement du texte, affiché avec textContent.
+  const lireX = () => {
+    const raw = new URLSearchParams(location.search).get("x");
+    let x = [], illisible = false;
+    if (raw) try { x = JSON.parse(decodeURIComponent(escape(atob(raw.replace(/-/g, "+").replace(/_/g, "/"))))); if (!Array.isArray(x)) throw 0; } catch (e) { x = []; illisible = true; }
+    const t = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+    const L = x.slice(0, 50).filter((o) => o && t(o.n, 80))
+      .map((o) => ({ name: t(o.n, 80), address: t(o.a, 200), cat: t(o.c, 40), city: t(o.y, 60), arr: Number.isInteger(o.r) && o.r >= 1 && o.r <= 20 ? o.r : 0, list: o.l === "villes" ? "villes" : "paris" }))
+      .filter((p) => !enPause({ list: "villes", city: p.city }));
+    return { L, illisible };
+  };
+  const ILLISIBLE = "Une partie du lien n'a pas pu être lue.";
+  const siennesUl = (tx, el, siennes) => {
+    const ul = el("ul");
+    tx.append(el("p", "aide muted", "Les adresses de ton ami (" + siennes.length + ") :"));
+    for (const p of siennes) {
+      const li = el("li"), where = p.arr ? "Paris " + (p.arr === 1 ? "1er" : p.arr + "e") : p.city;
+      li.append(el("b", "", p.name), el("p", "muted", [p.cat, where].filter(Boolean).join(" · ")), el("p", "muted", p.address));
+      ul.append(li);
+    }
+    tx.append(ul);
+  };
+  // Collection ou ville : même bouton que pour une adresse. L'adresse « lieu » est la seule qu'Android laisse ouvrir depuis
+  // une page web (AndroidManifest.xml) : native.js recharge l'appli avec ces paramètres.
+  const ouvrir = (tx, el, cle) => {
+    if (!/iPhone|iPad|iPod|Android/.test(navigator.userAgent)) return;
+    const q = new URLSearchParams(location.search), p = new URLSearchParams();
+    for (const k of [cle, "x"]) if (q.get(k)) p.set(k, q.get(k));
+    const a = el("a", "ouvrir", "Ouvrir dans l'appli");
+    a.href = "cozyspots://lieu?" + p;
+    tx.append(a, el("p", "muted aide", "Rien ne s'ouvre ? L'appli n'est pas encore installée sur ce téléphone."));
+  };
+  // Invitation d'un ami (?suivre=pseudo) pour qui a déjà l'appli : elle s'ouvre sur « Mes amis », pseudo rempli.
+  const q0 = new URLSearchParams(location.search);
+  if (qui && !q0.get("lieu") && !q0.get("collection") && !q0.get("ville") && /iPhone|iPad|iPod|Android/.test(navigator.userAgent)) {
+    const box = $("lieu"), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+    const tx = el("div", "tx");
+    tx.append(el("div", "k", "Tu as déjà l'appli ?"), el("p", "", "Retrouve @" + qui + " dans Mes amis."));
+    ouvrir(tx, el, "suivre");
+    box.append(tx); box.hidden = false;
+  }
   // Adresse partagée depuis l'appli (?lieu=identifiant) : on la présente en haut de la page.
   const lieu = new URLSearchParams(location.search).get("lieu");
   if (lieu) fetch("data/places.json").then((r) => r.json()).then((L) => {
@@ -111,10 +154,14 @@
     if (!o || typeof o.n !== "string" || !Array.isArray(o.i)) return;
     fetch("data/places.json").then((r) => r.json()).then((L) => {
       const items = o.i.slice(0, 100).map((id) => L.find((x) => x.id === id)).filter((p) => p && !enPause(p));
-      if (!items.length) return;
+      const { L: siennes, illisible } = lireX(), total = items.length + siennes.length;
+      if (!total) return;
       const box = $("lieu"), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
       const tx = el("div", "tx"), ul = el("ul");
-      tx.append(el("div", "k", "Collection · " + items.length + " adresse" + (items.length > 1 ? "s" : "")), el("h2", "", o.n.slice(0, 40)));
+      tx.append(el("div", "k", "Collection · " + total + " adresse" + (total > 1 ? "s" : "")), el("h2", "", o.n.slice(0, 40)));
+      ouvrir(tx, el, "collection");
+      if (illisible) tx.append(el("p", "aide muted", ILLISIBLE));
+      if (siennes.length) { siennesUl(tx, el, siennes); if (items.length) tx.append(el("p", "aide muted", "Et dans Cozy Spots :")); }
       for (const p of items) {
         const li = el("li"), where = p.list !== "villes" && p.arr ? "Paris " + (p.arr === 1 ? "1er" : p.arr + "e") : p.city || "";
         li.append(el("b", "", p.name), el("p", "muted", [p.cuisine || p.cat, where].filter(Boolean).join(" · ")), el("p", "muted", p.address || ""));
@@ -143,32 +190,20 @@
     const items = L.filter((p) => !enPause(p) && !p.closed && p.list !== "pending" && cityOf(p) === ville).filter((p) => {
       const k = nrm(p.name).replace(/ /g, "") + "|" + (p.arr || ""); if (vus.has(k)) return false; vus.add(k); return true;
     });
-    // Adresses ajoutées à la main par l'ami (paramètre x) : seulement du texte, affiché avec textContent.
-    let x = [];
-    try { x = JSON.parse(decodeURIComponent(escape(atob((new URLSearchParams(location.search).get("x") || "").replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { x = []; }
-    const t = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
-    const siennes = (Array.isArray(x) ? x : []).slice(0, 50).filter((o) => o && t(o.n, 80))
-      .map((o) => ({ name: t(o.n, 80), cat: t(o.c, 40), city: t(o.y, 60), arr: Number.isInteger(o.r) && o.r >= 1 && o.r <= 20 ? o.r : 0, list: o.l === "villes" ? "villes" : "paris" }))
-      .filter((p) => !enPause({ list: "villes", city: p.city }) && (p.list === "villes" ? cityOf(p) === ville : ville === "paris"));
+    const { L: recues, illisible } = lireX();
+    const siennes = recues.filter((p) => (p.list === "villes" ? cityOf(p) === ville : ville === "paris"));
     if (!nom || (!items.length && !siennes.length)) return;
     // Les institutions et les adresses avec photo d'abord, pour un aperçu qui donne envie.
     const apercu = items.slice().sort((a, b) => (b.institution ? 1 : 0) - (a.institution ? 1 : 0) || (b.photo ? 1 : 0) - (a.photo ? 1 : 0)).slice(0, 12);
     const box = $("lieu"), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
-    const tx = el("div", "tx"), ul = el("ul"), ul2 = el("ul");
+    const tx = el("div", "tx"), ul = el("ul");
     // Même arrondi que l'accueil de l'appli (« Près de 800 » à Paris, dans Paris même).
     const n = ville === "paris" ? items.filter((p) => p.list !== "villes" && p.arr).length : items.length;
     const haut = Math.ceil(n / 100) * 100, nb = n <= 100 ? n + " adresses" : (haut - n <= haut * 0.1 ? "Près de " + haut : "Plus de " + Math.floor(n / 100) * 100) + " adresses";
     tx.append(el("div", "k", "Ville · " + (items.length ? nb : siennes.length + " adresse" + (siennes.length > 1 ? "s" : ""))), el("h2", "", nom));
-    if (siennes.length) {
-      tx.append(el("p", "aide muted", "Les adresses de ton ami (" + siennes.length + ") :"));
-      for (const p of siennes) {
-        const li = el("li"), where = p.arr ? "Paris " + (p.arr === 1 ? "1er" : p.arr + "e") : p.city;
-        li.append(el("b", "", p.name), el("p", "muted", [p.cat, where].filter(Boolean).join(" · ")));
-        ul2.append(li);
-      }
-      tx.append(ul2);
-      if (items.length) tx.append(el("p", "aide muted", "Et dans Cozy Spots :"));
-    }
+    ouvrir(tx, el, "ville");
+    if (illisible) tx.append(el("p", "aide muted", ILLISIBLE));
+    if (siennes.length) { siennesUl(tx, el, siennes); if (items.length) tx.append(el("p", "aide muted", "Et dans Cozy Spots :")); }
     for (const p of apercu) {
       const li = el("li"), where = p.list !== "villes" && p.arr ? "Paris " + (p.arr === 1 ? "1er" : p.arr + "e") : p.city || "";
       li.append(el("b", "", p.name), el("p", "muted", [p.cuisine || p.cat, where].filter(Boolean).join(" · ")));

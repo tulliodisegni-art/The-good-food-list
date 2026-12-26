@@ -151,6 +151,8 @@ function mergeEdits(local, remote) {
 // ---------- Outils ----------
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+// Nom collé, sans espaces ni apostrophes : « La Pérouse » retrouve « Lapérouse ».
+const gfColle = (s) => norm(s).replace(/[^a-z0-9]+/g, "");
 // Toujours un nombre (une donnée piégée ne peut pas glisser de HTML ici).
 const arrNum = (n) => { n = Math.round(Number(n)); return n >= 1 && n <= 20 ? n : 0; };
 const arrLabel = (n) => (arrNum(n) === 1 ? "1er" : `${arrNum(n)}e`);
@@ -165,7 +167,7 @@ const NUM_KEYS = { arr: [1, 20, true], price: [1, 4, true], gRating: [0, 5, fals
 // Champs qui ne sont jamais que du texte : un nombre à la place (« cat »: 5, envoyé à la main par un autre compte)
 // faisait planter tous les tris, et plus aucune adresse ne s'affichait.
 const TEXT_KEYS = new Set(["id", "name", "cat", "cuisine", "address", "city", "country", "zone", "chain", "summary", "note",
-  "comment", "commentDraft", "instagram", "toOrder", "list", "mark", "prec", "hours", "resa", "menuSrc", "priceSrc",
+  "comment", "commentDraft", "commentAvant", "instagram", "toOrder", "list", "mark", "prec", "hours", "resa", "menuSrc", "priceSrc",
   "photoSrc", "ohSrc", "ohAt", "addedAt", "author"]);
 const NOMBRE_KEYS = new Set(["createdAt", "updatedAt", "at"]);
 function cleanPlace(p) {
@@ -302,7 +304,7 @@ function rebuild() {
   const edits = store.get("edits", {});
   if (custom.some((p) => ids.has(p.id))) {
     for (const p of custom.filter((c) => ids.has(c.id))) {
-      const mine = Object.fromEntries(["tested", "rating", "comment", "commentDraft", "want", "toOrder"].filter((k) => p[k] !== undefined).map((k) => [k, p[k]]));
+      const mine = Object.fromEntries(["tested", "rating", "comment", "commentDraft", "commentAvant", "want", "toOrder"].filter((k) => p[k] !== undefined).map((k) => [k, p[k]]));
       edits[p.id] = { ...mine, ...(edits[p.id] || {}) };
     }
     forgetCustom(custom.filter((p) => ids.has(p.id)).map((p) => p.id)); // sinon la synchro la reprend du compte, en boucle
@@ -368,7 +370,8 @@ function filtered(list) {
     if (S.fav[list] === "want" && !p.want) return false;
     if (S.price[list] && p.price !== S.price[list]) return false;
     if (S.diet[list] && !p[S.diet[list]]) return false;
-    if (q && !norm(`${p.name} ${p.address} ${p.cat} ${p.city || ""} ${p.arr ? arrLabel(p.arr) : ""}`).includes(q)) return false;
+    if (q && !norm(`${p.name} ${p.address} ${p.cat} ${p.city || ""} ${p.arr ? arrLabel(p.arr) : ""}`).includes(q)
+    && !(/[ '’]/.test(q.trim()) && gfColle(q).length >= 6 && gfColle(p.name).startsWith(gfColle(q)))) return false;
     return true;
   });
 }
@@ -498,14 +501,14 @@ function renderParis() {
     return;
   }
   if (S.group === "arr") {
-    const groups = groupBy(items, (p) => p.arr);
-    const keys = [...groups.keys()].sort((a, b) => a - b);
+    const groups = groupBy(items, (p) => p.arr || 0);
+    const keys = [...groups.keys()].sort((a, b) => (a || 99) - (b || 99)); // sans arrondissement à la fin
     el.innerHTML = keys.map((arr) => {
       const list = groups.get(arr);
       const byCat = groupBy(list, (p) => p.cat);
       return `<section class="group" id="arr-${arr}">
-        <div class="group-head"><span class="plaque"><span class="p-kick">Arrondt</span><span class="p-num">${arrHtml(arr)}</span></span>
-          <div><h2>${arr === 1 ? "Premier" : arrLabel(arr) + " arrondissement"}</h2><span class="count" data-compteur="arr-${arr}">${list.length} adresse${list.length > 1 ? "s" : ""}</span></div></div>
+        <div class="group-head">${arr ? `<span class="plaque"><span class="p-kick">Arrondt</span><span class="p-num">${arrHtml(arr)}</span></span>` : ""}
+          <div><h2>${!arr ? "Sans arrondissement" : arr === 1 ? "Premier" : arrLabel(arr) + " arrondissement"}</h2><span class="count" data-compteur="arr-${arr}">${list.length} adresse${list.length > 1 ? "s" : ""}</span></div></div>
         ${[...byCat.entries()].map(([cat, ps]) => `<div class="subhead" style="--sc:${catVar(cat)}"><span class="dot" style="background:${catVar(cat)}"></span>${esc(cat)} <span class="sub-n">${ps.length}</span></div>
           <div class="rows">${ps.map((p) => rowHtml(p, esc(street(p.address)) || "Adresse à compléter")).join("")}</div>`).join("")}
       </section>`;
@@ -514,7 +517,7 @@ function renderParis() {
     const groups = groupBy(items, (p) => p.cat);
     const keys = [...groups.keys()].sort((a, b) => groups.get(b).length - groups.get(a).length);
     el.innerHTML = keys.map((cat) => {
-      const ps = groups.get(cat).sort((a, b) => a.arr - b.arr);
+      const ps = groups.get(cat).sort((a, b) => (a.arr || 99) - (b.arr || 99));
       return `<section class="group"><div class="group-head"><span class="tag" style="--tc:${catVar(cat)}">${ps.length}</span><h2>${esc(cat)}</h2></div>
         <div class="rows">${ps.map((p) => rowHtml(p, `${p.arr ? arrLabel(p.arr) + " · " : ""}${esc(street(p.address))}`)).join("")}</div></section>`;
     }).join("");
@@ -543,7 +546,8 @@ function renderNote() {
   const groups = groupBy(all, zoneOf);
   const keys = [...groups.keys()].sort((a, b) => rank(a) - rank(b));
   const label = (z) => (/^\d+$/.test(z) ? `${arrHtml(+z)} arrondissement` : z === "Autres" ? "Sans arrondissement" : esc(z));
-  $("#noteCount").textContent = `${all.length} adresses · ${all.filter((p) => p.tested).length} déjà testées`;
+  const nt = all.filter((p) => p.tested).length;
+  $("#noteCount").textContent = `${all.length} adresse${all.length > 1 ? "s" : ""} · ${nt} déjà testée${nt > 1 ? "s" : ""}`;
   $("#noteArrs").innerHTML = keys.map((z, i) => `<button type="button" data-note-arr="${i}">${/^\d+$/.test(z) ? arrHtml(+z) : z === "Autour de Paris" ? "Autour" : "Autres"}</button>`).join("");
   $("#noteList").innerHTML = keys.map((z, i) => {
     const byCat = [...groupBy(groups.get(z), (p) => p.cat || "Sans type").entries()].sort((a, b) => cord(a[0]) - cord(b[0]));
@@ -724,7 +728,7 @@ function linkFor(p) {
       : /instagram\.com/.test(p.source || "") ? p.source
       : `https://www.google.com/search?q=${enc(`site:instagram.com ${p.name} ${p.city || "Paris"}`)}`,
     book: p.booking || mapsPage,
-    call: p.phone ? `tel:${p.phone.replace(/[^\d+]/g, "")}` : mapsPage,
+    call: p.phone ? `tel:${gfTel(p.phone)}` : mapsPage,
   };
 }
 
@@ -864,7 +868,7 @@ function heroHtml(p, plaque) {
   const slide = (u, i, cr) => `<div class="gal-slide"><img src="${esc(u)}" alt="Photo de ${esc(p.name)}" ${i ? 'loading="lazy"' : ""} referrerpolicy="no-referrer" decoding="async" onerror="galDrop(this)">${cr}</div>`;
   const slides = [...ph.map((u, i) => slide(u, i, credit(u))),
     ...(gid ? [`<div class="gal-slide gslide" data-gid="${esc(gid)}"></div>`] : []),
-    ...fill.map((u, i) => slide(u, ph.length + i + 1, `<span class="gal-credit">Photo d'illustration</span>`))];
+    ...fill.map((u, i) => slide(u, ph.length + i + 1, `<span class="gal-credit">Illustration</span>`))];
   const n = slides.length;
   return `<div class="hero photo gal${gid ? " gh" : ""}" style="--hc:${catVar(p.cat)}">
       <div class="gal-track" data-gal>${slides.join("")}</div>
@@ -928,8 +932,8 @@ function openSheet(id, keepScroll) {
   // Les parties dépliées restent dépliées quand la fiche se redessine (note, envie…).
   const openFolds = keepScroll ? [...sheet.querySelectorAll("details[data-fold][open]")].map((d) => d.dataset.fold) : [];
   const plaque = p.list === "paris" && p.arr
-    ? `<span class="plaque"><span class="p-kick">Arrondt</span><span class="p-num">${arrHtml(p.arr)}</span></span>`
-    : `<span class="plaque"><span class="p-kick">${p.list === "precieuses" ? "Précieuses" : p.list === "sorties" ? "Sortie" : esc(p.city || "Ville")}</span><span class="p-num" style="font-size:17px">${esc(p.cat || "")}</span></span>`;
+    ? `<span class="plaque" aria-hidden="true"><span class="p-kick">Arrondt</span><span class="p-num">${arrHtml(p.arr)}</span></span>`
+    : `<span class="plaque"><span class="p-kick">${p.list === "precieuses" ? "Précieuses" : p.list === "sorties" ? "Sortie" : esc(p.city || (p.list === "paris" ? "Paris" : "Ville"))}</span><span class="p-num" style="font-size:17px">${esc(p.cat || "")}</span></span>`;
   const r = p.rating || 0;
   // La photo Google déjà affichée est gardée quand la fiche se redessine (chaque affichage neuf compte chez Google).
   const oldSlide = sheet.querySelector(".gslide.on"), oldG = oldSlide && oldSlide.querySelector("gmp-place-details-compact");
@@ -1004,7 +1008,7 @@ function openSheet(id, keepScroll) {
           ${window.Social && window.Social.shareBox ? window.Social.shareBox(p) : ""}
           <button class="btn primary wide" data-avis-save>Enregistrer mon avis</button>
           ${avisStatus(p)}
-          ${p.tested || r || avisTexte(p) ? `<button type="button" class="link-btn" data-avis-del>Supprimer mon avis</button>` : ""}
+          ${r || avisTexte(p) || p.comment || p.video ? `<button type="button" class="link-btn" data-avis-del>Supprimer mon avis</button>` : ""}
         </div>
         <details class="fold to-order-fold" data-fold="order"${p.toOrder ? " open" : ""}><summary>Pense-bête : ce que je veux commander</summary>
           <label class="to-order"><span class="sr">À commander</span><input id="toOrder" value="${esc(p.toOrder || "")}" placeholder="la burrata, le tiramisu…" autocomplete="off" enterkeyhint="done"></label></details>
@@ -1047,6 +1051,7 @@ function openSheet(id, keepScroll) {
         <form class="edit-info" id="editInfo" hidden>
           <label for="e-price">Budget</label><select id="e-price" name="price">${PRICES.map((l, i) => `<option value="${i}" ${(p.price || 0) === i ? "selected" : ""}>${i ? `${l} (${PRICE_HINT[i]})` : "Je ne sais pas"}</option>`).join("")}</select>
           ${editField("phone", "Téléphone", "tel", p.phone, "01 23 45 67 89")}
+          <p class="ai-status err" id="e-phone-err" role="alert" hidden>Ce n'est pas un numéro de téléphone : au moins 8 chiffres, sans lettres (les horaires vont plus bas).</p>
           ${editField("booking", "Lien de réservation", "url", p.booking, "https://www.thefork.fr/…")}
           ${editField("menu", "Lien du menu", "url", p.menu, "https://…")}
           ${editField("website", "Site web", "url", p.website, "https://…")}
@@ -1069,7 +1074,7 @@ function openSheet(id, keepScroll) {
         ? `<p class="note">Publiée pour tous, elle apparaît chez chacun dans quelques minutes.</p>`
         : `<button class="btn primary wide" data-publish>Publier pour tous</button>`) : ""}
       ${p.shared && !p.valide && store.get("ghToken", "") ? `<button class="btn wide" data-valide>Valider pour l'appli des stores</button><p class="note">Adresse publiée par un membre : elle n'apparaît dans l'appli App Store / Google Play qu'une fois validée.</p>` : ""}
-      <div class="row-actions remove-row">${custom ? `<button class="btn" data-edit>Modifier</button>` : ""}
+      <div class="row-actions remove-row">
         <button class="btn danger" data-remove>${store.get("ghToken", "") ? "Supprimer de la liste" : custom ? "Supprimer" : "Masquer"}</button></div>
       ${window.Moderation && !custom ? `<p class="sheet-report muted small">Une erreur ou un contenu choquant ? ${window.Moderation.reportBtn("adresse", p.id, p.name, p.fromFriend || "", !!p.fromFriend)}</p>` : ""}
       </div></details>
@@ -1102,7 +1107,8 @@ function renderPlusTard() {
 // Sous « Enregistrer mon avis » : ce qui est gardé, et qui le voit. Toujours visible, pour ne pas se demander si c'est parti.
 function avisStatus(p) {
   if (avisBrouillon(p)) return `<p class="avis-status off" id="avisStatus">Brouillon gardé : touche « Enregistrer mon avis » pour le valider.</p>`;
-  if (!p.tested && !p.rating && !p.comment) return `<p class="avis-status off" id="avisStatus">Rien d'enregistré pour l'instant.</p>`;
+  // Sans note ni texte, il n'y a pas d'avis : seulement « J'y suis allé ».
+  if (!p.rating && !p.comment && !p.video) return `<p class="avis-status off" id="avisStatus">${p.tested ? "« J'y suis allé » noté." : "Rien d'enregistré pour l'instant."}</p>`;
   const acc = window.Account && window.Account.user;
   const e = store.get("custom", []).find((c) => c.id === p.id) || store.get("edits", {})[p.id] || {};
   const ok = (who) => `<p class="avis-status" id="avisStatus"><span aria-hidden="true">✓</span> Avis enregistré · ${who}</p>`;
@@ -1149,7 +1155,7 @@ function classifyForm(p) {
     <label for="c-list">Liste</label>
     <select id="c-list" name="list">${opt("paris", "Paris", p.list)}${opt("precieuses", "Précieuses (haut de gamme)", p.list)}${opt("sorties", "Sorties & activités", p.list)}${opt("villes", "Autre ville", p.list)}</select>
     <div data-for="paris" ${p.list !== "paris" ? "hidden" : ""}><label for="c-arr">Arrondissement</label>
-      <select id="c-arr" name="arr">${opt("", "Choisir", "")}${Array.from({ length: 20 }, (_, i) => opt(String(i + 1), `${arrLabel(i + 1)} arrondissement`, String(p.arr || ""))).join("")}</select></div>
+      <select id="c-arr" name="arr">${opt("", "Choisir", "")}${opt("0", "Je ne sais pas", p.list === "paris" && !p.arr ? "0" : "")}${Array.from({ length: 20 }, (_, i) => opt(String(i + 1), `${arrLabel(i + 1)} arrondissement`, String(p.arr || ""))).join("")}</select></div>
     <div data-for="villes" ${p.list !== "villes" ? "hidden" : ""}><label for="c-city">Ville</label><input id="c-city" name="city" maxlength="60" value="${esc(p.city || "")}" placeholder="Ex. New York"></div>
     <label for="c-cat">Type</label>
     <input id="c-cat" name="cat" maxlength="40" value="${esc(p.cat || "")}" list="c-cats" placeholder="Ex. Italien, Japonais…">
@@ -1214,7 +1220,26 @@ function editField(key, label, type, value, ph) {
   const max = { phone: 30, hours: 300, instagram: 100 }[key] || 1000;
   return `<label for="e-${key}">${label}</label><input id="e-${key}" name="${key}" type="${type === "url" ? "text" : type}" maxlength="${max}" value="${esc(value || "")}" placeholder="${esc(ph)}" ${type === "url" ? 'inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false"' : ""}>`;
 }
+// Fermeture par la personne (croix, fond, glisser, retour) : sur le partage ouvert depuis une fiche, on revient à la fiche.
+function fermerFiche() {
+  const r = $("#sheet .share-panel") && SHARE_CARD && SHARE_CARD.retour;
+  const avant = GF_FICHES.slice();
+  closeSheet();
+  if (!r) return;
+  GF_FICHES.push(...avant);
+  SHARE_CARD.retour = null;
+  openSheet(r.id, true); $("#sheet").scrollTop = r.y;
+}
+// Fiches traversées par « Juste à côté » : le retour du téléphone revient à la précédente (la croix ferme tout).
+const GF_FICHES = [];
+function ficheAvant() {
+  if (!current || !GF_FICHES.length) return false;
+  const { id, y } = GF_FICHES.pop();
+  openSheet(id, true); $("#sheet").scrollTop = y;
+  return true;
+}
 function closeSheet() {
+  GF_FICHES.length = 0;
   const sheet = $("#sheet");
   sheet.hidden = true; sheet.style.transform = ""; sheet.style.transition = "";
   document.documentElement.classList.remove("gfull-on");
@@ -1252,7 +1277,7 @@ function closeSheet() {
     sheet.style.transition = "transform .2s ease-out";
     if (dy > 120 || fast) {
       sheet.style.transform = "translateY(100%)";
-      setTimeout(closeSheet, 190);
+      setTimeout(fermerFiche, 190);
     } else {
       sheet.style.transform = ""; back.style.opacity = "";
     }
@@ -1283,7 +1308,7 @@ $("#sheet").addEventListener("submit", (e) => {
     const patch = { list, cat: f.cat.value.trim() || current.cat, arr: list === "paris" ? +f.arr.value || null : null,
       city: list === "villes" ? f.city.value.trim() : "", prec: list === "paris" ? f.prec.value : "",
       kasher: f.kasher.checked, halal: f.halal.checked };
-    if (list === "paris" && !patch.arr) { toast("Choisis l'arrondissement"); return; }
+    if (list === "paris" && !patch.arr && f.arr.value !== "0") { toast("Choisis l'arrondissement"); return; }
     if (list === "villes" && !patch.city) { toast("Indique la ville"); return; }
     for (const k of Object.keys(patch)) if ((patch[k] || "") === (current[k] || "")) delete patch[k];
     if (patch.kasher === false && !current.kasher) delete patch.kasher;
@@ -1297,6 +1322,9 @@ $("#sheet").addEventListener("submit", (e) => {
   e.preventDefault();
   // On ne garde que ce qui a changé, pour ne pas masquer les infos ajoutées plus tard.
   const patch = Object.fromEntries([...new FormData(e.target)].map(([k, v]) => [k, k === "price" ? +v : String(v).trim()]).filter(([k, v]) => v !== (current[k] || (k === "price" ? 0 : "")) && !(k === "hours" && !current.hours && v === ohTexte(current))));
+  const telFaux = patch.phone && (/\p{L}/u.test(patch.phone) || patch.phone.replace(/\D/g, "").length < 8);
+  const telErr = e.target.querySelector("#e-phone-err"); telErr.hidden = !telFaux;
+  if (telFaux) { e.target.elements.phone.focus(); telErr.scrollIntoView({ block: "center" }); return; }
   for (const k of ["booking", "menu", "website", "source"]) if (k in patch) {
     const u = gfLien(patch[k]);
     if (u === null) { toast("Ce lien n'est pas valable : il doit ressembler à https://www.exemple.fr"); e.target.elements[k].focus(); return; }
@@ -1314,8 +1342,8 @@ $("#sheet").addEventListener("submit", (e) => {
 $("#sheet").addEventListener("click", async (e) => {
   const t = e.target.closest("button");
   if (!t) return;
-  if (t.hasAttribute("data-close")) return closeSheet();
-  if (t.dataset.goto) { openSheet(t.dataset.goto); return; }
+  if (t.hasAttribute("data-close")) return fermerFiche();
+  if (t.dataset.goto) { if (current) GF_FICHES.push({ id: current.id, y: $("#sheet").scrollTop }); openSheet(t.dataset.goto); return; }
   if (t.hasAttribute("data-voir-avis")) { $("#sheet .block.avis")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (!current) return;
   if (t.hasAttribute("data-want")) {
@@ -1337,12 +1365,13 @@ $("#sheet").addEventListener("click", async (e) => {
     if (badVideo) { badVideo.focus(); toast("Vérifie le lien de ta vidéo"); return; }
     clearTimeout(commentTimer);
     const texte = c ? c.value : avisTexte(current);
-    if (!current.tested && !current.rating && !texte.trim() && !current.comment) { toast("Donne une note ou écris un petit mot"); return; }
+    if (!current.rating && !texte.trim() && !current.comment && !current.video) { toast("Donne une note ou écris un petit mot"); return; }
     const patch = {};
     if (texte !== (current.comment || "")) patch.comment = texte;
     if (current.commentDraft != null) patch.commentDraft = null;
     if (!current.tested && (current.rating || texte.trim())) patch.tested = true;
     setEdit(id, patch);
+    window.AvisVocal?.oublier(id);
     try { localStorage.removeItem("gfl.avisEnCours"); } catch (e) {}
     openSheet(id, true); renderPlusTard();
     const acc = window.Account && window.Account.user, p = current;
@@ -1361,7 +1390,7 @@ $("#sheet").addEventListener("click", async (e) => {
     const id = current.id, video = current.videoPhoto;
     if (!confirm("Supprimer ton avis (note, « testé » et commentaire) ? Tes amis ne le verront plus.")) return;
     clearTimeout(commentTimer);
-    setEdit(id, { tested: false, rating: 0, comment: "", commentDraft: null, shareComment: undefined, collab: false, video: "", videoPhoto: "" }, ["commentDraft"]);
+    setEdit(id, { tested: false, rating: 0, comment: "", commentDraft: null, commentAvant: null, shareComment: undefined, collab: false, video: "", videoPhoto: "" }, ["commentDraft"]);
     try { localStorage.removeItem("gfl.avisEnCours"); } catch (e) {}
     openSheet(id, true); renderPlusTard();
     if (window.Account && window.Account.user && window.Social && window.Social.retirerAvis) {
@@ -1395,20 +1424,30 @@ $("#sheet").addEventListener("click", async (e) => {
   if (t.hasAttribute("data-edit")) { const id = current.id; closeSheet(); editPlace(id); return; }
   if (t.hasAttribute("data-remove")) {
     if (t.dataset.confirm) {
+      if (Date.now() - t.dataset.confirm < 700) return; // double toucher : ce n'est pas une confirmation
       const id = current.id, name = current.name;
       const mine = store.get("custom", []).find((c) => c.id === id);
       // Supprimée pour tous avec la clé de publication ; sinon seulement sur ce téléphone.
+      let masquees = null;
       if (mine && !mine.published) { store.set("custom", store.get("custom", []).filter((c) => c.id !== id)); forgetCustom([id]); }
-      else setEdit(id, { removed: true });
+      else {
+        // La même adresse rangée dans une autre liste (version Précieuses) se masque avec elle. Seulement chez soi :
+        // une suppression publiée pour tous ne touche que la fiche choisie.
+        const jumelles = store.get("ghToken", "") ? [] : S.places.filter((o) => o.id !== id && gfCle(o) === gfCle(current) && gfCityOf(o) === gfCityOf(current)).map((o) => o.id);
+        masquees = [id, ...jumelles];
+        for (const x of masquees) setEdit(x, { removed: true });
+      }
       if (store.get("ghToken", "") && (!mine || mine.published)) publishFix(id, { removed: true });
       // « supprimé » seulement quand c'est vrai : sa propre adresse jamais publiée, ou la clé de publication.
       const vrai = store.get("ghToken", "") || (mine && !mine.published);
-      rebuild(); closeSheet(); renderAll(); toast(`${gfNomCourt(name)} ${vrai ? "supprimé" : "masquée chez toi"}`);
-    } else { t.dataset.confirm = "1"; t.textContent = "Touche encore pour confirmer"; }
+      rebuild(); closeSheet(); renderAll();
+      const annuler = !vrai && masquees ? () => { for (const x of masquees) setEdit(x, { removed: false }); rebuild(); renderAll(); toast(`${gfNomCourt(name)} réaffichée`); } : null;
+      toast(`${gfNomCourt(name)} ${vrai ? "supprimé" : "masquée chez toi"}`, annuler);
+    } else { t.dataset.confirm = Date.now(); t.textContent = "Touche encore pour confirmer"; }
   }
 });
-$("#backdrop").addEventListener("click", closeSheet);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+$("#backdrop").addEventListener("click", fermerFiche);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") fermerFiche(); });
 
 // Coche « déjà testé » : animée sur place, puis la liste se met à jour.
 function toggleTested(id, btn) {
@@ -1430,13 +1469,18 @@ function toggleTested(id, btn) {
 const headerBottom = () => $(".top").getBoundingClientRect().bottom;
 
 let toastTimer;
-function toast(msg) {
+function toast(msg, annuler) {
   // « … À compléter » : un toucher sur le message y mène.
   const vers = !window.GF_FENETRE && msg.includes("À compléter");
   const t = $("#toast"); t.hidden = false; t.textContent = vers ? `${msg} · Voir ›` : msg; // visible d'abord : le lecteur d'écran l'annonce
   t.style.cursor = vers ? "pointer" : "";
   t.onclick = vers ? () => { t.hidden = true; voirAttente(); } : null;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), vers ? 5000 : 2600);
+  if (annuler) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "toast-annuler"; b.textContent = "Annuler";
+    b.onclick = () => { t.hidden = true; annuler(); };
+    t.append(" ", b);
+  }
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), annuler ? 7000 : vers ? 5000 : msg.length > 40 ? 4000 : 2600);
 }
 function voirAttente() {
   closeSheet();
@@ -1459,6 +1503,8 @@ function addNote() {
   if (A && A.guest && !A.user) n.innerHTML = `Tes adresses restent sur ce téléphone. Avec un compte gratuit, tu les retrouves sur tous tes appareils, même si tu changes de téléphone, et tes amis les voient.<span class="row-actions" style="display:flex;justify-content:center;margin-top:8px"><button class="btn" type="button" data-signin>Créer mon compte gratuit</button></span>`;
   else n.textContent = A && A.user ? "Ce que tu ajoutes ici est gardé sur ton compte." : "Ce que tu ajoutes ici est gardé sur ce téléphone.";
 }
+// Hauteur de l'en-tête, pour que les sauts (fiche, arrondissements) s'arrêtent dessous et pas derrière.
+function gfHeadH() { document.documentElement.style.setProperty("--head-h", `${Math.round($(".top").offsetHeight)}px`); }
 function show(view) {
   if (view === "ajouter") addNote();
   // Nouvel accueil : Précieuses et Mes listes s'ouvrent dans l'accueil.
@@ -1469,14 +1515,24 @@ function show(view) {
   for (const a of $$(".tabs a")) a.classList.toggle("on", a.dataset.tab === view);
   $("#viewKicker").textContent = view === "accueil" ? greeting() : VIEWS[view][0];
   $("#viewTitle").textContent = VIEWS[view][1];
+  titreAjouter();
   $("#searchWrap").hidden = view === "carte" || view === "ajouter";
   closeSheet();
   if (view !== "carte" && typeof stopWatch === "function") stopWatch();
   if (view === "carte") initMap();
   if (typeof gfBody === "function") { if (view === "accueil") renderHome(); else gfBody(); }
+  gfHeadH();
   window.scrollTo(0, 0);
   // « Mes listes » s'ouvre sur son titre, sinon son contenu reste caché sous la photo (tous les écrans, iPad compris).
   if (gf && S.view === "accueil" && location.hash === "#envies") $("#home .list-h")?.scrollIntoView({ block: "start" });
+}
+// En haut de l'écran : « Modifier l'adresse » tant que le formulaire modifie une fiche (bouton Annuler visible).
+function titreAjouter() {
+  if (S.view !== "ajouter") return;
+  const modif = !$("#fCancel").hidden;
+  $("#viewKicker").textContent = modif ? "Ton adresse" : VIEWS.ajouter[0];
+  $("#viewTitle").textContent = modif ? "Modifier l'adresse" : VIEWS.ajouter[1];
+  gfHeadH();
 }
 window.addEventListener("hashchange", () => show(location.hash.slice(1)));
 
@@ -1610,7 +1666,7 @@ function initMap() {
     return loadMapLibs().then(() => { if (!map) initMap(); }, () => { $("#geoStatus").hidden = false; $("#geoStatus").textContent = "Carte indisponible hors connexion"; });
   }
   setMapTop(); requestAnimationFrame(setMapTop); setTimeout(setMapTop, 300);
-  if (map) { setTimeout(() => map.invalidateSize(), 50); if (typeof autoLocateOnMap === "function") autoLocateOnMap(); if (!geoDone) { geoDone = true; geocodeMissing(); } return; }
+  if (map) { map.invalidateSize(); gfCarteVille(); setTimeout(() => map.invalidateSize(), 50); if (typeof autoLocateOnMap === "function") autoLocateOnMap(); if (!geoDone) { geoDone = true; geocodeMissing(); } return; }
   if (!window.L) { $("#geoStatus").hidden = false; $("#geoStatus").textContent = "Carte indisponible hors connexion"; return; }
   map = L.map("map", { zoomControl: false, attributionControl: true }).setView([48.8606, 2.3425], 13);
   // Fond de carte clair et lisible, même en mode sombre. S'il ne charge pas
@@ -1669,6 +1725,7 @@ function initMap() {
   initTraficLayer();
   fillMapCats();
   refreshMarkers();
+  gfCarteVille();
   geoDone = true; geocodeMissing();
 }
 let geoDone = false;
@@ -1692,9 +1749,38 @@ function initTraficLayer(tries = 0) {
   }).catch(() => {});
 }
 
+// La carte suit la ville choisie à l'accueil (Paris par défaut) : premier bouton, lieux affichés et cadrage.
+const gfMapVille = () => (typeof gfCity === "function" ? gfCity().id : "paris");
+function gfMapListe(p) {
+  const v = gfMapVille();
+  if (S.mapList === "all") return p.list !== "pending";
+  if (v === "paris") return p.list === S.mapList;
+  if (p.list === "pending" || gfCityOf(p) !== v) return false;
+  return S.mapList === "paris" || (S.mapList === "precieuses" ? gfIsPrec(p) : p.list === S.mapList);
+}
+let gfVilleCadree = "paris"; // la carte naît sur Paris
+function gfCarteVille() {
+  const v = gfMapVille();
+  if (!map || v === gfVilleCadree) return;
+  gfVilleCadree = v;
+  $('#mapLists [data-list="paris"]').textContent = v === "paris" ? "Paris" : gfCity().name;
+  fillMapCats(); refreshMarkers();
+  if (v === "paris") { map.setView([48.8606, 2.3425], 13); return; }
+  const c = gfMapCentre();
+  if (!c) return;
+  const pts = S.places.filter((p) => p.lat && p.list !== "pending" && gfCityOf(p) === v && c.distanceTo([p.lat, p.lng]) < 30000).map((p) => [p.lat, p.lng]);
+  map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [30, 170], paddingBottomRight: [30, 100], maxZoom: 15, animate: false });
+}
+// Milieu des adresses de la ville affichée (médiane : une adresse mal placée ne déplace pas la carte).
+function gfMapCentre() {
+  const v = gfMapVille(), P = S.places.filter((p) => p.lat && p.list !== "pending" && gfCityOf(p) === v);
+  if (!P.length) return null;
+  const med = (k) => P.map((p) => p[k]).sort((a, b) => a - b)[P.length >> 1];
+  return L.latLng(med("lat"), med("lng"));
+}
+
 function fillMapCats() {
-  const list = S.mapList;
-  const cats = [...new Set(S.places.filter((p) => list === "all" ? p.list !== "pending" : p.list === list).map((p) => p.cat))].sort((a, b) => String(a).localeCompare(String(b), "fr"));
+  const cats = [...new Set(S.places.filter(gfMapListe).map((p) => p.cat))].sort((a, b) => String(a).localeCompare(String(b), "fr"));
   if (!cats.includes(S.mapCat)) S.mapCat = "";
   $("#mapCat").innerHTML = `<option value="">Tous les types</option>` + cats.map((c) => `<option ${c === S.mapCat ? "selected" : ""}>${esc(c)}</option>`).join("");
 }
@@ -1726,7 +1812,7 @@ function refreshMarkers() {
     const f = fm ? fm(p) : null;
     if (f === false) continue;
     if (f === null) {
-    if (S.mapList !== "all" && p.list !== S.mapList) continue;
+    if (!gfMapListe(p)) continue;
     if (S.mapCat && p.cat !== S.mapCat) continue;
     if (window.Social && !window.Social.match(p)) continue;
     }
@@ -1748,7 +1834,9 @@ function carteVide() {
   }
   const zone = map.getBounds(), tous = [...markers.values()];
   box.hidden = tous.some((m) => zone.contains(m.getLatLng()));
-  box.querySelector("b").textContent = tous.length ? "Aucune adresse ici" : "Aucune adresse avec ce filtre";
+  // Une ville sans aucune sortie (ou Précieuse) : on le dit avec son nom.
+  const v = gfMapVille(), sansRien = !tous.length && v !== "paris" && (S.mapList === "sorties" || S.mapList === "precieuses") && !S.places.some((p) => p.lat && gfMapListe(p));
+  box.querySelector("b").textContent = tous.length ? "Aucune adresse ici" : sansRien ? `Pas encore de ${S.mapList === "sorties" ? "sorties" : "Précieuses"} à ${gfCity().name}` : "Aucune adresse avec ce filtre";
   const b = box.querySelector("button");
   b.hidden = !tous.length; b.textContent = tous.length > 1 ? "Voir les résultats" : "Voir le résultat";
 }
@@ -1868,7 +1956,7 @@ async function geocodeMissing() {
 
 // ---------- Ajout ----------
 const fArr = $("#fArr");
-fArr.innerHTML = `<option value="">—</option>` + Array.from({ length: 20 }, (_, i) => `<option value="${i + 1}">${arrLabel(i + 1)}</option>`).join("");
+fArr.innerHTML = `<option value="">—</option><option value="0">Je ne sais pas</option>` + Array.from({ length: 20 }, (_, i) => `<option value="${i + 1}">${arrLabel(i + 1)}</option>`).join("");
 function fillCatOptions() {
   $("#catOptions").innerHTML = [...new Set(S.places.map((p) => p.cat).filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b), "fr")).map((c) => `<option value="${esc(c)}">`).join("");
 }
@@ -1909,7 +1997,7 @@ function rangerAttente(p, ancien) {
   rebuild(); renderAll();
 }
 function keepLink(url, texte) {
-  if (window.GF_FENETRE) { gfFenetre.envoyer({ places: [aiAttente({ link: url, texte })] }, "Lien gardé dans « À compléter »"); return; }
+  if (window.GF_FENETRE) { gfFenetre.envoyer({ places: [aiAttente({ link: url, texte })] }, `${url ? "Lien" : "Texte"} gardé dans « À compléter »`); return; }
   rangerAttente(aiAttente({ link: url, texte }));
   window.mesure && mesure("adresse_ajoutee", { source: "lien" });
 }
@@ -1946,11 +2034,36 @@ function aiBrouillon(r, { link, texte, ancien }) {
   else { p = aiAttente({ link, texte, r }); rangerAttente(p, ancien); }
   $("#fId").value = p.id;
 }
+// Lien Cozy Spots tapé dans la page Ajouter : ses paramètres, et les champs sont vidés. La légende ne compte que
+// si rien d'autre n'est à lire (ni autre lien ni capture).
+function gfCozySaisi() {
+  const raw = $("#linkUrl").value.trim();
+  let q = gfLienCozy(raw);
+  if (!q && !aiImages.length && !/https?:\/\/|\.[a-z]{2,}\//i.test(raw)) q = gfLienCozy($("#aiText").value);
+  if (q) { $("#linkUrl").value = ""; $("#aiText").value = ""; }
+  return q;
+}
+// Le lien du champ « Lien » (même collé avec du texte autour) ; vide s'il n'y en a pas.
+function gfLienSaisi(raw) {
+  return (raw.match(/https?:\/\/[^\s<>"]+/) || [""])[0] || (/^(www\.|m\.)?[\w-]+\.[a-z]{2,}\//i.test(raw) ? "https://" + raw : "");
+}
+// Du texte mais pas de lien : le bouton parle du texte.
+function gfGarderLabel() {
+  const raw = $("#linkUrl").value.trim();
+  $("#keepLink").textContent = !gfLienSaisi(raw) && (raw || $("#aiText").value.trim()) ? "Garder juste le texte" : "Garder juste le lien";
+}
+$("#linkUrl").addEventListener("input", gfGarderLabel);
+$("#aiText").addEventListener("input", gfGarderLabel);
 $("#keepLink").addEventListener("click", () => {
-  const url = $("#linkUrl").value.trim();
-  if (!url) { toast("Colle d'abord un lien"); return; }
-  keepLink(url, $("#aiText").value); $("#linkUrl").value = "";
-  toast("Lien gardé dans « À compléter »");
+  const cozy = gfCozySaisi();
+  if (cozy) { gfOuvrirCozy(cozy); return; }
+  const raw = $("#linkUrl").value.trim(), lien = !!gfLienSaisi(raw);
+  const texte = lien ? $("#aiText").value : [$("#aiText").value.trim(), raw].filter(Boolean).join("\n");
+  if (!lien && !texte) { toast("Colle d'abord un lien"); return; }
+  keepLink(lien ? raw : "", texte); $("#linkUrl").value = ""; if (!lien) $("#aiText").value = "";
+  gfGarderLabel();
+  const st = $("#aiStatus"); st.hidden = true; st.textContent = ""; // le message d'erreur de la lecture n'a plus lieu d'être
+  toast(`${lien ? "Lien" : "Texte"} gardé dans « À compléter »`);
 });
 
 // ---------- Lecture par l'IA (Claude) ----------
@@ -2083,6 +2196,7 @@ function aiBouton() {
   const accueil = window.GF_NATIVE && !aiMoi() && !aiPlus() ? aiAccueil() : 0;
   go.textContent = n === Infinity || (n && (aiPlus() || accueil)) ? "Lire avec l'IA" : n ? `Lire avec l'IA · encore ${n} ce mois-ci` : aiPlus() || accueil ? "Maximum de lectures du mois atteint" : "Lectures gratuites du mois utilisées";
   go.disabled = n === 0;
+  gfGarderLabel(); // les champs ont pu être remplis ou vidés par l'appli
   // Plus de lecture ce mois-ci : Cozy+ est proposé sous les boutons (seulement s'il est ouvert).
   let plus = $("#aiPlus");
   if (!plus) { plus = document.createElement("div"); plus.id = "aiPlus"; go.parentElement.after(plus); }
@@ -2090,10 +2204,12 @@ function aiBouton() {
   // Les 7 jours de bienvenue : dit clairement, avec les jours restants, et ce qui vient après (sans fausse urgence).
   let bienvenue = $("#aiAccueil");
   if (!bienvenue) { bienvenue = document.createElement("p"); bienvenue.id = "aiAccueil"; bienvenue.className = "muted small"; plus.after(bienvenue); }
-  bienvenue.hidden = !(accueil && n);
-  bienvenue.textContent = accueil && n ? `Profites-en : lectures illimitées ${accueil > 1 ? `pendant encore ${accueil} jours` : aiFinAccueil()} pour remplir ta liste. Ensuite, ${AI_GRATUIT} par mois${aiPropose() ? ", ou sans limite avec Cozy+" : ""}.` : "";
+  // Plus de lecture ce mois-ci : quand elles reviennent, et quoi faire en attendant.
+  bienvenue.hidden = !(accueil && n) && n !== 0;
+  bienvenue.textContent = n === 0 ? `Tes lectures reviennent le 1er ${aiMoisSuivant()}. En attendant, remplis la fiche à la main.` : accueil && n ? `Profites-en : lectures illimitées ${accueil > 1 ? `pendant encore ${accueil} jours` : aiFinAccueil()} pour remplir ta liste. Ensuite, ${AI_GRATUIT} par mois${aiPropose() ? ", ou sans limite avec Cozy+" : ""}.` : "";
 }
 window.gfAiReste = aiReste;
+const aiMoisSuivant = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 1).toLocaleDateString("fr-FR", { month: "long" }); };
 // Dernier jour de bienvenue : « jusqu'à demain » ou, si ça finit aujourd'hui, l'heure exacte.
 function aiFinAccueil() {
   const f = new Date(aiDebut() + AI_ACCUEIL_J * 864e5);
@@ -2104,7 +2220,7 @@ function aiConsent() {
   if (store.get("aiOk", false)) return true;
   const ok = confirm(`Aide de l'IA
 
-Pour lire une capture ou réécrire ton avis, Cozy Spots envoie ce que tu lui confies (captures d'écran, lien, texte de ton avis) à un service d'intelligence artificielle (Google Gemini ou Anthropic Claude). Ce service ne s'en sert pas pour entraîner son IA, et Cozy Spots ne garde pas tes captures.
+Pour lire une capture, réécrire ton avis ou compléter une fiche, Cozy Spots envoie ce que tu lui confies (captures d'écran, lien, texte de ton avis, et le nom et l'adresse des lieux que tu ajoutes, pour compléter leur fiche) à un service d'intelligence artificielle (Google Gemini ou Anthropic Claude). Ce service ne s'en sert pas pour entraîner son IA, et Cozy Spots ne garde pas tes captures.
 
 Tu acceptes ? Tu pourras retirer ton accord dans les Réglages.`);
   store.set("aiOk", ok);
@@ -2260,9 +2376,17 @@ async function aiResume() {
     aiCompte();
     status.className = "ai-status ok";
     status.textContent = r.doubt ? `Fiche remplie. À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";
-    setTimeout(() => $(r.doubt ? "#formTitle" : "#placeForm").scrollIntoView({ behavior: "smooth" }), 80);
-  } catch (err) { status.className = "ai-status err"; status.textContent = aiError(err); aiGarde(p.link, p.texte); }
-  finally { fini(); aiReprise = ""; }
+    setTimeout(gfVoirFiche, 80);
+  } catch (err) {
+    status.className = "ai-status err"; status.textContent = aiError(err);
+    aiVoirErreur(status);
+    // Le lien et le texte reviennent dans les champs : « Lire avec l'IA » peut être touché tout de suite.
+    const garde = aiGarde(p.link, p.texte);
+    if (p.link && !$("#linkUrl").value) $("#linkUrl").value = p.link;
+    if (p.texte && !$("#aiText").value) $("#aiText").value = p.texte;
+    gfGarderLabel();
+    if (garde && garde !== "deja") status.textContent += ` Ton ${p.link ? "lien" : "texte"} est gardé dans « À compléter ».`;
+  } finally { fini(); aiReprise = ""; }
 }
 
 // ---------- Plusieurs lieux dans un même reel (« 5 restos à tester ») : une fiche par lieu ----------
@@ -2348,17 +2472,26 @@ function fillFromAi(r, link) {
   aiExtra = { phone: r.phone || "", website: url(r.website), booking: url(r.booking), instagram: igHandle({ instagram: r.instagram }),
     branches: Array.isArray(r.branches) ? r.branches.filter((b) => b && b.address) : [], autres: autresLieux(r) };
   const n = aiExtra.autres.length;
-  $("#formTitle").textContent = "Vérifie la fiche" + (aiExtra.branches.length > 1 ? ` · chaîne de ${aiExtra.branches.length} adresses` : "") + (n ? ` · + ${gfAutres(n)}` : "");
+  $("#formTitle").textContent = "Vérifie la fiche" + (aiExtra.branches.length > 1 ? ` · chaîne de ${aiExtra.branches.length} adresses` : "") + (n ? ` et ${gfAutres(n)}` : "");
   montrerAutres(aiExtra.autres);
-  // Le doute de l'IA s'affiche en haut de la fiche : en bas de l'écran (#aiStatus) on ne le voit pas.
-  $("#formDoubt").textContent = r.doubt ? `À vérifier : ${r.doubt}` : ""; $("#formDoubt").hidden = !r.doubt;
+  // Le message (et le doute de l'IA) s'affiche en haut de la fiche : #aiStatus reste hors de l'écran.
+  $("#formDoubt").textContent = r.doubt ? `À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";
+  $("#formDoubt").className = `ai-status ${r.doubt ? "err" : "ok"}`; $("#formDoubt").hidden = false;
   $("#fCancel").hidden = false;
 }
 
+// Après une lecture réussie : la fiche à l'écran, et le curseur de VoiceOver sur son titre (sauf si une boîte est ouverte).
+function gfVoirFiche() {
+  $("#formTitle").scrollIntoView({ behavior: "smooth" }); // marge sous l'en-tête : style.css
+  if (!document.querySelector("dialog[open]")) $("#formTitle").focus({ preventScroll: true });
+}
+
+// Échec d'une lecture : VoiceOver et le clavier vont sur le message, comme sur « Vérifie la fiche » quand elle réussit.
+function aiVoirErreur(s) { if (!document.querySelector("dialog[open]")) s.focus({ preventScroll: true }); }
 // Chaque message de lecture est ramené dans la partie visible, au-dessus de la barre du bas (marge : .ai-status dans style.css).
 {
   const s = $("#aiStatus");
-  new MutationObserver(() => { if (!s.hidden) s.scrollIntoView({ block: "nearest" }); }).observe(s, { childList: true, attributes: true });
+  new MutationObserver(() => { if (!s.hidden && s.textContent) s.scrollIntoView({ block: "nearest" }); }).observe(s, { childList: true, attributes: true });
 }
 $("#aiForm").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -2369,20 +2502,29 @@ $("#aiForm").addEventListener("submit", async (e) => {
   const text = [$("#aiText").value.trim(), around].filter(Boolean).join("\n");
   const status = $("#aiStatus"), go = $("#aiGo");
   if (go.classList.contains("busy")) return;
+  // Un lien Cozy Spots s'ouvre, il ne se « lit » pas : collé dans le champ du lien ou dans la légende.
+  const cozy = gfCozySaisi();
+  if (cozy) { gfOuvrirCozy(cozy); return; }
   // Lecture d'un partage reçu par l'appli (Android, lien cozyspots://) qui ne se fait pas : on le garde.
   const garderPartage = () => { if (!window.GF_FENETRE && pendingShare()) aiGarde(link, text); };
+  if (navigator.onLine === false && (link || text || aiImages.length)) {
+    // Le lien collé se garde comme un lien reçu par « Partager ».
+    const garde = (link || (!window.GF_FENETRE && pendingShare())) && aiGarde(link, text);
+    status.hidden = false; status.className = "ai-status err";
+    status.textContent = HORS_LIGNE + (!garde ? "" : garde === "deja" ? " Ce lien est déjà dans tes adresses." : ` Ton ${link ? "lien" : "texte"} est gardé dans « À compléter ».`);
+    return;
+  }
   // Téléphone lent : la config n'est peut-être pas encore lue (lecture lancée toute seule après un partage).
   if (!store.get("aiKey", "") && !aiServer() && (link || text || aiImages.length)) {
     go.disabled = true; go.classList.add("busy");
     status.hidden = false; status.className = "ai-status"; status.textContent = "Préparation de la lecture…";
     await aiPret();
-    go.classList.remove("busy"); aiBouton(); status.hidden = true;
-    if (!aiServer() && window.GF_NATIVE) { garderPartage(); status.hidden = false; status.className = "ai-status err"; status.textContent = "La lecture n'est pas prête (connexion trop lente ?). Touche « Lire avec l'IA » pour réessayer, ou « Garder juste le lien »."; return; }
+    go.classList.remove("busy"); aiBouton(); status.textContent = "";
+    if (!aiServer() && window.GF_NATIVE) { garderPartage(); status.hidden = false; status.className = "ai-status err"; status.textContent = "La lecture n'est pas prête (connexion trop lente ?). Touche « Lire avec l'IA » pour réessayer, ou « " + $("#keepLink").textContent + " »."; return; }
   }
   if (!aiImages.length && !text && !(link && aiServer())) { toast(window.GF_FENETRE ? (link ? "Lecture impossible pour l'instant : garde juste le lien" : "Colle le lien ou le texte de la publication") : link ? "Ajoute une capture, ou garde juste le lien" : "Colle un lien ou ajoute une capture"); return; }
   if (!store.get("aiKey", "") && !aiServer()) { $("#aiKeyBox").open = true; $("#aiKey").focus(); toast("Ajoute d'abord la clé de l'IA"); return; }
-  if (aiReste() <= 0) { status.hidden = false; status.className = "ai-status err"; status.textContent = `${aiFini()}. Remplis la fiche à la main juste au-dessus.${aiPropose()}`; return; }
-  if (navigator.onLine === false) { garderPartage(); status.hidden = false; status.className = "ai-status err"; status.textContent = HORS_LIGNE; return; }
+  if (aiReste() <= 0) { status.hidden = false; status.className = "ai-status err"; status.textContent = `${aiFini()}. Remplis la fiche à la main juste en dessous.${aiPropose()}`; return; }
   if (!aiConsent()) { garderPartage(); return; }
   go.disabled = true; go.classList.add("busy");
   status.hidden = false; status.className = "ai-status"; status.textContent = `Lecture ${aiImages.length ? "des captures" : link ? "du lien" : "du texte"} et recherche de l'adresse…`;
@@ -2398,7 +2540,7 @@ $("#aiForm").addEventListener("submit", async (e) => {
     status.className = "ai-status ok";
     status.textContent = r.doubt ? `Fiche remplie. À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";
     aiImages = []; renderThumbs(); $("#linkUrl").value = ""; $("#aiText").value = "";
-    setTimeout(() => $(r.doubt ? "#formTitle" : "#placeForm").scrollIntoView({ behavior: "smooth" }), 80);
+    setTimeout(gfVoirFiche, 80);
   } catch (err) {
     status.className = "ai-status err";
     status.textContent = err?.message === "FB"
@@ -2406,7 +2548,10 @@ $("#aiForm").addEventListener("submit", async (e) => {
       : aiError(err);
     if (err?.message === "FB") { $("#linkUrl").value = link; $("#aiText").focus(); }
     garderPartage();
-    if (window.GF_FENETRE && (link || text)) status.textContent = `${status.textContent.replace(/[.\s]*$/, "")}. Si tu fermes, ton ${link ? "lien" : "texte"} est gardé dans « À compléter ».`;
+    // Texte seul : ni lien à garder ni texte à recoller, il reste à écrire le nom.
+    if (!link && text && !aiImages.length) status.textContent = `${aiError(err).replace(/\. (Colle le texte|Ajoute une capture)[\s\S]*$/, "").replace(/[.\s]*$/, "")}. ${window.GF_FENETRE ? "Complète le nom à la main, ton texte est gardé" : "Complète le nom à la main, ou touche « Garder juste le texte » pour le garder"}`;
+    else if (window.GF_FENETRE && (link || text)) status.textContent = `${status.textContent.replace(/[.\s]*$/, "")}. Si tu fermes, ton ${link ? "lien" : "texte"} est gardé dans « À compléter ».`;
+    if (err?.message !== "FB") aiVoirErreur(status);
   } finally {
     fini();
     go.disabled = false; go.classList.remove("busy"); aiBouton();
@@ -2416,6 +2561,9 @@ $("#aiForm").addEventListener("submit", async (e) => {
 $("#listPending").addEventListener("click", (e) => {
   const del = e.target.closest("[data-del]"), fill = e.target.closest("[data-fill]");
   if (del) {
+    // La croix : un 2e toucher confirme, comme « Supprimer » sur une fiche.
+    if (!del.dataset.confirm) { del.dataset.confirm = Date.now(); del.textContent = "Touche encore pour supprimer"; del.removeAttribute("aria-label"); return; }
+    if (Date.now() - del.dataset.confirm < 700) return; // double toucher : ce n'est pas une confirmation
     store.set("custom", store.get("custom", []).filter((p) => p.id !== del.dataset.del)); forgetCustom([del.dataset.del]); rebuild(); renderPending();
     if ($("#fId").value === del.dataset.del) $("#fId").value = ""; // un numéro supprimé ne doit pas resservir
   }
@@ -2426,16 +2574,20 @@ $("#listPending").addEventListener("click", (e) => {
     else {
       resetForm(); $("#fSource").value = p.source || ""; $("#linkUrl").value = p.source || "";
       if (p.texteRecu) $("#aiText").value = p.texteRecu;
+      gfGarderLabel();
     }
     $("#fId").value = p.id; if (!lu) $("#fName").focus();
-    $("#placeForm").scrollIntoView({ behavior: "smooth" });
+    $("#formTitle").scrollIntoView({ behavior: "smooth" });
   }
 });
 
 function resetForm() {
   $("#placeForm").reset(); $("#fId").value = ""; aiExtra = null;
   $("#formTitle").textContent = "Ajouter à la main"; $("#fSubmit").textContent = "Ajouter"; $("#fCancel").hidden = true;
-  $("#formDoubt").hidden = true;
+  titreAjouter();
+  $("#formDoubt").textContent = "";
+  // Le message de la lecture précédente (« Fiche remplie… ») ne vaut plus pour un formulaire vide.
+  if (!$("#aiGo").classList.contains("busy")) { $("#aiStatus").textContent = ""; $("#aiStatus").className = "ai-status"; }
   montrerAutres([]);
   $("#fCity").hidden = true; $("#fCityLabel").hidden = true;
 }
@@ -2448,22 +2600,52 @@ function editPlace(id) {
   if (!p) return;
   location.hash = "ajouter"; show("ajouter");
   $("#fId").value = p.id; $("#fName").value = p.name || ""; $("#fAddress").value = p.address || "";
-  $("#fList").value = p.list; $("#fArr").value = p.arr || ""; $("#fCat").value = p.cat || "";
+  $("#fList").value = p.list; $("#fArr").value = p.arr || (p.list === "paris" ? "0" : ""); $("#fCat").value = p.cat || "";
   $("#fCity").value = p.city || ""; $("#fMenu").value = p.menu || ""; $("#fSource").value = p.source || "";
   $("#fPhoto").value = p.photo || ""; $("#fSummary").value = p.summary || ""; $("#fPrice").value = p.price || "";
   $("#fCity").hidden = p.list !== "villes"; $("#fCityLabel").hidden = p.list !== "villes";
   formAvant = { id: p.id, v: Object.fromEntries(Object.keys(FORM_CHAMPS).map((f) => [f, $("#" + f).value])) };
   $("#formTitle").textContent = "Modifier l'adresse"; $("#fSubmit").textContent = "Enregistrer"; $("#fCancel").hidden = false;
-  setTimeout(() => $("#placeForm").scrollIntoView({ behavior: "smooth" }), 50);
+  titreAjouter();
+  setTimeout(() => $("#formTitle").scrollIntoView({ behavior: "smooth" }), 50);
 }
-$("#fCancel").addEventListener("click", resetForm);
+$("#fCancel").addEventListener("click", () => {
+  // « Modifier » puis « Annuler » : retour à la fiche, comme après « Enregistrer ».
+  const modif = $("#fSubmit").textContent === "Enregistrer" && S.places.find((p) => p.id === $("#fId").value);
+  resetForm();
+  if (modif) gfRevenirFiche(modif);
+});
+// La page de l'adresse (sur l'accueil, la ville de l'adresse), sa fiche ouverte.
+function gfRevenirFiche(cible) {
+  if (typeof gfCityOf === "function") { GF.city = gfCityOf(cible); store.set("gfCity", GF.city); if (typeof gfSetHidden === "function") gfSetHidden(GF.city, false); }
+  location.hash = cible.list; show(cible.list);
+  setTimeout(() => openSheet(cible.id), 60);
+}
+$("#versMain").addEventListener("click", () => {
+  // Le curseur d'abord (l'iPhone n'ouvre le clavier que pendant le toucher), sans saut, puis le défilement.
+  $("#fName").focus({ preventScroll: true });
+  $("#formTitle").scrollIntoView({ behavior: "smooth" });
+});
 $("#placeForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const id = $("#fId").value || uid();
-  const list = $("#fList").value;
+  let list = $("#fList").value;
   let address = $("#fAddress").value.trim();
-  const arr = +$("#fArr").value || null;
-  if (address && list === "paris" && arr && !/750\d\d/.test(address)) address += `, 750${String(arr).padStart(2, "0")} Paris`;
+  // Code postal hors Paris et hors Île-de-France (« 69002 Lyon ») : la fiche passe seule sur « Autre ville ».
+  // (L'Île-de-France reste traitée plus bas : « Autour de Paris ».)
+  let ailleurs = "";
+  const cp = list === "paris" && !/\b75\d{3}\b/.test(address) && [...address.matchAll(/\b\d{5}\b/g)].pop();
+  if (cp && !/^(77|78|91|92|93|94|95)/.test(cp[0])) {
+    const apres = address.slice(cp.index + 5).split(",")[0].replace(/\bcedex\b.*$/i, "").trim();
+    // « …, New York, NY 10001 » : la ville est avant le code.
+    const avant = address.slice(0, cp.index).split(",").map((s) => s.trim()).filter((s) => s && !/\d/.test(s) && !/^[A-Z]{2}$/.test(s)).pop();
+    ailleurs = (apres || avant || "").slice(0, 60);
+    list = "villes"; $("#fList").value = list; $("#fArr").value = ""; $("#fCity").value = ailleurs;
+    $("#fCity").hidden = false; $("#fCityLabel").hidden = false;
+    if (!ailleurs) { $("#fCity").focus(); toast("Indique la ville, puis touche encore « " + $("#fSubmit").textContent + " »"); return; }
+  }
+  const arr = +$("#fArr").value || (/\b75116\b/.test(address) ? 16 : null);
+  if (address && list === "paris" && arr && !/75(0\d\d|116)/.test(address)) address += `, 750${String(arr).padStart(2, "0")} Paris`;
   for (const f of ["#fMenu", "#fSource", "#fPhoto"]) {
     const u = gfLien($(f).value);
     // Une fiche « à compléter » peut avoir été gardée avec un lien bizarre : on ne bloque que ce qui est tapé ici.
@@ -2478,7 +2660,7 @@ $("#placeForm").addEventListener("submit", (e) => {
   };
   // Arrondissement lu dans le code postal (« 12 rue X, 75011 ») : plus besoin de le choisir à la main.
   if (list === "paris" && !p.arr) { const z = address.match(/\b750(\d\d)\b/); if (z && +z[1] >= 1 && +z[1] <= 20) p.arr = +z[1]; }
-  if (list === "paris" && !p.arr) {
+  if (list === "paris" && !p.arr && ($("#fArr").value !== "0" || /\b(77|78|91|92|93|94|95)\d{3}\b/.test(address))) {
     // Code postal d'Île-de-France hors Paris : l'adresse va dans « Autour de Paris » au lieu d'être bloquée.
     if (/\b(77|78|91|92|93|94|95)\d{3}\b/.test(address)) { p.list = "villes"; p.city = "Autour de Paris"; p.arr = null; }
     else {
@@ -2534,7 +2716,7 @@ $("#placeForm").addEventListener("submit", (e) => {
     const zip = String(b.address).match(/750(\d\d)/);
     const a2 = b.arr >= 1 && b.arr <= 20 ? +b.arr : zip ? +zip[1] : null;
     return { ...p, id: `${id}-${i + 2}`, address: b.address, arr: p.list === "villes" ? null : a2 };
-  }).filter((b) => list !== "paris" || b.arr);
+  }).filter((b) => list !== "paris" || b.arr || !p.arr);
   custom.unshift(...extra);
   const plus = autresFiches(autres, p.source, connu ? [] : [p, ...extra]);
   const envies = [...new Set([...(connu ? [connu.id] : []), ...plus.envies])];
@@ -2544,8 +2726,8 @@ $("#placeForm").addEventListener("submit", (e) => {
   const modif = !!(prev && prev.list !== "pending");
   const nouvelles = [...(connu ? [] : [p, ...extra]), ...plus.fiches];
   const n = plus.groupes.length, attente = plus.attente.length;
-  const message = (connu ? `${gfNomCourt(connu.name)} gardé dans Mes listes` : modif ? "Adresse modifiée" : extra.length ? `${gfNomCourt(p.name)} ajouté avec ses ${extra.length + 1} adresses` : `${gfNomCourt(p.name)} ajouté`)
-    + (n ? ` + ${gfAutres(n)}` : "") + (plus.envies.length ? ` · ${plus.envies.length} déjà là, dans Mes listes` : "") + (attente ? ` · ${attente} dans « À compléter »` : "");
+  const message = (connu ? `${gfNomCourt(connu.name)} gardé${plus.envies.length ? "" : " dans Mes listes"}` : modif ? "Adresse modifiée" : extra.length ? `${gfNomCourt(p.name)} ajouté avec ses ${extra.length + 1} adresses` : `${gfNomCourt(p.name)} ajouté`)
+    + (ailleurs ? ` dans « Autre ville » (${ailleurs})` : "") + (n ? ` + ${gfAutres(n)}` : "") + (plus.envies.length ? ` · ${plus.envies.length} déjà dans Mes listes` : "") + (attente ? ` · ${attente} dans « À compléter »` : "");
   // Fenêtre « Partager » (extension iPhone) : tout part en une fois dans le trousseau partagé, l'appli l'ajoute à sa prochaine ouverture.
   if (window.GF_FENETRE) {
     gfFenetre.envoyer({ places: [...nouvelles, ...plus.attente], modif, ...(envies.length ? { envies } : {}) }, message);
@@ -2569,9 +2751,7 @@ $("#placeForm").addEventListener("submit", (e) => {
   const cible = connu ? plus.fiches[0] : p;
   if (!cible) { const vers = envies.length ? "envies" : "ajouter"; location.hash = vers; show(vers); return; }
   // On ouvre l'accueil sur la ville de l'adresse : elle y apparaît tout de suite.
-  if (typeof gfCityOf === "function") { GF.city = gfCityOf(cible); store.set("gfCity", GF.city); if (typeof gfSetHidden === "function") gfSetHidden(GF.city, false); }
-  location.hash = cible.list; show(cible.list);
-  setTimeout(() => openSheet(cible.id), 60);
+  gfRevenirFiche(cible);
 });
 
 // ---------- Compléter une nouvelle fiche ----------
@@ -2679,6 +2859,7 @@ async function boot() {
   const fresh = await arrivee;
   loadGallery(); // photos des lieux (~gros fichier) : après la liste, pour qu'elle arrive en premier
   if (fresh) S.base = fresh.list; else if (!shown) S.base = [];
+  S.charge = true;
   const before = localStorage.getItem("gfl.sharedCache") + localStorage.getItem("gfl.masques");
   await loadShared();
   const changed = !shown || (fresh && !fresh.same) || before !== localStorage.getItem("gfl.sharedCache") + localStorage.getItem("gfl.masques");
@@ -2705,6 +2886,44 @@ function reprendreAvis() {
     setTimeout(() => $("#comment")?.scrollIntoView({ block: "center" }), 100);
   }
 }
+// Lien Cozy Spots (adresse, collection, ville ou ami à suivre) dans un texte partagé ou collé : ses paramètres, sinon null.
+function gfLienCozy(texte) {
+  for (const u of String(texte || "").match(/(?:https?|cozyspots):\/\/[^\s<>"]+/g) || []) {
+    let x; try { x = new URL(u); } catch { continue; }
+    const app = x.protocol === "cozyspots:";
+    if (!app && x.origin !== location.origin && !(x.hostname === "tulliodisegni-art.github.io" && /^\/The-good-food-list(\/|$)/.test(x.pathname))) continue;
+    const q = x.searchParams;
+    if (app && q.get("id") && !q.get("lieu")) q.set("lieu", q.get("id"));
+    if (q.get("lieu") || q.get("collection") || q.get("ville") || q.get("suivre")) return q;
+  }
+  return null;
+}
+// L'ouvrir directement, sans lecture par l'IA. La fenêtre « Partager » de l'iPhone ne peut que le laisser à l'appli.
+function gfOuvrirCozy(q) {
+  pendingShare(null);
+  if (window.GF_FENETRE) {
+    gfFenetre.cozy(`${window.GATE_CFG?.link || "https://tulliodisegni-art.github.io/The-good-food-list/"}?${q}`);
+    const s = $("#aiStatus"); s.hidden = false; s.className = "ai-status ok"; s.textContent = "Ouvre Cozy Spots pour voir ce lien.";
+    setTimeout(() => s.scrollIntoView({ block: "center" }), 100);
+    return;
+  }
+  if (collFromLink(q) || (typeof gfVilleFromLink === "function" && gfVilleFromLink(q))) return;
+  // Lien d'un ami : « Mes amis » avec son pseudo rempli.
+  if (q.get("suivre") && !q.get("lieu")) {
+    history.replaceState(null, "", location.pathname);
+    show("accueil");
+    if (window.Social?.suivreLien) window.Social.suivreLien(q.get("suivre"));
+    return;
+  }
+  const id = q.get("lieu");
+  history.replaceState(null, "", location.pathname);
+  show("accueil");
+  let essais = 0;
+  const t = setInterval(() => { // la liste à jour peut arriver un peu après
+    if (S.places.some((p) => p.id === id)) { clearInterval(t); openSheet(id); }
+    else if (++essais > 40) { clearInterval(t); toast("Cette adresse n'est pas dans Cozy Spots"); }
+  }, 250);
+}
 function start() {
   // L'appli s'ouvre toujours sur l'accueil, sauf lien direct vers la carte ou l'ajout.
   const h0 = location.hash.slice(1);
@@ -2725,6 +2944,10 @@ function start() {
   else if (!qs.toString()) shared = pendingShare() || "";
   if (collFromLink(qs)) { /* collection reçue par lien */ }
   else if (typeof gfVilleFromLink === "function" && gfVilleFromLink(qs)) { /* ville reçue par lien */ }
+  else if (shared && gfLienCozy(shared)) {
+    if (window.GF_FENETRE) { location.hash = "ajouter"; show("ajouter"); }
+    gfOuvrirCozy(gfLienCozy(shared));
+  }
   else if (shared) {
     history.replaceState(null, "", location.pathname + "#ajouter");
     const url = (shared.match(/https?:\/\/\S+/) || [""])[0];
@@ -2734,7 +2957,7 @@ function start() {
       // Plus de lecture gratuite ce mois-ci : le lien partagé va dans la fiche à la main au lieu d'une lecture refusée.
       pendingShare(null);
       if (url) { $("#fSource").value = url; $("#linkUrl").value = url; }
-      setTimeout(() => { $("#placeForm").scrollIntoView({ block: "start" }); $("#fName").focus(); }, 300);
+      setTimeout(() => { $("#formTitle").scrollIntoView({ block: "start" }); $("#fName").focus({ preventScroll: true }); }, 300);
       $("#aiText").value = rest;
       const garde = !dehors && aiGarde(url, rest);
       toast(`${aiPlus() || aiAccueil() ? aiFini() : "Lectures gratuites du mois utilisées"}. ${garde === "deja" ? "Ce lien est déjà dans tes adresses." : `${garde ? `${url ? "Lien" : "Texte"} gardé dans « À compléter ». ` : ""}Tu peux remplir la fiche à la main, puis toucher Ajouter.`}`);
@@ -2750,8 +2973,9 @@ function start() {
     aiResume();
   }
   aiBouton();
-  const setHead = () => document.documentElement.style.setProperty("--head-h", `${Math.round($(".top").offsetHeight)}px`);
-  setHead(); addEventListener("resize", setHead);
+  gfHeadH(); addEventListener("resize", gfHeadH);
+  // L'en-tête est absent sur l'accueil (0 px) et change de hauteur selon l'écran : on le remesure dès qu'il change.
+  if (window.ResizeObserver) new ResizeObserver(gfHeadH).observe($(".top"));
 }
 // Tous les fichiers de l'appli sont lus avant le premier affichage.
 document.addEventListener("DOMContentLoaded", boot);

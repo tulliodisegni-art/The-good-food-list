@@ -9,6 +9,23 @@ const gfSansDemi = (s) => { const t = String(s ?? ""); return /[\ud800-\udfff\u0
 const gfCoupe = (s, n) => Array.from(gfSansDemi(s)).slice(0, n).join("");
 // Nom raccourci dans les messages passagers (un nom énorme couvrait tout l'écran).
 const gfNomCourt = (s) => (Array.from(String(s ?? "")).length > 40 ? gfCoupe(s, 40).trim() + "…" : String(s ?? ""));
+// Numéro à composer : le premier seulement s'il y en a plusieurs, sans le « (0) » après un indicatif (+33).
+function gfTel(v) {
+  const bouts = String(v || "").split(/[\/;,|]|\s(?:ou|et)\s|\s[-–—]\s/i);
+  let t = bouts.find((x) => x.replace(/\D/g, "").length >= 7) || String(v || "");
+  if (/^\D*\+/.test(t)) t = t.replace(/\(\s*0\s*\)/, "");
+  return t.replace(/[^\d+]/g, "");
+}
+// 40 caractères au plus, coupés entre deux mots (et jamais au milieu d'un emoji).
+function gfNomColl(v) {
+  const t = gfSansDemi(v);
+  if (Array.from(t).length <= 40) return t;
+  const lettres = window.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter("fr").segment(t), (x) => x.segment) : Array.from(t);
+  let s = "", i = 0;
+  while (i < lettres.length && Array.from(s + lettres[i]).length <= 40) s += lettres[i++];
+  const coupeMot = lettres[i] !== " " && s.lastIndexOf(" ") > 0;
+  return (coupeMot ? s.slice(0, s.lastIndexOf(" ")) : s).trim();
+}
 // Lien tapé à la main : « www.x.fr » devient https://www.x.fr ; tout ce qui n'est pas http(s) est refusé (null).
 function gfLien(v) {
   let t = gfSansDemi(v).trim();
@@ -68,7 +85,8 @@ function openState(p, d = new Date()) {
   if (later) return { open: false, txt: `ouvre à ${ohFmt(later[0])}` };
   for (let i = 1; i <= 7; i++) {
     const s = ohSpans(p.oh[(day + i) % 7]).sort((x, y) => x[0] - y[0])[0];
-    if (s) return { open: false, txt: `ouvre ${i === 1 ? "demain" : OH_DAYS[(day + i) % 7]} à ${ohFmt(s[0])}` };
+    // Après midi, une ouverture de demain avant 6h, c'est cette nuit.
+    if (s) return { open: false, txt: `ouvre ${i === 1 ? (m >= 720 && s[0] < 360 ? "cette nuit" : "demain") : OH_DAYS[(day + i) % 7]} à ${ohFmt(s[0])}` };
   }
   return { open: false, txt: "" };
 }
@@ -76,7 +94,7 @@ function openState(p, d = new Date()) {
 function ohLine(p) {
   if (p.closed) return `<div class="oh-line gone"><i></i><b>Fermé définitivement</b></div>`;
   const st = openState(p);
-  if (!st) return "";
+  if (!st) return p.hours || p.list === "pending" ? "" : `<div class="oh-line averif"><i></i><b>Horaires à vérifier</b></div>`;
   return `<div class="oh-line ${st.open ? (st.soon ? "soon" : "open") : "shut"}"><i></i><b>${st.open ? "Ouvert" : "Fermé"}</b>${st.txt ? ` · ${esc(st.txt)}` : ""}</div>`;
 }
 // Ligne « Horaires » des infos : aujourd'hui, et la semaine en touchant.
@@ -90,11 +108,11 @@ function ohRow(p) {
     <ul>${OH_DAYS.map((d, i) => `<li class="${i === day ? "today" : ""}"><span>${d}</span><span>${esc(ohDayTxt(p.oh[i]))}</span></li>`).join("")}</ul>
     <small>D'après ${src}${when}. Les horaires peuvent changer (fériés, vacances).</small></details></div>`;
 }
-// Petite étiquette sur les cartes : seulement « Ouvert » (et « Fermé définitivement »), pour rester discret.
+// Petite étiquette sur les cartes : « Ouvert », « Fermé · ouvre à … » (discret) ou « Fermé définitivement ».
 function ohTag(p) {
   if (p.closed) return '<span class="tag gone">Fermé définitivement</span>';
   const st = openState(p);
-  return st && st.open ? '<span class="tag open">Ouvert</span>' : "";
+  return !st ? "" : st.open ? '<span class="tag open">Ouvert</span>' : `<span class="tag shut">Fermé${st.txt ? ` · ${esc(st.txt)}` : ""}</span>`;
 }
 
 /* ---------- Fermé définitivement ---------- */
@@ -177,7 +195,9 @@ const collNom = (n) => (window.Moderation && !window.Moderation.propre(n) ? "Col
 function collLine(p) {
   const mine = colls().filter((c) => c.ids.includes(p.id));
   return `<div class="coll-line">${mine.map((c) => `<button class="coll-chip" data-coll-open="${esc(c.id)}">${esc(c.name)}</button>`).join("")}
-    <button class="link-btn" data-coll-pick>${mine.length ? "Modifier" : "＋ Ajouter à une collection"}</button></div>
+    <button class="link-btn" data-coll-pick>${mine.length ? "Collections" : "＋ Ajouter à une collection"}</button>
+    ${store.get("custom", []).some((c) => c.id === p.id) ? `<button class="link-btn" data-edit>${icon("pencil")}Modifier</button>` : ""}
+    <button class="link-btn coll-envie${p.want ? " on" : ""}" data-want aria-pressed="${!!p.want}">${HEART}<span>${p.want ? "Envie notée" : "Envie"}</span></button></div>
     <div class="coll-pick" id="collPick" hidden></div>`;
 }
 // Sans Cozy+ (seulement quand il est ouvert) : 3 collections au plus. Celles qui existent déjà restent toutes.
@@ -186,7 +206,7 @@ function collPickHtml(p) {
   const all = colls();
   return `${all.length ? `<div class="coll-opts">${all.map((c) => `<button class="coll-opt ${c.ids.includes(p.id) ? "on" : ""}" data-coll-toggle="${esc(c.id)}" aria-pressed="${c.ids.includes(p.id)}">${esc(c.name)}<small>${collNb(c)}</small></button>`).join("")}</div>` : ""}
     ${collPleines() ? window.gfCozy.invite(window.gfCozy.COLLS)
-    : `<form class="coll-new" id="collNew"><input name="n" maxlength="40" placeholder="Nouvelle collection" aria-label="Nom de la nouvelle collection" autocomplete="off" enterkeyhint="done"><button class="btn" type="submit">Créer</button></form>`}`;
+    : `<form class="coll-new" id="collNew"><input name="n" placeholder="Nouvelle collection" aria-label="Nom de la nouvelle collection" autocomplete="off" enterkeyhint="done"><button class="btn" type="submit">Créer</button></form>`}`;
 }
 // Collections, dans l'onglet « Mes listes ».
 function collRail(grid) {
@@ -225,37 +245,50 @@ function listsBody(L, head) {
 function collBody(L, head) {
   if (L.sharedColl) {
     const sc = L.sharedColl, items = sc.i.map((id) => S.places.find((p) => p.id === id)).filter(Boolean);
-    return head(esc(collNom(sc.n)), `<p class="coll-sub">Collection reçue · ${items.length} adresse${items.length > 1 ? "s" : ""}</p>
-      <div class="coll-acts"><button class="btn primary" data-coll-save>Enregistrer dans mes collections</button></div>`)
-      + `<div class="cards" style="margin-top:14px">${items.map((p) => gfCard(p)).join("") || `<p class="none">Ces adresses ne sont pas dans ta liste.</p>`}</div>`;
+    const x = sc.places || [], n = items.length + x.length;
+    return head(esc(collNom(sc.n)), `<p class="coll-sub">Collection reçue · ${n} adresse${n > 1 ? "s" : ""}</p>
+      <div class="coll-acts"><button class="btn primary" data-coll-save>Enregistrer dans mes collections</button>${x.length ? gfRecuesBouton(sc, "btn", x.length > 1 ? `Garder ses ${x.length} adresses` : `Garder l'adresse de ton ami (${esc(x[0].name)})`) : ""}</div>`)
+      + (x.length ? `<p class="ville-note">Les adresses de ton ami (${x.length}) :</p>${gfRecuesListe(x)}` : "")
+      + (items.length ? `${x.length ? `<p class="ville-note">Et dans Cozy Spots :</p>` : ""}<div class="cards" style="margin-top:14px">${items.map((p) => gfCard(p)).join("")}</div>` : x.length ? "" : `<p class="none">Ces adresses ne sont pas dans ta liste.</p>`);
   }
   const c = collOf(L.coll);
   if (!c) return head("Collection") + `<p class="none">Cette collection n'existe plus.</p>`;
   const items = c.ids.map((id) => S.places.find((p) => p.id === id)).filter(Boolean);
+  const m = collEnvoi(c).miennes.length;
   return head(esc(c.name), `<div class="coll-acts"><button class="btn" data-coll-share="${esc(c.id)}">${icon("share")}Envoyer</button>
-      <button class="btn ghost" data-coll-rename="${esc(c.id)}">Renommer</button><button class="btn ghost danger" data-coll-del="${esc(c.id)}">Supprimer</button></div>`)
+      <button class="btn ghost" data-coll-rename="${esc(c.id)}">Renommer</button><button class="btn ghost danger" data-coll-del="${esc(c.id)}">Supprimer</button></div>${m ? `<p class="ville-note">En l'envoyant, ${m > 1 ? `tes ${m} adresses ajoutées partent` : "ton adresse ajoutée part"} avec : nom et adresse, sans tes notes.</p>` : ""}`)
     + `<div class="cards" style="margin-top:14px">${items.map((p) => gfCard(p)).join("") || `<p class="none">Ajoute des adresses depuis leur fiche (bouton « Ajouter à une collection »).</p>`}</div>`;
 }
 // Lien de partage : le nom et la liste des adresses, lisibles par n'importe qui ayant l'appli.
 const b64e = (s) => btoa(unescape(encodeURIComponent(gfSansDemi(s)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const b64d = (s) => decodeURIComponent(escape(atob(s.replace(/-/g, "+").replace(/_/g, "/"))));
+// Ce qui part d'une collection : les adresses de Cozy Spots (leur identifiant) et les miennes, comme pour une ville
+// (nom et adresse, jamais les notes, 50 au plus). Celles reçues d'un ami ne repartent pas.
+function collEnvoi(c) {
+  const base = new Set(S.base.map((p) => p.id)), la = S.places.filter((p) => c.ids.includes(p.id));
+  // Jamais une adresse masquée (pour mes amis, ou retirée de chez moi) : seulement celles visibles ici.
+  const visibles = new Set(la.filter((p) => !p.hidden).map((p) => p.id));
+  const ids = c.ids.filter((id) => base.has(id) && visibles.has(id));
+  const miennes = la.filter((p) => !base.has(p.id) && !p.fromFriend && !p.hidden && p.list !== "pending").slice(-GF_VILLE_X);
+  return { ids, miennes, restent: c.ids.length - ids.length - miennes.length };
+}
 // Envoie, sauf si des adresses doivent rester : on le dit d'abord, et un 2e toucher envoie
 // (un deuxième toucher plutôt qu'une question : la fenêtre de partage de l'iPhone exige un toucher direct).
-function envoyerColl(bouton, c, restent) {
-  const ids = c.ids.filter((id) => S.base.some((p) => p.id === id));
-  if (!ids.length) { toast(restent ? "Rien à envoyer : ces adresses ont été ajoutées à la main" : "Aucune adresse à envoyer"); return; }
+function envoyerColl(bouton, c, horsListe = 0) {
+  const e = collEnvoi(c), n = e.ids.length + e.miennes.length, restent = e.restent + horsListe;
+  if (!n) { toast(restent ? "Rien à envoyer : ces adresses sont masquées ou reçues d'un ami" : "Aucune adresse à envoyer"); return; }
   if (restent && !bouton.dataset.confirm) {
     bouton.dataset.confirm = "1";
-    bouton.textContent = `Envoyer les ${ids.length} autres`;
-    toast(`${restent} adresse${restent > 1 ? "s" : ""} ajoutée${restent > 1 ? "s" : ""} à la main ne ${restent > 1 ? "peuvent" : "peut"} pas être envoyée${restent > 1 ? "s" : ""}. Touche encore pour envoyer le reste.`);
+    bouton.textContent = `Envoyer les ${n} autres`;
+    toast(`${restent} adresse${restent > 1 ? "s" : ""} (masquée${restent > 1 ? "s" : ""} ou reçue${restent > 1 ? "s" : ""} d'un ami) ne ${restent > 1 ? "peuvent" : "peut"} pas être envoyée${restent > 1 ? "s" : ""}. Touche encore pour envoyer le reste.`);
     return;
   }
   shareColl(c);
 }
 async function shareColl(c) {
-  const ids = c.ids.filter((id) => S.base.some((p) => p.id === id)); // les adresses ajoutées sur ce téléphone seul ne voyagent pas
-  const url = `${window.GF_NATIVE && window.GATE_CFG ? window.GATE_CFG.link : location.origin + location.pathname}?collection=${b64e(JSON.stringify({ n: c.name, i: ids }))}`;
-  const text = `${c.name} : ${ids.length} adresse${ids.length > 1 ? "s" : ""} sur Cozy Spots`;
+  const { ids, miennes } = collEnvoi(c), n = ids.length + miennes.length;
+  const url = `${window.GF_NATIVE && window.GATE_CFG ? window.GATE_CFG.link : location.origin + location.pathname}?collection=${b64e(JSON.stringify({ n: c.name, i: ids }))}${miennes.length ? `&x=${b64e(JSON.stringify(miennes.map(gfVilleX)))}` : ""}`;
+  const text = `${c.name} : ${n} adresse${n > 1 ? "s" : ""} sur Cozy Spots`;
   try {
     if (navigator.share) await navigator.share({ title: c.name, text, url });
     else { await navigator.clipboard.writeText(`${text}\n${url}`); toast("Lien copié"); }
@@ -270,7 +303,9 @@ function collFromLink(qs) {
     const o = JSON.parse(b64d(raw));
     if (!o || typeof o.n !== "string" || !Array.isArray(o.i)) throw new Error();
     show("accueil");
-    gfOpen({ sharedColl: { n: gfCoupe(o.n, 40), i: o.i.filter((x) => typeof x === "string").slice(0, 300) } });
+    const places = gfVilleRecues(qs.get("x"), null);
+    gfOpen({ sharedColl: { n: gfCoupe(o.n, 40), i: o.i.filter((x) => typeof x === "string").slice(0, 300), places } });
+    if (places.illisible) toast(GF_LIEN_COUPE);
   } catch { show("accueil"); toast("Lien de collection illisible"); }
   return true;
 }
@@ -286,14 +321,14 @@ document.addEventListener("input", (e) => {
 document.addEventListener("submit", (e) => {
   if (e.target.id !== "collNew" || !current) return;
   e.preventDefault();
-  const name = e.target.n.value.trim();
-  if (!name || (window.Moderation && window.Moderation.refus(name))) return;
+  const tape = e.target.n.value.trim(), name = gfNomColl(tape);
+  if (!name || (window.Moderation && window.Moderation.refus(tape))) return;
   const all = colls(), id = current.id;
   let c = all.find((x) => norm(x.name) === norm(name));
   if (!c && collPleines()) { window.gfCozy.ouvrir(window.gfCozy.COLLS); return; }
   if (!c) { c = { id: "c-" + Date.now().toString(36), name, ids: [] }; all.push(c); }
   if (!c.ids.includes(id)) c.ids.push(id);
-  saveColls(all); openSheet(id, true); toast(`Ajouté à « ${gfNomCourt(c.name)} »`);
+  saveColls(all); openSheet(id, true); toast(`${name !== gfSansDemi(tape) ? "Nom raccourci. " : ""}Ajouté à « ${gfNomCourt(c.name)} »`);
 });
 document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("button");
@@ -315,13 +350,13 @@ document.addEventListener("click", (e) => {
   if (b.dataset.collOpen) { closeSheet(); if (S.view !== "accueil") location.hash = "accueil"; setTimeout(() => gfOpen({ coll: b.dataset.collOpen }), 0); return; }
   if (b.dataset.collShare) {
     const c = collOf(b.dataset.collShare);
-    if (c) { const base = new Set(S.base.map((p) => p.id)); envoyerColl(b, c, S.places.filter((p) => c.ids.includes(p.id) && !base.has(p.id)).length); }
+    if (c) envoyerColl(b, c);
     return;
   }
   if (b.dataset.collRename) {
     const all = colls(), c = all.find((x) => x.id === b.dataset.collRename);
     const n = c && prompt("Nouveau nom de la collection", c.name);
-    if (n && n.trim() && !(window.Moderation && window.Moderation.refus(n))) { c.name = gfCoupe(n.trim(), 40); saveColls(all); renderHome(); }
+    if (n && n.trim() && !(window.Moderation && window.Moderation.refus(n))) { const court = gfNomColl(n.trim()); c.name = court; saveColls(all); renderHome(); if (court !== gfSansDemi(n.trim())) toast("Nom raccourci"); }
     return;
   }
   if (b.dataset.collDel) {
@@ -332,15 +367,21 @@ document.addEventListener("click", (e) => {
   if (b.hasAttribute("data-lists-go")) { GF.list = null; if (location.hash === "#accueil") show("accueil"); else location.hash = "accueil"; window.scrollTo({ top: 0 }); return; }
   if (b.dataset.listsTab) { gfOpen({ want: 1, tab: b.dataset.listsTab }, true); return; }
   if (b.hasAttribute("data-top-share")) {
-    // Les adresses ajoutées à la main sont retirées avant de prendre les 20 premières.
-    const base = new Set(S.base.map((p) => p.id)), tout = topTri(), top = tout.filter((p) => base.has(p.id)).slice(0, 20);
-    envoyerColl(b, { name: `Mon top ${top.length}`, ids: top.map((p) => p.id) }, tout.filter((p) => !base.has(p.id)).length);
+    // Celles qui ne peuvent pas partir (reçues d'un ami) sont retirées avant de prendre les 20 premières.
+    const base = new Set(S.base.map((p) => p.id)), tout = topTri(), ok = tout.filter((p) => !p.hidden && (base.has(p.id) || (!p.fromFriend && p.list !== "pending"))), top = ok.slice(0, 20);
+    envoyerColl(b, { name: `Mon top ${top.length}`, ids: top.map((p) => p.id) }, tout.length - ok.length);
     return;
   }
   if (b.hasAttribute("data-coll-save") && GF.list?.sharedColl) {
+    const sc = GF.list.sharedColl, all = colls(), nom = collNom(sc.n);
+    const adresses = () => [...new Set([...sc.i, ...(sc.places || []).map((p) => dejaLa(p)?.id || p.id)])].filter((id) => S.places.some((p) => p.id === id));
+    // La même (même nom d'origine, mêmes adresses) est déjà là : on l'ouvre au lieu d'en faire une copie « (reçue) ».
+    const la = adresses(), complet = la.length >= new Set([...sc.i, ...(sc.places || []).map((p) => p.id)]).size;
+    const deja = complet && all.find((x) => (x.name === nom || x.name === `${nom} (reçue)`) && x.ids.length === la.length && la.every((id) => x.ids.includes(id)));
+    if (deja) { gfOpen({ coll: deja.id }); toast("Déjà dans tes collections"); return; }
     if (collPleines()) { window.gfCozy.ouvrir(window.gfCozy.COLLS); return; }
-    const sc = GF.list.sharedColl, all = colls();
-    const c = { id: "c-" + Date.now().toString(36), name: all.some((x) => x.name === collNom(sc.n)) ? `${collNom(sc.n)} (reçue)` : collNom(sc.n), ids: sc.i.filter((id) => S.places.some((p) => p.id === id)) };
+    gfVilleGarder(); // les adresses de l'ami doivent être chez moi pour entrer dans la collection
+    const c = { id: "c-" + Date.now().toString(36), name: all.some((x) => x.name === nom) ? `${nom} (reçue)` : nom, ids: adresses() };
     all.push(c); saveColls(all); gfOpen({ coll: c.id }); toast("Collection enregistrée");
   }
 });
