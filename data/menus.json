@@ -1,7 +1,7 @@
 {
  "paris-1-francais-la-poule-au-pot": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.thefork.fr/restaurant/la-poule-au-pot-r398725/menu",
+  "how": "recherche"
  },
  "paris-1-italien-cicciolina": {
   "menu": "",
@@ -32,8 +32,8 @@
   "how": "google"
  },
  "paris-1-francais-le-roch-restaurant": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://drive.google.com/file/d/1_5lY35Im5MmrIgeb6eNBsXtZl1395_cd/view",
+  "how": "recherche"
  },
  "paris-1-francais-elisworth": {
   "menu": "http://www.ellsworthparis.com/french-dinner",
@@ -44,8 +44,8 @@
   "how": "page"
  },
  "paris-1-japonais-pink-koi": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://pinkkoi.fr/menu",
+  "how": "recherche"
  },
  "paris-1-italien-tzantza": {
   "menu": "",
@@ -80,8 +80,8 @@
   "how": "deja-bon"
  },
  "paris-1-chinois-ravioli-nord-est": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.raviolinordest.fr/menu",
+  "how": "recherche"
  },
  "paris-1-chinois-bobun-chatelet": {
   "menu": "",
@@ -96,8 +96,8 @@
   "how": "google"
  },
  "paris-1-brunch-immersion-vendome": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://immersionparis.fr/restaurant-vendome#menu",
+  "how": "recherche"
  },
  "paris-1-japonais-yamato-grill": {
   "menu": "",
@@ -108,8 +108,8 @@
   "how": "deja-bon"
  },
  "paris-1-japonais-enyaa": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://enyaa-paris.com/pdf/EnyaaMenuDiner.pdf",
+  "how": "recherche"
  },
  "paris-1-cafe-cafe-laperouse": {
   "menu": "https://cafelaperouse-concorde.com/wp-content/uploads/2026/11/CARTE-FOOD-HIVER-26-27-2.pdf",
@@ -136,12 +136,12 @@
   "how": "deja-bon"
  },
  "paris-1-coreen-jjan": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.jjanparis.fr/_files/ugd/aa84fc_36dc6fa9f69e473ebb72b9c48377fc5d.pdf",
+  "how": "recherche"
  },
  "paris-1-cafe-musset": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://lemusset.paris/categories/plats/",
+  "how": "recherche"
  },
  "paris-2-francais-brasserie-dubillot": {
   "menu": "https://nouvellegardegroupe.com/brasserie-dubillot/menus/",
@@ -172,8 +172,8 @@
   "how": "google"
  },
  "paris-1-japonais-japanos-ramen-bar": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://japanos.fr/menu/",
+  "how": "recherche"
  },
  "paris-2-italien-pupetta": {
   "menu": "",
@@ -220,8 +220,8 @@
   "how": "page-faible"
  },
  "paris-2-americain-cali-sisters": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://calisisters.thecalisisters.com/wp-content/uploads/2025/06/CS1-DINNER-0425.pdf",
+  "how": "recherche"
  },
  "paris-2-francais-the-hoxton": {
   "menu": "",
@@ -256,8 +256,8 @@
   "how": "google"
  },
  "paris-2-japonais-isshin-ramen": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://isshinramen.com/menu",
+  "how": "recherche"
  },
  "paris-2-chinois-sweetraviolis": {
   "menu": "https://montmartre.sweetraviolis.com/menu",
@@ -272,8 +272,8 @@
   "how": "google"
  },
  "paris-2-thailandais-brique-machine": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.thefork.fr/restaurant/brique-machine-brique-house-r846661/menu",
+  "how": "recherche"
  },
  "paris-2-japonais-devant-vous": {
   "menu": "https://devant-vous.onataste.fr/menu/",
@@ -312,16 +312,16 @@
   "how": "google"
  },
  "paris-2-brunch-cafe-jeanne-du-palace": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.thefork.fr/restaurant/cafe-jeanne-park-hyatt-paris-vendome-r706347/menu",
+  "how": "recherche"
  },
  "paris-2-cafe-contrastes": {
   "menu": "https://flipdish.blob.core.windows.net/pub/Menu%20CONTRASTES%20SUMMER%20VF.pdf",
   "how": "deja-bon"
  },
  "paris-2-corse-alma": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://userdocs.zenchef.com/354151/o0tjz95ELlKPehzR9COiO8ixcwPjlWkx4UdbFwUd.pdf",
+  "how": "recherche"
  },
  "paris-3-francais-benedict": {
   "menu": "http://benedict-paris.com/pdf/benedict-MENU-FRANCAIS.pdf",
@@ -340,12 +340,12 @@
   "how": "deja-bon"
  },
  "paris-2-vegan-mopa": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://mopa-concept.fr/menu/",
+  "how": "recherche"
  },
  "paris-3-francais-mr-t": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://mrt-restaurant.fr/menus/",
+  "how": "recherche"
  },
  "paris-2-vegan-mama-nissa": {
   "menu": "",
@@ -396,8 +396,8 @@
   "how": "deja-bon"
  },
  "paris-3-fusion-sweetea-s": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://paris03.sweeteas-paris.com/menu/",
+  "how": "recherche"
  },
  "paris-3-chinois-mao-dumpling-bar": {
   "menu": "https://www.mao-corp.com/menu",
@@ -408,8 +408,8 @@
   "how": "deja-bon"
  },
  "paris-3-brunch-santa-lyna": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://thehungryfamily.com/menuSL",
+  "how": "recherche"
  },
  "paris-3-cafe-cafe-des-musees": {
   "menu": "https://www.lecafedesmusees.fr/menus-carte/",
@@ -420,28 +420,28 @@
   "how": "page-faible"
  },
  "paris-3-polonais-matka": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://matkarestaurant.fr/en/menu/our-menu",
+  "how": "recherche"
  },
  "paris-2-cafe-etienne-marcel": {
   "menu": "https://assets.website-files.com/609cf971915f79b7c4ccf930/6419804a2e82326db5b19799_2023_03_EM_Resto.pdf",
   "how": "deja-bon"
  },
  "paris-3-japonais-ogata": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://ogata.com/paris/wp-content/uploads/sites/2/2026/01/OGATA_Menu_Lunch.pdf",
+  "how": "recherche"
  },
  "paris-3-cafe-cafe-creme": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://assets.lovelace-balzac.com/cafecreme/menu-midi-cafe-creme-marais.pdf",
+  "how": "recherche"
  },
  "paris-4-francais-cheper": {
   "menu": "",
   "how": "google"
  },
  "paris-4-francais-la-baguette-du-relais": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://relaisdevenise.com/media/paris-menu-baguette.pdf",
+  "how": "recherche"
  },
  "paris-4-francais-jolie": {
   "menu": "https://menu.joli-restaurant.fr/fr",
@@ -460,8 +460,8 @@
   "how": "google"
  },
  "paris-4-francais-bonnie": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://bonnie-restaurant.com/paris-fr/uploads/sites/4/2025/11/carte-bonnie-restaurant-menu.pdf",
+  "how": "recherche"
  },
  "paris-4-tapas-la-mangerie": {
   "menu": "https://la-mangerie.com/la-carte/",
@@ -480,8 +480,8 @@
   "how": "deja-bon"
  },
  "paris-4-cacher-tekes": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.tekesrestaurant.com/menu-fr",
+  "how": "recherche"
  },
  "paris-5-francais-pee-bee": {
   "menu": "",
@@ -496,28 +496,28 @@
   "how": "google"
  },
  "paris-5-francais-bibie": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.bibie-paris.com/_files/ugd/731ff6_db612414f1b6409fa61822445d04c4cc.pdf",
+  "how": "recherche"
  },
  "paris-4-italien-pupetta-marais": {
   "menu": "",
   "how": "google"
  },
  "paris-5-italien-respiro": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.thefork.fr/restaurant/respiro-r539635/menu",
+  "how": "recherche"
  },
  "paris-5-japonais-mimi-ramen": {
   "menu": "",
   "how": "google"
  },
  "paris-5-japonais-lamian-latian": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://res.cloudinary.com/tf-lab/image/upload/menu/ff5dcb4a-2ade-4127-abff-7396fafd5574/e660669f-c192-4deb-bad8-dd8a904ebc42.pdf",
+  "how": "recherche"
  },
  "paris-5-italien-pepita": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://userdocs.zenchef.com/354149/FJsA5JAEZHTJQYQnfY200b7oCfAAOw69FysyG3aY.pdf",
+  "how": "recherche"
  },
  "paris-5-corse-u-mulinu": {
   "menu": "https://umulinu.fr/carte/",
@@ -528,8 +528,8 @@
   "how": "google"
  },
  "paris-4-americain-janet-by-homer": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://homerfoodgroup.com/menu-janet",
+  "how": "recherche"
  },
  "paris-2-japonais-zuzuttomo": {
   "menu": "",
@@ -544,8 +544,8 @@
   "how": "deja-bon"
  },
  "paris-6-francais-laperouse": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.laperouse.com/wp-content/uploads/2026/09/LAPEROUSE-FOOD-FR-JUIN-26-.pdf",
+  "how": "recherche"
  },
  "paris-6-francais-shiro": {
   "menu": "https://restaurantshiro.fr/notre-menu/",
@@ -568,8 +568,8 @@
   "how": "deja-bon"
  },
  "paris-4-cafe-la-favorite": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://lor.paris/m/la-favorite-saint-paul-paris",
+  "how": "recherche"
  },
  "paris-6-italien-anima": {
   "menu": "https://www.anima.paris/#elementor-action%3Aaction%3Dpopup%3Aopen%26settings%3DeyJpZCI6IjEwNTQiLCJ0b2dnbGUiOmZhbHNlfQ%3D%3D",
@@ -628,20 +628,20 @@
   "how": "deja-bon"
  },
  "paris-6-italien-vita": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.thefork.fr/restaurant/vita-ristorante-r682359/menu",
+  "how": "recherche"
  },
  "paris-6-japonais-blueberry": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://static.wixstatic.com/ugd/9439fc_c41dbecd1a1c4fb4aeacf75604ff0688.pdf",
+  "how": "recherche"
  },
  "paris-7-cafe-cuppa-cafe": {
   "menu": "",
   "how": "google"
  },
  "paris-7-francais-mersea": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.merseaparis.com/menu-beaupassage/",
+  "how": "recherche"
  },
  "paris-7-burger-burger-pere-fils": {
   "menu": "",
@@ -664,8 +664,8 @@
   "how": "deja-bon"
  },
  "paris-7-japonais-vesper": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.fitz-group.fr/vesper/menus",
+  "how": "recherche"
  },
  "paris-8-italien-giulia": {
   "menu": "https://www.giulia-paris.com/_files/ugd/e991cf_d0f30a7cacf649fd84f2fa8b367daf3c.pdf",
@@ -676,12 +676,12 @@
   "how": "google"
  },
  "paris-8-francais-le-chat-blanc": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://lechatblanc-restaurant.fr/en/menu/a-la-carte",
+  "how": "recherche"
  },
  "paris-8-francais-le-piaf": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://lepiaf-restaurant.com/paris/uploads/sites/3/2026/10/lepiaf-cartefood-en.pdf",
+  "how": "recherche"
  },
  "paris-8-japonais-l-abysse": {
   "menu": "",
@@ -708,8 +708,8 @@
   "how": "manuel"
  },
  "paris-8-japonais-yatai-ramen": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.yatairamen.fr/untitled-4",
+  "how": "recherche"
  },
  "paris-8-japonais-komatsubaki": {
   "menu": "https://komatsubaki.fr/pages/menu",
@@ -720,8 +720,8 @@
   "how": "google"
  },
  "paris-8-coreen-hite": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://hitefamily.com/fr/menu",
+  "how": "recherche"
  },
  "paris-8-cacher-le-kavod": {
   "menu": "https://www.kavod.fr/",
@@ -732,8 +732,8 @@
   "how": "deja-bon"
  },
  "paris-8-japonais-shinko": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://shinkoparis.com/menu--madeleine",
+  "how": "recherche"
  },
  "paris-8-indien-mahatma": {
   "menu": "https://www.mahatmaparis.com/menu",
@@ -760,8 +760,8 @@
   "how": "google"
  },
  "paris-8-japonais-enni-udon": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.thefork.fr/restaurant/enni-udon-r807278/menu",
+  "how": "recherche"
  },
  "paris-8-fusion-bensai-thai-japanese-fusion": {
   "menu": "https://www.bensai.fr/wp-content/uploads/2024/12/menu-bensai-fr.pdf",
@@ -780,8 +780,8 @@
   "how": "deja-bon"
  },
  "paris-8-thailandais-mun": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://restaurant-mun.com/paris-fr/uploads/sites/4/2026/10/261027-carte-food-hiver-2026-web.pdf",
+  "how": "recherche"
  },
  "paris-9-francais-lorette-les-garcons": {
   "menu": "https://lorettebistrot.com/wp-content/uploads/2026/11/Carte-des-vins.pdf",
@@ -812,8 +812,8 @@
   "how": "pdf"
  },
  "paris-9-francais-le-rouge-a-levres": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://lerougealevres.fr/rouge-a-levres",
+  "how": "recherche"
  },
  "paris-9-burger-cot-cot": {
   "menu": "",
@@ -840,8 +840,8 @@
   "how": "google"
  },
  "paris-9-francais-perlouse": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.perlousepigalle.com/wp-content/uploads/2026/01/FRM.pdf",
+  "how": "recherche"
  },
  "paris-9-italien-pepe-ronchon": {
   "menu": "",
@@ -860,12 +860,12 @@
   "how": "google"
  },
  "paris-9-japonais-kibo-noki": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.thefork.fr/restaurant/kibo-no-ki-r607869/menu",
+  "how": "recherche"
  },
  "paris-9-francais-le-shack": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://leshack.fr/wp-content/uploads/2026/03/260302_Menu2025.pdf",
+  "how": "recherche"
  },
  "paris-9-japonais-naruto-ramen": {
   "menu": "https://www.narutoramen.fr/menu-francais",
@@ -892,8 +892,8 @@
   "how": "google"
  },
  "paris-9-chinois-ravioli-nord-est": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.raviolinordest.fr/menu",
+  "how": "recherche"
  },
  "paris-9-argentin-paris-boca": {
   "menu": "https://v2cdn0.centralappstatic.com/file/846c902485d44139ab5a2959226c18b1.pdf",
@@ -908,8 +908,8 @@
   "how": "page"
  },
  "paris-9-coreen-jjan": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://drive.google.com/file/d/1z8lseLcaZjg0Qgc_kdACGlPeNUKAdcxe/view",
+  "how": "recherche"
  },
  "paris-9-chinois-long-chao-shou": {
   "menu": "https://long-chao-shou-zong-dian-ravioli-du-sichuan.onataste.fr/menu/",
@@ -944,8 +944,8 @@
   "how": "google"
  },
  "paris-9-libanais-liza": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.restaurant-liza.com/wp-content/uploads/2023/05/LIZA-PARIS-CARTE-DINER-MAI-2023-ROSE.pdf",
+  "how": "recherche"
  },
  "paris-9-cafe-cafe-de-la-paix": {
   "menu": "https://www.cafedelapaix.fr/assets/uploads/2023/03/Carte-Cafe-printemps-2023.pdf",
@@ -1004,8 +1004,8 @@
   "how": "page"
  },
  "paris-10-burger-coderak": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://coderak.fr/menu/",
+  "how": "recherche"
  },
  "paris-10-burger-blossom-burgers-beers": {
   "menu": "",
@@ -1032,12 +1032,12 @@
   "how": "deja-bon"
  },
  "paris-10-japonais-espace-japon": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://espacegohan.com/izakaya/",
+  "how": "recherche"
  },
  "paris-10-coreen-in-seoul-paris": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.thefork.fr/restaurant/in-seoul-r708717/menu",
+  "how": "recherche"
  },
  "paris-10-coreen-hite-family": {
   "menu": "https://hitefamily.com/menu",
@@ -1048,8 +1048,8 @@
   "how": "deja-bon"
  },
  "paris-10-francais-casimir": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.casimir.paris/en/cartedesaison",
+  "how": "recherche"
  },
  "paris-10-oriental-levantine": {
   "menu": "https://www.levantine.paris/carte",
@@ -1080,16 +1080,16 @@
   "how": "deja-bon"
  },
  "paris-10-creperie-galbar": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://wiicmenu-qrcode.com/app/index.php?c=9110&r=958",
+  "how": "recherche"
  },
  "paris-10-burger-o-b-u": {
   "menu": "https://obu-organisation-des-burgers-unis.menujoys.com/menu",
   "how": "page"
  },
  "paris-9-tapas-le-vert-sauvage": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.thefork.fr/restaurant/le-vert-sauvage-r845272/menu",
+  "how": "recherche"
  },
  "paris-10-cafe-le-cafe-bistrot": {
   "menu": "",
@@ -1164,8 +1164,8 @@
   "how": "page"
  },
  "paris-10-cafe-immersion": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://immersionparis.fr/wp-content/uploads/2026/11/Menu-Immersion-Automne-Hiver.pdf.png",
+  "how": "recherche"
  },
  "paris-10-cambodgien-le-petit-cambodge": {
   "menu": "https://lepetitcambodge.fr/wp-content/themes/dist/pdf/LPC-VELLEFAUX-030622.pdf",
@@ -1200,8 +1200,8 @@
   "how": "google"
  },
  "paris-11-burger-crispy-soul": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://crispysoul.fr/en/menu/",
+  "how": "recherche"
  },
  "paris-11-espagnol-rainbao": {
   "menu": "",
@@ -1216,8 +1216,8 @@
   "how": "deja-bon"
  },
  "paris-11-japonais-yoruparis": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://yoru.fr/carte-des-plats",
+  "how": "recherche"
  },
  "paris-11-japonais-aoba": {
   "menu": "",
@@ -1272,8 +1272,8 @@
   "how": "section"
  },
  "paris-11-fusion-laia": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://cdn.prod.website-files.com/65cfd65e40a11657644709a5/69f36a7b489567c4be9b7cbc_Carte%20Laia%2030-04-2026.pdf",
+  "how": "recherche"
  },
  "paris-11-burger-break-moment": {
   "menu": "https://menu.tillersystems.com/16486/break-moment-11-eme/menu/25260",
@@ -1332,12 +1332,12 @@
   "how": "deja-bon"
  },
  "paris-11-cafe-cafe-mericourt": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.cafemericourt.com/s/C-MENU-2601.pdf",
+  "how": "recherche"
  },
  "paris-11-bar-a-cocktails-le-perchoir-menilmontant": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://leperchoir.fr/menus/le-perchoir-menilmontant-le-bar",
+  "how": "recherche"
  },
  "paris-12-francais-marvely": {
   "menu": "https://marvely.fr/wp-content/uploads/2026/04/Carte-Marvely-2026-A4-site-internet.pdf",
@@ -1348,16 +1348,16 @@
   "how": "page"
  },
  "paris-11-cafe-pompom-coffice": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://cafepompom.fr/menus-carte/",
+  "how": "recherche"
  },
  "paris-12-burger-liberty-s-burger": {
   "menu": "https://www.libertysburger.com/wp-content/uploads/2023/02/CARTE-EXTERIEURE-2023.pdf",
   "how": "deja-bon"
  },
  "paris-12-americain-mama-jackson": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.thefork.fr/restaurant/mama-jackson-soul-food-paris-r813254/menu",
+  "how": "recherche"
  },
  "paris-10-francais-neni": {
   "menu": "",
@@ -1376,8 +1376,8 @@
   "how": "deja-bon"
  },
  "paris-12-japonais-towa": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.towarestaurantparis.fr/menus-carte",
+  "how": "recherche"
  },
  "paris-13-francais-l-envol": {
   "menu": "",
@@ -1404,8 +1404,8 @@
   "how": "google"
  },
  "paris-12-japonais-jinchan-shokudo": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://jinchangroup.com/assets_user/restaurants/menus/aki-shokudo-2026.pdf",
+  "how": "recherche"
  },
  "paris-13-chinois-tao-tao": {
   "menu": "https://chezly75013.fr/menu",
@@ -1476,8 +1476,8 @@
   "how": "page"
  },
  "paris-14-francais-le-bouquet-alesia": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.bouquet-alesia.fr/la-carte/",
+  "how": "recherche"
  },
  "paris-14-americain-mosugo": {
   "menu": "https://mosugo.com/menus/",
@@ -1540,8 +1540,8 @@
   "how": "google"
  },
  "paris-15-burger-crispy-soul": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://crispysoul.fr/en/menu/",
+  "how": "recherche"
  },
  "paris-15-japonais-okito": {
   "menu": "https://birhakeim.okito.fr/reservation/new",
@@ -1644,8 +1644,8 @@
   "how": "deja-bon"
  },
  "paris-15-francais-rouge": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://rougesuffren.fr/carte.html",
+  "how": "recherche"
  },
  "paris-16-francais-le-petit-victor-hugo": {
   "menu": "",
@@ -1656,20 +1656,20 @@
   "how": "deja-bon"
  },
  "paris-16-francais-le-touring": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.thefork.fr/restaurant/le-touring-r855942/menu",
+  "how": "recherche"
  },
  "paris-16-italien-chez-ma-poule": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.thefork.fr/restaurant/chez-ma-poule-r447901/menu",
+  "how": "recherche"
  },
  "paris-16-italien-rebellato": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://giuliorebellato.com/wp-content/uploads/2026/01/Menu-Giulio-Rebellato-N.pdf",
+  "how": "recherche"
  },
  "paris-16-francais-monsieur-bleu": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://monsieurbleu-restaurant.com/paris/uploads/sites/3/2025/10/monsieurbleu-carte-food.pdf",
+  "how": "recherche"
  },
  "paris-16-italien-ragazzi": {
   "menu": "https://ragazzi-group.fr/la-carte-de-paris/",
@@ -1708,8 +1708,8 @@
   "how": "deja-bon"
  },
  "paris-16-italien-bambini": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://bambini-restaurant.com/paris/uploads/sites/2/2026/04/carte-food-ete-26.pdf",
+  "how": "recherche"
  },
  "paris-16-francais-les-jardins-du-presbourg": {
   "menu": "https://www.lesjardinsdupresbourg.com/restaurant/menu",
@@ -1760,8 +1760,8 @@
   "how": "deja-bon"
  },
  "paris-16-japonais-hanami": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://drive.google.com/file/d/10NHPQTknidz3KVr-1-sifwfwFBLdUf83/view",
+  "how": "recherche"
  },
  "paris-17-japonais-just-ramen": {
   "menu": "https://hoba.paris/les-menus/",
@@ -1788,8 +1788,8 @@
   "how": "page"
  },
  "paris-17-brunch-rdv": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://static1.squarespace.com/static/66bccf96e245b56609eb66dc/t/6a0def5bc360207f15624a19/1779298139785/MENU+FR.pdf",
+  "how": "recherche"
  },
  "paris-17-cafe-maison-sauvage": {
   "menu": "https://www.maison-sauvage.fr/victor-hugo-restaurant-brunch/",
@@ -1800,24 +1800,24 @@
   "how": "google"
  },
  "paris-17-oriental-sonia": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.thefork.fr/restaurant/sonia-r698973/menu",
+  "how": "recherche"
  },
  "paris-18-francais-l-affame": {
   "menu": "https://laffame-paris.fr/menu/",
   "how": "deja-bon"
  },
  "paris-17-israelien-mapitom": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://cdn.shopify.com/s/files/1/0899/3252/9930/files/Menu_Mapitom_hiver_25-26.pdf?v=1764180448",
+  "how": "recherche"
  },
  "paris-18-francais-tonton-de-la-butte": {
   "menu": "https://www.tontondelabutte.fr/menus-carte/",
   "how": "deja-bon"
  },
  "paris-18-francais-edmond": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://cdn.prod.website-files.com/6a184fcc8185835991207651/6b20fed6e798198f9d882070_Edmond_menu_2026-FR%2014.12.26.pdf",
+  "how": "recherche"
  },
  "paris-18-francais-amone": {
   "menu": "",
@@ -1852,8 +1852,8 @@
   "how": "deja-bon"
  },
  "paris-18-mexicain-aca-pigalle": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://acarestaurants.fr/wp-content/uploads/2024/10/MENU-PIGALLE-FR_EN_ES.pdf",
+  "how": "recherche"
  },
  "paris-18-japonais-haha": {
   "menu": "",
@@ -1868,8 +1868,8 @@
   "how": "page"
  },
  "paris-17-fusion-tigermilk": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://tigermilkrestaurants.com/wp-content/uploads/2026/01/QR-code-SEN_jan_2026_EN.pdf",
+  "how": "recherche"
  },
  "paris-18-americain-the-flow": {
   "menu": "",
@@ -1924,12 +1924,12 @@
   "how": "google"
  },
  "paris-20-italien-peppe-pizzeria": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.peppeparis.fr/la-carte/",
+  "how": "recherche"
  },
  "paris-20-francais-coquin": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://coquin-paris.webflow.io/menu",
+  "how": "recherche"
  },
  "paris-20-burger-avec-amour-burger": {
   "menu": "",
@@ -2200,12 +2200,12 @@
   "how": "page"
  },
  "precieuses-0-resto-daroco": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://daroco.com/en/menu/",
+  "how": "recherche"
  },
  "precieuses-0-resto-schwartz-s-deli": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.schwartzsdeli.fr/pdf/schwartz_menu.pdf",
+  "how": "recherche"
  },
  "precieuses-0-resto-l-as-du-fallafel": {
   "menu": "",
@@ -2320,8 +2320,8 @@
   "how": "page"
  },
  "precieuses-0-resto-peppe-pizzeria-napoletana": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.peppeparis.fr/la-carte/",
+  "how": "recherche"
  },
  "precieuses-0-resto-shabour": {
   "menu": "",
@@ -2348,16 +2348,16 @@
   "how": "manuel"
  },
  "precieuses-0-resto-laperouse": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.laperouse.com/wp-content/uploads/2026/09/LAPEROUSE-FOOD-FR-JUIN-26-.pdf",
+  "how": "recherche"
  },
  "precieuses-0-resto-tout-le-monde-en-parle": {
   "menu": "",
   "how": "google"
  },
  "precieuses-0-resto-le-buf-sur-le-toit": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://boeufsurletoit.com/wp-content/uploads/2025/07/BRASSERIE-MH.pdf",
+  "how": "recherche"
  },
  "precieuses-0-resto-bumbu": {
   "menu": "https://www.lebumbuparis.fr/menus-carte/",
@@ -2380,16 +2380,16 @@
   "how": "pdf"
  },
  "precieuses-0-resto-la-maison-rose": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://lamaisonrose-montmartre.com/wp-content/uploads/2026/06/A4-MENU-June-26-ENG-2.pdf",
+  "how": "recherche"
  },
  "precieuses-0-resto-akira-back": {
   "menu": "https://www.akirabackparis.com/fr/carte",
   "how": "deja-bon"
  },
  "precieuses-0-resto-shinko": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://shinkoparis.com/menu--madeleine",
+  "how": "recherche"
  },
  "precieuses-0-resto-mistinguett": {
   "menu": "https://www.mistinguett.paris/menu",
@@ -2400,8 +2400,8 @@
   "how": "deja-bon"
  },
  "precieuses-0-resto-moommam": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://moommam.fr/en/le-menu",
+  "how": "recherche"
  },
  "precieuses-0-resto-maxim-s": {
   "menu": "https://restaurant-maxims.com/menus/",
@@ -2468,8 +2468,8 @@
   "how": "google"
  },
  "precieuses-0-resto-vesper": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.fitz-group.fr/vesper/menus",
+  "how": "recherche"
  },
  "precieuses-0-resto-onyx": {
   "menu": "",
@@ -2484,8 +2484,8 @@
   "how": "manuel"
  },
  "precieuses-0-resto-dragon-cyril-lignac": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://restaurantdragon.com/wp-content/uploads/sites/8/2026/11/2026-11-26_MENU-DRAGON-FR.pdf",
+  "how": "recherche"
  },
  "precieuses-0-resto-cache": {
   "menu": "https://www.cache-paris.com/menus-carte/",
@@ -2520,16 +2520,16 @@
   "how": "pdf"
  },
  "precieuses-0-resto-prunier": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://restaurant.prunier.com/wp-content/uploads/2025/11/Prunier-carte-fr-10-25.pdf",
+  "how": "recherche"
  },
  "precieuses-0-resto-festif-hollywood-savoy": {
   "menu": "https://cdn.prod.website-files.com/657ebf942cf08a351e21c1b1/69d515d496bf49d8a3842845_Terrasse%20HS.pdf",
   "how": "pdf"
  },
  "precieuses-0-salon-de-the-coco-palais-garnier": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://restaurant-beaucoco.com/paris-fr/uploads/sites/4/2026/10/beaucoco-paris-cartefood-autome-2026.pdf",
+  "how": "recherche"
  },
  "precieuses-0-salon-de-the-angelina": {
   "menu": "https://www.angelina-paris.fr/",
@@ -2564,20 +2564,20 @@
   "how": "google"
  },
  "precieuses-0-salon-de-the-intercontinental-paris-le-grand": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.cafedelapaix.fr/assets/uploads/2023/07/Cafe-de-la-Paix-Carte-Restaurant-3-juillet.pdf",
+  "how": "recherche"
  },
  "precieuses-0-resto-festif-les-bains": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://cdn.prod.website-files.com/658b3736856973b37f32c726/6b22788c2ef4c260d6c09526_6acf34d0f338e70aff47bfab_Carte%20Roxo%20-%20Diner%20-%20Octobre%202026%20!-avec%20compression.pdf",
+  "how": "recherche"
  },
  "precieuses-0-resto-aquakyoto": {
   "menu": "https://aquakyoto.fr/fr/menus/a-la-carte-2/",
   "how": "page"
  },
  "precieuses-0-rooftop-four-seasons-george-v": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.fourseasons.com/fr/paris/dining/menus/le-george-ala-carte-menu/",
+  "how": "recherche"
  },
  "precieuses-0-rooftop-le-perchoir-marais": {
   "menu": "",
@@ -2588,8 +2588,8 @@
   "how": "section"
  },
  "precieuses-0-rooftop-madame-reve": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://madamereve.com/restaurants/roof",
+  "how": "recherche"
  },
  "precieuses-0-rooftop-chez-mila": {
   "menu": "",
@@ -2600,12 +2600,12 @@
   "how": "google"
  },
  "precieuses-0-rooftop-10eme-ciel": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://rooftop10eciel.fr/media/data/infos/documents/fichier-infos_id13-1793888087.pdf",
+  "how": "recherche"
  },
  "precieuses-0-salon-de-the-le-meurice": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.dorchestercollection.com/paris/le-meurice/dining/restaurant-le-meurice-alain-ducasse/dinner-menu",
+  "how": "recherche"
  },
  "precieuses-0-rooftop-cheval-blanc": {
   "menu": "",
@@ -2628,12 +2628,12 @@
   "how": "page"
  },
  "precieuses-0-rooftop-shangri-la": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://sitecore-cd.shangri-la.com/-/media/Shangri-La/paris_shangrila/dining/restaurants/maison-roland/202610_Maison_Roland_Djeuner_Diner_FR_EN.pdf",
+  "how": "recherche"
  },
  "precieuses-0-resto-mun-paris": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://restaurant-mun.com/paris-fr/uploads/sites/4/2026/10/261027-carte-food-hiver-2026-web.pdf",
+  "how": "recherche"
  },
  "precieuses-0-cafe-spootnik-bar": {
   "menu": "",
@@ -2672,56 +2672,56 @@
   "how": "page"
  },
  "precieuses-0-rooftop-perruche": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://perruche-restaurant.com/paris/uploads/sites/3/2026/10/carte-food-perruche-automne.pdf",
+  "how": "recherche"
  },
  "precieuses-0-rooftop-bonnie": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://bonnie-restaurant.com/paris-fr/uploads/sites/4/2025/11/carte-bonnie-restaurant-menu.pdf",
+  "how": "recherche"
  },
  "precieuses-0-rooftop-le-toit-de-la-girafe": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://girafe-restaurant.com/paris/uploads/sites/3/2026/10/carte-en-girafe-carte-automne.pdf",
+  "how": "recherche"
  },
  "precieuses-0-boire-un-verre-solera": {
   "menu": "https://soleraparis.com/notre-carte/",
   "how": "page"
  },
  "precieuses-0-boire-un-verre-grouvie": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://lanouvellegarde.com/wp-content/uploads/Carte-Cocktails-Grouvie.pdf",
+  "how": "recherche"
  },
  "precieuses-0-boire-un-verre-bar-de-l-escadrille": {
   "menu": "",
   "how": "google"
  },
  "precieuses-0-boire-un-verre-maison-souquet": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.maisonsouquet.com/wp-content/uploads/2026/07/MS-Carte-cocktails-2026_web.pdf",
+  "how": "recherche"
  },
  "precieuses-0-boire-un-verre-bar-8": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://cdn-assets-dynamic.frontify.com/4001946/eyJhc3NldF9pZCI6NTc3NjUsInNjb3BlIjoiYXNzZXQ6dmlldyJ9:mandarin-oriental-hotel-group:f5gmGhuiOiqN2C_4TMnQAptzqoYXyiL4jWN1bc_Xnbw",
+  "how": "recherche"
  },
  "precieuses-0-boire-un-verre-mobster-bar": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://mobsterbar.com/Carte%20Mobster%20Bar.pdf",
+  "how": "recherche"
  },
  "precieuses-0-rooftop-gigi": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://gigi-restaurant.com/paris-fr/uploads/sites/3/2026/04/gigi-paris-carte-food.pdf",
+  "how": "recherche"
  },
  "precieuses-0-boire-un-verre-bar-josephine": {
   "menu": "",
   "how": "google"
  },
  "precieuses-0-cafe-kith": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://eu.kith.com/pages/paris-treats-menu",
+  "how": "recherche"
  },
  "precieuses-0-boire-un-verre-bar-botaniste": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://sitecore-cd.shangri-la.com/-/media/Shangri-La/paris_shangrila/dining/bars-lounges/le-bar/cocktails-menu-en.pdf",
+  "how": "recherche"
  },
  "precieuses-0-boire-un-verre-coco": {
   "menu": "",
@@ -2748,16 +2748,16 @@
   "how": "page-faible"
  },
  "precieuses-0-brunch-404-brunch-oriental": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.thefork.fr/restaurant/404-r8981/menu",
+  "how": "recherche"
  },
  "precieuses-0-boire-un-verre-les-ambassadeurs": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://picasso.rosewoodhotelgroup.com/asset/7a9888c1-91ce-4309-b981-7d596eeb638f/RWCRI_Bar-Les-Ambassadeurs_Cocktails_Festive-Menu_FR.pdf",
+  "how": "recherche"
  },
  "precieuses-0-boire-un-verre-maison-revka": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://maisonrevka.com/paris/uploads/sites/3/2025/11/maisonrevka-carte-bar.pdf",
+  "how": "recherche"
  },
  "ig-paris-slak": {
   "menu": "https://www.slakparis.fr/menu",
@@ -2768,8 +2768,8 @@
   "how": "google"
  },
  "precieuses-0-boire-un-verre-hotel-particulier-montmartre": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.hotelparticulier.com/restaurant",
+  "how": "recherche"
  },
  "ig-paris-best-bread-boba": {
   "menu": "",
@@ -2780,12 +2780,12 @@
   "how": "section"
  },
  "precieuses-0-boire-un-verre-bar-hemingway": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://hapi.mmcreation.com/hapidam/80b21c28-71aa-452d-a925-4a59935c134c/BAR-HEMINGWAY-Carte-Bar.pdf.pdf",
+  "how": "recherche"
  },
  "ig-paris-bistrot-au-bon-coin": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://auboncoin-bistrot.com/menu/",
+  "how": "recherche"
  },
  "ig-paris-le-guersant": {
   "menu": "https://leguersant.fr/fr/services",
@@ -2840,8 +2840,8 @@
   "how": "google"
  },
  "precieuses-0-boire-un-verre-hotel-lancaster": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.hotel-lancaster.com/download/143947",
+  "how": "recherche"
  },
  "ig-paris-andy-wahloo": {
   "menu": "https://1c04ec65-4aff-4c87-b966-90f99c426749.filesusr.com/ugd/d940f2_6e39e66c844d4b2093478a4f021e3310.pdf",
@@ -2864,16 +2864,16 @@
   "how": "page"
  },
  "ig-paris-le-petit-bal-perdu": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.lepetitbalperdu.com/la-carte",
+  "how": "recherche"
  },
  "ig-paris-mishmish": {
   "menu": "",
   "how": "google"
  },
  "ig-paris-l-emil-chateau-voltaire": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.chateauvoltaire.com/carte-restaurant",
+  "how": "recherche"
  },
  "ig-paris-la-patate-douce": {
   "menu": "",
@@ -2944,8 +2944,8 @@
   "how": "page-faible"
  },
  "ig-paris-too-tac-tac": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://toohotel.com/tac-tac-skybar",
+  "how": "recherche"
  },
  "ig-paris-ika": {
   "menu": "https://ika-restaurant-curry-japonais-paris-10.onataste.fr/menu/",
@@ -2964,8 +2964,8 @@
   "how": "page"
  },
  "ig-paris-le-pavillon-des-canaux": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.pavillondescanaux.com/_files/ugd/0bca40_8cd8443b9757481e99aa84e48b51dce8.pdf",
+  "how": "recherche"
  },
  "ig-autour-de-paris-polpo": {
   "menu": "https://www.polpo-brasserie.fr/menus-carte/",
@@ -2984,8 +2984,8 @@
   "how": "google"
  },
  "ig-paris-chalet-des-iles": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://chalet-des-iles.com/wp-content/uploads/2026/11/Carte-automne-hiver-26-27-1-1.pdf",
+  "how": "recherche"
  },
  "ig-paris-francette": {
   "menu": "https://cdn.prod.website-files.com/65cfd65e40a11657644709a5/6aedfb37d387df3796c9c3b3_NOVEMBRE%20%2026%20-%20Carte%20Francette%20FR.pdf",
@@ -3004,20 +3004,20 @@
   "how": "google"
  },
  "ig-paris-nonos": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://picasso.rosewoodhotelgroup.com/asset/4d2c5703-e8c7-41a8-ba5d-21da9c3024d0/Hotel-de-Crillon-Nonos-par-Paul-Pairet-menu-dejeuner-FR.pdf",
+  "how": "recherche"
  },
  "ig-paris-petit-bain": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://petitbain.org/wp-content/uploads/2026/05/menu-site.pdf",
+  "how": "recherche"
  },
  "ig-paris-la-kave-du-fromager": {
   "menu": "",
   "how": "google"
  },
  "ig-paris-woo-jung": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.woojungparis.com/menu-1?menu=-plats",
+  "how": "recherche"
  },
  "ig-paris-safrane": {
   "menu": "https://safrane-paris-17.fr/fr/services",
@@ -3084,12 +3084,12 @@
   "how": "google"
  },
  "ig-paris-jun": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://cdn.prod.website-files.com/65515efc10a99fe2ed89aa00/655382b5d5d75837c92523b1_JUN%2075006%20A4%20%E5%AF%B9%E6%8A%98%E8%8F%9C%E5%8D%95.pdf",
+  "how": "recherche"
  },
  "ig-paris-tanori": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://wiicmenu-qrcode.com/app/index.php?r=3783&c=74535",
+  "how": "recherche"
  },
  "ig-paris-bistrot-podium": {
   "menu": "https://www.bistrot-podium.fr/la-carte/",
@@ -3104,8 +3104,8 @@
   "how": "google"
  },
  "ig-paris-la-cour-jardin-plaza-athenee": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://dorchestercollection.com/media/javgrdd2/menu-prolongation-cj-2026-fr.pdf",
+  "how": "recherche"
  },
  "ig-paris-chez-meilan": {
   "menu": "",
@@ -3124,8 +3124,8 @@
   "how": "google"
  },
  "ig-paris-lilane": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://weur-cdn.lacarte.menu/storage/media/companies_menu_pdf/92488767/lilane-paris-carte.pdf",
+  "how": "recherche"
  },
  "ig-paris-misu": {
   "menu": "https://www.misu-paris.com/menus",
@@ -3136,28 +3136,28 @@
   "how": "google"
  },
  "ig-paris-888-night-market": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.888nightmarket.com/en/carte-pdf",
+  "how": "recherche"
  },
  "ig-paris-odoumak": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.thefork.fr/restaurant/odoumak-r731426/menu",
+  "how": "recherche"
  },
  "ig-paris-pasta-suta": {
   "menu": "https://pastasuta.fr/wp-content/uploads/2025/08/Menu-2025-.pdf",
   "how": "pdf"
  },
  "ig-paris-rehab": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://hapi.mmcreation.com/hapidam/bee77a9e-6056-41a2-b815-2073c7d37136/Rehab-carte-summer-26-v2.pdf.pdf?size=",
+  "how": "recherche"
  },
  "ig-paris-machiya": {
   "menu": "https://machiyabento.com/menu",
   "how": "page"
  },
  "ig-paris-carvan": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.cravanparis.com/fr/menu/menu-cravan-16",
+  "how": "recherche"
  },
  "ig-paris-flocon": {
   "menu": "",
@@ -3184,8 +3184,8 @@
   "how": "pdf"
  },
  "ig-paris-danico": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://daroco.com/wp-content/uploads/2026/08/danico-menu-des-10-ans-web.pdf",
+  "how": "recherche"
  },
  "ig-paris-silencio-des-pres": {
   "menu": "",
@@ -3200,8 +3200,8 @@
   "how": "google"
  },
  "ig-paris-le-syndicat": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://domainesyndicat.com/menu-le-syndicat-1",
+  "how": "recherche"
  },
  "ig-paris-moonshiner": {
   "menu": "https://moonshinerbar.fr/menu/",
@@ -3280,8 +3280,8 @@
   "how": "pdf"
  },
  "ig-paris-la-dame-de-pic": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://cdn.prod.website-files.com/6916f4b152577355a6e928e6/69692764a79ed280820322aa_La%20Dame%20de%20Pic%20Paris%20_%20MENU%205%20SEQUENCES%20FR%20prix.pdf",
+  "how": "recherche"
  },
  "ig-new-york-bangia": {
   "menu": "https://www.bangianyc.com/food",
@@ -3304,8 +3304,8 @@
   "how": "page-faible"
  },
  "ig-new-york-kossar-s": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://kossars.com/new-york-lower-east-side-kossar-s-bagels-and-bialys-main-food-menu",
+  "how": "recherche"
  },
  "ig-new-york-izakaya-nana": {
   "menu": "https://www.izakayanana.com/menu",
@@ -3320,8 +3320,8 @@
   "how": "page"
  },
  "ig-new-york-tavern-29": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://tavern29.com/brunch",
+  "how": "recherche"
  },
  "ig-new-york-ess-a-bagel": {
   "menu": "https://www.ess-a-bagel.com/menus/",
@@ -3332,8 +3332,8 @@
   "how": "google"
  },
  "ig-new-york-prince-street-pizza": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://princestreetpizza.com/menu/",
+  "how": "recherche"
  },
  "ig-new-york-zinc-bar": {
   "menu": "",
@@ -3348,8 +3348,8 @@
   "how": "page"
  },
  "ig-new-york-au-cheval": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.auchevaldiner.com/nyc/menus",
+  "how": "recherche"
  },
  "ig-new-york-levain-bakery": {
   "menu": "",
@@ -3368,8 +3368,8 @@
   "how": "page-faible"
  },
  "ig-new-york-lexington-candy-shop": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://lexingtoncandyshop.com/s/Lexington-Candy-Shop_076-382663_5264700_042024_to-go-PRINT-NO-CROP.pdf",
+  "how": "recherche"
  },
  "ig-new-york-mott-street-eatery": {
   "menu": "",
@@ -3380,24 +3380,24 @@
   "how": "page"
  },
  "ig-new-york-deluxe-green-bo": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.deluxegreentogo.com/uwu43m5c/deluxe-green-bo-restaurant-new-york-10013/menu",
+  "how": "recherche"
  },
  "ig-new-york-cantina-rooftop": {
   "menu": "https://cantinarooftop.com/menu",
   "how": "page"
  },
  "ig-new-york-shanghai-21": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://shanghai21nyc.com/menu/",
+  "how": "recherche"
  },
  "ig-new-york-la-barca-cantina": {
   "menu": "https://www.circleline.com/about/menu",
   "how": "page-faible"
  },
  "ig-new-york-the-pickle-guys": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://pickleguys.com/collections/pickles",
+  "how": "recherche"
  },
  "ig-new-york-phayul": {
   "menu": "https://phayul.localoria.com/full-menu",
@@ -3432,8 +3432,8 @@
   "how": "google"
  },
  "ig-new-york-fellini-coffee": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.fellinicoffee.com/coffee-food",
+  "how": "recherche"
  },
  "ig-new-york-ophelia": {
   "menu": "https://www.opheliany.com/menus/",
@@ -3448,28 +3448,28 @@
   "how": "page-faible"
  },
  "ig-new-york-kyuramen": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.newyorkkyuramen.com/3b7bntpw/kyuramen-new-york-10003/order-online/menus/all-day-menu/55088049?menu=All+Day+Menu&category=Appetizers",
+  "how": "recherche"
  },
  "ig-new-york-tabernacle-steakhouse": {
   "menu": "https://www.tabernaclesteakhouse.com/menus/",
   "how": "page-faible"
  },
  "ig-new-york-shawarma-shabazi": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://shabazinyc.com/wp-content/uploads/2025/11/Shabazi-NOV-25-page-001.jpg",
+  "how": "recherche"
  },
  "ig-new-york-malka": {
   "menu": "https://www.malka-usa.com/menu",
   "how": "page"
  },
  "ig-new-york-sip-and-sizzle": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://yeahthatskosher.com/wp-content/uploads/2024/03/Sip-and-Sizzle-Kosher-Restaurant-NYC-Menu.pdf",
+  "how": "recherche"
  },
  "ig-new-york-kaiten-zushi": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.kaitenzushiusa.com/menu",
+  "how": "recherche"
  },
  "ig-new-york-okiboru-udon": {
   "menu": "https://okiboru.com/sandy-springs-okiboru-locations",
@@ -3536,8 +3536,8 @@
   "how": "google"
  },
  "ig-new-york-sushi-tokyo": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://sushitokyo.com/brooklyn-menu",
+  "how": "recherche"
  },
  "ig-tel-aviv-asi-ve-adnan": {
   "menu": "",
@@ -3596,16 +3596,16 @@
   "how": "page-faible"
  },
  "ig-tel-aviv-katzir": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://katzirtlv.com/wp-content/uploads/2026/07/KATZIR-MENU-A4-Hebrew-19.7.pdf",
+  "how": "recherche"
  },
  "ig-tel-aviv-salon-yevani": {
   "menu": "https://www.salonyevani.co.il/menu",
   "how": "page-pdfs"
  },
  "ig-jerusalem-andalucia": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://kikar-hamusica.com/restaurants/en/menu-andalucia-en/",
+  "how": "recherche"
  },
  "ig-jerusalem-black-iron": {
   "menu": "",
@@ -3640,8 +3640,8 @@
   "how": "google"
  },
  "ig-givat-shmuel-meatbal": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://meatbal.co.il/%D7%AA%D7%A4%D7%A8%D7%99%D7%98/",
+  "how": "recherche"
  },
  "ig-jerusalem-ahavat-hayam": {
   "menu": "",
@@ -3660,8 +3660,8 @@
   "how": "google"
  },
  "ig-bat-yam-moses-bat-yam": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://moses-shop.com/mosesshopmenu/",
+  "how": "recherche"
  },
  "ig-jerusalem-caffit-jardin-botanique": {
   "menu": "",
@@ -3692,8 +3692,8 @@
   "how": "google"
  },
  "ig-jerusalem-burger-market": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://burgermarket.co.il/menu/",
+  "how": "recherche"
  },
  "ig-jerusalem-racheli-vernier": {
   "menu": "",
@@ -3764,12 +3764,12 @@
   "how": "google"
  },
  "ig-tel-aviv-pizza-x": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.pizzax.co.il/menus/dinner",
+  "how": "recherche"
  },
  "ig-kfar-saba-me-ma-mu": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.memamu.co.il/menu",
+  "how": "recherche"
  },
  "ig-jerusalem-shalom-falafel": {
   "menu": "",
@@ -3796,16 +3796,16 @@
   "how": "google"
  },
  "ig-jerusalem-joseph-burger-bar": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://josef-burger.co.il/%D7%AA%D7%A4%D7%A8%D7%99%D7%98/",
+  "how": "recherche"
  },
  "ig-tel-aviv-tau-77": {
   "menu": "",
   "how": "google"
  },
  "ig-jerusalem-denver-steakhouse": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.denverjlm.co.il/%D7%AA%D7%A4%D7%A8%D7%99%D7%98",
+  "how": "recherche"
  },
  "ig-nes-ziona-pizza-kezo": {
   "menu": "",
@@ -3816,12 +3816,12 @@
   "how": "google"
  },
  "ig-mevaseret-zion-luchana": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://lucianamevasseret.co.il/%D7%AA%D7%A4%D7%A8%D7%99%D7%98%D7%99%D7%9D/",
+  "how": "recherche"
  },
  "ig-jerusalem-pastito": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://pastito.co.il/menu/",
+  "how": "recherche"
  },
  "ig-jerusalem-samuel": {
   "menu": "",
@@ -3844,16 +3844,16 @@
   "how": "google"
  },
  "ig-mevaseret-zion-gril-bar-mevaseret": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://grilbar.co.il/menu/",
+  "how": "recherche"
  },
  "ig-jerusalem-gril-bar-jerusalem": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://grilbar.co.il/menu/",
+  "how": "recherche"
  },
  "ig-airport-city-gaston-steakhouse": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.gaston-sh.co.il/menus/menu",
+  "how": "recherche"
  },
  "ig-jerusalem-bisrabak-jerusalem": {
   "menu": "",
@@ -3868,8 +3868,8 @@
   "how": "google"
  },
  "ig-petah-tikva-la-carne": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://la-carne.co.il/menu/",
+  "how": "recherche"
  },
  "ig-rishon-lezion-pane-bakery": {
   "menu": "",
@@ -3908,8 +3908,8 @@
   "how": "google"
  },
  "ig-hod-hasharon-chop-chop": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://chopchop.co.il/%D7%AA%D7%A4%D7%A8%D7%99%D7%98-%D7%9E%D7%A1%D7%A2%D7%93%D7%94/",
+  "how": "recherche"
  },
  "ig-yehud-doner-grill-express": {
   "menu": "",
@@ -3924,8 +3924,8 @@
   "how": "google"
  },
  "ig-tel-aviv-mifgash-hasteak": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://mifgash-hasteak.co.il/%D7%AA%D7%A4%D7%A8%D7%99%D7%98/",
+  "how": "recherche"
  },
  "ig-lod-pickup-burger": {
   "menu": "",
@@ -3940,16 +3940,16 @@
   "how": "google"
  },
  "ig-lod-jerusalem-lod": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://jerusalemrest.mediasecret.co.il/%D7%AA%D7%A4%D7%A8%D7%99%D7%98-%D7%94%D7%9E%D7%A1%D7%A2%D7%93%D7%94/",
+  "how": "recherche"
  },
  "ig-bnei-brak-parmesan": {
   "menu": "",
   "how": "google"
  },
  "ig-holon-hadudka": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.the-hdvidka.co.il/%D7%AA%D7%A4%D7%A8%D7%99%D7%98",
+  "how": "recherche"
  },
  "ig-bat-yam-burger-station-bat-yam": {
   "menu": "https://burgerstation.co.il/menu",
@@ -3972,20 +3972,20 @@
   "how": "google"
  },
  "ig-rishon-lezion-umino-sushi": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://app.storyrest.com/menu/umino",
+  "how": "recherche"
  },
  "ig-rishon-lezion-sorrento": {
   "menu": "",
   "how": "google"
  },
  "ig-nes-ziona-italianos-pizza": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.italianospizza.co.il/menu-cat/%d7%a4%d7%99%d7%a6%d7%95%d7%aa/",
+  "how": "recherche"
  },
  "ig-beer-yaakov-mao-sushi": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://maosushi.co.il/%D7%AA%D7%A4%D7%A8%D7%99%D7%98/",
+  "how": "recherche"
  },
  "ig-herzliya-shifra-jamil": {
   "menu": "",
@@ -4004,8 +4004,8 @@
   "how": "google"
  },
  "ig-petah-tikva-rotisserie-chicken-club": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.rotisserie.co.il/menu",
+  "how": "recherche"
  },
  "ig-petah-tikva-arais-mahane-yehuda-petah-tikva": {
   "menu": "",
@@ -4076,8 +4076,8 @@
   "how": "google"
  },
  "ig-ramla-burgers-bar-ramla": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://burgersbar.co.il/products/",
+  "how": "recherche"
  },
  "ig-tel-aviv-habasta": {
   "menu": "",
@@ -4160,8 +4160,8 @@
   "how": "google"
  },
  "ig-tel-aviv-bicicletta": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://biciclettatlv.co.il/%D7%AA%D7%A4%D7%A8%D7%99%D7%98/",
+  "how": "recherche"
  },
  "ig-tel-aviv-m25": {
   "menu": "https://m25meat.co.il/shook_menu/",
@@ -4188,12 +4188,12 @@
   "how": "pdf"
  },
  "ig-tel-aviv-gazzetta": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.gazzetta.co.il/_files/ugd/8ab69b_d1d12e543e93435c8266bfe0d1b30e10.pdf",
+  "how": "recherche"
  },
  "ig-tel-aviv-george-john": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://gandj.co.il/en/evening-menu-e/",
+  "how": "recherche"
  },
  "ig-tel-aviv-milgo-milbar": {
   "menu": "https://milgomilbar.co.il/menu-english/dinner-menu/",
@@ -4212,8 +4212,8 @@
   "how": "page-faible"
  },
  "ig-tel-aviv-naifa": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://naifa.co.il/wp-content/uploads/2026/02/NAIFA-MENU-EN.pdf",
+  "how": "recherche"
  },
  "ig-tel-aviv-sun-young": {
   "menu": "",
@@ -4224,8 +4224,8 @@
   "how": "google"
  },
  "ig-tel-aviv-selas": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://selas.co.il/en/english-menu/",
+  "how": "recherche"
  },
  "ig-tel-aviv-haiku-skybar": {
   "menu": "",
@@ -4376,8 +4376,8 @@
   "how": "pdf"
  },
  "ig-tel-aviv-north-abraxas": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://northabraxas.com/wp-content/uploads/2026/06/menu.pdf",
+  "how": "recherche"
  },
  "ig-tel-aviv-delicatessen-derech-ben-zvi-84": {
   "menu": "https://www.delitlv.co.il/deli-food.html",
@@ -4416,8 +4416,8 @@
   "how": "google"
  },
  "ig-tel-aviv-rustico-rothschild": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.rustico.co.il/wp-content/uploads/2025/06/RUS_MENU_ROTSCHILD_ENG.pdf",
+  "how": "recherche"
  },
  "ig-new-york-cote-flatiron": {
   "menu": "https://www.cotekoreansteakhouse.com/menu-undercote",
@@ -4428,12 +4428,12 @@
   "how": "google"
  },
  "ig-tel-aviv-montefiore": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.hotelmontefiore.co.il/the-restaurant-hotel-montefiore",
+  "how": "recherche"
  },
  "ig-new-york-baekjeong-black": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.baekjeongblack.com/menu",
+  "how": "recherche"
  },
  "ig-tel-aviv-aria": {
   "menu": "",
@@ -4532,8 +4532,8 @@
   "how": "google"
  },
  "ig-new-york-peking-duck-house": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.pekingduckhousenyc.com/chinatown",
+  "how": "recherche"
  },
  "ig-new-york-da-nico": {
   "menu": "https://danicoristorante.com/dinner-menu/",
@@ -4556,8 +4556,8 @@
   "how": "google"
  },
  "ig-new-york-joe-s-pizza-times-square": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.joespizzanyc.com/menus",
+  "how": "recherche"
  },
  "ig-new-york-joe-s-shanghai": {
   "menu": "https://www.joesshanghainyc.com/menu",
@@ -4568,12 +4568,12 @@
   "how": "google"
  },
  "ig-new-york-joe-s-pizza-williamsburg": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.joespizzanyc.com/menus",
+  "how": "recherche"
  },
  "ig-new-york-joe-s-pizza-east-14th-st": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.joespizzanyc.com/menus",
+  "how": "recherche"
  },
  "ig-new-york-smorgasburg-williamsburg": {
   "menu": "",
@@ -4616,8 +4616,8 @@
   "how": "deja-bon"
  },
  "ig-new-york-joe-s-pizza-greenwich-village-l-original": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.joespizzanyc.com/menus",
+  "how": "recherche"
  },
  "ig-new-york-sunday-in-brooklyn": {
   "menu": "https://www.sundayinbrooklyn.com/menus/",
@@ -4628,16 +4628,16 @@
   "how": "page"
  },
  "ig-new-york-joe-s-pizza-fulton-st": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.joespizzanyc.com/menus",
+  "how": "recherche"
  },
  "ig-new-york-citizens-of-chelsea": {
   "menu": "https://order.online/store/~222158/",
   "how": "deja-bon"
  },
  "ig-new-york-sadelle-s": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://sadelles.com/new-york?menu=all-day-menu",
+  "how": "recherche"
  },
  "ig-new-york-p-j-clarke-s-lincoln-square": {
   "menu": "https://pjclarkes.com/menu/third-avenue/",
@@ -4652,12 +4652,12 @@
   "how": "deja-bon"
  },
  "ig-new-york-cafe-mogador-williamsburg": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.cafemogador.com/s/Cafe-Mogador-BK-4172026.pdf",
+  "how": "recherche"
  },
  "ig-new-york-cafe-mogador-east-village": {
-  "menu": "",
-  "how": "google"
+  "menu": "http://cafemogador.com/s/Cafe-Mogador-EV-Menu-8r68.pdf",
+  "how": "recherche"
  },
  "ig-new-york-little-ruby-s-east-village": {
   "menu": "https://www.rubyscafe.com/east-village-menu/",
@@ -4708,8 +4708,8 @@
   "how": "deja-bon"
  },
  "ig-tel-aviv-kab-kem": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.kabkem.com/en/menus/dinner/",
+  "how": "recherche"
  },
  "ig-new-york-russ-daughters-34th-street": {
   "menu": "",
@@ -4784,16 +4784,16 @@
   "how": "page"
  },
  "ig-new-york-the-smith-nomad": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://thesmithrestaurant.com/location/nomad",
+  "how": "recherche"
  },
  "ig-new-york-the-smith-east-village": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://thesmithrestaurant.com/location/east-village",
+  "how": "recherche"
  },
  "ig-new-york-the-smith-lincoln-square": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://thesmithrestaurant.com/location/lincoln-square",
+  "how": "recherche"
  },
  "ig-new-york-the-smith-midtown": {
   "menu": "",
@@ -4812,12 +4812,12 @@
   "how": "deja-bon"
  },
  "ig-new-york-roberta-s-bushwick-l-original": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://cdn.prod.website-files.com/696159b904660542e3efba81/6b1add636414ad590a68c712_Bushwick%20Dinner%2012_10_26%20-%20CC%20MENU.pdf",
+  "how": "recherche"
  },
  "ig-new-york-roberta-s-madison-square-garden": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://cdn.prod.website-files.com/696159b904660542e3efba81/6b298e257708073ba0c28dc0_Penn%20Lunch%20Dinner%2012.21.pdf",
+  "how": "recherche"
  },
  "ig-new-york-sea-thai-brooklyn": {
   "menu": "https://www.seausathai.com/menu",
@@ -4832,20 +4832,20 @@
   "how": "google"
  },
  "bigmamma-pink-mamma": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://menu.bigmammagroup.com/pink",
+  "how": "recherche"
  },
  "ig-new-york-russ-daughters-brooklyn-navy-yard": {
   "menu": "https://order.toasttab.com/online/russanddaughters",
   "how": "deja-bon"
  },
  "bigmamma-ober-mamma": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://menu.bigmammagroup.com/ober",
+  "how": "recherche"
  },
  "bigmamma-mamma-primi": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://menu.bigmammagroup.com/mammaprimi",
+  "how": "recherche"
  },
  "ig-new-york-jg-melon": {
   "menu": "https://jgmelon-nyc.com/menu",
@@ -4856,8 +4856,8 @@
   "how": "page"
  },
  "bigmamma-pizzeria-popolare": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://menu.bigmammagroup.com/popolare",
+  "how": "recherche"
  },
  "u-mw8wrip8atrx": {
   "menu": "https://www.muku-paris.fr/menu",
@@ -4876,8 +4876,8 @@
   "how": "google"
  },
  "u-mw9g63wf7peu": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.sundaymorningnyc.com/food",
+  "how": "recherche"
  },
  "u-mw9x8q9c2mv6": {
   "menu": "",
@@ -4888,8 +4888,8 @@
   "how": "page"
  },
  "u-mw93a0ymmt97": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.kodawari-ramen.com/la-carte",
+  "how": "recherche"
  },
  "u-mwc0e0bfshk0": {
   "menu": "",
@@ -4904,8 +4904,8 @@
   "how": "page-faible"
  },
  "u-mw93a0ymmt97-2": {
-  "menu": "",
-  "how": "google"
+  "menu": "https://www.kodawari-ramen.com/la-carte",
+  "how": "recherche"
  },
  "ig-new-york-corner-bistro": {
   "menu": "http://www.cornerbistrony.com/east-village-menu/",
