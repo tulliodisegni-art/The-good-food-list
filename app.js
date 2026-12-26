@@ -1668,7 +1668,13 @@ function initMap() {
   setMapTop(); requestAnimationFrame(setMapTop); setTimeout(setMapTop, 300);
   if (map) { map.invalidateSize(); gfCarteVille(); setTimeout(() => map.invalidateSize(), 50); if (typeof autoLocateOnMap === "function") autoLocateOnMap(); if (!geoDone) { geoDone = true; geocodeMissing(); } return; }
   if (!window.L) { $("#geoStatus").hidden = false; $("#geoStatus").textContent = "Carte indisponible hors connexion"; return; }
-  map = L.map("map", { zoomControl: false, attributionControl: true }).setView([48.8606, 2.3425], 13);
+  map = L.map("map", { zoomControl: false, attributionControl: true });
+  // Position déjà connue : la carte naît directement autour de moi (sans passer par le centre de Paris,
+  // dont les tuiles auraient été téléchargées pour rien), avec la vue que gfPrechaufferCarte a préparée.
+  const me = typeof geoOk === "function" && geoOk() && !geoOff() && !geoDenied && S.me && isFresh(S.me) && gfMapVille() === "paris" ? S.me : null;
+  const taille = map.getSize(), vue = me && gfVueMoi(me, gfPtsCarte(), taille.x, taille.y);
+  if (vue) mapCentered = true;
+  map.setView(vue ? vue.c : [48.8606, 2.3425], vue ? vue.z : 13);
   // Fond de carte clair et lisible, même en mode sombre. S'il ne charge pas
   // (réseau, bloqueur de contenu), on passe à OpenStreetMap, puis à Esri.
   const BASEMAPS = [
@@ -1759,6 +1765,33 @@ function gfMapListe(p, v = gfMapVille()) {
   if (p.list === "pending" || gfCityOf(p) !== v) return false;
   return S.mapList === "paris" || (S.mapList === "precieuses" ? gfIsPrec(p) : p.list === S.mapList);
 }
+// Les adresses que la carte affiche (liste et ville choisies), sans attendre que les points soient posés.
+function gfPtsCarte() {
+  const v = gfMapVille();
+  return S.places.filter((p) => p.lat && p.list !== "pending" && gfMapListe(p, v)).map((p) => L.latLng(p.lat, p.lng));
+}
+// Vue d'ouverture autour de moi (carte de w × h px). S'il y a une adresse près de moi : ma position au zoom 15.
+// Sinon (ex. à Vincennes, sans adresse autour) : ma position ET les 3 adresses les plus proches, plutôt qu'une
+// carte vide avec « Aucune adresse ici ». Aucune adresse à moins de 30 km : null (la carte reste sur la ville).
+// Sans carte créée (calcul à la main), pour que le fond puisse être téléchargé d'avance (gfPrechaufferCarte).
+function gfVueMoi(me, pts, w, h) {
+  const moi = L.latLng(me.lat, me.lng), crs = L.CRS.EPSG3857;
+  const proches = pts.filter((x) => moi.distanceTo(x) < 30000).sort((a, b) => moi.distanceTo(a) - moi.distanceTo(b));
+  if (!proches.length) return null;
+  // Mêmes marges que « Voir les adresses les plus proches » : 30 px sur les côtés, 170 en haut (filtres), 100 en bas (onglets).
+  const px = (ll, z) => crs.latLngToPoint(ll, z);
+  const a = px(moi, 15), b = px(proches[0], 15);
+  if (Math.abs(b.x - a.x) < w / 2 - 30 && b.y - a.y > 170 - h / 2 && b.y - a.y < h / 2 - 100) return { c: moi, z: 15 };
+  const zone = L.latLngBounds([moi, ...proches.slice(0, 3)]);
+  for (let z = 15; z >= 9; z--) {
+    const nw = px(zone.getNorthWest(), z), se = px(zone.getSouthEast(), z);
+    if (se.x - nw.x <= w - 60 && se.y - nw.y <= h - 270) {
+      // La zone utile est décalée de 35 px vers le bas (170 en haut, 100 en bas) : le centre de la carte remonte d'autant.
+      return { c: crs.pointToLatLng(L.point((nw.x + se.x) / 2, (nw.y + se.y) / 2 - 35), z), z };
+    }
+  }
+  return { c: moi, z: 15 };
+}
 let gfVilleCadree = "paris"; // la carte naît sur Paris
 function gfCarteVille() {
   const v = gfMapVille();
@@ -1838,9 +1871,9 @@ function carteVide() {
   box.hidden = tous.some((m) => zone.contains(m.getLatLng()));
   // Une ville sans aucune sortie (ou Précieuse) : on le dit avec son nom.
   const v = gfMapVille(), sansRien = !tous.length && v !== "paris" && (S.mapList === "sorties" || S.mapList === "precieuses") && !S.places.some((p) => p.lat && gfMapListe(p, v));
-  box.querySelector("b").textContent = tous.length ? "Aucune adresse ici" : sansRien ? `Pas encore de ${S.mapList === "sorties" ? "sorties" : "Précieuses"} à ${gfCity().name}` : "Aucune adresse avec ce filtre";
+  box.querySelector("b").textContent = tous.length ? "Aucune adresse dans cette zone" : sansRien ? `Pas encore de ${S.mapList === "sorties" ? "sorties" : "Précieuses"} à ${gfCity().name}` : "Aucune adresse avec ce filtre";
   const b = box.querySelector("button");
-  b.hidden = !tous.length; b.textContent = tous.length > 1 ? "Voir les résultats" : "Voir le résultat";
+  b.hidden = !tous.length; b.textContent = tous.length > 1 ? "Voir les adresses les plus proches" : "Voir l'adresse";
 }
 // L'adresse la plus proche du centre et ses voisines à moins de 30 km (pas un zoom arrière jusqu'à New York).
 function recadrer() {
@@ -2985,15 +3018,22 @@ document.addEventListener("DOMContentLoaded", boot);
 // Mais pour qu'elle s'ouvre presque tout de suite, une fois l'accueil affiché et le téléphone au repos,
 // on charge ses outils et on télécharge déjà le fond de Paris tel qu'il apparaîtra (mêmes adresses d'images,
 // donc la carte les reprend sans attendre le réseau). Rien si le téléphone est hors ligne ou en économie de données.
-function gfPrechaufferCarte() {
+function gfPrechaufferCarte(essai = 0) {
   if (map || navigator.onLine === false || (navigator.connection && navigator.connection.saveData)) return;
+  // Position autorisée mais pas encore reçue : on l'attend un peu (jusqu'à 3 s), la carte s'ouvrira autour d'elle.
+  const geo = typeof geoOk === "function" && geoOk() && !geoOff();
+  if (geo && !(S.me && isFresh(S.me)) && essai < 6) { setTimeout(() => gfPrechaufferCarte(essai + 1), 500); return; }
   loadMapLibs().then(() => {
     if (map || !window.L || gfMapVille() !== "paris") return;
-    const z = 13, r = L.Browser.retina ? "@2x" : "", c = L.CRS.EPSG3857.latLngToPoint(L.latLng(48.8606, 2.3425), z);
-    const w = innerWidth / 2, h = innerHeight / 2;
-    // Même calcul que Leaflet (GridLayer) : les tuiles qui couvrent l'écran, et le même sous-domaine pour chacune.
-    for (let x = Math.floor((c.x - w) / 256); x <= Math.ceil((c.x + w) / 256) - 1; x++)
-      for (let y = Math.floor((c.y - h) / 256); y <= Math.ceil((c.y + h) / 256) - 1; y++)
+    const me = geo && S.me && isFresh(S.me) ? S.me : null;
+    const w = innerWidth, h = innerHeight - 150; // la carte commence sous le bandeau du haut
+    const vue = (me && gfVueMoi(me, gfPtsCarte(), w, h)) || { c: L.latLng(48.8606, 2.3425), z: 13 };
+    const z = vue.z, r = L.Browser.retina ? "@2x" : "", c = L.CRS.EPSG3857.latLngToPoint(L.latLng(vue.c), z);
+    // Même calcul que Leaflet (GridLayer) : les tuiles qui couvrent l'écran (plus une demi-tuile de marge,
+    // la hauteur du bandeau n'étant qu'estimée ici), et le même sous-domaine pour chacune.
+    const mx = w / 2 + 128, my = h / 2 + 128;
+    for (let x = Math.floor((c.x - mx) / 256); x <= Math.ceil((c.x + mx) / 256) - 1; x++)
+      for (let y = Math.floor((c.y - my) / 256); y <= Math.ceil((c.y + my) / 256) - 1; y++)
         new Image().src = `https://${"abcd"[Math.abs(x + y) % 4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}${r}.png`;
   }).catch(() => {});
 }
