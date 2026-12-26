@@ -272,7 +272,7 @@
         <div class="err" id="ac-err" role="alert"></div>
         <button id="ac-in">Se connecter</button><button class="ghost" id="ac-up">Créer mon compte</button><button class="link" id="ac-otp">Me connecter sans mot de passe</button><button class="link" id="ac-fg">Mot de passe oublié</button>
         ${C.guest ? `<button class="link" id="ac-skip">${later ? "Plus tard" : "Découvrir sans compte"}</button>` : ""}
-        <p class="legal">En créant un compte, tu acceptes les <a href="${esc(C.link)}cgu.html" target="_blank" rel="noopener">conditions d'utilisation</a> (aucun contenu choquant ou haineux n'est toléré) et la <a href="${esc(C.link)}confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</p></div>`;
+        <p class="legal">En créant un compte, tu confirmes avoir au moins 15 ans (ou l'accord d'un parent) et tu acceptes les <a href="${esc(C.link)}cgu.html" target="_blank" rel="noopener">conditions d'utilisation</a> (aucun contenu choquant ou haineux n'est toléré) et la <a href="${esc(C.link)}confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</p></div>`;
         const say = sayer();
         if (msg) say(msg, true);
         socialProviders(C.url, C.key).then((ps) => {
