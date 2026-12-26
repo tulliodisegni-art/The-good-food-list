@@ -2642,9 +2642,9 @@
   "ohAt": "2026-11-09",
   "menuSrc": "site",
   "ogTry": 4,
+  "closed": 1,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9S7YfQq-m321cKKQeivBq3y9XiNBp1pAcc1C_yDtiG40Ep2OH8UXZ3SF-fjjQhjrWCZ1EIlMjyeCpsFyNPruJc9UvZlobUVUDsyQ5k8ohY4Ewcz6nSXP0HcnAEHS2E0xnu88JTh=w1200-h900-k-no",
-  "photoSrc": "galerie",
-  "closed": 1
+  "photoSrc": "galerie"
  },
  {
   "id": "paris-2-thailandais-brique-machine",
@@ -18281,9 +18281,9 @@
   "commonsTry": 1,
   "ohTry": "2026-12-12",
   "menuSrc": "google",
+  "closed": 1,
   "photo": "https://img9.digsty.com/qlfS-ax84bxVLmYyKyWLDnXWjQNqEmU-_S1qPsckWoE/rs:fill:1500:1500:1/g:fp:0.5:0.5/czM6Ly9hcm91bmR1cy82Mi8xODAyNzA3ODItZjQwNzExZWMuanBn.jpg",
-  "photoSrc": "galerie",
-  "closed": 1
+  "photoSrc": "galerie"
  },
  {
   "id": "precieuses-0-soiree-le-raspoutine",
@@ -18508,9 +18508,9 @@
   "commonsTry": 1,
   "ohTry": "2026-12-12",
   "menuSrc": "google",
+  "closed": 1,
   "photo": "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9QKQcRnjsVj0Zockl8nyGSFiXldqixWWfZsMGe4rUzwYIkfJp1fWW9BC9bfewXjtVDMU3kWPaIkyJRzoeEX_xR-9FSc8bmWtYVMYnCw6CvhbSZoE7CrR_T_1G0Fq6paFjv2DnU=w1200-h900-k-no",
-  "photoSrc": "galerie",
-  "closed": 1
+  "photoSrc": "galerie"
  },
  {
   "id": "precieuses-0-soiree-mamacita",
@@ -30762,9 +30762,9 @@
   "menu": "https://kikar-hamusica.com/restaurants/en/menu-andalucia-en/",
   "enriched": 5,
   "website": "https://kikar-hamusica.com",
+  "bookingScan": 1,
   "photo": "https://media-cdn.tripadvisor.com/media/photo-m/1280/25/2a/ee/00/caption.jpg",
-  "photoSrc": "galerie",
-  "bookingScan": 1
+  "photoSrc": "galerie"
  },
  {
   "id": "ig-jerusalem-black-iron",
