@@ -2712,6 +2712,7 @@ function start() {
   if (shared) pendingShare(shared);
   else if (!qs.toString()) shared = pendingShare() || "";
   if (collFromLink(qs)) { /* collection reçue par lien */ }
+  else if (typeof gfVilleFromLink === "function" && gfVilleFromLink(qs)) { /* ville reçue par lien */ }
   else if (shared) {
     history.replaceState(null, "", location.pathname + "#ajouter");
     const url = (shared.match(/https?:\/\/\S+/) || [""])[0];

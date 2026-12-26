@@ -26,7 +26,9 @@
   const allowed = () => isOwner() || ls.get("ok") === "1";
   // Lien de partage reçu par quelqu'un sans invitation (ex. ?collection=…) : au lieu du mur, la page de présentation
   // publique, comme pour les liens d'adresse (rejoindre.html?lieu=…). Lu tout de suite : l'appli efface ensuite l'adresse.
-  const partage = C.share && new URLSearchParams(location.search).get(C.share.param);
+  // C.share.param peut être une liste (ex. collection et ville) : on garde le premier présent.
+  const partageNom = C.share && [].concat(C.share.param).find((k) => new URLSearchParams(location.search).has(k));
+  const partage = partageNom && new URLSearchParams(location.search).get(partageNom);
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
   /* ---------- styles ---------- */
@@ -160,7 +162,7 @@
   window.Gate = { isOwner, invite, ownerLogin, allowed };
 
   /* ---------- démarrage ---------- */
-  const refuser = () => { if (partage) location.replace(C.share.page + "?" + C.share.param + "=" + encodeURIComponent(partage)); else lock(); };
+  const refuser = () => { if (partage) location.replace(C.share.page + "?" + partageNom + "=" + encodeURIComponent(partage)); else lock(); };
   const start = () => {
     if (!C.url || !C.key) return;           // pas de serveur configuré : pas de verrou
     if (!allowed()) {
