@@ -10250,9 +10250,9 @@
   "ogTry": 4,
   "photo": "https://www.alloj.com/media/cache/img_og/uploads/voyages-cacher/ete-2026-sababa-club-miami17855048761794306251/slider/gallery/cropped/7b7dd7f4168c04bf2fcb16c48a7183244b21d612.jpg",
   "menuSrc": "site",
+  "igSearched": 1,
   "website": "",
-  "instagram": "",
-  "igSearched": 1
+  "instagram": ""
  },
  {
   "id": "paris-11-francais-l-echoppe",
@@ -14469,9 +14469,9 @@
   "ogTry": 4,
   "photo": "https://www.123cacher.fr/images/og-facebook.jpg",
   "menuSrc": "site",
+  "igSearched": 1,
   "website": "",
-  "instagram": "",
-  "igSearched": 1
+  "instagram": ""
  },
  {
   "id": "paris-16-italien-ozio",
@@ -16838,13 +16838,13 @@
   "menuSrc": "site",
   "ogTry": 4,
   "noMenu": 1,
+  "igSearched": 1,
   "menu": "",
   "kasher": false,
   "website": "",
   "instagram": "",
   "photo": "https://jewboyburgers.com/wp-content/uploads/2026/02/The-JewBoy-Burger-scaled.jpg",
-  "photoSrc": "galerie",
-  "igSearched": 1
+  "photoSrc": "galerie"
  },
  {
   "id": "paris-20-burger-avec-amour-burger",
@@ -41384,7 +41384,8 @@
   "ogTry": 4,
   "lat": 48.857413,
   "lng": 2.359064,
-  "searched": 1
+  "searched": 1,
+  "igSearched": 1
  },
  {
   "id": "ig-paris-kosher-pizza",
@@ -41399,7 +41400,8 @@
   "ogTry": 4,
   "lat": 48.856999,
   "lng": 2.358822,
-  "searched": 1
+  "searched": 1,
+  "igSearched": 1
  },
  {
   "id": "ig-paris-rosetta-bassari",
@@ -41414,7 +41416,8 @@
   "ogTry": 4,
   "lat": 48.867163,
   "lng": 2.344174,
-  "searched": 1
+  "searched": 1,
+  "igSearched": 1
  },
  {
   "id": "ig-paris-shinzzo",
@@ -41430,7 +41433,8 @@
   "lat": 48.851564,
   "lng": 2.390911,
   "phone": "01 43 70 66 66",
-  "searched": 1
+  "searched": 1,
+  "igSearched": 1
  },
  {
   "id": "ig-paris-chez-giulia",
@@ -41445,7 +41449,8 @@
   "ogTry": 4,
   "lat": 48.850714,
   "lng": 2.391687,
-  "searched": 1
+  "searched": 1,
+  "igSearched": 1
  },
  {
   "id": "ig-paris-lucien-maison-tunisienne",
@@ -41485,7 +41490,8 @@
   "website": "https://la-min-paris.eatbu.com",
   "enriched": 5,
   "searched": 1,
-  "bookingScan": 1
+  "bookingScan": 1,
+  "igSearched": 1
  },
  {
   "id": "ig-paris-kavod-halavi",
@@ -41500,7 +41506,8 @@
   "ogTry": 4,
   "lat": 48.871513,
   "lng": 2.31193,
-  "searched": 1
+  "searched": 1,
+  "igSearched": 1
  },
  {
   "id": "ig-paris-leahava",
@@ -41515,7 +41522,8 @@
   "ogTry": 4,
   "lat": 48.870014,
   "lng": 2.278464,
-  "searched": 1
+  "searched": 1,
+  "igSearched": 1
  },
  {
   "id": "ig-paris-mangal",
