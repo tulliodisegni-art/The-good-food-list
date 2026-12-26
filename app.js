@@ -1751,8 +1751,9 @@ function initTraficLayer(tries = 0) {
 
 // La carte suit la ville choisie à l'accueil (Paris par défaut) : premier bouton, lieux affichés et cadrage.
 const gfMapVille = () => (typeof gfCity === "function" ? gfCity().id : "paris");
-function gfMapListe(p) {
-  const v = gfMapVille();
+// v : la ville de la carte, calculée une fois par passage (gfMapVille relit toutes les adresses : la redemander
+// pour chaque lieu rendait l'ouverture de la carte lente, ~0,5 s sur un téléphone).
+function gfMapListe(p, v = gfMapVille()) {
   if (S.mapList === "all") return p.list !== "pending";
   if (v === "paris") return p.list === S.mapList;
   if (p.list === "pending" || gfCityOf(p) !== v) return false;
@@ -1781,7 +1782,7 @@ function gfMapCentre() {
 }
 
 function fillMapCats() {
-  const cats = [...new Set(S.places.filter(gfMapListe).map((p) => p.cat))].sort((a, b) => String(a).localeCompare(String(b), "fr"));
+  const v = gfMapVille(), cats = [...new Set(S.places.filter((p) => gfMapListe(p, v)).map((p) => p.cat))].sort((a, b) => String(a).localeCompare(String(b), "fr"));
   if (!cats.includes(S.mapCat)) S.mapCat = "";
   $("#mapCat").innerHTML = `<option value="">Tous les types</option>` + cats.map((c) => `<option ${c === S.mapCat ? "selected" : ""}>${esc(c)}</option>`).join("");
 }
@@ -1807,13 +1808,13 @@ function refreshMarkers() {
   if (!map) return;
   cluster.clearLayers(); markers.clear();
   const ms = [];
-  const fm = window.Social && window.Social.mapMatch;
+  const fm = window.Social && window.Social.mapMatch, v = gfMapVille();
   for (const p of S.places) {
     if (!p.lat || p.list === "pending") continue;
     const f = fm ? fm(p) : null;
     if (f === false) continue;
     if (f === null) {
-    if (!gfMapListe(p)) continue;
+    if (!gfMapListe(p, v)) continue;
     if (S.mapCat && p.cat !== S.mapCat) continue;
     if (window.Social && !window.Social.match(p)) continue;
     }
@@ -1836,7 +1837,7 @@ function carteVide() {
   const zone = map.getBounds(), tous = [...markers.values()];
   box.hidden = tous.some((m) => zone.contains(m.getLatLng()));
   // Une ville sans aucune sortie (ou Précieuse) : on le dit avec son nom.
-  const v = gfMapVille(), sansRien = !tous.length && v !== "paris" && (S.mapList === "sorties" || S.mapList === "precieuses") && !S.places.some((p) => p.lat && gfMapListe(p));
+  const v = gfMapVille(), sansRien = !tous.length && v !== "paris" && (S.mapList === "sorties" || S.mapList === "precieuses") && !S.places.some((p) => p.lat && gfMapListe(p, v));
   box.querySelector("b").textContent = tous.length ? "Aucune adresse ici" : sansRien ? `Pas encore de ${S.mapList === "sorties" ? "sorties" : "Précieuses"} à ${gfCity().name}` : "Aucune adresse avec ce filtre";
   const b = box.querySelector("button");
   b.hidden = !tous.length; b.textContent = tous.length > 1 ? "Voir les résultats" : "Voir le résultat";
@@ -2980,7 +2981,23 @@ function start() {
 }
 // Tous les fichiers de l'appli sont lus avant le premier affichage.
 document.addEventListener("DOMContentLoaded", boot);
-// La carte (fichiers et marqueurs) n'est préparée qu'à la première ouverture de l'onglet Carte : voir initMap().
+// La carte (marqueurs) n'est créée qu'à la première ouverture de l'onglet Carte : voir initMap().
+// Mais pour qu'elle s'ouvre presque tout de suite, une fois l'accueil affiché et le téléphone au repos,
+// on charge ses outils et on télécharge déjà le fond de Paris tel qu'il apparaîtra (mêmes adresses d'images,
+// donc la carte les reprend sans attendre le réseau). Rien si le téléphone est hors ligne ou en économie de données.
+function gfPrechaufferCarte() {
+  if (map || navigator.onLine === false || (navigator.connection && navigator.connection.saveData)) return;
+  loadMapLibs().then(() => {
+    if (map || !window.L || gfMapVille() !== "paris") return;
+    const z = 13, r = L.Browser.retina ? "@2x" : "", c = L.CRS.EPSG3857.latLngToPoint(L.latLng(48.8606, 2.3425), z);
+    const w = innerWidth / 2, h = innerHeight / 2;
+    // Même calcul que Leaflet (GridLayer) : les tuiles qui couvrent l'écran, et le même sous-domaine pour chacune.
+    for (let x = Math.floor((c.x - w) / 256); x <= Math.ceil((c.x + w) / 256) - 1; x++)
+      for (let y = Math.floor((c.y - h) / 256); y <= Math.ceil((c.y + h) / 256) - 1; y++)
+        new Image().src = `https://${"abcd"[Math.abs(x + y) % 4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}${r}.png`;
+  }).catch(() => {});
+}
+addEventListener("load", () => setTimeout(() => (window.requestIdleCallback || ((f) => f()))(gfPrechaufferCarte, { timeout: 4000 }), 1500));
 
 // (Pas de service worker dans l'appli iPhone / Android : les fichiers sont déjà dans l'appli.)
 if ("serviceWorker" in navigator && !window.GF_NATIVE) {
