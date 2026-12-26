@@ -638,9 +638,18 @@ function gfTownTag(p) {
   if (!t || /tel ?aviv|j[ée]rusal/i.test(t)) t = (String(p.address || "").match(GF_TLV_TOWNS) || String(p.address || "").match(GF_JER_TOWNS) || [""])[0];
   return t ? `<div class="town"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> ${esc(t)}</div>` : "";
 }
+// Photos d'illustration : dans une même page, deux adresses ne montrent jamais la même (vidé à chaque dessin de la page).
+let GF_STOCK_VUS = new Set();
+function gfStockUnique(p) {
+  const tot = stockList(p).length;
+  let n = 0, u = stockOf(p, 0);
+  while (GF_STOCK_VUS.has(u) && n < tot) u = stockOf(p, ++n);
+  GF_STOCK_VUS.add(u);
+  return u;
+}
 function gfCard(p, why, m, quand) {
   const addr = p.address ? " · " + esc(String(p.address).replace(/,?\s*750\d\d Paris$/, "")) : "";
-  return `<button class="pcard${p.closed ? " gone" : ""}" data-gf-id="${esc(p.id)}"><div class="ph" ${gfBg(gfGoodPhoto(p.photo) ? p.photo : stockOf(p))}></div>
+  return `<button class="pcard${p.closed ? " gone" : ""}" data-gf-id="${esc(p.id)}"><div class="ph" ${gfBg(gfGoodPhoto(p.photo) ? p.photo : gfStockUnique(p))}></div>
     <div style="min-width:0"><b>${esc(p.name)}</b><small>${esc(gfCuis(p) || p.cat || "")}${addr}</small>${gfTownTag(p)}
     <div class="tags">${m != null ? `<span class="tag near">${fmtDist(m)} · ${tripLabel(m)}</span>` : ""}${quand ? (quand.ouvre(p) ? `<span class="tag open">${esc(quand.txt)}</span>` : "") : ohTag(p)}${p.price ? `<span class="tag">${"€".repeat(p.price)}</span>` : ""}${p.tested ? '<span class="tag ok">Testé</span>' : ""}${p.kasher ? '<span class="tag k">Kasher</span>' : ""}${p.halal ? '<span class="tag h">Halal</span>' : ""}</div>
     ${why && why.length ? `<div class="why"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> ${esc(why.join(" · "))}</div>` : ""}</div>${p.want ? '<span class="heart" aria-label="Envie">' + HEART + '</span>' : ""}</button>`;
@@ -1597,6 +1606,7 @@ renderHome = function () {
   const res = $("#homeResults"); if (res) res.hidden = true;
   home.hidden = false;
   home.className = "gf";
+  GF_STOCK_VUS = new Set();
   home.innerHTML = gfHero() + `<div class="gf-main">${GF.list?.zone ? '<div style="height:34px"></div>' : ""}${GF.list ? gfListBody() : gfHomeBody()}</div>`;
   if (GF.list && GF.list.zone) { const on = $("#gfZbar .zp.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); }
   gfBody();
@@ -1718,6 +1728,7 @@ function gfLiveSearch(v) {
   }
   // On ne redessine que la partie sous la barre : le clavier reste ouvert.
   const kick = $("#home .brand small"); if (kick && !GF.prec) kick.textContent = gfKick(gfCity());
+  GF_STOCK_VUS = new Set();
   main.innerHTML = `${GF.list?.zone ? '<div style="height:34px"></div>' : ""}${GF.list ? gfListBody() : gfHomeBody()}`;
 }
 document.addEventListener("input", (e) => {
