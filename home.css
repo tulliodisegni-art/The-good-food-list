@@ -4,27 +4,27 @@ body.gf-on #view-accueil { padding: 0; }
 .gf { --on-acc: #fff; --accent: #1d3b78; --card: var(--surface); --chip: var(--surface-2); --gshadow: 0 6px 20px rgba(40, 30, 10, .08); font-family: var(--body); }
 body.gf-ny .gf { --accent: #c23b3b; } body.gf-tlv .gf { --accent: #0f7c8a; } body.gf-jer .gf { --accent: #a86a1f; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .gf { --on-acc: #0d1424; --accent: #7f9fe0; --gshadow: 0 6px 20px rgba(0, 0, 0, .35); }
+  :root:not([data-theme="light"]) .gf { --on-acc: #0b1430; --accent: #86a6ea; --gshadow: 0 6px 20px rgba(0, 0, 0, .35); }
   :root:not([data-theme="light"]) body.gf-ny .gf { --accent: #ff7a6b; }
   :root:not([data-theme="light"]) body.gf-tlv .gf { --accent: #46c1cf; }
   :root:not([data-theme="light"]) body.gf-jer .gf { --accent: #e3a956; }
 }
-:root[data-theme="dark"] .gf { --on-acc: #0d1424; --accent: #7f9fe0; --gshadow: 0 6px 20px rgba(0, 0, 0, .35); }
+:root[data-theme="dark"] .gf { --on-acc: #0b1430; --accent: #86a6ea; --gshadow: 0 6px 20px rgba(0, 0, 0, .35); }
 :root[data-theme="dark"] body.gf-ny .gf { --accent: #ff7a6b; }
 :root[data-theme="dark"] body.gf-tlv .gf { --accent: #46c1cf; }
 :root[data-theme="dark"] body.gf-jer .gf { --accent: #e3a956; }
 
-/* Précieuses : noir profond et or. */
+/* Précieuses : bleu nuit profond et or (26/12/2026 : plus de noir pur). */
 :root body.gf-prec, :root[data-theme] body.gf-prec {
-  --bg: #000; --surface: #0a0906; --surface-2: #1a150a; --ink: #f6ecd2; --muted: #b49a5e; --line: #5a4718; --link: #e9c25a; color-scheme: dark;
+  --bg: #0b1530; --surface: #122042; --surface-2: #1a2b55; --ink: #f6ecd2; --muted: #b49a5e; --line: #5a4718; --link: #e9c25a; color-scheme: dark;
 }
-body.gf-prec { background: #000; color: #f6ecd2; }
+body.gf-prec { background: #0b1530; color: #f6ecd2; }
 /* Plus fort que le bleu du mode sombre (:root[data-theme] .gf), sinon l'or des Précieuses devient bleu */
-:root body.gf-prec .gf, :root[data-theme] body.gf-prec .gf { --on-acc: #1a1206; --link: #e9c25a; --accent: #e2b84c; --card: #0a0906; --chip: #1a150a; --gshadow: 0 0 0 1px rgba(226, 184, 76, .18), 0 10px 30px rgba(0, 0, 0, .6); }
+:root body.gf-prec .gf, :root[data-theme] body.gf-prec .gf { --on-acc: #1a1206; --link: #e9c25a; --accent: #e2b84c; --card: #122042; --chip: #1a2b55; --gshadow: 0 0 0 1px rgba(226, 184, 76, .18), 0 10px 30px rgba(0, 0, 0, .6); }
 body.gf-prec .gf h1, body.gf-prec .gf h2, body.gf-prec .gf .subhead h3, body.gf-prec .gf .pcard b, body.gf-prec .gf .tile h3 {
   color: #e9c25a;
 }
-body.gf-prec .gf-hero::after { background: linear-gradient(180deg, rgba(0, 0, 0, .55) 0, rgba(0, 0, 0, .25) 40%, rgba(0, 0, 0, .4) 65%, #000 100%); }
+body.gf-prec .gf-hero::after { background: linear-gradient(180deg, rgba(0, 0, 0, .55) 0, rgba(0, 0, 0, .25) 40%, rgba(0, 0, 0, .4) 65%, #0b1530 100%); }
 body.gf-prec .gf .brand small { color: #e9c25a; }
 body.gf-prec .gf .pcard, body.gf-prec .gf .wish, body.gf-prec .gf .diet button { border-color: #6b5420; }
 body.gf-prec .gf .ph, body.gf-prec .gf .tile { box-shadow: 0 0 0 1px #b8862b; }
