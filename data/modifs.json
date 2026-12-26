@@ -92,7 +92,8 @@
   "removed": true
  },
  "precieuses-0-resto-la-table-de-colette": {
-  "cuisine": "Français"
+  "cuisine": "Français",
+  "halal": false
  },
  "precieuses-0-resto-hakata-choten": {
   "cuisine": "Japonais",
@@ -208,13 +209,15 @@
   "institution": true
  },
  "precieuses-0-resto-ephemera-group": {
-  "cuisine": "Fusion"
+  "cuisine": "Fusion",
+  "halal": false
  },
  "precieuses-0-resto-la-reverie": {
   "cuisine": "Français"
  },
  "precieuses-0-resto-inavoue": {
-  "cuisine": "Français"
+  "cuisine": "Français",
+  "kasher": false
  },
  "precieuses-0-resto-le-buf-sur-le-toit": {
   "cuisine": "Français",
@@ -251,7 +254,8 @@
  "precieuses-0-resto-moommam": {
   "cuisine": "Thaïlandais",
   "list": "paris",
-  "cat": "Thaïlandais"
+  "cat": "Thaïlandais",
+  "halal": false
  },
  "precieuses-0-resto-maxim-s": {
   "cuisine": "Français",
@@ -465,7 +469,7 @@
  },
  "paris-4-cacher-tekes": {
   "cat": "Israélien",
-  "kasher": true
+  "kasher": false
  },
  "paris-8-cacher-le-kavod": {
   "cat": "Français",
@@ -473,7 +477,7 @@
  },
  "paris-10-cacher-vendredi-soir": {
   "cat": "Israélien",
-  "kasher": true
+  "kasher": false
  },
  "paris-12-cacher-tikounolam": {
   "cat": "Israélien",
@@ -995,7 +999,8 @@
   "website": ""
  },
  "ig-paris-villa-maasai": {
-  "website": ""
+  "website": "",
+  "halal": false
  },
  "ig-tel-aviv-cafe-puaa": {
   "website": ""
@@ -1032,7 +1037,8 @@
  },
  "paris-11-oriental-chakchouka": {
   "closed": 1,
-  "closedSrc": "https://www.pappers.fr/entreprise/chakchouka-833228091"
+  "closedSrc": "https://www.pappers.fr/entreprise/chakchouka-833228091",
+  "halal": false
  },
  "paris-2-thailandais-brique-machine": {
   "cat": "Bar"
@@ -1049,5 +1055,86 @@
  },
  "precieuses-0-boire-un-verre-la-marta": {
   "closed": 1
+ },
+ "paris-1-francais-inavoue": {
+  "kasher": false
+ },
+ "paris-11-oriental-nour": {
+  "kasher": false
+ },
+ "paris-20-burger-austin-boys-burger": {
+  "kasher": false,
+  "name": "Austin Boyz BBQ",
+  "website": "",
+  "instagram": ""
+ },
+ "paris-2-japonais-devant-vous": {
+  "halal": false
+ },
+ "paris-2-chinois-mr-zhao": {
+  "halal": false
+ },
+ "paris-4-taiwanais-baobar": {
+  "halal": false
+ },
+ "paris-8-francais-le-chat-blanc": {
+  "halal": false
+ },
+ "paris-8-japonais-yatai-ramen": {
+  "halal": false
+ },
+ "paris-9-japonais-naruto-ramen": {
+  "halal": false
+ },
+ "paris-10-italien-sonata": {
+  "halal": false
+ },
+ "paris-10-chinois-la-taverne-de-zhao": {
+  "halal": false
+ },
+ "paris-10-cafe-immersion": {
+  "halal": false
+ },
+ "paris-12-chinois-mr-zhao-x-ground-control": {
+  "halal": false
+ },
+ "paris-17-italien-sonata": {
+  "halal": false
+ },
+ "ig-paris-red-noodle": {
+  "halal": false
+ },
+ "ig-paris-a-xin": {
+  "halal": false
+ },
+ "ig-paris-home-donuts": {
+  "halal": false
+ },
+ "ig-paris-888-night-market": {
+  "halal": false
+ },
+ "ig-paris-machiya": {
+  "halal": false
+ },
+ "ig-paris-yami-yami": {
+  "halal": false
+ },
+ "ig-paris-secret-garden": {
+  "closed": 1,
+  "closedSrc": "societe.com : liquidation judiciaire 20/02/2026"
+ },
+ "paris-11-francais-chez-francois": {
+  "website": "",
+  "instagram": ""
+ },
+ "paris-16-burger-sma-ma-mash": {
+  "website": "",
+  "instagram": ""
+ },
+ "ig-paris-baba-louni": {
+  "address": "15 rue des Écouffes, 75004 Paris"
+ },
+ "ig-paris-odoumak": {
+  "instagram": "odoumak_paris"
  }
 }
