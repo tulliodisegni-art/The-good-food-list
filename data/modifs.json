@@ -637,7 +637,8 @@
   "list": "sorties"
  },
  "precieuses-0-soiree-gypsy-motel": {
-  "list": "sorties"
+  "list": "sorties",
+  "closed": 1
  },
  "precieuses-0-soiree-mamacita": {
   "list": "sorties"
@@ -738,10 +739,12 @@
   "list": "sorties"
  },
  "ig-paris-miamor": {
-  "list": "sorties"
+  "list": "sorties",
+  "closed": 1
  },
  "ig-paris-bar-demory": {
-  "list": "sorties"
+  "list": "sorties",
+  "closed": 1
  },
  "ig-paris-ivy": {
   "list": "sorties"
@@ -1037,5 +1040,14 @@
  "paris-1-francais-pied-de-cochon": {
   "name": "Au Pied de Cochon",
   "institution": true
+ },
+ "paris-2-thailandais-bomba": {
+  "closed": 1
+ },
+ "precieuses-0-soiree-le-marta": {
+  "closed": 1
+ },
+ "precieuses-0-boire-un-verre-la-marta": {
+  "closed": 1
  }
 }
