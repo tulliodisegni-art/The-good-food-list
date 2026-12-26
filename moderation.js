@@ -60,7 +60,7 @@
     const reason = prompt(`Pourquoi signales-tu ${label ? "« " + label + " »" : "ce contenu"} ?\n(choquant, faux, spam, harcèlement, erreur sur la fiche…)`, "");
     if (reason === null) return;
     const { error } = await a.sb.from("gf_reports").insert({ kind, target: gfCoupe(target, 200), target_user: targetUser || null, label: gfCoupe(label, 200), reason: gfCoupe(reason.trim(), 1000) });
-    if (error) { say(`Signalement non envoyé : écris-nous à ${CONTACT}`); return; }
+    if (error) { say(navigator.onLine ? `Signalement non envoyé : écris-nous à ${CONTACT}` : PAS_CONNEXION); return; }
     masquer();
     say(hide ? "Merci, c'est signalé. Nous regardons sous 24 h, et ce contenu est masqué pour toi." : "Merci, c'est signalé. Nous regardons sous 24 h.");
   }
@@ -96,7 +96,7 @@
     const a = acc(); if (!a || !uid) return;
     if (!confirm(`Bloquer ${name} ?\n\nVous ne vous suivrez plus : ${name} ne verra plus tes adresses, tu ne verras plus les siennes, et il ou elle ne pourra plus te demander de te suivre. Tu pourras le débloquer dans les Réglages.`)) return;
     const { error } = await a.sb.rpc("gf_block", { p_user: uid });
-    if (error) { say(/liste de base/.test(error.message) ? "La liste de base ne peut pas être bloquée." : "Blocage impossible, réessaie avec du réseau."); return; }
+    if (error) { say(/liste de base/.test(error.message) ? "La liste de base ne peut pas être bloquée." : navigator.onLine ? "Blocage impossible. Réessaie dans un moment." : PAS_CONNEXION); return; }
     bloques.add(uid);
     say(`${gfNomCourt(name)} est bloqué`);
     if (window.Social && window.Social.reload) window.Social.reload();

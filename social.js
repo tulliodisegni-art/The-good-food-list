@@ -87,9 +87,14 @@
     const f = e.target; if (!f.matches("[data-rep-form]") || !current) return; e.preventDefault();
     const p = current, t = f.elements.t.value.trim(), b = f.querySelector("button"); if (!t) return;
     if (window.Moderation && window.Moderation.refus(t)) return;
-    b.disabled = true;
+    const avant = b.textContent; b.disabled = true; b.textContent = "Envoi…";
     const { error } = await sb.from("gf_reponses").insert({ owner: f.dataset.owner, place_id: p.id, fan: f.dataset.fan, lieu: gfCoupe(p.name, 80), texte: gfSansDemi(t) });
-    if (error) { b.disabled = false; toast(/trop de/.test(error.message) ? "Trop de réponses d'un coup, réessaie plus tard" : "Réponse non envoyée, réessaie"); return; }
+    if (error) {
+      b.disabled = false; b.textContent = avant;
+      if (/trop de/.test(error.message)) toast("Trop de réponses d'un coup, réessaie plus tard");
+      else toast(dire(error, "Réponse non envoyée. Réessaie dans un moment."), { retry: () => { if (f.isConnected) f.requestSubmit(); } });
+      return;
+    }
     window.mesure && mesure("reponse_ami");
     await loadEchanges().catch(() => {}); redessiner(p.id);
   });
@@ -100,7 +105,7 @@
     if (t.dataset.repDel) {
       if (!confirm("Effacer ta réponse ?")) return;
       const { error } = await sb.from("gf_reponses").delete().eq("id", t.dataset.repDel);
-      if (error) { toast("Pas de connexion"); return; }
+      if (error) { toast(dire(error, "Réponse non effacée. Réessaie dans un moment.")); return; }
       SO.reponses = SO.reponses.filter((m) => String(m.id) !== t.dataset.repDel); redessiner(p.id); return;
     }
     // Le cœur réagit tout de suite, et revient si le serveur refuse.
@@ -108,7 +113,7 @@
     dessine(on); t.disabled = true;
     const { error } = on ? await sb.from("gf_coeurs").insert({ owner: uid, place_id: p.id }) : await sb.from("gf_coeurs").delete().eq("owner", uid).eq("place_id", p.id).eq("fan", me);
     t.disabled = false;
-    if (error && !/duplicate/i.test(error.message)) { dessine(!on); toast("Pas de connexion"); return; }
+    if (error && !/duplicate/i.test(error.message)) { dessine(!on); toast(dire(error, "Ton « J'aime » n'a pas été enregistré. Réessaie dans un moment.")); return; }
     SO.coeurs = SO.coeurs.filter((c) => !(c.owner === uid && c.place_id === p.id && c.fan === me)); if (on) SO.coeurs.push({ owner: uid, place_id: p.id, fan: me });
   });
   // Notification touchée : ?avis=<adresse> ouvre la fiche, à jour, sur les avis.
@@ -154,12 +159,12 @@
       ${p.bio ? `<p>${h(p.bio)}</p>` : ""}
       <div class="row-actions">${followBtn(p)}${accepted().includes(uid) ? `<button class="btn small" data-social-see="${h(uid)}">Ses adresses</button><button class="btn small" data-inf-map="${h(uid)}">Sur la carte</button>` : ""}${instaUrl(p.insta) ? `<a class="btn ghost small" href="${h(instaUrl(p.insta))}" target="_blank" rel="noopener">Instagram</a>` : ""}</div>
       <h3>Quelques adresses</h3>
-      ${list === null ? `<p class="muted small">Un instant…</p>` : list.length ? `<ul class="inf-list">${list.filter((a) => !avisMasque(uid, a.id)).map((a) => { const pl = (S.places || []).find((x) => x.id === a.id), nom = pl ? pl.name : a.nom; if (!nom) return ""; const in_ = `<b>${h(nom)}</b>${a.note ? ` <span class="avis-stars">${"★".repeat(Math.max(0, Math.min(5, a.note)))}</span>` : ""}${a.collab ? COLLAB : ""}${a.commentaire ? `<q>${h((window.AvisVocal ? window.AvisVocal.oneLine(a.commentaire) : a.commentaire).slice(0, 140))}</q>` : ""}`; return `<li>${pl ? `<button data-inf-place="${h(pl.id)}">${in_}</button>` : `<div>${in_}</div>`}</li>`; }).join("")}</ul>` : `<p class="muted small">Pas encore d'adresse partagée.</p>`}
+      ${list === null ? gfSquelette(3) : list === false ? `<p class="muted small">Ses adresses n'ont pas pu être chargées.</p><button class="btn small" type="button" data-inf-open="${h(uid)}">Réessayer</button>` : list.length ? `<ul class="inf-list">${list.filter((a) => !avisMasque(uid, a.id)).map((a) => { const pl = (S.places || []).find((x) => x.id === a.id), nom = pl ? pl.name : a.nom; if (!nom) return ""; const in_ = `<b>${h(nom)}</b>${a.note ? ` <span class="avis-stars">${"★".repeat(Math.max(0, Math.min(5, a.note)))}</span>` : ""}${a.collab ? COLLAB : ""}${a.commentaire ? `<q>${h((window.AvisVocal ? window.AvisVocal.oneLine(a.commentaire) : a.commentaire).slice(0, 140))}</q>` : ""}`; return `<li>${pl ? `<button data-inf-place="${h(pl.id)}">${in_}</button>` : `<div>${in_}</div>`}</li>`; }).join("")}</ul>` : `<p class="muted small">Pas encore d'adresse partagée.</p>`}
       ${uid !== meId() && window.Moderation && uid !== SO.ownerId ? `<p>${window.Moderation.reportBtn("membre", uid, `Profil de ${nameOf(uid)}`, uid, true)}${Acc.user ? ` ${window.Moderation.blockBtn(uid, nameOf(uid))}` : ""}</p>` : ""}
       <p class="muted small">En le suivant, tu vois ses adresses et ses avis. Cette personne ne voit pas les tiens.</p></div>`, "friends-panel");
     draw(null);
     const { data, error } = await sb.rpc("gf_public_apercu", { p_user: uid });
-    if (document.querySelector(`[data-inf-panel="${uid}"]`)) draw(error ? [] : data || []);
+    if (document.querySelector(`[data-inf-panel="${uid}"]`)) draw(error ? false : data || []);
   }
   const COLLAB = ` <span class="collab">Collaboration commerciale</span>`;
   /* En haut de la fiche : la vidéo d'un influenceur choisie par le propriétaire, visible aussi sans compte. */
@@ -185,7 +190,7 @@
     const oui = t.dataset.vidOui !== undefined, v = SO.askVideos[Number(oui ? t.dataset.vidOui : t.dataset.vidNon)]; if (!v) return;
     t.disabled = true;
     const { error } = await sb.rpc("gf_video_choix", { p_place: v.place_id, p_user: v.user_id, p_url: v.url, p_photo: v.photo, p_oui: oui });
-    if (error && !/a changé/.test(error.message)) { t.disabled = false; toast("Pas de connexion"); return; }
+    if (error && !/a changé/.test(error.message)) { t.disabled = false; toast(dire(error, "Choix non enregistré. Réessaie dans un moment.")); return; }
     await loadPublics().catch(() => {}); refresh();
     toast(error ? "L'influenceur vient de changer sa vidéo, regarde la nouvelle" : oui ? "La vidéo est en haut de la fiche" : v.statut === "oui" ? "La vidéo n'est plus en haut de la fiche" : "Vidéo refusée");
   });
@@ -211,8 +216,11 @@
   document.addEventListener("change", async (e) => {
     if (!e.target.matches("[data-video-photo]") || !current) return;
     const id = current.id, f = e.target.files && e.target.files[0]; if (!f) return;
-    toast("Envoi de l'image…");
-    try { setVideoPhoto(id, await upload(f)); toast("Image ajoutée"); } catch (x) { toast(dire(x, "Image non envoyée")); }
+    const envoyer = async () => {
+      toast("Envoi de l'image…", "attente");
+      try { setVideoPhoto(id, await upload(f)); toast("Image ajoutée"); } catch (x) { toast(dire(x, "Image non envoyée"), { retry: envoyer }); }
+    };
+    envoyer();
   });
   document.addEventListener("click", (e) => { if (e.target.closest("[data-video-photo-del]") && current) setVideoPhoto(current.id, ""); });
   /* Dans « Mes amis » : demander un profil public, ou l'arrêter. */
@@ -230,17 +238,19 @@
     const f = e.target, insta = f.elements.insta.value.trim().replace(/^@/, ""), bio = f.elements.bio.value.trim(), b = f.querySelector("[type=submit]");
     if (window.Moderation && window.Moderation.refus(bio, insta)) return;
     if (!instaUrl(insta)) { toast("Écris juste le nom de ton compte Instagram"); return; }
-    b.disabled = true;
+    const avant = b.textContent; b.disabled = true; b.textContent = "Envoi de la photo…";
     try {
       const photo = await upload(f.elements.photo.files[0]);
+      b.textContent = "Envoi de la demande…";
       const { error } = await sb.rpc("gf_demande_public", { p_bio: bio, p_insta: insta, p_photo: photo });
       if (error) throw new Error("Demande non envoyée, réessaie");
-    } catch (x) { b.disabled = false; toast(dire(x, "Demande non envoyée, réessaie")); return; }
+    } catch (x) { b.disabled = false; b.textContent = avant; toast(dire(x, "Demande non envoyée, réessaie")); return; }
     try { await load(); } catch (x) {} refresh(); toast("Demande envoyée");
   });
   document.addEventListener("click", async (e) => {
     const t = e.target.closest("[data-inf-all],[data-inf-place],[data-inf-open],[data-inf-follow],[data-inf-stop],[data-inf-map],[data-inf-ask],[data-inf-end],[data-inf-ok]"); if (!t) return;
     const d = t.dataset;
+    let avant = null;
     try {
       if (t.hasAttribute("data-inf-all")) { openPanel(`<h2 class="panel-title">Influenceurs à suivre</h2><div class="inf-rows">${montres().map(infRow).join("")}</div>`); return; }
       if (d.infPlace) { openSheet(d.infPlace); return; }
@@ -250,16 +260,16 @@
       if (d.infFollow && !Acc.user) { if (Acc.signIn) await Acc.signIn(); return; }
       if (d.infEnd && d.infEnd === meId() && SO.me.public_status === "oui" && !confirm("Redevenir privé ? Tes abonnés venus par ton profil public ne verront plus tes adresses.")) return;
       const open = t.closest("[data-inf-panel]");
-      t.disabled = true;
+      avant = t.innerHTML; t.disabled = true; t.textContent = "Envoi…";
       if (d.infFollow) { const p = await follow(d.infFollow); toast(followed(p)); }
       if (d.infStop) await unfollow(d.infStop);
       if (d.infOk || d.infEnd) {
         const { error } = d.infOk ? await sb.rpc("gf_valide_public", { p_user: d.infOk }) : await sb.rpc("gf_fin_public", { p_user: d.infEnd });
-        if (error) throw new Error("Pas de connexion");
+        verifie({ error });
         await load(); refresh(); toast(d.infOk ? "Profil public : il apparaît sur l'accueil" : "C'est fait");
       }
       if (open) await openPublic(open.dataset.infPanel);
-    } catch (x) { t.disabled = false; toast(dire(x)); }
+    } catch (x) { t.disabled = false; if (avant !== null) t.innerHTML = avant; toast(dire(x)); }
   });
   function fromCache() {
     // Le cache des amis n'est relu que pour le compte encore connecté sur ce téléphone (jugement du 23/12/2026) :
@@ -428,7 +438,7 @@
   const toHandle = (x) => String(x || "").trim().toLowerCase().replace(/^@/, "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9._]/g, "");
   // Une panne réseau se dit en français ; un message technique ne s'affiche jamais.
   const sansReseau = (e) => !navigator.onLine || /failed to fetch|load failed|networkerror|network request failed/i.test((e && (e.message || e)) + "");
-  const PAS_DE_RESEAU = "Pas de connexion, réessaie";
+  const PAS_DE_RESEAU = PAS_CONNEXION;
   const dire = (e, sinon) => (sansReseau(e) ? PAS_DE_RESEAU : e && e.name === "Error" && e.message ? e.message : sinon || "Impossible pour l'instant, réessaie");
   const verifie = (r, sinon) => { if (r.error) throw new Error(sansReseau(r.error) ? PAS_DE_RESEAU : sinon || "Impossible pour l'instant, réessaie"); return r; };
   async function setHandle(raw, name) {
@@ -574,14 +584,15 @@
     const rnd = Array.from(crypto.getRandomValues(new Uint8Array(12))).map((b) => b.toString(16).padStart(2, "0")).join("");
     const path = `${meId()}/${rnd}.jpg`;
     const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg", upsert: false });
-    if (error) throw new Error(/bucket|not found/i.test(error.message) ? "Les photos s'activeront dès que la base sera mise à jour." : "Photo non envoyée, réessaie avec du réseau.");
+    if (error) throw new Error(/bucket|not found/i.test(error.message) ? "Les photos s'activeront dès que la base sera mise à jour." : sansReseau(error) ? PAS_DE_RESEAU : "Photo non envoyée. Réessaie dans un moment.");
     return path;
   }
   function pickPhoto(cb, who) {
     const ok = confirm(who === "resto" ? "Tu confirmes que cette photo appartient à ton restaurant et autorises Cozy Spots à l'afficher sur ta fiche ?" : "Tu confirmes avoir pris cette photo toi-même ? Elle sera visible par tes amis sur la fiche, et tu pourras la retirer quand tu veux.");
     if (!ok) return;
     const i = document.createElement("input"); i.type = "file"; i.accept = "image/*";
-    i.onchange = async () => { const f = i.files && i.files[0]; if (!f) return; toast("Envoi de la photo…"); try { await cb(await upload(f)); } catch (x) { toast(dire(x, "Photo non envoyée")); } };
+    const envoyer = async (f) => { toast("Envoi de la photo…", "attente"); try { await cb(await upload(f)); } catch (x) { toast(dire(x, "Photo non envoyée"), { retry: () => envoyer(f) }); } };
+    i.onchange = () => { const f = i.files && i.files[0]; if (f) envoyer(f); };
     i.click();
   }
 
@@ -669,7 +680,7 @@
     if (e.target.matches("[data-photo-consent]") && current) {
       const pid = current.id, on = e.target.checked;
       const r = on ? await sb.from("gf_photo_consent").insert({ place_id: pid }) : await sb.from("gf_photo_consent").delete().eq("place_id", pid);
-      if (r.error && !/duplicate/i.test(r.error.message)) { e.target.checked = !on; toast(/does not exist|relation/i.test(r.error.message) ? "S'activera dès que la base sera mise à jour" : "Pas de connexion"); return; }
+      if (r.error && !/duplicate/i.test(r.error.message)) { e.target.checked = !on; toast(/does not exist|relation/i.test(r.error.message) ? "S'activera dès que la base sera mise à jour" : dire(r.error, "Choix non enregistré. Réessaie dans un moment.")); return; }
       if (on) SO.consent.add(pid); else SO.consent.delete(pid);
       try { localStorage.setItem("gfl.photoConsent", JSON.stringify([...SO.consent])); } catch (x) {}
       toast(on ? "Merci ! Les photos de votre site s'affichent sur la fiche" : "Accord retiré : les photos de votre site ne s'affichent plus");
@@ -696,7 +707,10 @@
   });
   document.addEventListener("submit", async (e) => {
     if (!e.target.matches("[data-offer-form]") || !current) return; e.preventDefault();
-    try { await postOffer(current, e.target, null); } catch (x) { toast(dire(x)); }
+    const b = e.target.querySelector("[type=submit], button:not([type])"), avant = b && b.textContent;
+    if (b && b.disabled) return;
+    if (b) { b.disabled = true; b.textContent = "Publication…"; }
+    try { await postOffer(current, e.target, null); } catch (x) { toast(dire(x)); if (b) { b.disabled = false; b.textContent = avant; } }
   });
   document.addEventListener("click", async (e) => {
     const t = e.target.closest("[data-photo-add],[data-photo-del],[data-deal-add],[data-deal-del],[data-claim],[data-offer-del],[data-offer-photo],[data-claim-ok],[data-claim-no]"); if (!t) return;
@@ -705,7 +719,8 @@
       if (t.dataset.claimOk || t.dataset.claimNo) {
         const [pid, uid] = (t.dataset.claimOk || t.dataset.claimNo).split("|");
         const q = t.dataset.claimOk ? sb.from("gf_venue_claims").update({ status: "approved" }) : sb.from("gf_venue_claims").delete();
-        const { error } = await q.eq("place_id", pid).eq("user_id", uid); if (error) throw new Error("Pas de connexion");
+        t.disabled = true;
+        const { error } = await q.eq("place_id", pid).eq("user_id", uid); verifie({ error });
         await loadExtras(); refresh(); toast(t.dataset.claimOk ? "Resto validé : il peut publier ses offres" : "Demande refusée"); return;
       }
       if (!p) return;
@@ -724,9 +739,9 @@
         if (!Acc.user) { await Acc.signIn(`Pour gérer la fiche «\u00a0${p.name}\u00a0», crée d'abord un compte gratuit. Ensuite, rouvre la fiche et touche à nouveau « C'est ton établissement ? ».`); return; }
         await claimFlow(p); return;
       }
-      if (t.dataset.offerDel) { if (!confirm("Retirer cette offre ?")) return; await sb.from("gf_offers").delete().eq("id", t.dataset.offerDel); await loadExtras(); openSheet(p.id, true); return; }
+      if (t.dataset.offerDel) { if (!confirm("Retirer cette offre ?")) return; t.disabled = true; verifie(await sb.from("gf_offers").delete().eq("id", t.dataset.offerDel), "Offre non retirée. Réessaie dans un moment."); await loadExtras(); openSheet(p.id, true); toast("Offre retirée"); return; }
       if (t.hasAttribute("data-offer-photo")) { const form = t.closest("form"); if (!form.querySelector("[name=t]").value.trim()) { toast("Écris d'abord ton offre"); return; } pickPhoto((path) => postOffer(p, form, path), "resto"); return; }
-    } catch (x) { toast(dire(x)); }
+    } catch (x) { t.disabled = false; toast(dire(x)); }
   });
 
   // L'appli des stores n'a pas d'adresse web, et le site est sur invitation : elle envoie la page « Rejoindre » du site
@@ -788,7 +803,7 @@
     if (!hq || hq === (SO.me && SO.me.handle)) return;
     openFriends();
     const i = document.getElementById("socialFollow");
-    if (i) { i.value = hq; search(hq); }
+    if (i) { i.value = hq; search(hq); } else amiVoulu = hq;
   }
   // Le même lien collé ou partagé dans l'appli, déjà ouverte.
   async function suivreLien(q) {
@@ -799,9 +814,15 @@
   }
   function openFriends() {
     if (typeof openPanel !== "function") return;
-    openPanel(`<h2 class="panel-title">Mes amis</h2>${panelHtml()}`, "friends-panel");
-    load().then(() => { const s = document.querySelector("[data-social]"); if (s) { const v = document.getElementById("socialFollow")?.value; s.outerHTML = panelHtml(); if (v) { const i = document.getElementById("socialFollow"); i.value = v; search(v); } } updateBadge(); }).catch(() => {});
+    // Rien en mémoire encore : des blocs gris, pas un panneau vide qui ferait croire qu'on n'a ni pseudo ni amis.
+    const attente = !!Acc.user && !SO.meChecked && !SO.me;
+    openPanel(`<h2 class="panel-title">Mes amis</h2>${attente ? `<div data-social>${gfSquelette(3)}</div>` : panelHtml()}`, "friends-panel");
+    load().then(() => { const s = document.querySelector("[data-social]"); if (s) { const v = document.getElementById("socialFollow")?.value || amiVoulu; s.outerHTML = panelHtml(); const i = document.getElementById("socialFollow"); if (v && i) { i.value = v; amiVoulu = ""; search(v); } } updateBadge(); }).catch((e) => {
+      const s = document.querySelector("[data-social]");
+      if (s && attente) s.innerHTML = `<p class="muted small">${h(dire(e, "Tes amis n'ont pas pu être chargés. Réessaie dans un moment."))}</p><button class="btn" type="button" data-open-friends>Réessayer</button>`;
+    });
   }
+  let amiVoulu = ""; // pseudo reçu par lien, à remettre dans la recherche une fois le panneau chargé
   /* Recherche en direct, par pseudo ou prénom (les profils sont lisibles par les comptes connectés). */
   let findT = null, findSeq = 0;
   function search(raw) {
@@ -813,7 +834,7 @@
       const seq = ++findSeq;
       const { data, error } = await sb.from("gf_profiles").select("user_id,handle,name").or(`handle.ilike.%${toHandle(q) || q}%,name.ilike.%${q}%`).limit(8);
       if (seq !== findSeq || !document.getElementById("socialFound")) return;
-      if (error) { out.innerHTML = `<li class="muted small">Pas de connexion</li>`; return; }
+      if (error) { out.innerHTML = `<li class="muted small">${h(dire(error, "Recherche impossible. Réessaie dans un moment."))}</li>`; return; }
       const list = (data || []).filter((p) => p.user_id !== meId() && !signale(p.user_id) && !(window.Moderation && window.Moderation.isBlocked && window.Moderation.isBlocked(p.user_id)));
       for (const p of list) if (!SO.profiles.has(p.user_id)) SO.profiles.set(p.user_id, p);
       out.innerHTML = list.length ? list.map((p) => {
@@ -907,7 +928,7 @@
       }
       if (t.dataset.who !== undefined) { SO.who = t.dataset.who; rebuild(); renderAll(); return; }
       if (t.dataset.shareToggle) { const p = S.places.find((x) => x.id === t.dataset.shareToggle); setEdit(p.id, { hidden: !p.hidden }); publish(); renderAll(); openSheet(p.id, true); return; }
-      if (t.hasAttribute("data-social-rename")) { const v = prompt("Ton pseudo (3 à 20 lettres ou chiffres)", SO.me ? SO.me.handle : toHandle(store.get("name", "") || (Acc.user.email || "").split("@")[0])); if (v) { await setHandle(v); toast("Pseudo enregistré"); } return; }
+      if (t.hasAttribute("data-social-rename")) { const v = prompt("Ton pseudo (3 à 20 lettres ou chiffres)", SO.me ? SO.me.handle : toHandle(store.get("name", "") || (Acc.user.email || "").split("@")[0])); if (v) { toast("Enregistrement du pseudo…", "attente"); await setHandle(v); toast("Pseudo enregistré"); } return; }
       if (t.hasAttribute("data-social-follow")) { const i = document.getElementById("socialFollow"); const p = await follow(i.value); toast(followed(p)); return; }
       if (t.dataset.socialSee) { closeSheet(); if (typeof gfOpen === "function") { if (location.hash && location.hash !== "#accueil") location.hash = "accueil"; gfOpen({ who: t.dataset.socialSee }); } return; }
       if (t.dataset.socialFollowid) { instant("Envoyé ✓"); const p = await follow(t.dataset.socialFollowid); toast(followed(p)); return; }

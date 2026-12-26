@@ -1377,6 +1377,7 @@ $("#sheet").addEventListener("click", async (e) => {
     const acc = window.Account && window.Account.user, p = current;
     if (!acc) { toast("Avis enregistré sur ce téléphone"); return; }
     if (!window.Social || !window.Social.publishNow || p.hidden || p.fromFriend) { toast("Avis enregistré"); return; }
+    toast("Avis enregistré. Envoi à tes amis…", "attente");
     await window.Social.publishNow();
     const etat = window.Social.avisEtat(id);
     toast(etat === "envoye" ? (p.comment && !p.shareComment ? "Avis enregistré, commentaire gardé privé" : "Avis enregistré, tes amis le voient")
@@ -1394,6 +1395,7 @@ $("#sheet").addEventListener("click", async (e) => {
     try { localStorage.removeItem("gfl.avisEnCours"); } catch (e) {}
     openSheet(id, true); renderPlusTard();
     if (window.Account && window.Account.user && window.Social && window.Social.retirerAvis) {
+      toast("Suppression de ton avis…", "attente");
       const parti = await window.Social.retirerAvis(id, video);
       toast(parti ? "Avis supprimé" : navigator.onLine ? "Avis supprimé ici · il sera retiré chez tes amis un peu plus tard" : "Avis supprimé ici · il sera retiré chez tes amis au retour du réseau");
     } else toast("Avis supprimé");
@@ -1419,7 +1421,12 @@ $("#sheet").addEventListener("click", async (e) => {
     if (current && current.tested && !current.rating) $("#sheet .avis-step .stars")?.scrollIntoView({ behavior: "smooth", block: "center" });
     return;
   }
-  if (t.hasAttribute("data-publish")) { publishPlace(current.id); return; }
+  if (t.hasAttribute("data-publish")) {
+    const avant = t.textContent; t.disabled = true; t.classList.add("busy"); t.textContent = "Publication…";
+    await publishPlace(current.id);
+    t.disabled = false; t.classList.remove("busy"); t.textContent = avant;
+    return;
+  }
   if (t.hasAttribute("data-valide")) { const id = current.id; current.valide = true; publishFix(id, { valide: true }); openSheet(id, true); return; }
   if (t.hasAttribute("data-edit")) { const id = current.id; closeSheet(); editPlace(id); return; }
   if (t.hasAttribute("data-remove")) {
@@ -1468,19 +1475,28 @@ function toggleTested(id, btn) {
 }
 const headerBottom = () => $(".top").getBoundingClientRect().bottom;
 
+// Erreurs réseau : le même message partout, qui dit quoi faire.
+const PAS_CONNEXION = "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie.";
+const gfSansReseau = (e) => !navigator.onLine || /failed to fetch|load failed|networkerror|network request failed|connection error/i.test((e && (e.message || e)) + "");
+// Blocs gris pendant qu'une liste arrive du réseau (lus « Chargement » par VoiceOver).
+const gfSquelette = (n = 4, texte = "Chargement…") => `<div class="squelette" role="status"><span class="sr">${texte}</span>${'<div class="sq" aria-hidden="true"><i></i><span><b></b><b></b></span></div>'.repeat(n)}</div>`;
+
 let toastTimer;
-function toast(msg, annuler) {
+// action : une fonction (bouton « Annuler »), { retry: fn } (bouton « Réessayer ») ou "attente" (envoi en cours :
+// le message reste jusqu'au résultat, qui le remplace).
+function toast(msg, action) {
+  const retry = action && action.retry, annuler = typeof action === "function" ? action : null, attente = action === "attente";
   // « … À compléter » : un toucher sur le message y mène.
   const vers = !window.GF_FENETRE && msg.includes("À compléter");
   const t = $("#toast"); t.hidden = false; t.textContent = vers ? `${msg} · Voir ›` : msg; // visible d'abord : le lecteur d'écran l'annonce
   t.style.cursor = vers ? "pointer" : "";
   t.onclick = vers ? () => { t.hidden = true; voirAttente(); } : null;
-  if (annuler) {
-    const b = document.createElement("button"); b.type = "button"; b.className = "toast-annuler"; b.textContent = "Annuler";
-    b.onclick = () => { t.hidden = true; annuler(); };
+  if (annuler || retry) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "toast-annuler"; b.textContent = retry ? "Réessayer" : "Annuler";
+    b.onclick = () => { t.hidden = true; (retry || annuler)(); };
     t.append(" ", b);
   }
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), annuler ? 7000 : vers ? 5000 : msg.length > 40 ? 4000 : 2600);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), attente ? 60000 : annuler || retry ? 7000 : vers ? 5000 : msg.length > 40 ? 4000 : 2600);
 }
 function voirAttente() {
   closeSheet();
@@ -2190,8 +2206,10 @@ function aiError(e) {
   if (st === 400 && /credit/i.test(e.message)) return "Plus de crédit sur le compte Anthropic";
   if (st === 429) return "Trop de demandes, réessaie dans une minute";
   if (st >= 500) return "Le service de l'IA est indisponible, réessaie";
-  if (!navigator.onLine || /failed to fetch|load failed|networkerror/i.test(e?.message || "")) return "Pas de connexion, réessaie";
-  return "La lecture a échoué : " + (e?.message || "erreur inconnue");
+  if (gfSansReseau(e)) return PAS_CONNEXION;
+  // Un message technique (réponse du serveur, erreur JavaScript) ne s'affiche jamais : seuls nos messages passent.
+  if (st || e?.name !== "Error" || !e.message) return "La lecture a échoué. Réessaie dans un moment.";
+  return "La lecture a échoué : " + e.message;
 }
 
 // Sans clé sur le téléphone, la lecture passe par la fonction « ia » de Supabase, qui garde la clé côté serveur.
@@ -2320,7 +2338,7 @@ function aiParse(out) {
   const json = String(out || "").slice(out.indexOf("{"), out.lastIndexOf("}") + 1);
   try { return JSON.parse(json); } catch { throw new Error("réponse incomplète, réessaie"); }
 }
-const HORS_LIGNE = "Pas de connexion. Réessaie quand le réseau revient.";
+const HORS_LIGNE = PAS_CONNEXION;
 // Écrit la coupure dans #aiStatus pendant une lecture, et remet le message d'avant au retour. Rend la fonction d'arrêt.
 function aiSurveille(status) {
   let avant = status.textContent;
@@ -2359,7 +2377,7 @@ async function aiWait(job, since = Date.now(), envoiRate = false) {
       // Fonction pas encore installée sur le serveur : ancienne lecture directe de la table.
       if (r.status === 404 || (!r.ok && (await r.clone().json().catch(() => ({}))).code === "PGRST202")) r = await fetch(`${AVIS.url}/rest/v1/lectures?id=eq.${encodeURIComponent(job)}&select=text,error`, { headers: sbHead() });
       const row = r.ok ? (await r.json())[0] : null;
-      if (row?.error) { store.set("aiJob", null); throw new Error(row.error); }
+      if (row?.error) { store.set("aiJob", null); throw Object.assign(new Error(row.error), { status: 500 }); }
       if (row?.text) return row.text;
     } catch (e) { if (!(e instanceof TypeError)) throw e; }
     // Un tour compte 5 s au plus : le temps passé appli en arrière-plan n'épuise pas les 45 s.
@@ -2884,6 +2902,7 @@ async function boot() {
       if (Array.isArray(local) && local.length) { S.base = local; mergeShared([]); rebuild(); renderAll(); start(); shown = true; }
     } catch { /* pas de copie lisible : on attend le site */ }
   }
+  if (!shown && window.renderHome) renderHome(); // blocs gris en attendant, pas un écran vide
   // Site, toute première visite : la liste du site s'affiche dès qu'elle arrive, sans attendre les ajouts partagés.
   // (Pas pour un lien direct « ?… » : l'adresse demandée peut être un ajout partagé.)
   const arrivee = freshBase();
@@ -2903,6 +2922,15 @@ async function boot() {
   if (!shown) start();
   else if (current && !$("#sheet").hidden && S.places.some((p) => p.id === current.id)) openSheet(current.id, true);
 }
+// « Réessayer » quand la liste des adresses n'est pas arrivée.
+async function gfRecharger() {
+  S.charge = false; renderHome();
+  const f = await freshBase();
+  if (f) S.base = f.list;
+  S.charge = true; mergeShared(store.get("sharedCache", [])); rebuild(); renderAll();
+  if (f) { await loadShared(); rebuild(); renderAll(); }
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-gf-retry]")) gfRecharger(); });
 // Partage en attente (lien reçu depuis Instagram, TikTok, Facebook…), valable 3 minutes dans cet onglet.
 function pendingShare(v) {
   try {

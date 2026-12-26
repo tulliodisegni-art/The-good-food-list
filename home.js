@@ -1019,7 +1019,9 @@ function gfDealsBody(L, head) {
 }
 
 function gfHomeBody() {
-  if (!gfPret()) return `<div style="height:34px"></div><p class="none">Chargement des adresses…</p>`;
+  if (!gfPret()) return `<div style="height:34px"></div>${gfSquelette(5, "Chargement des adresses…")}`;
+  // La liste n'est pas arrivée (réseau coupé à la première ouverture) : on le dit, avec de quoi recommencer.
+  if (S.charge && !S.base.length && !S.places.length) return `<div style="height:34px"></div><p class="none">${navigator.onLine ? "Les adresses n'ont pas pu être chargées. Réessaie dans un moment." : PAS_CONNEXION}<br><button class="btn primary" type="button" data-gf-retry>Réessayer</button></p>`;
   const c = gfCity(), P = gfPool();
   const { Z, ks } = gfZkeys(P);
   const cats = Object.entries(P.reduce((a, p) => { const k = gfCuis(p); if (k) a[k] = (a[k] || 0) + 1; return a; }, {})).sort((a, b) => gfCord(a[0]) - gfCord(b[0]));

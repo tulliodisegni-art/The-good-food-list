@@ -1291,3 +1291,17 @@ body:has(#routeCard:not([hidden])) .map-vide { display: none; }
 .sheet .quick { display: flex; flex-wrap: wrap; }
 .sheet .quick > * { flex: 1 1 0; min-width: max-content; }
 .coll-acts .btn:disabled { opacity: .55; cursor: default; }
+
+/* Blocs gris pendant qu'une liste arrive du réseau. */
+.squelette { display: grid; gap: 14px; padding: 4px 0 16px; }
+.sq { display: flex; align-items: center; gap: 12px; }
+.sq i, .sq b { display: block; background: var(--surface-2); border-radius: 8px; }
+.sq i { flex: none; width: 56px; height: 56px; }
+.sq span { flex: 1; display: grid; gap: 8px; }
+.sq b { height: 12px; width: 70%; }
+.sq b + b { width: 45%; }
+@media (prefers-reduced-motion: no-preference) {
+  .sq i, .sq b { animation: sq-attente 1.2s ease-in-out infinite alternate; }
+  @keyframes sq-attente { to { opacity: .5; } }
+}
+.none .btn { margin-top: 14px; }
