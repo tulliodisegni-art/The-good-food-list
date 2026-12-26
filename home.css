@@ -256,3 +256,36 @@ body.gf-prec .gf .qf button.on { color: #0a0906; }
 @media (orientation: landscape) and (max-height: 430px) {
   .gf-hero { height: 220px; }
 }
+
+/* Mode sombre « Carnet » (choix de Tullio, 26/12/2026 midi) : mêmes cases qu'avant, mais sans bulles autour des cuisines,
+   avec des arrondis plus petits et une touche corail. Les Précieuses (noir et or) et le mode clair ne changent pas. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) body:not(.gf-prec):not(.gf-ny):not(.gf-tlv):not(.gf-jer) .gf { --accent: #ff8466; --on-acc: #2a0f08; }
+  :root:not([data-theme="light"]) body:not(.gf-prec) .gf .pcard { border: 0; border-radius: 10px; box-shadow: none; }
+  :root:not([data-theme="light"]) body:not(.gf-prec) .gf .ph { border-radius: 6px; }
+  :root:not([data-theme="light"]) body:not(.gf-prec) .gf .tag { border-radius: 4px; }
+  :root:not([data-theme="light"]) body:not(.gf-prec) .gf .tag.k { background: transparent; color: #ff9b82; box-shadow: inset 0 0 0 1px rgba(255, 132, 102, .5); }
+  :root:not([data-theme="light"]) body:not(.gf-prec) .gf .gsearch { border-radius: 10px; box-shadow: none; }
+  :root:not([data-theme="light"]) body:not(.gf-prec) .gf .tile { border-radius: 10px; }
+  :root:not([data-theme="light"]) body:not(.gf-prec) .gf .qf button { border-radius: 8px; border: 0; box-shadow: none; }
+  :root:not([data-theme="light"]) body:not(.gf-prec) .gf .diet button, :root:not([data-theme="light"]) body:not(.gf-prec) .gf .wish, :root:not([data-theme="light"]) body:not(.gf-prec) .gf .near-cta, :root:not([data-theme="light"]) body:not(.gf-prec) .gf .deals-cta, :root:not([data-theme="light"]) body:not(.gf-prec) .gf .deal-card, :root:not([data-theme="light"]) body:not(.gf-prec) .gf .deal-pro { border-radius: 10px; }
+  :root:not([data-theme="light"]) body:not(.gf-prec) .gf .subhead.pill h3 { background: none; border: 0; padding: 0; border-radius: 0; color: var(--ink); font: 400 22px/1.1 var(--display); }
+  :root:not([data-theme="light"]) body:not(.gf-prec) .gf .subhead.pill h3::before { display: none; }
+  :root:not([data-theme="light"]) body:not(.gf-prec) .gf .subhead.pill span { color: #ff8466; }
+  :root:not([data-theme="light"]) body:not(.gf-prec) .q { border-radius: 10px; border: 0; background: var(--surface-2); }
+  :root:not([data-theme="light"]) body:not(.gf-prec) .q .ico { color: #ff8466; }
+}
+:root[data-theme="dark"] body:not(.gf-prec):not(.gf-ny):not(.gf-tlv):not(.gf-jer) .gf { --accent: #ff8466; --on-acc: #2a0f08; }
+:root[data-theme="dark"] body:not(.gf-prec) .gf .pcard { border: 0; border-radius: 10px; box-shadow: none; }
+:root[data-theme="dark"] body:not(.gf-prec) .gf .ph { border-radius: 6px; }
+:root[data-theme="dark"] body:not(.gf-prec) .gf .tag { border-radius: 4px; }
+:root[data-theme="dark"] body:not(.gf-prec) .gf .tag.k { background: transparent; color: #ff9b82; box-shadow: inset 0 0 0 1px rgba(255, 132, 102, .5); }
+:root[data-theme="dark"] body:not(.gf-prec) .gf .gsearch { border-radius: 10px; box-shadow: none; }
+:root[data-theme="dark"] body:not(.gf-prec) .gf .tile { border-radius: 10px; }
+:root[data-theme="dark"] body:not(.gf-prec) .gf .qf button { border-radius: 8px; border: 0; box-shadow: none; }
+:root[data-theme="dark"] body:not(.gf-prec) .gf .diet button, :root[data-theme="dark"] body:not(.gf-prec) .gf .wish, :root[data-theme="dark"] body:not(.gf-prec) .gf .near-cta, :root[data-theme="dark"] body:not(.gf-prec) .gf .deals-cta, :root[data-theme="dark"] body:not(.gf-prec) .gf .deal-card, :root[data-theme="dark"] body:not(.gf-prec) .gf .deal-pro { border-radius: 10px; }
+:root[data-theme="dark"] body:not(.gf-prec) .gf .subhead.pill h3 { background: none; border: 0; padding: 0; border-radius: 0; color: var(--ink); font: 400 22px/1.1 var(--display); }
+:root[data-theme="dark"] body:not(.gf-prec) .gf .subhead.pill h3::before { display: none; }
+:root[data-theme="dark"] body:not(.gf-prec) .gf .subhead.pill span { color: #ff8466; }
+:root[data-theme="dark"] body:not(.gf-prec) .q { border-radius: 10px; border: 0; background: var(--surface-2); }
+:root[data-theme="dark"] body:not(.gf-prec) .q .ico { color: #ff8466; }

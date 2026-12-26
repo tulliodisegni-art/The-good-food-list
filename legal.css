@@ -1,6 +1,6 @@
 /* Pages légales de Cozy Spots (confidentialité, conditions, mentions, suppression du compte). */
 :root { --bg: #f4f5f1; --fg: #14182a; --muted: #5c6584; --line: #e2e0d8; --accent: #1d3b78; --card: #fff; --on-acc: #fff; color-scheme: light dark; }
-@media (prefers-color-scheme: dark) { :root { --bg: #0f1b38; --fg: #eef0f6; --muted: #a3abc4; --line: #2b4078; --accent: #8fb0ff; --card: #172752; --on-acc: #0b1430; } }
+@media (prefers-color-scheme: dark) { :root { --bg: #070e24; --fg: #eef0f6; --muted: #a3abc4; --line: #2e4580; --accent: #8fb0ff; --card: #213568; --on-acc: #0b1430; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
 main { max-width: 760px; margin: 0 auto; padding: 28px 16px 64px; }
