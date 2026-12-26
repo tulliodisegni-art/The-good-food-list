@@ -1187,6 +1187,9 @@ html.fenetre #view-ajouter { display: flex; flex-direction: column; }
 html.fenetre #view-ajouter[hidden] { display: none; }
 /* « Depuis un réseau social » est déjà en premier dans la page (25/12). */
 html.fenetre #formTitle { scroll-margin-top: 10px; }
+/* Fiche lue : « Ajouter » reste en vue en bas, sauf pendant qu'on écrit (pas de barre collée au clavier). */
+html.fenetre #formDoubt:not([hidden]) ~ #placeForm .row-actions { position: sticky; bottom: env(safe-area-inset-bottom, 0px); z-index: 3; background: var(--surface); padding: 8px 0; }
+html.fenetre #formDoubt:not([hidden]) ~ #placeForm:has(input:focus, textarea:focus, select:focus) .row-actions { position: static; }
 html.fenetre .toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
 
 /* Lecture par l'IA : les deux boutons l'un sous l'autre, chacun sur une ligne. */

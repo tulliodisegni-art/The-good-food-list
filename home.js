@@ -350,7 +350,7 @@ function gfHero() {
   // Bouton « Amis » écrit en toutes lettres (22/12/2026, Tullio : trop caché en simple icône ; sans compte il mène à la création du compte).
   // Réglages (compte, notifications, thème, supprimer le compte) : bouton engrenage, à la place de l'ancien bouton lune
   // (le mode sombre se choisit dans Réglages). Sans lui, les Réglages n'étaient visibles que sur l'onglet Carte (22/12/2026).
-  return `<header class="gf-hero" ${img ? `style="background-image:url('${img}')"` : ""}>
+  return `<header class="gf-hero${img ? "" : " gf-uni"}" ${img ? `style="background-image:url('${img}')"` : ""}>
     <div class="gtop"><div class="brand"><small>${GF.prec ? "Les Précieuses" : esc(gfKick(c))}</small><h1>Cozy Spots</h1></div>
     <div class="acts"><button class="ibtn fr-btn amis" data-open-friends aria-label="Mes amis"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Amis</span>${window.Social && window.Social.badgeHtml ? window.Social.badgeHtml() : ""}</button><button class="ibtn" data-share-app aria-label="Envoyer l'appli"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
     <button class="ibtn" data-open-settings aria-label="Réglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -540,7 +540,7 @@ function gfVilleRecues(raw, id) {
 const GF_LIEN_COUPE = "Une partie du lien n'a pas pu être lue";
 // Les adresses reçues (ville ou collection) : une ligne par adresse, rien à toucher tant qu'elles ne sont pas gardées.
 const gfRecuesListe = (L) => `<ul class="ville-recue">${L.map((p) => `<li><b>${esc(p.name)}</b><small>${esc([p.cat, p.arr ? `Paris ${p.arr === 1 ? "1er" : p.arr + "e"}` : p.city].filter(Boolean).join(" · "))}</small>${p.address ? `<small>${esc(p.address)}</small>` : ""}</li>`).join("")}</ul>`;
-const gfRecuesBouton = (v) => (v.fait ? `<p class="ville-note">✓ Gardées dans Mes listes</p>` : `<button class="btn primary" data-gf-ville-garder>Garder ${v.places.length > 1 ? `ces ${v.places.length} adresses` : "cette adresse"}</button>`);
+const gfRecuesBouton = (v, classe = "btn primary") => (v.fait ? `<p class="ville-note">✓ Gardées dans Mes listes</p>` : `<button class="${classe}" data-gf-ville-garder>Garder ${v.places.length > 1 ? `ces ${v.places.length} adresses` : "cette adresse"}</button>`);
 // Ouverture d'un lien ?ville=… : appelé au démarrage (app.js). Renvoie true si le lien a été pris en charge.
 function gfVilleFromLink(qs) {
   const id = qs.get("ville");
@@ -738,6 +738,7 @@ function gfListBody() {
       <div class="zrail" id="gfZbar">${ks.map((z) => `<button class="zp ${z === L.zone ? "on" : ""}" data-gf-zone="${esc(z)}">${gfSign(z)}</button>`).join("")}</div></div>${gfGrouped(items)}`;
   }
   if (L.wish != null) {
+    if (gfGrandeVille(L.wish)) return gfSearchBody(L.wish, head);
     // Toutes les adresses de la ville (restos, Précieuses, sorties) : un bar rangé dans « Sorties » doit sortir aussi.
     const { res, labels, partiel, needPos, loin, pres, sansVin } = gfWish(L.wish, GF.prec ? P : gfQuickPool());
     return head("Ton envie", `<p style="margin:0 0 4px;color:var(--muted)">« ${esc(L.wish)} »</p>${labels.length ? `<div class="tags" style="margin-bottom:12px">${labels.map((l) => `<span class="tag">${esc(l)}</span>`).join("")}</div>` : ""}${partiel ? `<p class="qnote">Rien ne coche tout à la fois : voici les plus proches.</p>` : ""}${sansVin ? `<p class="qnote">${GF_SANS_VIN}</p>` : ""}${loin ? `<p class="qnote">${GF_LOIN}</p>` : ""}`)
@@ -811,6 +812,32 @@ function gfVilleRes(ville, v) {
   const proches = centre ? envie(tous.filter((p) => p.lat)).map((p) => [p, distM(centre, p)]).filter((x) => x[1] < 100000).sort((a, b) => a[1] - b[1]).slice(0, 10) : [];
   return { res: proches.map((x) => x[0]), dist: new Map(proches), labels: [], ville, aucune: true, autres: tous.some(dedans), sansVin };
 }
+// Une ville de « Mes villes » tapée dans la recherche (« brunch new york », « bar à Lyon ») : on cherche dedans.
+// « avenue de New York », « gare de Lyon » ou un nom d'adresse restent une recherche ordinaire.
+function gfGrandeVille(n) {
+  const t = ` ${gfPlat(n)} `, masquees = gfHidden();
+  const ville = gfCities().filter((x) => x.id !== "paris" && !masquees.has(x.id)).map((x) => ({ ...x, k: gfPlat(x.name) }))
+    .sort((a, b) => b.k.length - a.k.length).find((x) => x.k && t.includes(` ${x.k} `));
+  if (!ville) return null;
+  const i = t.indexOf(` ${ville.k} `), avant = t.slice(0, i);
+  if (/ (rue|avenue|av|boulevard|bd|place|quai|pont|porte|gare|passage|square|cours)( (de|du|des|d|la|le|l))*$/.test(avant)) return null;
+  const noms = S.places.filter((p) => p.list !== "pending" && !p.closed && gfVisible(p) && ` ${gfPlat(p.name)} `.includes(t));
+  if (t.trim() !== ville.k && noms.length) return null;
+  const reste = `${avant.replace(/( (a|au|en|in|sur|dans|vers|de|d|pres|autour|cote|proche))+$/, "")} ${t.slice(i + ville.k.length + 2)}`.trim();
+  let res = gfUniq(S.places.filter((p) => gfCityOf(p) === ville.id && p.list !== "pending" && !p.closed && (!GF.prec || gfIsPrec(p))));
+  let w = { labels: [] };
+  if (reste) {
+    w = gfWish(reste, res);
+    const mots = reste.split(" ").filter((m) => m.length > 1 && !GF_MOTS.test(m) && !/^(a|au|aux|de|du|des|la|le|les|en|ou)$/.test(m));
+    if (w.labels.length) res = w.res.map((x) => x.p);
+    else {
+      if (/\b(restos?|restaurants?|manger)\b/.test(reste)) res = res.filter(GF_ENVIES.find((f) => f.id === "e:manger").test);
+      res = res.filter((p) => { const d = gfPlat(`${p.name} ${p.cat} ${p.cuisine || ""} ${p.address || ""} ${p.summary || ""}`); return mots.every((m) => d.includes(m)); });
+    }
+  }
+  if (!res.length) return { res, dist: new Map(), labels: [], ville: { nom: ville.name }, aucune: true, autres: true };
+  return { res, labels: [ville.name, ...w.labels], partiel: w.partiel, sansVin: w.sansVin };
+}
 // Un nom d'adresse tapé presque en entier (une lettre près), d'au moins deux mots.
 function gfNomExact(n) {
   const plat = (s) => gfPlat(s).trim().replace(/^(le|la|les|l) /, ""), q = plat(n);
@@ -842,6 +869,7 @@ function gfSearchRes(v) {
   if (!n) return { res: [], labels: [] };
   const parJour = gfJourRes(n); if (parJour) return parJour;
   const ville = gfVilleTapee(n); if (ville) return gfVilleRes(ville, v);
+  const grande = gfGrandeVille(n); if (grande) return grande;
   const pool = GF.prec ? gfPool() : gfQuickPool(), score = new Map();
   const put = (p, s) => { if ((score.get(p) || 0) < s) score.set(p, s); };
   const words = n.split(/\s+/).filter((w) => w.length > 1);

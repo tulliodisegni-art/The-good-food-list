@@ -9,6 +9,23 @@ const gfSansDemi = (s) => { const t = String(s ?? ""); return /[\ud800-\udfff\u0
 const gfCoupe = (s, n) => Array.from(gfSansDemi(s)).slice(0, n).join("");
 // Nom raccourci dans les messages passagers (un nom énorme couvrait tout l'écran).
 const gfNomCourt = (s) => (Array.from(String(s ?? "")).length > 40 ? gfCoupe(s, 40).trim() + "…" : String(s ?? ""));
+// Numéro à composer : le premier seulement s'il y en a plusieurs, sans le « (0) » après un indicatif (+33).
+function gfTel(v) {
+  const bouts = String(v || "").split(/[\/;,|]|\s(?:ou|et)\s|\s[-–—]\s/i);
+  let t = bouts.find((x) => x.replace(/\D/g, "").length >= 7) || String(v || "");
+  if (/^\D*\+/.test(t)) t = t.replace(/\(\s*0\s*\)/, "");
+  return t.replace(/[^\d+]/g, "");
+}
+// 40 caractères au plus, coupés entre deux mots (et jamais au milieu d'un emoji).
+function gfNomColl(v) {
+  const t = gfSansDemi(v);
+  if (Array.from(t).length <= 40) return t;
+  const lettres = window.Intl && Intl.Segmenter ? Array.from(new Intl.Segmenter("fr").segment(t), (x) => x.segment) : Array.from(t);
+  let s = "", i = 0;
+  while (i < lettres.length && Array.from(s + lettres[i]).length <= 40) s += lettres[i++];
+  const coupeMot = lettres[i] !== " " && s.lastIndexOf(" ") > 0;
+  return (coupeMot ? s.slice(0, s.lastIndexOf(" ")) : s).trim();
+}
 // Lien tapé à la main : « www.x.fr » devient https://www.x.fr ; tout ce qui n'est pas http(s) est refusé (null).
 function gfLien(v) {
   let t = gfSansDemi(v).trim();
@@ -228,9 +245,9 @@ function collBody(L, head) {
     const sc = L.sharedColl, items = sc.i.map((id) => S.places.find((p) => p.id === id)).filter(Boolean);
     const x = sc.places || [], n = items.length + x.length;
     return head(esc(collNom(sc.n)), `<p class="coll-sub">Collection reçue · ${n} adresse${n > 1 ? "s" : ""}</p>
-      <div class="coll-acts">${x.length ? gfRecuesBouton(sc) : ""}<button class="btn${x.length ? "" : " primary"}" data-coll-save>Enregistrer dans mes collections</button></div>`)
+      <div class="coll-acts"><button class="btn primary" data-coll-save>Enregistrer dans mes collections</button>${x.length ? gfRecuesBouton(sc, "btn") : ""}</div>`)
       + (x.length ? `<p class="ville-note">Les adresses de ton ami (${x.length}) :</p>${gfRecuesListe(x)}` : "")
-      + (items.length ? `<div class="cards" style="margin-top:14px">${items.map((p) => gfCard(p)).join("")}</div>` : x.length ? "" : `<p class="none">Ces adresses ne sont pas dans ta liste.</p>`);
+      + (items.length ? `${x.length ? `<p class="ville-note">Et dans Cozy Spots :</p>` : ""}<div class="cards" style="margin-top:14px">${items.map((p) => gfCard(p)).join("")}</div>` : x.length ? "" : `<p class="none">Ces adresses ne sont pas dans ta liste.</p>`);
   }
   const c = collOf(L.coll);
   if (!c) return head("Collection") + `<p class="none">Cette collection n'existe plus.</p>`;
@@ -335,7 +352,7 @@ document.addEventListener("click", (e) => {
   if (b.dataset.collRename) {
     const all = colls(), c = all.find((x) => x.id === b.dataset.collRename);
     const n = c && prompt("Nouveau nom de la collection", c.name);
-    if (n && n.trim() && !(window.Moderation && window.Moderation.refus(n))) { c.name = gfCoupe(n.trim(), 40); saveColls(all); renderHome(); }
+    if (n && n.trim() && !(window.Moderation && window.Moderation.refus(n))) { const court = gfNomColl(n.trim()); c.name = court; saveColls(all); renderHome(); if (court !== gfSansDemi(n.trim())) toast("Nom raccourci"); }
     return;
   }
   if (b.dataset.collDel) {

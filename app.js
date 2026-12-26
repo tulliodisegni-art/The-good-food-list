@@ -724,7 +724,7 @@ function linkFor(p) {
       : /instagram\.com/.test(p.source || "") ? p.source
       : `https://www.google.com/search?q=${enc(`site:instagram.com ${p.name} ${p.city || "Paris"}`)}`,
     book: p.booking || mapsPage,
-    call: p.phone ? `tel:${p.phone.replace(/[^\d+]/g, "")}` : mapsPage,
+    call: p.phone ? `tel:${gfTel(p.phone)}` : mapsPage,
   };
 }
 
@@ -1796,7 +1796,9 @@ function carteVide() {
   }
   const zone = map.getBounds(), tous = [...markers.values()];
   box.hidden = tous.some((m) => zone.contains(m.getLatLng()));
-  box.querySelector("b").textContent = tous.length ? "Aucune adresse ici" : "Aucune adresse avec ce filtre";
+  // Une ville sans aucune sortie (ou Précieuse) : on le dit avec son nom.
+  const v = gfMapVille(), sansRien = !tous.length && v !== "paris" && (S.mapList === "sorties" || S.mapList === "precieuses") && !S.places.some((p) => p.lat && gfMapListe(p));
+  box.querySelector("b").textContent = tous.length ? "Aucune adresse ici" : sansRien ? `Pas encore de ${S.mapList === "sorties" ? "sorties" : "Précieuses"} à ${gfCity().name}` : "Aucune adresse avec ce filtre";
   const b = box.querySelector("button");
   b.hidden = !tous.length; b.textContent = tous.length > 1 ? "Voir les résultats" : "Voir le résultat";
 }
@@ -2320,8 +2322,14 @@ async function aiResume() {
     status.className = "ai-status ok";
     status.textContent = r.doubt ? `Fiche remplie. À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";
     setTimeout(() => $("#formTitle").scrollIntoView({ behavior: "smooth" }), 80); // marge sous l'en-tête : style.css
-  } catch (err) { status.className = "ai-status err"; status.textContent = aiError(err); aiGarde(p.link, p.texte); }
-  finally { fini(); aiReprise = ""; }
+  } catch (err) {
+    status.className = "ai-status err"; status.textContent = aiError(err);
+    // Le lien et le texte reviennent dans les champs : « Lire avec l'IA » peut être touché tout de suite.
+    const garde = aiGarde(p.link, p.texte);
+    if (p.link && !$("#linkUrl").value) $("#linkUrl").value = p.link;
+    if (p.texte && !$("#aiText").value) $("#aiText").value = p.texte;
+    if (garde && garde !== "deja") status.textContent += ` Ton ${p.link ? "lien" : "texte"} est gardé dans « À compléter ».`;
+  } finally { fini(); aiReprise = ""; }
 }
 
 // ---------- Plusieurs lieux dans un même reel (« 5 restos à tester ») : une fiche par lieu ----------
@@ -2407,7 +2415,7 @@ function fillFromAi(r, link) {
   aiExtra = { phone: r.phone || "", website: url(r.website), booking: url(r.booking), instagram: igHandle({ instagram: r.instagram }),
     branches: Array.isArray(r.branches) ? r.branches.filter((b) => b && b.address) : [], autres: autresLieux(r) };
   const n = aiExtra.autres.length;
-  $("#formTitle").textContent = "Vérifie la fiche" + (aiExtra.branches.length > 1 ? ` · chaîne de ${aiExtra.branches.length} adresses` : "") + (n ? ` · + ${gfAutres(n)}` : "");
+  $("#formTitle").textContent = "Vérifie la fiche" + (aiExtra.branches.length > 1 ? ` · chaîne de ${aiExtra.branches.length} adresses` : "") + (n ? ` et ${gfAutres(n)}` : "");
   montrerAutres(aiExtra.autres);
   // Le message (et le doute de l'IA) s'affiche en haut de la fiche : #aiStatus reste hors de l'écran.
   $("#formDoubt").textContent = r.doubt ? `À vérifier : ${r.doubt}` : "Fiche remplie, vérifie et touche Ajouter.";

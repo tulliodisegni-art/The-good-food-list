@@ -209,6 +209,7 @@
         if (!f.modif) { window.mesure && mesure("adresse_ajoutee", { source: "partage" }); (async () => { for (const n of noms) await completePlace(vraies.filter((p) => p.name === n).map((p) => p.id)); })(); }
         if (canPublish()) vraies.forEach((p, i) => setTimeout(() => publishPlace(p.id), 1200 + 400 * i));
         toast(`${vraies[0].name} ajouté depuis le partage${noms.length > 1 ? ` + ${gfAutres(noms.length - 1)}` : ""}`);
+        if (window.gfPartageLot) window.gfPartageLot.push(...noms);
       } else if (places.length) toast(`${places[0].lu ? "Fiche lue" : places[0].source ? "Lien" : "Texte"} gardé${places[0].lu ? "e" : ""} dans « À compléter »`);
       else toast(doublons.every((x) => x.d.list === "pending") ? "Déjà gardé dans « À compléter »" : "Déjà dans tes adresses");
       return true;

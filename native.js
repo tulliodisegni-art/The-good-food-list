@@ -234,10 +234,15 @@
       if (!a.length) return;
       for (let i = 0; i < 80 && !(window.gfPartagePret && window.gfPartagePret()); i++) await new Promise((r) => setTimeout(r, 250));
       if (!(window.gfPartagePret && window.gfPartagePret())) return; // pas prête : on réessaie à la prochaine ouverture
+      const lot = (window.gfPartageLot = []); // les noms ajoutés par toutes ces fiches
       for (const x of a) {
         let ok = false; try { ok = window.gfRecevoirPartage(x.texte); } catch (e) {}
         if (ok) try { await Pont.partageFait({ id: x.id }); } catch (e) {}
       }
+      window.gfPartageLot = null;
+      // Plusieurs partages : un seul message pour le tout (sinon seul le dernier reste à l'écran).
+      if (lot.length > 1 && a.filter((x) => x.texte.startsWith("fiche:")).length > 1) toast(`${lot.length} adresses ajoutées depuis le partage`);
+      else if (lot.length === 1 && a.length > 1) toast(`${lot[0]} ajouté depuis le partage`);
     };
     const lireGardes = async () => {
       if (pris || enCours) return;

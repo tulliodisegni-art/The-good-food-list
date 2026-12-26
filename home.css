@@ -45,6 +45,12 @@ body.gf-prec .gf .tag { background: #1a150a; color: #e9c25a; border: 1px solid #
 .gf-hero { position: relative; height: 330px; color: #fff; background: #2a2a2a center/cover no-repeat; transition: background-image .4s; }
 .gf-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, .45) 0, rgba(0, 0, 0, .08) 38%, rgba(0, 0, 0, .15) 62%, var(--bg) 100%); }
 .gf-hero > * { position: relative; z-index: 2; }
+/* Ville sans photo : le fond uni de la page (clair, ou bleu nuit en sombre et dans les Précieuses). */
+.gf-hero.gf-uni { background: var(--bg); color: var(--ink); }
+.gf-hero.gf-uni::after { display: none; }
+.gf .gf-uni .brand h1 { color: var(--ink); text-shadow: none; }
+.gf .gf-uni .ibtn, .gf .gf-uni .city { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.gf .gf-uni .ibtn.add, .gf .gf-uni .city.on { background: var(--accent); color: var(--on-acc); border-color: var(--accent); }
 .gf .gtop { padding: max(16px, env(safe-area-inset-top)) 16px 0; display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
 .gf .brand small { display: block; font-size: 13px; letter-spacing: 0; font-weight: 500; opacity: .9; }
 .gf .brand h1 { font-size: 34px; line-height: 1.02; margin-top: 3px; text-shadow: 0 2px 18px rgba(0, 0, 0, .35); color: #fff; }

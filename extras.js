@@ -1137,6 +1137,13 @@ function renderRouteCard() {
   const p = S.places.find((x) => x.id === RT.id);
   const card = $("#routeCard");
   if (!p) { card.hidden = true; return; }
+  if (RT.sansPos) {
+    card.classList.remove("guiding");
+    card.innerHTML = `<div class="rt-head"><div><b>${esc(p.name)}</b><span>Sans ta position, choisis une appli pour y aller</span></div>
+      <button class="rt-close" data-route-close aria-label="Fermer l'itinéraire"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="rt-go seul"><span>Y aller avec</span>${goLinks(p, "car").map(([l, u, c]) => `<a class="nav-app ${c}" href="${esc(u)}" target="_blank" rel="noopener"><span class="app-dot"></span>${l}</a>`).join("")}</div>`;
+    card.hidden = false; return;
+  }
   const r = RT.res[RT.mode];
   const time = (m) => {
     const x = RT.res[m];
@@ -1170,7 +1177,8 @@ async function showRoute(id) {
   if (!map) await initMap();
   if (!map) return;
   map.invalidateSize();
-  RT.id = id; RT.res = {}; RT.follow = false;
+  RT.id = id; RT.res = {}; RT.follow = false; RT.sansPos = false;
+  if (RT.line) { map.removeLayer(RT.line); RT.line = null; }
   renderRouteCard();
   // Au bout de 12 s (position comprise) sans réponse, on le dit (une réponse plus tardive s'affiche quand même).
   const res = RT.res;
@@ -1179,7 +1187,18 @@ async function showRoute(id) {
     for (const m of ["car", "transit", "foot", "bike"]) if (res[m] === undefined) res[m] = null;
     renderRouteCard();
   }, 12000);
-  try { await locateMe(true); } catch { RT.id = null; $("#routeCard").hidden = true; return; }
+  try { await locateMe(true, true); } catch {
+    clearTimeout(trop);
+    if (RT.res !== res || RT.id !== id) return;
+    // Sans position : la carte se centre sur le lieu et les applis de trajet restent proposées.
+    RT.sansPos = true; renderRouteCard();
+    if (RT.line) map.removeLayer(RT.line);
+    RT.line = L.marker([p.lat, p.lng], { icon: L.divIcon({ className: "pin-wrap", html: `<div class="pin" style="--pc:${catVar(p.cat)}"></div>`, iconSize: [20, 20], iconAnchor: [10, 10] }), title: p.name }).addTo(map);
+    // Le lieu au milieu de la partie visible, au-dessus de la carte d'itinéraire.
+    map.setView([p.lat, p.lng], 16, { animate: false });
+    map.panBy([0, Math.round($("#routeCard").offsetHeight / 2)], { animate: false });
+    return;
+  }
   if (RT.id !== id) return;
   showMe();
   const a = S.me;
