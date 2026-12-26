@@ -276,6 +276,26 @@ const CAS = [
   [P, "Caché", { premier: /cache/, nom: /^cach[ée]$/i }],
   ...["déjeuner en terrasse dans le marais", "dîner en terrasse", "manger en terrasse"].map((q) => [P, q, { min: 3, aucunCat: /glacier|salon de the|patisserie|boire un verre|activite/, label: /terrasse/ }]),
   [P, "arc", { min: 1, max: 15, premier: /l.arc/, aucun: /urban jump/ }],
+  // 26/12 (nuit, h17/r15) : pots, midi et soir d'un jour, sur le pouce varié, spectacle, anniversaire, « Plus large », Marais.
+  ...["pot de départ", "pot entre collègues"].map((q) => [P, q, { min: 10, top: /bar|verre|rooftop|cocktail|tapas/, aucunCat: /activit|stand/ }]),
+  ...["pot de départ 15 personnes jeudi soir", "un verre en groupe jeudi soir"].map((q) => [P, q, { min: 10, top: /bar|verre|rooftop|cocktail|tapas/, aucunCat: /activit|stand/, creneau: [3, 1140, 1320], pastille: /^Ouvert jeudi soir$/ }]),
+  [P, "restaurant romantique samedi midi pas trop cher", { min: 1, creneau: [5, 720, 840], aucun: /tzantza|perlouse|vert sauvage/, pastille: /^Ouvert samedi midi$/ }],
+  [P, "resto samedi midi", { min: 20, creneau: [5, 720, 840], pastille: /^Ouvert samedi midi$/ }],
+  [P, "resto dimanche soir", { min: 20, creneau: [6, 1140, 1320], pastille: /^Ouvert dimanche soir$/ }],
+  [P, "bar samedi soir", { min: 10, creneau: [5, 1140, 1320], pastille: /^Ouvert samedi soir$/ }],
+  [P, "brunch dimanche", { min: 5, pastille: /^Ouvert dimanche$/ }],
+  ...["déjeuner rapide", "sandwich"].map((q) => [P, q, { min: 20, melange: [6, 3] }]),
+  // Aucune fiche de Paris ne dit « salade » : on le dit, au lieu de « rien trouvé » ; dès qu'une fiche le dit, elle seule.
+  [P, "salade à emporter", { min: 10, label: /sur le pouce/, texte: /mentionne encore « salade »/ }],
+  [P, "salade", { min: 10, texte: /mentionne encore « salade »/ }],
+  [P, "salade", { ajoute: { name: "Chez Feuille", address: "3 rue de Test, 75011 Paris", arr: 11, summary: "Grandes salades composées" }, min: 1, max: 1, tous: /salade/, label: /salade/ }],
+  ...["spectacle", "spectacle ce soir", "one man show", "humour"].map((q) => [P, q, { min: 3, max: 12, tousCat: /stand/ }]),
+  [P, "sortie ce week-end entre amis", { min: 10, pasTete: /ast[ée]rix|disney/i, finit: /disney|ast[ée]rix/i }],
+  [P, "anniversaire de ma mère", { min: 20, label: /anniversaire/, aucunCat: /soiree|activite|stand|burger|street/, top: /calme|classique|institution|famil|romanti|intim|cosy|anniversaire|bistrot|francais/ }],
+  [P, "anniversaire entre amis", { min: 20, label: /anniversaire/, top: /anniversaire|festi|ambiance|convivial|partag|tapas|groupe/ }],
+  [P, "restaurant chic pas trop cher samedi midi", { texte: /Plus large/i }],
+  [P, "le marais", { min: 10, villeTete: "paris", arrTete: [3, 4] }],
+  [P, "Le Procope", { premier: /procope/, sansTexte: /Plus large/i }],
 ];
 
 let echecs = 0;
@@ -301,11 +321,12 @@ try {
       const x = gfSearchRes(q);
       gfLiveSearch(q);
       return {
+        pastilles: [...document.querySelectorAll("#home .gf-main .tag.open")].map((e) => e.textContent),
         kick: document.querySelector("#home .brand small").textContent,
         comme: comme ? gfSearchRes(comme).res.map((p) => p.name).join("|") : null,
         texte: document.querySelector("#home .gf-main").innerText,
         labels: x.labels.join(" · "),
-        res: x.res.map((p) => ({ nom: p.name, adr: p.address || "", etat: openState(p)?.txt || "", m: moi && p.lat ? distM(S.me, p) : null, t: norm(`${p.cat} ${p.cuisine || ""} ${p.name} ${p.summary || ""} ${p.note || ""}`), prix: p.price, arr: p.arr, c: norm(`${p.cat} ${p.cuisine || ""}`), ouvertA: ouvertA == null ? null : openState(p, { day: ohWall(new Date(), OH_TZ.paris).day, m: ouvertA })?.open ?? null, ville: gfCityOf(p), lat: p.lat, lng: p.lng, tard: !!gfLate(p), halal: !!p.halal, kasher: !!p.kasher })),
+        res: x.res.map((p) => ({ nom: p.name, adr: p.address || "", etat: openState(p)?.txt || "", m: moi && p.lat ? distM(S.me, p) : null, t: norm(`${p.cat} ${p.cuisine || ""} ${p.name} ${p.summary || ""} ${p.note || ""}`), prix: p.price, arr: p.arr, c: norm(`${p.cat} ${p.cuisine || ""}`), spans: hasOh(p) ? p.oh.map((d) => ohSpans(d)) : null, ouvertA: ouvertA == null ? null : openState(p, { day: ohWall(new Date(), OH_TZ.paris).day, m: ouvertA })?.open ?? null, ville: gfCityOf(p), lat: p.lat, lng: p.lng, tard: !!gfLate(p), halal: !!p.halal, kasher: !!p.kasher })),
       };
     }, [ville, q, a.ouvertA ?? null, a.comme ?? null, a.ajoute ?? null, a.moi ?? null]);
     const L = r.res, pb = [], n = L.length;
@@ -323,6 +344,10 @@ try {
     if (a.tousCat) tous((p) => a.tousCat.test(p.c), "catégorie");
     if (a.aucunCat) tous((p) => !a.aucunCat.test(p.c), "catégorie exclue");
     if (a.ouvertA != null) tous((p) => p.ouvertA !== false, "fermé à cette heure");
+    if (a.creneau) tous((p) => !p.spans || p.spans[a.creneau[0]].some(([d, f]) => d < a.creneau[2] && f > a.creneau[1]), "fermé à ce moment");
+    if (a.pastille && !(r.pastilles.length && r.pastilles.every((t) => a.pastille.test(t)))) pb.push(`pastilles « ${[...new Set(r.pastilles)].join(" / ")} »`);
+    if (a.melange && new Set(L.slice(0, a.melange[0]).map((p) => p.c)).size < a.melange[1]) pb.push(`peu variés : ${L.slice(0, a.melange[0]).map((p) => p.c).join(", ")}`);
+    if (a.arrTete && L.slice(0, 5).some((p) => !a.arrTete.includes(p.arr))) pb.push(`en tête hors quartier : ${L.slice(0, 5).map((p) => p.nom).join(", ")}`);
     if (a.parmi && !L.slice(0, a.parmi[1]).some((p) => a.parmi[0].test(p.t))) pb.push(`absent de la tête : ${a.parmi[0]} (${L.slice(0, a.parmi[1]).map((p) => p.nom).join(", ")})`);
     if (a.sansLabel && a.sansLabel.test(r.labels)) pb.push(`étiquettes « ${r.labels} »`);
     if (a.sansTexte && a.sansTexte.test(r.texte)) pb.push(`page : « ${r.texte.slice(0, 110).replace(/\n/g, " ")} »`);

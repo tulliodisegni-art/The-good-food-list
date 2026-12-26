@@ -1223,12 +1223,23 @@ function editField(key, label, type, value, ph) {
 // Fermeture par la personne (croix, fond, glisser, retour) : sur le partage ouvert depuis une fiche, on revient à la fiche.
 function fermerFiche() {
   const r = $("#sheet .share-panel") && SHARE_CARD && SHARE_CARD.retour;
+  const avant = GF_FICHES.slice();
   closeSheet();
   if (!r) return;
+  GF_FICHES.push(...avant);
   SHARE_CARD.retour = null;
   openSheet(r.id, true); $("#sheet").scrollTop = r.y;
 }
+// Fiches traversées par « Juste à côté » : le retour du téléphone revient à la précédente (la croix ferme tout).
+const GF_FICHES = [];
+function ficheAvant() {
+  if (!current || !GF_FICHES.length) return false;
+  const { id, y } = GF_FICHES.pop();
+  openSheet(id, true); $("#sheet").scrollTop = y;
+  return true;
+}
 function closeSheet() {
+  GF_FICHES.length = 0;
   const sheet = $("#sheet");
   sheet.hidden = true; sheet.style.transform = ""; sheet.style.transition = "";
   document.documentElement.classList.remove("gfull-on");
@@ -1332,7 +1343,7 @@ $("#sheet").addEventListener("click", async (e) => {
   const t = e.target.closest("button");
   if (!t) return;
   if (t.hasAttribute("data-close")) return fermerFiche();
-  if (t.dataset.goto) { openSheet(t.dataset.goto); return; }
+  if (t.dataset.goto) { if (current) GF_FICHES.push({ id: current.id, y: $("#sheet").scrollTop }); openSheet(t.dataset.goto); return; }
   if (t.hasAttribute("data-voir-avis")) { $("#sheet .block.avis")?.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (!current) return;
   if (t.hasAttribute("data-want")) {
@@ -1417,17 +1428,21 @@ $("#sheet").addEventListener("click", async (e) => {
       const id = current.id, name = current.name;
       const mine = store.get("custom", []).find((c) => c.id === id);
       // Supprimée pour tous avec la clé de publication ; sinon seulement sur ce téléphone.
+      let masquees = null;
       if (mine && !mine.published) { store.set("custom", store.get("custom", []).filter((c) => c.id !== id)); forgetCustom([id]); }
       else {
         // La même adresse rangée dans une autre liste (version Précieuses) se masque avec elle. Seulement chez soi :
         // une suppression publiée pour tous ne touche que la fiche choisie.
         const jumelles = store.get("ghToken", "") ? [] : S.places.filter((o) => o.id !== id && gfCle(o) === gfCle(current) && gfCityOf(o) === gfCityOf(current)).map((o) => o.id);
-        for (const x of [id, ...jumelles]) setEdit(x, { removed: true });
+        masquees = [id, ...jumelles];
+        for (const x of masquees) setEdit(x, { removed: true });
       }
       if (store.get("ghToken", "") && (!mine || mine.published)) publishFix(id, { removed: true });
       // « supprimé » seulement quand c'est vrai : sa propre adresse jamais publiée, ou la clé de publication.
       const vrai = store.get("ghToken", "") || (mine && !mine.published);
-      rebuild(); closeSheet(); renderAll(); toast(`${gfNomCourt(name)} ${vrai ? "supprimé" : "masquée chez toi"}`);
+      rebuild(); closeSheet(); renderAll();
+      const annuler = !vrai && masquees ? () => { for (const x of masquees) setEdit(x, { removed: false }); rebuild(); renderAll(); toast(`${gfNomCourt(name)} réaffichée`); } : null;
+      toast(`${gfNomCourt(name)} ${vrai ? "supprimé" : "masquée chez toi"}`, annuler);
     } else { t.dataset.confirm = Date.now(); t.textContent = "Touche encore pour confirmer"; }
   }
 });
@@ -1454,13 +1469,18 @@ function toggleTested(id, btn) {
 const headerBottom = () => $(".top").getBoundingClientRect().bottom;
 
 let toastTimer;
-function toast(msg) {
+function toast(msg, annuler) {
   // « … À compléter » : un toucher sur le message y mène.
   const vers = !window.GF_FENETRE && msg.includes("À compléter");
   const t = $("#toast"); t.hidden = false; t.textContent = vers ? `${msg} · Voir ›` : msg; // visible d'abord : le lecteur d'écran l'annonce
   t.style.cursor = vers ? "pointer" : "";
   t.onclick = vers ? () => { t.hidden = true; voirAttente(); } : null;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), vers ? 5000 : msg.length > 40 ? 4000 : 2600);
+  if (annuler) {
+    const b = document.createElement("button"); b.type = "button"; b.className = "toast-annuler"; b.textContent = "Annuler";
+    b.onclick = () => { t.hidden = true; annuler(); };
+    t.append(" ", b);
+  }
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.hidden = true), annuler ? 7000 : vers ? 5000 : msg.length > 40 ? 4000 : 2600);
 }
 function voirAttente() {
   closeSheet();

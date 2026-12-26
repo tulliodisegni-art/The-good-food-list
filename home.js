@@ -67,7 +67,7 @@ const GF_CONCEPTS = [
   { w: /terrasse(?! ombragee)|dehors|soleil|rooftop|\bvue\b|exterieur|peniche|bord de l.eau|au bord de/, label: "terrasse & vue", cat: /Rooftop/, txt: /terrasse|rooftop|\bvues?\b|peniche|jardin|\bseine\b|bord de l.eau|\biles?\b/ },
   // « avec jardin » : seulement les adresses qui parlent d'un jardin, d'une cour ou d'un patio.
   { w: /\bjardins?\b(?! des plantes)|\bpatios?\b|terrasse ombragee/, label: "jardin ou cour", jardin: 1, must: 1, test: (p) => GF_JARDIN.test(gfDit(p)), plus: (p) => (GF_JARDIN.test(norm(p.name)) ? 2 : 0) },
-  { w: /rapide|sur le pouce|\bvite\b|emporter|street|sandwich/, label: "sur le pouce", cat: /Street|Burger|Sandwich|Deli/ },
+  { w: /rapide|sur le pouce|\bvite\b|emporter|street|sandwich/, label: "sur le pouce", cat: /Street|Burger|Sandwich|Deli/, txt: /sandwich|falafel|a emporter|sur le pouce|banh.?mi|kebab|bagel/ },
   { w: /sucre|dessert|patiss|gateau|cookie|gouter|donut/, label: "sucré", cat: /Pâtisserie|Glacier|Café|Salon de thé/, txt: /cookie|patiss|\bglac|dessert|donut|\bchoux?\b/ },
   { w: /a volonte|\bbuffet|a gogo\b/, label: "à volonté", must: 1, test: (p) => /a volonte|\bbuffet|all you can eat/.test(gfDit(p)) },
   { w: /brun(c|s)h|petit.dej|\bmatin\b/, label: "brunch", cat: /Brunch|Café/ },
@@ -82,11 +82,13 @@ const GF_CONCEPTS = [
   // « salon de thé » : les vrais salons de thé (palaces, Angelina…), pas le bubble tea.
   { w: /salons? de the\b|\btea ?(time|room)\b/, label: "salon de thé", must: 1, test: (p) => /salon de the|tea ?(time|room)/.test(gfDit(p)) && !/bubble/.test(gfDit(p)), plus: (p) => (p.cat === "Salon de thé" ? 3 : 0) + (p.institution ? 2 : 0) }, { w: /viande|steak|grill|boeuf/, label: "viande", cat: /Steakhouse|Argentin|Viande/, txt: /viande|steak|boeuf|grill/ },
   { w: /fruits de mer|huitres?\b|ecailler/, label: "fruits de mer", must: 1, test: (p) => !/Soirée|Activité/.test(gfKind(p)) && /fruits de mer|\bhuitres?\b|ecailler|produits de la mer|poisson & fruits/.test(gfDit(p)), plus: (p) => (/fruits de mer|\bhuitre|ecailler/.test(gfDit(p)) ? 1 : 0) },
-  { w: /poisson/, label: "poisson", cat: /Poisson/, txt: /poisson/ }, { w: /cocktail|\bverres?\b|\bbars?\b|\bapero|\bboire\b|after.?work/, label: "un verre", env: "e:verre" },
+  { w: /poisson/, label: "poisson", cat: /Poisson/, txt: /poisson/ }, // « pot de départ », « un pot entre collègues » : on boit un verre (pas le pot-au-feu).
+  { w: /cocktail|\bverres?\b|\bbars?\b|\bapero|\bboire\b|after.?work|\bpots?\b(?![ -]au[ -]feu)(?! de (terre|fleur))/, label: "un verre", env: "e:verre" },
+  { w: /\bsalades?\b/, label: "salade", must: 1, test: (p) => /salade/.test(gfDit(p)) },
   { w: /\bcafes?\b|coffee|caffe/, label: "café", env: "e:cafe" }, { w: /soiree/, label: "soirée", env: "e:fete" },
   // « boîte », « danser », « club » : la catégorie Soirée seulement (ni stand-up ni resto festif).
   { w: /\bdanser\b|\bboites?\b|(?<!comed(?:ie|y)[ -]?)club(?!.?sandwich)/, label: "boîtes & clubs", must: 1, test: (p) => /Soirée/.test(gfKind(p)) },
-  { w: /stand.?up|comedy|comedie[ -]?club|humoriste|one.man.show/, label: "stand-up", must: 1, test: (p) => /Stand-up/.test(gfKind(p)) },
+  { w: /stand.?up|comedy|comedie[ -]?club|humoriste|\bhumour\b|one.?man|(?<!\b(diner|resto|restaurant)[ -])\bspectacles?\b/, label: "stand-up", must: 1, test: (p) => /Stand-up/.test(gfKind(p)) },
   // Styles de musique : seulement si des fiches les mentionnent (sinon gfWish le dit).
   ...[[/\btechno\b/, "techno", /\btechno\b/], [/\bhouse music\b|\b(boite|club|soiree|danser|musique)\b.*\bhouse\b/, "house", /\bhouse\b/], [/\blatino?s?\b|\blatine\b/, "latino", /\blatino?s?\b|\blatine\b/], [/\bsalsa\b/, "salsa", /\bsalsa\b/]]
     .map(([w, label, dit]) => ({ w, label, must: 1, style: 1, test: (p) => dit.test(gfDit(p)) && (/latino|salsa/.test(label) || /Soirée|festif|Bar|verre|Rooftop/.test(gfKind(p))) })),
@@ -360,6 +362,7 @@ const gfTitreVerif = (n) => `<div class="subhead averif" style="--sc:var(--muted
 function gfWish(q, P) {
   // « est-ce que c'est ouvert » ne parle pas de l'Est de Paris
   let n = gfAnglais(gfParisArr(norm(gfThe(q)))).replace(/\b(c|n|qu)[' ]?est\b|\best-ce\b|\b(mon|ma|mes)\b/g, " ").replace(/\s+/g, " ").trim();
+  n = n.replace(GF_PERSONNES, " ").replace(/\s+/g, " ").trim();
   const non = gfSans(n); n = non.n;
   const dits = GF_DIT.filter((d) => d.w.test(n)).map((d) => d.id);
   for (const d of GF_DIT) n = n.replace(d.w, " ").trim();
@@ -377,6 +380,16 @@ function gfWish(q, P) {
   // « idée de sortie, boire un verre » : le type de lieu demandé l'emporte sur « activité ».
   if (hit.some((c) => c.env)) hit = hit.filter((c) => !c.pluie);
   const a = (l) => hit.some((c) => c.label === l);
+  // « un verre en groupe » : « en groupe » ne demande pas une activité.
+  if (a("un verre")) hit = hit.filter((c) => c.label !== "activité" || c.w.test(n.replace(/en groupe/g, "")));
+  // Aucune fiche d'ici ne dit « salade » : on le dit, et on montre le reste de la demande, ou du léger.
+  const sansSalade = a("salade") && P.length > 0 && !P.some((p) => /salade/.test(gfDit(p)));
+  if (sansSalade) {
+    hit = hit.filter((c) => c.label !== "salade");
+    if (!hit.some((c) => c.env || c.must || c.cat)) hit.push(GF_CONCEPTS.find((c) => c.label === "léger & frais"));
+  }
+  // « salade à emporter » : la salade est demandée, « sur le pouce » passe seulement devant.
+  if (a("salade")) hit = hit.map((c) => (c.label === "sur le pouce" ? { ...c, bonus: 1 } : c));
   if (a("stand-up")) hit = hit.filter((c) => !["soirée", "festif", "boîtes & clubs"].includes(c.label));
   // « escape game entre amis » : « amis » n'ajoute ni bars ni boîtes quand une activité est demandée.
   if (["activité", "bowling", "karaoké", "escape game", "billard", "cinéma", "musée & expo", "réalité virtuelle"].some(a)) {
@@ -408,6 +421,11 @@ function gfWish(q, P) {
     hit = hit.filter((c) => c.label !== "activité" || c.w.test(n.replace(/anniversaire/g, "")));
     if (couple && !hit.some((c) => c.label === "romantique")) hit.push(GF_CONCEPTS.find((c) => c.label === "romantique"));
   }
+  // « anniversaire de ma mère », « entre amis » : on trie (voir plus bas), « amis » ne réduit pas aux lieux festifs.
+  const anni = /anniversaire/.test(n) && (anniTable || repas);
+  const amis = anni && /\b(amis|amies|potes|copains|copines)\b/.test(n);
+  const famille = anni && !amis && /\b(mere|maman|pere|papa|parents|grand.?mere|grand.?pere|mamie|papi|famille)\b/.test(n);
+  if (amis) hit = hit.filter((c) => c.label !== "festif" || c.w.test(n.replace(/\b(amis|potes)\b/g, "")));
   // « expo », « musée » : des activités, les musées et expos d'abord (jamais le « Café des Musées »), puis les autres
   // sorties culturelles ; avec des enfants, les activités pour enfants suivent.
   let peuMusees = false;
@@ -439,8 +457,12 @@ function gfWish(q, P) {
     : typee() && (!soir || soir.type(p)));
   const act = hit.some((c) => /^(activité|musée & expo|parc d'attractions)$/.test(c.label));
   // « Près de moi » : à moins de 2 km ; s'il n'y en a aucune, les plus proches (« loin »), avec leur distance.
+  // « pot de départ », « un verre en groupe » : des bars, pas un comedy club qui sert à boire.
+  const pot = hit.some((c) => c.label === "un verre") && /\bpots?\b|en groupe/.test(n);
   const juger = (loin) => (needPos ? [] : P).filter((p) => !p.closed && (!table || table(p)) && horaire(p)
     && (!pres || (p.lat && (loin || distM(S.me, p) < 2000)))
+    && (!pot || !/Activité|Stand-up/.test(gfKind(p)))
+    && (!famille || !/Burger|Street|Sandwich|Deli|Fast/.test(gfKind(p)))
     && (!calme || !gfBruyant(p)) && !non.sans.some((s) => s.out(p))).map((p) => {
     let sc = 0, hors = false; const why = []; const txt = norm(`${p.summary || ""} ${p.name} ${p.note || ""} ${p.comment || ""} ${(p.friends || []).map((f) => f.comment || "").join(" ")}`);
     for (const c of hit) {
@@ -465,11 +487,21 @@ function gfWish(q, P) {
     if (!hit.length && (arr || sect || table || non.sans.length)) sc += 3;
     if (calme && /\bcalme|cosy|intim|tamis|feutre|paisible/.test(txt)) sc += hit.length ? 1 : 3;
     if (dits.length && (!hit.length || why.length)) sc += 3 + (pres ? Math.max(loin ? 0 : -9, 2 - distM(S.me, p) / 1000) : 0);
+    if (anni) {
+      const d = `${gfDit(p)} ${txt}`;
+      if (/anniversaire/.test(d)) sc += 40;
+      if (amis) { if (/festi|ambiance|convivial|partag|tapas|groupe|privatis/.test(d)) sc += 8; if (/festif|Tapas/.test(gfKind(p))) sc += 6; }
+      else if (!couple) {
+        if (!gfBruyant(p) && /calme|classique|tradition|institution|famil|romanti|intim|cosy|bistrot|chaleur/.test(d)) sc += famille || !hit.length ? 6 : 2;
+        if (famille && /Français/.test(p.cat || "")) sc += 2;
+      }
+    }
     const fond = sc; // la pertinence, sans les petits bonus
     if (p.photo) sc += 0.3; if (p.mark) sc += 0.5;
     return { p, sc, fond, why: why.filter((l) => !hit.some((c) => c.label === l && c.tag && !c.tag(p))), tout };
   // « près de moi » : la distance d'abord.
-  }).filter((x) => x.sc >= 3).sort((a, b) => (ouvert || soir ? hasOh(b.p) - hasOh(a.p) : 0) || (pres ? distM(S.me, a.p) - distM(S.me, b.p) : 0) || (act ? gfLoinAct(a.p) - gfLoinAct(b.p) : 0) || b.fond - a.fond || gfMien(b.p) - gfMien(a.p) || b.sc - a.sc);
+  // Les parcs d'attractions (loin de Paris) à la fin, sauf si on les demande.
+  }).filter((x) => x.sc >= 3).sort((a, b) => (hit.some((c) => c.label === "parc d'attractions") ? 0 : gfParc(a.p) - gfParc(b.p)) || (ouvert || soir ? hasOh(b.p) - hasOh(a.p) : 0) || (pres ? distM(S.me, a.p) - distM(S.me, b.p) : 0) || (act ? gfLoinAct(a.p) - gfLoinAct(b.p) : 0) || b.fond - a.fond || gfMien(b.p) - gfMien(a.p) || b.sc - a.sc);
   let loin = false;
   const chercher = () => {
     let r = juger(false); loin = false;
@@ -515,11 +547,35 @@ function gfWish(q, P) {
     const vus = new Set(liste.map((x) => x.p)), suite = chercher().filter((x) => x.tout && !vus.has(x.p));
     hit = avec; if (suite.length) { liste = [...liste, ...suite]; peu = "Peu de fiches disent « à volonté » : elles sont en tête, les autres suivent."; }
   }
+  // « déjeuner rapide », « sandwich » : on alterne les genres (pas que des burgers en tête).
+  if (!pres && hit.some((c) => c.label === "sur le pouce")) liste = gfAlterne(liste);
+  // Moins de 3 résultats avec plusieurs envies : sans la plus restrictive (celle dont le retrait en montre le plus).
+  const large = () => {
+    const avec = hit, avant = loin, criteres = hit.filter((c) => !c.diete && !c.bonus);
+    let mieux = [];
+    if (criteres.length > 1) for (const c of criteres) {
+      hit = avec.filter((x) => x !== c);
+      const r = chercher().filter((x) => x.tout);
+      if (r.length > mieux.length) mieux = r;
+    }
+    hit = avec; loin = avant;
+    return mieux;
+  };
   if (peuMusees && liste.length) peu = "Peu de musées dans Cozy Spots pour l'instant : voici aussi d'autres activités.";
-  const avert = peu || (style ? `Le style « ${style} » n'est pas encore indiqué sur les fiches : voici où sortir.` : "");
-  return { act, res: liste, style: avert, partiel, needPos, strict, pasDit, verifier, loin, pres, sansVin, sansHH, prix, labels: [...dits.map((id) => GF_QUICK.find((f) => f.id === id).label), ...hit.map((c) => c.label), ...non.sans.map((s) => `sans ${s.label}`), ...(calme ? ["sans soirées ni stand-up"] : []), ...(sect ? [sect.label] : arr ? [arr === "1" ? "1er" : `${arr}e`] : [])] };
+  const avert = peu || (sansSalade ? "Aucune fiche ne mentionne encore « salade » : voici ce qui s'en approche." : style ? `Le style « ${style} » n'est pas encore indiqué sur les fiches : voici où sortir.` : "");
+  return { act, res: liste, large, style: avert, partiel, needPos, strict, pasDit, verifier, loin, pres, sansVin, sansHH, prix, labels: [...dits.map((id) => GF_QUICK.find((f) => f.id === id).label), ...hit.map((c) => c.label), ...non.sans.map((s) => `sans ${s.label}`), ...(anni ? ["anniversaire"] : []), ...(calme ? ["sans soirées ni stand-up"] : []), ...(sect ? [sect.label] : arr ? [arr === "1" ? "1er" : `${arr}e`] : [])] };
 }
 
+// « 15 personnes » : le nombre ne change rien à la recherche.
+const GF_PERSONNES = /\b(?:(?:pour|a|de) )?\d{1,3} ?(?:personnes?|pers)\b/g;
+// Un genre après l'autre (burger, street food, deli, burger…), en gardant l'ordre dans chaque genre.
+function gfAlterne(L) {
+  const g = new Map();
+  for (const x of L) { const k = x.p.cuisine || x.p.cat || ""; if (!g.has(k)) g.set(k, []); g.get(k).push(x); }
+  const files = [...g.values()], out = [];
+  for (let i = 0; out.length < L.length; i++) for (const f of files) if (i < f.length) out.push(f[i]);
+  return out;
+}
 // Ses adresses (ajoutées, testées, en envie) passent devant à pertinence égale.
 const gfMien = (p) => (p.tested || p.want || String(p.id).startsWith("u-") ? 1 : 0);
 const GF_SANS_VIN = "Pas de bar à vin repéré ici, voici des bars.";
@@ -528,6 +584,7 @@ const GF_PRIX = "Rien à ce prix-là : voici les autres adresses.";
 const GF_SANS_HH = "Les happy hours ne sont pas encore indiqués : voici où boire un verre.";
 const gfPasDit = (quoi) => `<p class="qnote"><b>Pas encore indiqué sur les fiches</b> : ${esc(quoi)}.</p>`;
 const gfStyle = (phrase) => `<p class="qnote"><b>${esc(phrase)}</b></p>`;
+const gfPlusLarge = (L, carte) => (L.length ? `<div class="subhead" style="--sc:var(--muted)"><h3>Plus large :</h3><i></i></div><div class="cards">${L.slice(0, 20).map(carte).join("")}</div>` : "");
 const gfVerifier = (quoi) => `<p class="qnote">Seulement les fiches qui mentionnent « ${esc(quoi)} » : vérifie sur place avant d'y aller.</p>`;
 
 // Dans « Autour de Tel-Aviv » / « Autour de Jérusalem », la ville de chaque adresse est écrite en clair.
@@ -537,11 +594,11 @@ function gfTownTag(p) {
   if (!t || /tel ?aviv|j[ée]rusal/i.test(t)) t = (String(p.address || "").match(GF_TLV_TOWNS) || String(p.address || "").match(GF_JER_TOWNS) || [""])[0];
   return t ? `<div class="town"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> ${esc(t)}</div>` : "";
 }
-function gfCard(p, why, m) {
+function gfCard(p, why, m, quand) {
   const addr = p.address ? " · " + esc(String(p.address).replace(/,?\s*750\d\d Paris$/, "")) : "";
   return `<button class="pcard${p.closed ? " gone" : ""}" data-gf-id="${esc(p.id)}"><div class="ph" ${gfBg(gfGoodPhoto(p.photo) ? p.photo : stockOf(p))}></div>
     <div style="min-width:0"><b>${esc(p.name)}</b><small>${esc(gfCuis(p) || p.cat || "")}${addr}</small>${gfTownTag(p)}
-    <div class="tags">${m != null ? `<span class="tag near">${fmtDist(m)} · ${tripLabel(m)}</span>` : ""}${ohTag(p)}${p.price ? `<span class="tag">${"€".repeat(p.price)}</span>` : ""}${p.tested ? '<span class="tag ok">Testé</span>' : ""}${p.kasher ? '<span class="tag k">Kasher</span>' : ""}${p.halal ? '<span class="tag h">Halal</span>' : ""}</div>
+    <div class="tags">${m != null ? `<span class="tag near">${fmtDist(m)} · ${tripLabel(m)}</span>` : ""}${quand ? (quand.ouvre(p) ? `<span class="tag open">${esc(quand.txt)}</span>` : "") : ohTag(p)}${p.price ? `<span class="tag">${"€".repeat(p.price)}</span>` : ""}${p.tested ? '<span class="tag ok">Testé</span>' : ""}${p.kasher ? '<span class="tag k">Kasher</span>' : ""}${p.halal ? '<span class="tag h">Halal</span>' : ""}</div>
     ${why && why.length ? `<div class="why"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> ${esc(why.join(" · "))}</div>` : ""}</div>${p.want ? '<span class="heart" aria-label="Envie">' + HEART + '</span>' : ""}</button>`;
 }
 function gfGrouped(items) {
@@ -968,11 +1025,13 @@ function gfListBody() {
       <div class="zrail" id="gfZbar">${ks.map((z) => `<button class="zp ${z === L.zone ? "on" : ""}" data-gf-zone="${esc(z)}">${gfSign(z)}</button>`).join("")}</div></div>${gfGrouped(items)}`;
   }
   if (L.wish != null) {
-    if (gfRepere(norm(L.wish)) || gfRue(norm(L.wish)) || gfGrandeVille(L.wish) || gfAilleurs(norm(L.wish))) return gfSearchBody(L.wish, head);
+    if (GF_JOUR_RE.test(norm(L.wish)) || GF_MIDI_RE.test(norm(L.wish)) || gfRepere(norm(L.wish)) || gfRue(norm(L.wish)) || gfGrandeVille(L.wish) || gfAilleurs(norm(L.wish))) return gfSearchBody(L.wish, head);
     // Toutes les adresses de la ville (restos, Précieuses, sorties) : un bar rangé dans « Sorties » doit sortir aussi.
-    const { res, labels, style, partiel, needPos, loin, pres, sansVin, sansHH, prix, pasDit, verifier } = gfWish(L.wish, GF.prec ? P : gfQuickPool());
+    const { res, labels, style, partiel, needPos, loin, pres, sansVin, sansHH, prix, pasDit, verifier, large } = gfWish(L.wish, GF.prec ? P : gfQuickPool());
+    const plus = !needPos && res.length < 3 ? large().filter((x) => !res.some((y) => y.p === x.p)) : [];
     return head("Ton envie", `<p style="margin:0 0 4px;color:var(--muted)">« ${esc(L.wish)} »</p>${labels.length ? `<div class="tags" style="margin-bottom:12px">${labels.map((l) => `<span class="tag">${esc(l)}</span>`).join("")}</div>` : ""}${partiel ? `<p class="qnote">Rien ne coche tout à la fois : voici les plus proches.</p>` : ""}${sansVin ? `<p class="qnote">${GF_SANS_VIN}</p>` : ""}${sansHH ? `<p class="qnote">${GF_SANS_HH}</p>` : ""}${prix ? `<p class="qnote">${GF_PRIX}</p>` : ""}${verifier ? gfVerifier(verifier) : ""}${style ? gfStyle(style) : ""}${loin ? `<p class="qnote">${GF_LOIN}</p>` : ""}`)
-      + (needPos ? gfNeedPos : res.length ? gfCartes(res, labels, 40, (x) => gfCard(x.p, x.why, pres ? distM(S.me, x.p) : null)) : GF.prec ? gfRienPrec(L.wish) : pasDit ? gfPasDit(pasDit) : `<p class="none">Rien trouvé, essaie avec d'autres mots.</p>`);
+      + (needPos ? gfNeedPos : res.length ? gfCartes(res, labels, 40, (x) => gfCard(x.p, x.why, pres ? distM(S.me, x.p) : null)) : GF.prec ? gfRienPrec(L.wish) : pasDit ? gfPasDit(pasDit) : `<p class="none">Rien trouvé, essaie avec d'autres mots.</p>`)
+      + gfPlusLarge(plus, (x) => gfCard(x.p, x.why));
   }
   if (L.near) {
     const tout = gfNear(), N = GF.openOnly ? tout.filter((x) => hasOh(x.p)) : tout, flou = GF.openOnly ? tout.filter((x) => !hasOh(x.p) && x.m < 4000).slice(0, 40) : [], bands = [["À 5 min à pied", 450], ["À 10 min", 900], ["À 20 min", 1800], ["Un peu plus loin", 4000]];
@@ -1064,7 +1123,7 @@ function gfDansVille(p, k) {
 function gfReste(reste, liste) {
   if (!reste) return { res: liste, labels: [] };
   const w = gfWish(reste, liste);
-  if (w.labels.length) return { ...w, res: w.res.map((x) => x.p) };
+  if (w.labels.length) return { ...w, large: null, res: w.res.map((x) => x.p) };
   const mots = reste.split(" ").filter((m) => m.length > 1 && !GF_MOTS.test(m) && !/^(a|au|aux|de|du|des|la|le|les|en|ou)$/.test(m));
   const L = /\b(restos?|restaus?|restaurants?|manger)\b/.test(reste) ? liste.filter(GF_ENVIES.find((f) => f.id === "e:manger").test) : liste;
   return { labels: [], res: L.filter((p) => { const d = gfPlat(`${p.name} ${p.cat} ${p.cuisine || ""} ${p.address || ""} ${p.summary || ""}`); return mots.every((m) => gfDebut(d, m)); }) };
@@ -1270,15 +1329,26 @@ function gfApproche(n) {
 // « brunch dimanche » : on cherche « brunch », puis on retire les adresses qu'on sait fermées ce jour-là. Celles aux
 // horaires inconnus restent, et on le dit en une ligne.
 const GF_JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
-const GF_JOUR_RE = new RegExp(`(?<![a-z])(?:ouverte?s? )?(?:le |les |ce |un )?(${GF_JOURS.join("|")})s?(?: (?:midi|soir|matin|apres.midi))?(?![a-z])`);
+const GF_JOUR_RE = new RegExp(`(?<![a-z])(?:ouverte?s? )?(?:le |les |ce |un )?(${GF_JOURS.join("|")})s?(?: (?:(?:a|en|le) )?(?:midi|soir|matin|apres.midi))?(?![a-z])`);
+// « ce midi », « à midi » sans jour : aujourd'hui (jamais « après-midi »).
+const GF_MIDI_RE = /(?<![a-z])(?<!apres[ -])(?:(?:ouverte?s? )?(?:(?:pour )?(?:ce|le|a|au) )?)midi(?![a-z-])/;
+// « midi » : ouvert entre 12h et 14h ; « soir » : entre 19h et 22h.
+const GF_CRENEAUX = { midi: [720, 840], soir: [1140, 1320] };
 function gfJourRes(n) {
-  const m = n.match(GF_JOUR_RE);
+  const m = n.match(GF_JOUR_RE) || n.match(GF_MIDI_RE);
   if (!m || S.places.some((p) => norm(p.name).includes(n))) return null; // un nom qui contient le jour reste un nom
-  const j = GF_JOURS.indexOf(m[1]), reste = n.replace(m[0], " ").replace(/\s+/g, " ").trim();
+  const auj = ohWall(new Date(), OH_TZ[GF.city] || null).day, j = m[1] ? GF_JOURS.indexOf(m[1]) : auj;
+  const moment = (m[0].match(/(?<!apres[ -])(?<![a-z])(midi|soir)$/) || [])[1], c = GF_CRENEAUX[moment];
+  const reste = n.replace(m[0], " ").replace(/\s+/g, " ").trim();
   const w = reste ? gfSearchRes(reste) : { res: GF.prec ? gfPool() : gfQuickPool(), labels: [] };
   const sait = (p) => (hasOh(p) ? 1 : 0);
-  const res = w.res.filter((p) => !sait(p) || ohSpans(p.oh[j]).length).sort((a, b) => (w.act ? gfLoinAct(a) - gfLoinAct(b) : 0) || sait(b) - sait(a));
-  return { ...w, res, labels: [...w.labels, m[1]], jourNote: res.some((p) => !sait(p)) ? `Horaires du ${m[1]} pas toujours connus.` : "" };
+  const ouvre = (p) => hasOh(p) && ohSpans(p.oh[j]).some(([d, f]) => !c || (d < c[1] && f > c[0]));
+  const garde = (p) => !sait(p) || ouvre(p);
+  const res = w.res.filter(garde).sort((a, b) => (w.act ? gfLoinAct(a) - gfLoinAct(b) : 0) || sait(b) - sait(a));
+  const dit = m[1] ? `${m[1]}${moment ? ` ${moment}` : ""}` : "ce midi";
+  // Un autre jour ou un moment précis : la pastille parle de ce moment-là, pas de maintenant.
+  const quand = moment || j !== auj ? { txt: `Ouvert ${dit}`, ouvre } : null;
+  return { ...w, res, quand, large: w.large && (() => w.large().filter(garde)), labels: [...w.labels, dit], jourNote: res.some((p) => !sait(p)) ? `Horaires du ${m[1] || "midi"} pas toujours connus.` : "" };
 }
 // « resto ouvert à 15h » : seulement les adresses qu'on sait ouvertes à cette heure-là ; sans horaires, on le dit.
 const GF_HEURE_RE = /(?<![a-z])(?:(?:qui (?:est|sont) )?ouverte?s? )?(?:a|vers) ([01]?\d|2[0-3]) ?(?:heures?|h)(?: ?([0-5]\d))?(?![a-z0-9])/;
@@ -1301,7 +1371,8 @@ function gfHeureRes(n) {
   const flou = w.labels.length ? w.res.filter((p) => !hasOh(p)) : [];
   const note = ouverts.length ? (inconnus && !flou.length ? `${gfCount(inconnus)} sans horaires connus ne ${inconnus > 1 ? "sont" : "est"} pas affichée${inconnus > 1 ? "s" : ""}.` : "")
     : `Horaires pas connus pour confirmer l'ouverture à ${quand} : vérifie avant d'y aller.`;
-  return { ...w, res: ouverts.length ? [...ouverts, ...flou] : w.res.filter((p) => !hasOh(p)), labels: [...w.labels, `ouvert ${j ? "jusqu'à" : "à"} ${quand}`], jourNote: note };
+  const pastille = { txt: `Ouvert ${j ? "jusqu'à" : "à"} ${quand}`, ouvre: (p) => !!openState(p, { day: auj, m })?.open };
+  return { ...w, large: null, quand: pastille, res: ouverts.length ? [...ouverts, ...flou] : w.res.filter((p) => !hasOh(p)), labels: [...w.labels, `ouvert ${j ? "jusqu'à" : "à"} ${quand}`], jourNote: note };
 }
 // Un nom qu'on n'a pas (« Café de Flore », « Septime ») : on ne le dit que si la phrase est clairement un nom de lieu
 // (« chez X », « café de X », « le X », une majuscule ailleurs qu'au premier mot) avec un mot qui n'est pas courant.
@@ -1336,20 +1407,24 @@ function gfInconnu(v) {
 }
 function gfSearchRes(v) {
   let n = gfAnglais(gfParisArr(gfAlias(norm(gfThe(v)).trim()))); if (!n) return { res: [], labels: [] };
+  n = n.replace(GF_PERSONNES, " ").replace(/\s+/g, " ").trim();
+  if (!n) return { res: [], labels: [] };
   // « mes envies » : ses envies (puis le reste de la phrase) ; « mon », « ma », « mes » ne changent rien.
   const envies = /\bmes (envies|coups de c(oe|œ)ur)\b/.test(n);
   n = n.replace(/\bmes (envies|coups de c(oe|œ)ur)\b|\b(mon|ma|mes)\b/g, " ").replace(/\s+/g, " ").trim();
   if (envies) {
     const mes = S.places.filter((p) => p.want && gfVisible(p) && p.list !== "pending");
     const w = n ? gfSearchRes(n) : null;
-    return { res: w ? mes.filter((p) => w.res.includes(p)) : mes, labels: ["Mes envies", ...(w ? w.labels : [])] };
+    return { res: w ? mes.filter((p) => w.res.includes(p)) : mes, quand: w?.quand, labels: ["Mes envies", ...(w ? w.labels : [])] };
   }
   if (!n) return { res: [], labels: [] };
   if (/marches? de noel/.test(n) && !S.places.some((p) => /marche de noel/.test(gfDit(p)))) return { res: [], labels: [], pasDit: "marché de Noël" };
   // Un nom entier, même avec une faute, passe avant l'heure, le jour, le repère ou la ville qu'il contient.
   // Un nom tapé exactement (« ma cantine ») passe en tête, les adresses ajoutées comprises.
-  const tape = gfPlat(v), exacts = S.places.filter((p) => p.list !== "pending" && !p.closed && gfVisible(p) && gfPlat(p.name) === tape);
-  const proches = gfApproche(n), nomEntier = (exacts.length && tape.includes(" ")) || proches.some((x) => !x.debut && (x.d === 0 || proches.faute));
+  // « le marais » avec Paris choisi : le quartier d'abord, pas le restaurant de New York qui porte ce nom.
+  const quartierDit = GF.city === "paris" && /^(le |au |dans le )?marais$/.test(n);
+  const tape = gfPlat(v), exacts = quartierDit ? [] : S.places.filter((p) => p.list !== "pending" && !p.closed && gfVisible(p) && gfPlat(p.name) === tape);
+  const proches = quartierDit ? [] : gfApproche(n), nomEntier = (exacts.length && tape.includes(" ")) || proches.some((x) => !x.debut && (x.d === 0 || proches.faute));
   if (!nomEntier) {
     const aHeure = gfHeureRes(n); if (aHeure) return aHeure;
     const parJour = gfJourRes(n); if (parJour) return parJour;
@@ -1382,7 +1457,7 @@ function gfSearchRes(v) {
     put(x.p, (x.d === 0 && !x.debut ? 110 : deja ? deja + 1 : (x.debut ? 101 : 106) - x.d * 2) + (deja ? 0 : ici));
   }
   // Un mot précis du nom (« pizza napoletana » → Peppe Pizzeria Napoletana) : ces adresses passent devant.
-  const precis = words.filter((x) => x.length > 3 && !/^(envie|sans|aime|frites|vers|autour|cote|pres|proche)$/.test(x) && !GF_MOTS.test(x) && !GF_CONCEPTS.some((c) => c.w.test(x)) && !GF_QUARTIERS.some((s) => s.w.test(x)) && !Object.keys(GF_FAUTES).some((k) => gfPresque(x, k)));
+  const precis = words.filter((x) => x.length > 3 && !/^(envie|sans|aime|frites|vers|autour|cote|pres|proche|depart|collegues?|personnes?|groupe|mere|maman|pere|papa)$/.test(x) && !GF_MOTS.test(x) && !GF_CONCEPTS.some((c) => c.w.test(x)) && !GF_QUARTIERS.some((s) => s.w.test(x)) && !Object.keys(GF_FAUTES).some((k) => gfPresque(x, k)));
   if (precis.length) for (const p of pool) {
     const nm = ` ${norm(p.name).replace(/[^a-z0-9]+/g, " ")}`, k = precis.filter((x) => nm.includes(` ${x}`)).length;
     if (k) put(p, 70 + k);
@@ -1415,12 +1490,15 @@ function gfSearchRes(v) {
     .filter((p) => { const k = norm(p.name).replace(/[^a-z0-9]/g, "") + "|" + (p.arr || norm(p.address).replace(/[^a-z0-9]/g, "").slice(0, 24)) + "|" + gfCityOf(p); if (seen.has(k)) return false; seen.add(k); return true; });
   // « resto mexicain … » avec des résultats : ce n'est pas un nom qu'on n'a pas.
   const typeTrouve = w.res.length > 0 && w.labels.length > 0 && /^(un |des )?(restos?|restaurants?) /.test(n);
-  return { res, act: w.act, style: w.style, labels: w.labels, partiel: w.partiel, needPos: w.needPos && !exacts.length, loin: w.loin, pres: w.pres, sansVin: w.sansVin, sansHH: w.sansHH, prix: w.prix, pasDit: res.length ? "" : w.pasDit, verifier: w.verifier, lieu: nomSur ? "" : gfLieuInconnu(n), inconnu: nomSur || typeTrouve || proches.length || w.pasDit || gfLieuInconnu(n) ? "" : gfInconnu(v) };
+  const large = w.large && (() => w.large().map((x) => x.p).filter((p) => !res.includes(p)));
+  return { res, large, act: w.act, style: w.style, labels: w.labels, partiel: w.partiel, needPos: w.needPos && !exacts.length, loin: w.loin, pres: w.pres, sansVin: w.sansVin, sansHH: w.sansHH, prix: w.prix, pasDit: res.length ? "" : w.pasDit, verifier: w.verifier, lieu: nomSur ? "" : gfLieuInconnu(n), inconnu: nomSur || typeTrouve || proches.length || w.pasDit || gfLieuInconnu(n) ? "" : gfInconnu(v) };
 }
 const gfRienPrec = (v) => `<p class="none">Rien trouvé dans les Précieuses pour « ${esc(v)} ».</p><button type="button" class="link-btn" data-gf-partout>Chercher partout</button>`;
 const gfNeedPos = `<p class="none">Pour voir ce qui est près de toi, autorise la position.</p><button class="btn" data-gf-quick-pos>Me localiser</button>`;
 function gfSearchBody(v, head) {
-  const { res, labels, style, partiel, needPos, loin, pres, ville, aucune, autres, dist, sansVin, sansHH, prix, lieu, jourNote, inconnu, pasDit, verifier, rueNote } = gfSearchRes(v);
+  const { res, labels, style, partiel, needPos, loin, pres, ville, aucune, autres, dist, sansVin, sansHH, prix, lieu, jourNote, inconnu, pasDit, verifier, rueNote, quand, large } = gfSearchRes(v);
+  const plus = !needPos && res.length < 3 && large ? large().filter((p) => !res.includes(p)) : [];
+  const suite = gfPlusLarge(plus, (p) => gfCard(p, null, null, quand));
   const absent = inconnu ? `<p class="qnote"><b>« ${esc(inconnu)} » n'est pas (encore) dans Cozy Spots.</b>${res.length ? " Voici ce qui s'en approche." : ""}</p>` : "";
   const notes = (rueNote ? `<p class="qnote"><b>${esc(rueNote)}</b></p>` : "") + (lieu ? `<p class="qnote">Lieu « ${esc(lieu)} » pas compris : la recherche n'en tient pas compte.</p>` : "") + (sansHH ? `<p class="qnote">${GF_SANS_HH}</p>` : "") + (prix ? `<p class="qnote">${GF_PRIX}</p>` : "") + (verifier ? gfVerifier(verifier) : "") + (style ? gfStyle(style) : "");
   const top = head ? head(`« ${esc(v)} »`) : '<div style="height:24px"></div>';
@@ -1429,15 +1507,16 @@ function gfSearchBody(v, head) {
   if (aucune) {
     const ou = ville.dep ? `dans ${esc(ville.nom)}` : `${/^\d/.test(ville.nom) ? "au" : "à"} ${esc(ville.nom)}`;
     return top + (pasDit ? gfPasDit(pasDit) : "") + `<p class="qnote"><b>${autres ? `Rien de ce genre ${ou} pour l'instant.` : `Pas encore d'adresses ${ou}.`}</b>${res.length ? " Voici les plus proches." : ""}${sansVin ? " Pas de bar à vin repéré, ce sont des bars." : ""}${ville.rue ? " Pour la rue à Paris, tape « rue Saint-Denis »." : ""}</p>`
-      + gfCartes(res, labels, 60, (p) => gfCard(p, null, S.me ? distM(S.me, p) : dist.get(p)));
+      + gfCartes(res, labels, 60, (p) => gfCard(p, null, S.me ? distM(S.me, p) : dist.get(p), quand));
   }
   if (!res.length && labels[0] === "Mes envies") return top + `<p class="none">${labels.length > 1 ? "Aucune de tes envies ne correspond." : "Pas encore d'envie : touche le cœur d'une fiche pour la garder."}</p>`;
   if (!res.length && GF.prec) return top + notes + gfRienPrec(v);
   if (!res.length && pasDit) return top + notes + gfPasDit(pasDit);
   if (!res.length && rueNote) return top + notes;
   if (!res.length && absent) return top + absent;
+  if (!res.length && suite) return top + notes + `<p class="none">Rien trouvé avec tout à la fois.</p>` + suite;
   if (!res.length) return top + notes + `<p class="none">Rien trouvé pour « ${esc(v)} ». Essaie un nom, un quartier (16e, ouest…) ou une envie (un verre, un café…).</p>`;
-  return top + absent + note + notes + (jourNote ? `<p class="qnote">${jourNote}</p>` : "") + (sansVin ? `<p class="qnote">${GF_SANS_VIN}</p>` : "") + (loin ? `<p class="qnote">${GF_LOIN}</p>` : "") + gfCartes(res, labels, 60, (p) => gfCard(p, null, pres && S.me ? distM(S.me, p) : dist ? dist.get(p) : null));
+  return top + absent + note + notes + (jourNote ? `<p class="qnote">${jourNote}</p>` : "") + (sansVin ? `<p class="qnote">${GF_SANS_VIN}</p>` : "") + (loin ? `<p class="qnote">${GF_LOIN}</p>` : "") + gfCartes(res, labels, 60, (p) => gfCard(p, null, pres && S.me ? distM(S.me, p) : dist ? dist.get(p) : null, quand)) + suite;
 }
 
 // « Les adresses de … » : sa liste par ville et par cuisine, comme l'accueil, et sur la carte.

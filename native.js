@@ -142,7 +142,12 @@
     if (offre) return touche(offre.querySelector("button[data-offre-fermer]"));
     if (document.documentElement.classList.contains("gfull-on")) return touche(document.querySelector(".gslide.gfull .gframe-close"));
     const sheet = document.getElementById("sheet");
-    if (sheet && !sheet.hidden) { (document.getElementById("backdrop") || sheet).click(); return true; }
+    if (sheet && !sheet.hidden) {
+      // « Adresses masquées » revient aux Réglages ; une fiche ouverte depuis « Juste à côté » revient à la précédente.
+      if (touche(sheet.querySelector(".panel > [data-open-settings]"))) return true;
+      if (typeof ficheAvant === "function" && ficheAvant()) return true;
+      (document.getElementById("backdrop") || sheet).click(); return true;
+    }
     const vue = typeof S !== "undefined" ? S.view : "";
     if (vue === "carte") {
       if (typeof map !== "undefined" && map && document.querySelector("#map .leaflet-popup")) { map.closePopup(); return true; }

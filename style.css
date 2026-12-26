@@ -1262,6 +1262,7 @@ body:has(#routeCard:not([hidden])) .map-vide { display: none; }
 .sheet-body h2, .sheet-body h3, .sheet-body p, .sheet-sub > *, .plaque .p-num, .plaque .p-kick, .top-nom, .near .rtext > *, .info-row a, .info-row span, .toast { min-width: 0; overflow-wrap: anywhere; }
 .sheet-sub > *, .plaque { max-width: 100%; white-space: normal; }
 .toast { max-height: 40vh; overflow: hidden; }
+.toast-annuler { margin-left: 8px; padding: 6px 12px; border: 1px solid currentColor; border-radius: 999px; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
 .pcard b, .pcard small, .coll-sub { overflow-wrap: anywhere; }
 .nb-car { display: block; text-align: right; font-size: 12px; color: var(--muted); }
 /* Titre qui reçoit le focus à l'ouverture d'une fenêtre : pas de cadre. */

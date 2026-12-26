@@ -276,7 +276,7 @@ function collEnvoi(c) {
 // (un deuxième toucher plutôt qu'une question : la fenêtre de partage de l'iPhone exige un toucher direct).
 function envoyerColl(bouton, c, horsListe = 0) {
   const e = collEnvoi(c), n = e.ids.length + e.miennes.length, restent = e.restent + horsListe;
-  if (!n) { toast(restent ? "Rien à envoyer : ces adresses ne peuvent pas repartir" : "Aucune adresse à envoyer"); return; }
+  if (!n) { toast(restent ? "Rien à envoyer : ces adresses sont masquées ou reçues d'un ami" : "Aucune adresse à envoyer"); return; }
   if (restent && !bouton.dataset.confirm) {
     bouton.dataset.confirm = "1";
     bouton.textContent = `Envoyer les ${n} autres`;
