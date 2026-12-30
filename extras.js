@@ -19,7 +19,7 @@ const FRESH = 5 * 60 * 1000;
 const GOOD_ACC = 100;
 const isFresh = (m, age) => !!m && Date.now() - m.t < (age || FRESH);
 { const last = store.get("me", null); if (isFresh(last)) S.me = last; else store.set("me", null); }
-let locating = null, watching = null, geoDenied = false, geoGranted = false;
+let locating = null, watching = null, geoRatee = false, geoDenied = false, geoGranted = false;
 // Position autorisée une fois → on s'en souvient (geoOk) : ensuite on la suit en continu (watchPosition)
 // dès l'ouverture de la carte, sans attendre un bouton, et on ne la redemande jamais pendant que l'appli est ouverte.
 const geoOk = () => !!store.get("geoOk", 0);
@@ -88,7 +88,8 @@ function locateMe(force, quiet) {
   if (geoOff()) { if (!quiet) toast("Position coupée : réactive-la dans Réglages › Ma position"); return Promise.reject(new Error("coupée")); }
   if (geoDenied) { if (!quiet) toast("Position refusée : " + geoFix()); return Promise.reject(new Error("refusé")); }
   if (locating) return locating;
-  locating = freshFix().then((me) => { startWatch(); return me; }, (err) => {
+  locating = freshFix().then((me) => { geoRatee = false; startWatch(); return me; }, (err) => {
+    geoRatee = !(err && err.code === 1);
     if (err && err.code === 1) { geoDenied = true; store.set("geoOk", 0); }
     // Le suivi continu a déjà une position récente : la position marche, pas de message.
     if (err && err.code !== 1 && isFresh(S.me, 60000)) return S.me;
@@ -675,9 +676,10 @@ async function deleteAccount() {
   toast("Suppression en cours…", "attente");
   try {
     await A.deleteAccount(async () => {
+      // L'accusé de rétractation (gfl.retract.*) reste aussi : l'écran promet qu'on le retrouve ici.
       // Les 7 jours de bienvenue et les lectures du mois restent au téléphone : supprimer son compte ne les remet pas à zéro.
       const gardes = ["gfl.sansMesure", "gfl.aiDebut", "gfl.aiLectures", "gfl.aiLuAccueil", "gfl.aiLuPlus"];
-      for (const k of Object.keys(localStorage)) if ((k.startsWith("gfl.") || k.startsWith("acct.")) && !gardes.includes(k)) localStorage.removeItem(k);
+      for (const k of Object.keys(localStorage)) if ((k.startsWith("gfl.") || k.startsWith("acct.")) && !gardes.includes(k) && !k.startsWith("gfl.retract.")) localStorage.removeItem(k);
       localStorage.removeItem("widget.pos");
     });
   } catch (e) { $("#toast").hidden = true; alert(gfSansReseau(e) ? PAS_CONNEXION : e.message || "Ton compte n'est pas encore supprimé. Réessaie dans un moment."); }
@@ -939,8 +941,10 @@ async function loadAvis() {
 }
 const avisFor = (id) => AVIS.list.filter((a) => a.place_id === id && !(window.Moderation && a.id && window.Moderation.isHidden("avis", a.id)));
 const ago = (d) => {
-  const j = Math.floor((Date.now() - new Date(d)) / 864e5);
-  return j < 1 ? "aujourd'hui" : j < 2 ? "hier" : j < 30 ? `il y a ${j} jours` : new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
+  // Une date sans heure est un jour du calendrier d'ici : lue en heure universelle, elle reculait d'un jour à New York.
+  const jour = new Date(/^\d{4}-\d\d-\d\d$/.test(d) ? `${d}T00:00` : d), minuit = (x) => new Date(x).setHours(0, 0, 0, 0);
+  const j = Math.round((minuit(Date.now()) - minuit(jour)) / 864e5);
+  return j < 1 ? "aujourd'hui" : j < 2 ? "hier" : j < 30 ? `il y a ${j} jours` : jour.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 };
 // « 30 déc. 2026, modifié hier ». Avis d'avant le 30/12/2026 : seule la dernière mise à jour chez les amis est connue.
 const avisDate = (f) => {
@@ -948,6 +952,8 @@ const avisDate = (f) => {
   if (ok(f.avisLe)) return ago(f.avisLe) + (maj && f.avisMaj !== f.avisLe ? `, ${maj}` : "");
   return maj || ((f.rating || f.comment || f.tested) && ok(f.vu) ? `mis à jour ${ago(f.vu)}` : "");
 };
+// Mon avis d'avant le 30/12/2026 : la date de ma dernière note ou de mon dernier commentaire.
+const gfDateAvis = (e) => { const ft = e.ft || {}, t = Math.max(0, ...["rating", "comment", "tested"].map((k) => +(e[k] ? ft[k] ?? ft._ : 0) || 0)) || +(e.at || e.updatedAt) || 0; return t ? new Date(t).toISOString() : ""; };
 // Un seul endroit pour les avis des autres : mes amis (leurs étoiles, « a testé » et leur commentaire,
 // partagés depuis « Mon avis ») et les anciens avis publiés dans la table « avis ».
 // On ne donne plus son avis ici : c'est « Mon avis », plus haut, avec la case « Mes amis voient mon commentaire ».
@@ -959,7 +965,7 @@ function avisBlock(p) {
   // « Toi » dès que quelque chose est partagé avec les amis (un commentaire seul aussi) : sinon leurs réponses
   // et leurs cœurs restaient invisibles pour l'auteur (jugement du 23/12/2026).
   if (acc && !p.fromFriend && !p.hidden && (p.tested || p.rating || (e.shareComment && p.comment))) {
-    fr = [{ author: "Toi", me: true, rating: p.rating, tested: p.tested, comment: e.shareComment ? p.comment : "", collab: e.collab, avisLe: e.avisLe, avisMaj: e.avisMaj, video: window.Social && window.Social.videoUrl ? window.Social.videoUrl(e.video) : "" }, ...fr];
+    fr = [{ author: "Toi", me: true, rating: p.rating, tested: p.tested, comment: e.shareComment ? p.comment : "", collab: e.collab, avisLe: e.avisLe, avisMaj: e.avisMaj, vu: gfDateAvis(e), video: window.Social && window.Social.videoUrl ? window.Social.videoUrl(e.video) : "" }, ...fr];
   }
   const old = AVIS.url ? avisFor(p.id) : [];
   if (!fr.length && !old.length && !(window.Social && window.Account && window.Account.user)) return "";

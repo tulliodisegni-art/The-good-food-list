@@ -18,13 +18,21 @@
   // Demi-emoji (texte coupé au milieu) ou caractère nul : la base refuse tout l'envoi. On les retire de chaque requête,
   // même pour une valeur déjà enregistrée sur le téléphone. (Une vraie barre oblique tapée est doublée dans le JSON : on n'y touche pas.)
   const sain = (b) => { if (typeof b !== "string" || !/\\u(d[89a-f]|0000)/i.test(b)) return b; return b.replace(/\\\\|\\u(?:d[89a-f][0-9a-f]{2}|0000)/gi, (m) => (m === "\\\\" ? m : "")); };
+  // Serveur en panne : la bibliothèque redemandait la session une vingtaine de fois par minute. On espace, de 15 s à 1 min.
+  let pannes = 0, repos = 0;
+  addEventListener("online", () => { repos = 0; });
+  const PANNE = () => new Response('{"message":"Failed to fetch"}', { status: 503, headers: { "content-type": "application/json" } });
   async function authFetch(input, init) {
     if (init && typeof init.body === "string") init = Object.assign({}, init, { body: sain(init.body) });
+    const session = /\/auth\/v1\/token\?.*grant_type=refresh_token/.test(String((input && input.url) || input));
+    if (session && Date.now() < repos) return PANNE();
     const r = await fetch(input, init);
-    if (r.ok || !/\/auth\/v1\/token\?.*grant_type=refresh_token/.test(String((input && input.url) || input))) return r;
+    if (r.ok && session) pannes = 0;
+    if (r.ok || !session) return r;
     let j = {}; try { j = (await r.clone().json()) || {}; } catch (e) {}
     if ([400, 401, 403].includes(r.status) && [j.error_code, j.code, j.error].some((c) => REFUS.test(c))) return r;
-    return new Response('{"message":"Failed to fetch"}', { status: 503, headers: { "content-type": "application/json" } });
+    repos = Date.now() + Math.min(60000, 15000 * ++pannes);
+    return PANNE();
   }
   const sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, storageKey: AUTH_KEY, detectSessionInUrl: true }, global: { fetch: authFetch } });
   const A = C.app + "/";
@@ -592,7 +600,8 @@
   // « Mon compte » (compte.js) : mot de passe, adresse e-mail, changer de compte, déconnexion, suppression.
   function manage(o) {
     if (!user || !window.Compte) return false;
-    window.Compte.open(Object.assign({ sb, email: user.email, app: C.name, shared: C.shared !== false, link: C.link }, o || {}));
+    window.Compte.open(Object.assign({ sb, email: user.email, app: C.name, shared: C.shared !== false, link: C.link,
+      reseaux: (user.app_metadata && user.app_metadata.providers) || [], code: (enCours) => { codeRecovery = enCours; } }, o || {}));
     return true;
   }
 

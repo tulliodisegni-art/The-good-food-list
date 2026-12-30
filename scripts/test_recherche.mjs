@@ -150,7 +150,22 @@ const CAS = [
   [P, "resto avec jardin", { min: 4, max: 30, tous: /jardin|\bcour\b|patio|terrasse ombragee|verdoy/, aucunCat: /soiree|rooftop|boire un verre|bar a/, parmi: [/cour jardin/, 4] }],
   [P, "dîner d'affaires 8e", { min: 3, arr: 8, prixMin: 3, aucun: /volonte|brunch/, aucunCat: /soiree|activite/ }],
   [P, "resto pas italien", { min: 100, aucunCat: /italien/, label: /sans italien/ }],
-  [P, "pas de pizza ce soir", { min: 20, aucunCat: /italien/, aucun: /pizz/ }],
+  // Un plat écarté n'écarte pas toute la cuisine (juges du 31/12) : les italiens sans pizza restent.
+  [P, "pas de pizza ce soir", { min: 20, aucun: /pizz/, label: /sans pizza/, sansLabel: /sans italien/ }],
+  ...["italien sans pizza", "italien mais pas de pizza", "italien sauf pizza"].map((q) => [P, q, { min: 10, tousCat: /italien/, aucun: /pizz/, label: /sans pizza/ }]),
+  [P, "japonais sans sushi", { min: 10, tous: /japon/, aucun: /sushi/ }],
+  [P, "mexicain sans tacos", { max: 5, aucun: /tacos/ }],
+  // Une heure dite autrement.
+  ...["bar ouvert à 2h du matin", "bar ouvert 2h du matin", "bar à 2 heures du mat"].map((q) => [P, q, { min: 20, ouvertA: 120, comme: "bar ouvert à 2h" }]),
+  [P, "resto à 8h du soir", { min: 20, comme: "resto à 20h" }],
+  [P, "bar à minuit", { min: 10, label: /ouvert à minuit/ }], [P, "ouvert à minuit", { min: 10, label: /ouvert à minuit/ }],
+  [P, "petit dej avant 8h", { min: 1, ouvertA: 450, label: /ouvert avant 8h/ }], [P, "bar après 23h", { min: 10, label: /ouvert après 23h/ }],
+  [P, "café dès 7h", { min: 1, label: /ouvert dès 7h/ }], [P, "petit dej ce matin", { min: 10, label: /brunch/ }],
+  // Quartiers de New York et villes voisines, tapés depuis Paris.
+  ...["brooklyn brunch", "brunch à brooklyn", "pizza brooklyn"].map((q) => [P, q, { min: 1, ville: "ny", label: /Brooklyn/ }]),
+  [P, "brooklyn", { min: 20, ville: "ny" }], [P, "cocktails manhattan", { min: 3, ville: "ny", label: /Manhattan/ }],
+  [P, "rooftop manhattan ouvert dimanche", { min: 1, ville: "ny", label: /Manhattan/ }], [NY, "brooklyn pizza", { min: 1, ville: "ny", label: /Brooklyn/ }],
+  [P, "déjeuner la défense", { max: 30, texte: /La Défense/ }], [P, "dejeuner a neuilly", { max: 60, texte: /Neuilly/ }],
   [P, "resto pas cher pas loin", { min: 20, prix: 2 }],
   [P, "resto ouvert à 15h", { min: 20, max: 560, ouvertA: 900, label: /15h/, texte: /sans horaires|horaires (pas )?(toujours )?connus/i }],
   // Un nom qu'on n'a pas : on le dit.

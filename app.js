@@ -107,6 +107,13 @@ function gfMergeFiche(a, b, cle) {
     if (d !== socle) ft[k] = d;
     if (k === "commentDraft") brouillonDe = prendB ? b : a;
   }
+  // Mes photos : celles des deux téléphones se réunissent (avant, la dernière liste effaçait l'autre), sauf les retirées.
+  const parties = new Set([...(a.photosOtees || []), ...(b.photosOtees || [])]);
+  if (parties.size) out.photosOtees = [...parties].slice(-60);
+  if (a.myPhotos || b.myPhotos) {
+    const p = dB >= dA ? [a, b] : [b, a];
+    out.myPhotos = [...new Set(p.flatMap((x) => x.myPhotos || []))].filter((x) => !parties.has(x));
+  }
   // Brouillon plus vieux que l'avis validé (ou supprimé) sur l'autre téléphone, et tapé sans le connaître : on le retire,
   // avec la date de l'avis, sinon « Enregistrer » remettait le vieux texte par-dessus.
   if (out.commentDraft != null && (ft.comment ?? socle) > (ft.commentDraft ?? socle) && (brouillonDe.comment || "") !== (out.comment || "")) {
@@ -366,7 +373,7 @@ function setEdit(id, patch, forcer = []) {
     const plein = (x) => !!(x.tested || x.rating || (x.shareComment && x.comment) || x.video);
     const change = ["rating", "tested", "video"].some((k) => (a[k] || "") !== (n[k] || "")) || (a.shareComment ? a.comment || "" : "") !== (n.shareComment ? n.comment || "" : "");
     if (!plein(n)) { if (a.avisLe || a.avisMaj) patch = { ...patch, avisLe: null, avisMaj: null }; }
-    else if (change) { const j = new Date().toISOString().slice(0, 10); patch = { ...patch, ...(plein(a) ? { avisMaj: j } : { avisLe: j, avisMaj: null }) }; }
+    else if (change) { const d = new Date(), j = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; patch = { ...patch, ...(plein(a) ? { avisMaj: j } : { avisLe: j, avisMaj: null }) }; }
   }
   // Seuls les champs réellement changés sont datés (voir gfMergeFiche).
   if (i >= 0) { const n = { ...custom[i], ...patch }; if (gfDater(custom[i], n, Object.keys(patch), "updatedAt", forcer)) { custom[i] = n; store.set("custom", custom); } }
@@ -987,7 +994,7 @@ function openSheet(id, keepScroll) {
           : p.noPhone ? `<span class="q off">${icon("phone")}<span>Appeler</span><i>sans numéro</i></span>`
           : p.closed ? `<span class="q off">${icon("phone")}<span>Appeler</span></span>`
           : `<button class="q missing" data-need="phone">${icon("phone")}<span>Appeler</span><i>+ numéro</i></button>`}
-        ${p.booking ? `<a class="q" href="${esc(bookUrl(p.booking))}" target="_blank" rel="noopener">${icon("book")}<span>Réserver</span></a>`
+        ${p.booking && !p.closed ? `<a class="q" href="${esc(bookUrl(p.booking))}" target="_blank" rel="noopener">${icon("book")}<span>Réserver</span></a>`
           : p.resa === "sans" ? `<span class="q off">${icon("book")}<span>Sans résa</span><i>premier arrivé</i></span>`
           : (p.resa === "telephone" || p.resa === "inconnu") && p.phone ? `<a class="q" href="${esc(L.call)}">${icon("book")}<span>Réserver</span><i>par tél.</i></a>`
           : p.closed ? `<span class="q off">${icon("book")}<span>Réserver</span></span>`
@@ -1724,21 +1731,25 @@ function initMap() {
     ["https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }],
     ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { attribution: "Tiles &copy; Esri" }],
   ];
-  let base = 0, layer = null, loaded = false;
+  let base = 0, layer = null, loaded = false, plan = null;
   const useBase = (i) => {
     if (layer) map.removeLayer(layer);
     base = i; loaded = false;
     const [url, opts] = BASEMAPS[i];
     let errors = 0;
     layer = L.tileLayer(url, { maxZoom: 19, ...opts }).addTo(map);
-    layer.on("tileload", () => { loaded = true; });
-    layer.on("tileerror", () => { if (!loaded && ++errors === 3 && base + 1 < BASEMAPS.length) useBase(base + 1); });
+    layer.on("tileload", () => { loaded = true; if (sansFond) { sansFond = false; $("#geoStatus").hidden = true; } });
+    layer.on("tileerror", () => {
+      if (loaded || ++errors !== 3) return;
+      if (base + 1 < BASEMAPS.length) useBase(base + 1);
+      // Aucun fond ne vient (mode avion) et pas de plan de Paris : on le dit au lieu de laisser une carte vide.
+      else if (!plan) { sansFond = true; direSansFond(); }
+    });
     setTimeout(() => { if (!loaded && base === i && base + 1 < BASEMAPS.length) useBase(base + 1); }, 5000);
   };
   useBase(0);
   // Plan de Paris hébergé avec l'appli (même adresse que l'appli) : il s'affiche
   // même quand les serveurs de cartes extérieurs sont bloqués sur le téléphone.
-  let plan = null;
   const chargerPlan = () => fetch("tiles/paris.pmtiles", { method: "HEAD" }).then((r) => {
     if (!r.ok || !window.protomapsL || plan) return;
     map.createPane("plan").style.zIndex = 250;
@@ -1750,7 +1761,7 @@ function initMap() {
   addEventListener("online", () => {
     if (!loaded) useBase(0); else layer.redraw();
     if (plan) plan.redraw(); else chargerPlan();
-    $("#geoStatus").hidden = true;
+    sansFond = false; $("#geoStatus").hidden = true;
     geocodeMissing();
   });
   setTimeout(() => map.invalidateSize(), 300);
@@ -2006,6 +2017,9 @@ async function geocodeOne(address) {
   return undefined;
 }
 let geocoding = false;
+// Aucun fond de carte ne s'est affiché (mode avion) : la phrase reste jusqu'au retour du réseau.
+let sansFond = false;
+const direSansFond = () => { $("#geoStatus").textContent = "Pas de connexion : le fond de carte reviendra tout seul."; $("#geoStatus").hidden = false; };
 async function geocodeMissing() {
   if (geocoding) return;
   const todo = [...new Set(S.places.filter((p) => !p.lat && p.address && !(p.address in S.geo)).map((p) => p.address))];
@@ -2029,7 +2043,7 @@ async function geocodeMissing() {
   store.set("geo", S.geo); rebuild(); refreshMarkers();
   status.textContent = !failed ? `${total} adresses placées sur la carte` : navigator.onLine === false
     ? "Pas de connexion. Le fond de carte et les repères manquants s'afficheront quand elle reviendra." : "Connexion faible, les repères manquants seront placés plus tard";
-  setTimeout(() => (status.hidden = true), 3500);
+  setTimeout(() => { if (sansFond) direSansFond(); else status.hidden = true; }, 3500);
   geocoding = false;
 }
 
