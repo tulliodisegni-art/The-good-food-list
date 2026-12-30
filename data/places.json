@@ -41088,7 +41088,11 @@
   "lat": 48.857413,
   "lng": 2.359064,
   "searched": 1,
-  "igSearched": 1
+  "igSearched": 1,
+  "phone": "01 48 87 63 60",
+  "website": "https://asdufallafel.com/",
+  "enriched": 5,
+  "bookingScan": 1
  },
  {
   "id": "ig-paris-kosher-pizza",
