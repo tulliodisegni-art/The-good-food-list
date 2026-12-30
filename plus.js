@@ -200,13 +200,10 @@ function collLine(p) {
     <button class="link-btn coll-envie${p.want ? " on" : ""}" data-want aria-pressed="${!!p.want}">${HEART}<span>${p.want ? "Envie notée" : "Envie"}</span></button></div>
     <div class="coll-pick" id="collPick" hidden></div>`;
 }
-// Sans Cozy+ (seulement quand il est ouvert) : 3 collections au plus. Celles qui existent déjà restent toutes.
-const collPleines = () => !!(window.gfLimite && window.gfLimite("collections")) && colls().length >= 3;
 function collPickHtml(p) {
   const all = colls();
   return `${all.length ? `<div class="coll-opts">${all.map((c) => `<button class="coll-opt ${c.ids.includes(p.id) ? "on" : ""}" data-coll-toggle="${esc(c.id)}" aria-pressed="${c.ids.includes(p.id)}">${esc(c.name)}<small>${collNb(c)}</small></button>`).join("")}</div>` : ""}
-    ${collPleines() ? window.gfCozy.invite(window.gfCozy.COLLS)
-    : `<form class="coll-new" id="collNew"><input name="n" placeholder="Nouvelle collection" aria-label="Nom de la nouvelle collection" autocomplete="off" enterkeyhint="done"><button class="btn" type="submit">Créer</button></form>`}`;
+    <form class="coll-new" id="collNew"><input name="n" placeholder="Nouvelle collection" aria-label="Nom de la nouvelle collection" autocomplete="off" enterkeyhint="done"><button class="btn" type="submit">Créer</button></form>`;
 }
 // Collections, dans l'onglet « Mes listes ».
 function collRail(grid) {
@@ -325,7 +322,6 @@ document.addEventListener("submit", (e) => {
   if (!name || (window.Moderation && window.Moderation.refus(tape))) return;
   const all = colls(), id = current.id;
   let c = all.find((x) => norm(x.name) === norm(name));
-  if (!c && collPleines()) { window.gfCozy.ouvrir(window.gfCozy.COLLS); return; }
   if (!c) { c = { id: "c-" + Date.now().toString(36), name, ids: [] }; all.push(c); }
   if (!c.ids.includes(id)) c.ids.push(id);
   saveColls(all); openSheet(id, true); toast(`${name !== gfSansDemi(tape) ? "Nom raccourci. " : ""}Ajouté à « ${gfNomCourt(c.name)} »`);
@@ -379,7 +375,6 @@ document.addEventListener("click", (e) => {
     const la = adresses(), complet = la.length >= new Set([...sc.i, ...(sc.places || []).map((p) => p.id)]).size;
     const deja = complet && all.find((x) => (x.name === nom || x.name === `${nom} (reçue)`) && x.ids.length === la.length && la.every((id) => x.ids.includes(id)));
     if (deja) { gfOpen({ coll: deja.id }); toast("Déjà dans tes collections"); return; }
-    if (collPleines()) { window.gfCozy.ouvrir(window.gfCozy.COLLS); return; }
     gfVilleGarder(); // les adresses de l'ami doivent être chez moi pour entrer dans la collection
     const c = { id: "c-" + Date.now().toString(36), name: all.some((x) => x.name === nom) ? `${nom} (reçue)` : nom, ids: adresses() };
     all.push(c); saveColls(all); gfOpen({ coll: c.id }); toast("Collection enregistrée");

@@ -1,5 +1,5 @@
 -- Cozy+ : l'interrupteur et les clés PUBLIQUES RevenueCat (30/12/2026). Projet Supabase « Good Food » (lgccirvrgrghlczdabch).
--- Rejouable sans risque. ÉTEINT au départ : gf_cozyplus_cles() ne répond rien, Cozy+ reste invisible et rien n'est limité en plus.
+-- Rejouable sans risque. ÉTEINT au départ : gf_cozyplus_cles() ne donne aucune clé, Cozy+ reste invisible et rien n'est limité en plus.
 -- Ouvrir (ou refermer) ne demande pas de nouvelle version de l'appli.
 create table if not exists public.gf_cozyplus (
   id int primary key default 1 check (id = 1),
@@ -11,15 +11,20 @@ create table if not exists public.gf_cozyplus (
   constraint gf_cozyplus_ios check (rc_ios = '' or rc_ios ~ '^appl_'),
   constraint gf_cozyplus_android check (rc_android = '' or rc_android ~ '^goog_')
 );
+-- Lectures par l'IA offertes chaque mois, sur chaque téléphone (choix de Tullio du 30/12/2026). Lu par l'appli à l'ouverture,
+-- que Cozy+ soit ouvert ou fermé. LE CHANGER : update public.gf_cozyplus set gratuites = 15 where id = 1;
+alter table public.gf_cozyplus add column if not exists gratuites int not null default 15 check (gratuites between 1 and 200);
 insert into public.gf_cozyplus (id) values (1) on conflict (id) do nothing;
 alter table public.gf_cozyplus enable row level security;
 revoke all on public.gf_cozyplus from public, anon, authenticated;
 
--- Appelée par l'appli à l'ouverture (cozyplus.js), avec ou sans compte. null : Cozy+ est fermé pour cette personne.
+-- Appelée par l'appli à l'ouverture (cozyplus.js), avec ou sans compte. Sans « ios » ni « android » : Cozy+ est fermé pour cette personne.
 create or replace function public.gf_cozyplus_cles()
 returns jsonb language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object('ios', c.rc_ios, 'android', c.rc_android) from public.gf_cozyplus c
-  where c.id = 1 and (c.ouvert or coalesce((select auth.uid()) = any (c.essai), false))
+  select jsonb_build_object('gratuites', c.gratuites)
+    || case when c.ouvert or coalesce((select auth.uid()) = any (c.essai), false)
+       then jsonb_build_object('ios', c.rc_ios, 'android', c.rc_android) else '{}'::jsonb end
+  from public.gf_cozyplus c where c.id = 1
 $$;
 revoke execute on function public.gf_cozyplus_cles() from public;
 grant execute on function public.gf_cozyplus_cles() to anon, authenticated;

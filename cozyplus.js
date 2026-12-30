@@ -1,18 +1,19 @@
 /* Cozy+ : abonnement par achat intégré Apple / Google (RevenueCat), dans l'appli des stores seulement.
-   1,99 € par mois (cozyplus_mensuel) ou 14,99 € par an (cozyplus_annuel), 7 jours d'essai, droit RevenueCat « cozyplus ».
-   Il débloque : les lectures par l'IA sans la limite de 5 par mois (app.js › aiReste), tous les lieux d'un reel d'un coup
-   (app.js › montrerAutres) et les collections sans la limite de 3 (plus.js). Le propriétaire a tout sans payer.
+   1,99 € par mois (cozyplus_mensuel) ou 19,99 € par an (cozyplus_annuel), 7 jours d'essai, droit RevenueCat « cozyplus ».
+   Il débloque UNE chose : les lectures par l'IA sans la limite de 15 par mois (app.js › aiReste). Tout le reste est gratuit,
+   sans limite (choix de Tullio du 30/12/2026). Le propriétaire a tout sans payer.
 
    INTERRUPTEUR : dans la base (supabase/cozy-plus.sql), avec les clés PUBLIQUES RevenueCat (« appl_… », « goog_… »). L'appli
-   les demande à l'ouverture et garde la réponse (« gfl.cozyCles »). Pas de clé pour la plateforme : Cozy+ est invisible et
-   rien n'est limité en plus (seules les 5 lectures du mois restent, comme avant). */
+   les demande à l'ouverture et garde la réponse (« gfl.cozyCles »), avec le nombre de lectures gratuites par mois (« gratuites »,
+   donné même quand Cozy+ est fermé : il se change dans la base, sans nouvelle version). Pas de clé pour la plateforme : Cozy+ est invisible et
+   les lectures gratuites du mois restent. */
 (function () {
   const cles = () => store.get("cozyCles", null) || {};
   // Refermé à la vente : la dernière clé reçue sert encore à relire l'abonnement de ceux qui en ont un (« gfl.cozyCle »).
   const cle = () => cles()[plateforme()] || store.get("cozyCle", "");
   const PRODUITS = [
     { id: "cozyplus_mensuel", repli: "1,99 €", par: "par mois" },
-    { id: "cozyplus_annuel", repli: "14,99 €", par: "par an" },
+    { id: "cozyplus_annuel", repli: "19,99 €", par: "par an" },
   ];
   // La fenêtre « Partager » (fenetre.js) n'existe que sur iPhone : on n'y achète pas, on lit seulement l'état.
   const plateforme = () => (window.GF_FENETRE ? "ios" : window.GF_NATIVE && window.Capacitor ? window.Capacitor.getPlatform() : "");
@@ -22,11 +23,7 @@
   const abonne = () => !!window.GF_NATIVE && store.get("plus", false) === true;
 
   window.gfPlusActif = () => proprio() || abonne();
-  // Une limite gratuite s'applique-t-elle ? nom : « lieux » (autres lieux d'un reel) ou « collections » (3 au plus).
-  window.gfLimite = (nom) => (nom === "lieux" || nom === "collections") && ouvert() && !window.gfPlusActif();
-  window.gfPlus = () => window.gfPlusActif() || !ouvert();
 
-  const COLLS = "Sans Cozy+, tu peux avoir 3 collections. Avec Cozy+, elles sont illimitées.";
   // Une ligne et le bouton « Découvrir Cozy+ » (dans la fenêtre Partager, on ne peut pas acheter : on dit où aller).
   const invite = (texte) => `<div class="cozy-invite"><p>${texte}</p>${window.GF_FENETRE
     ? `<p class="muted small">Pour en profiter, ouvre Cozy+ dans les Réglages de Cozy Spots.</p>`
@@ -51,7 +48,6 @@
   // Après un changement d'état : ce qui est à l'écran suit tout de suite.
   function redessiner() {
     if (typeof aiBouton === "function") aiBouton();
-    if (typeof rafraichirAutres === "function") rafraichirAutres();
     const sheet = document.getElementById("sheet");
     if (!sheet || sheet.hidden) return;
     if (sheet.querySelector(".cozy")) dessiner();
@@ -79,7 +75,8 @@
       if (acc.ready) await Promise.race([acc.ready, new Promise((r) => setTimeout(r, 5000))]); // le compte d'essai doit être reconnu
       const { data, error } = await acc.sb.rpc("gf_cozyplus_cles");
       if (error) return;
-      const avant = JSON.stringify(cles()), neuf = data ? { ios: String(data.ios || ""), android: String(data.android || "") } : {};
+      const avant = JSON.stringify(cles()), neuf = data && (data.ios || data.android) ? { ios: String(data.ios || ""), android: String(data.android || "") } : {};
+      if (data && Number.isInteger(data.gratuites) && data.gratuites > 0) neuf.gratuites = data.gratuites;
       if (JSON.stringify(neuf) === avant) return;
       store.set("cozyCles", neuf);
       if (neuf[plateforme()]) store.set("cozyCle", neuf[plateforme()]);
@@ -116,15 +113,13 @@
       ${raison && !actif ? `<p class="panel-sub">${esc(raison)}</p>` : ""}
       <ul class="cozy-liste">
         <li>Lectures des reels et des captures par l'IA illimitées</li>
-        <li>Tous les lieux d'un reel ajoutés d'un coup</li>
-        <li>Collections illimitées</li>
       </ul>
       ${actif ? `<p class="cozy-actif">${proprio() && !abonne() ? "Tu es propriétaire : tout est débloqué, sans payer." : "Cozy+ est actif. Merci !"}</p>`
         : `<div class="cozy-offres">${PRODUITS.map(offre).join("")}</div>`}
       <p class="ai-status${erreur ? " err" : ""}" data-cozy-etat role="status"${message ? "" : " hidden"}>${esc(message)}</p>
       <div class="row-actions cozy-actions"><button type="button" class="btn ghost small" data-cozy-restaurer${occupe ? " disabled" : ""}>Restaurer mes achats</button>
         ${abonne() ? `<a class="btn ghost small" href="${gerer}" target="_blank" rel="noopener">Gérer mon abonnement</a>` : ""}</div>
-      <p class="muted small">Si tu arrêtes Cozy+, tu gardes tout : tes adresses et toutes tes collections restent là et se modifient comme avant. Tu ne peux simplement plus créer de nouvelle collection au-delà de 3, ni ajouter tous les lieux d'un reel d'un coup.</p>
+      <p class="muted small">Si tu arrêtes Cozy+, tu gardes toutes tes adresses, et tu retrouves ${aiGratuit()} lectures gratuites par mois. Le reste de Cozy Spots est gratuit : ajouter à la main, collections, partage.</p>
       <p class="muted small">Cozy+ est un abonnement d'un mois ou d'un an, à renouvellement automatique. Le paiement est pris sur ton compte ${ios ? "Apple" : "Google"} à la fin de l'essai gratuit, ou tout de suite s'il n'y a pas d'essai. L'abonnement se renouvelle au même prix tant que tu ne l'as pas annulé au moins 24 heures avant la fin de la période en cours. Tu peux l'annuler à tout moment dans les réglages de ${boutique}.</p>
       <p class="small"><a href="${PAGE("cgu")}" target="_blank" rel="noopener">Conditions d'utilisation</a> · <a href="${PAGE("confidentialite")}" target="_blank" rel="noopener">Confidentialité</a></p>`, "cozy");
     sheet.scrollTop = haut;
@@ -191,12 +186,12 @@
   }
 
   window.gfCozy = {
-    ouvert, abonne, ouvrir, invite, COLLS,
+    ouvert, abonne, ouvrir, invite,
     // Fin de phrase ajoutée aux messages « lectures du mois utilisées ».
     propose: () => (ouvert() && !window.gfPlusActif() ? " Avec Cozy+, les lectures sont illimitées." : ""),
     // Ligne des Réglages.
     reglages: () => (ouvert() ? `<section class="block" data-cozy-ligne><h3>Cozy+</h3>
-      <p class="muted small">Lectures par l'IA illimitées, tous les lieux d'un reel d'un coup et collections illimitées.</p>
+      <p class="muted small">Lectures des reels et des captures par l'IA illimitées. Tout le reste est gratuit.</p>
       <div class="row-actions"><button type="button" class="btn${window.gfPlusActif() ? "" : " primary"}" data-cozy>${window.gfPlusActif() ? "Actif" : "Découvrir"}</button></div></section>` : ""),
   };
 
