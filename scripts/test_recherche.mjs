@@ -243,6 +243,9 @@ const CAS = [
   [P, "bar ouvert jusqu'à 5h", { heure: "2026-12-27T03:00", min: 1, label: /jusqu'à 5h/, ouvertA: 299, contient: [/moloko/i] }],
   ...["comédie club", "comedy club", "comédie club ce soir"].map((q) => [P, q, { min: 3, max: 12, tousCat: /stand/ }]),
   ...["sushi vers bastille", "sushi du côté de bastille", "sushi autour de bastille"].map((q) => [P, q, { min: 1, comme: "sushi bastille" }]),
+  // 30/12/2026 : la ville reste comprise avec un prix ou « ouvert maintenant » ; une lettre de travers dans un mot clé.
+  ...["resto pas cher boulogne", "resto pas trop cher à Boulogne", "resto ouvert maintenant boulogne", "bar pas cher montreuil", "resto pas cher neuilly", "restaurant à 15 euros vincennes"].map((q) => [P, q, { max: 60, texte: /Boulogne|Montreuil|Neuilly|Vincennes/ }]),
+  ...[["sushy", "sushi"], ["cokctail", "cocktail"], ["italein pas cher", "italien pas cher"], ["restau pas chere ouvert maintenan", "restau pas cher ouvert maintenant"], ["un ver dans le 16eme", "un verre dans le 16eme"], ["sushy neuilly", "sushi neuilly"], ["burgger", "burger"]].map(([q, comme]) => [P, q, { min: 1, comme }]),
   [P, "musée avec les enfants", { min: 1, premier: /musee|museum|expo/, aucunCat: /italien/, aucun: /pizz/ }],
   // 26/12 (nuit, r11/h13) : boîtes ouvertes à 3h, titre qui suit la recherche, « cette nuit », rues, nom exact, près de moi.
   [P, "boîte ce soir", { heure: "2026-12-27T03:00", contient: [/^deflower/i, /raspoutine/i, /^le mirage/i, /^le g[aâ]te/i], label: /Ce soir/ }],

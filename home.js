@@ -359,9 +359,20 @@ const GF_SMS = [
   [/\b(?:apre?m(?:idi)?|apres ?midi|apm)\b/g, "apres-midi"], [/\bce ?soi\b|\bcesoir\b/g, "ce soir"], [/\b(?:koi|kwa)\b/g, "quoi"], [/\bpr\b/g, "pour"],
   [/\bter(?:r)?as(?:s)?e(s?)\b/g, "terrasse$1"], [/\broof ?toop?\b|\broof top\b/g, "rooftop"], [/\bgou(?:t)?te(?:r|z)?\b/g, "gouter"],
   [/\b(?:p[' ’]?ti|ptit)[ .-]?(?=dej)/g, "petit "], [/\banniv\b/g, "anniversaire"], [/\b(?:bouffer|grailler)\b/g, "manger"],
-  [/\bvg\b/g, "vegetarien"], [/\b(1\d|20|[1-9]) ?(?:eme|ieme|em)\b/g, "$1eme"],
+  [/\bvg\b/g, "vegetarien"], [/\bun ver\b/g, "un verre"], [/\bouver\b/g, "ouvert"], [/\bmaintenan\b|\bmtn\b/g, "maintenant"], [/\b(1\d|20|[1-9]) ?(?:eme|ieme|em)\b/g, "$1eme"],
 ];
-const gfSms = (n) => GF_SMS.reduce((s, [re, par]) => s.replace(re, par), n);
+const gfSms = (n) => gfFautes(GF_SMS.reduce((s, [re, par]) => s.replace(re, par), n));
+// Une lettre de travers dans un mot clé (« sushy », « cokctail », « italein », « maintenan ») : on lit le mot voulu.
+// Jamais un mot que l'appli connaît, ni un nom d'adresse (même en cours de frappe ou mal tapé).
+const GF_CLES = "restaurant maintenant italien italienne japonais japonaise chinois chinoise coreen indien indienne libanais mexicain vietnamien thailandais marocain francais francaise espagnol portugais peruvien israelien sushi sushis ramen burger burgers pizza pizzas pizzeria tapas brunch cocktail cocktails verre terrasse rooftop romantique patisserie gouter dejeuner petit-dejeuner vegetarien kasher casher halal brasserie bistrot gastronomique steak viande poisson crepe crepes creperie glace glacier karaoke bowling musee concert enfants famille anniversaire amoureux boulogne neuilly montreuil vincennes levallois pantin versailles courbevoie puteaux nanterre suresnes asnieres clichy vanves malakoff montrouge creteil bobigny".split(" ");
+function gfFautes(n) {
+  if (!S.places.length) return n;
+  const tapes = n.split(" "), louche = (m) => /^[a-z]{5,}$/.test(m) && !GF_CLES.includes(m) && !gfConnu(m);
+  if (!tapes.some(louche)) return n;
+  const noms = S.places.flatMap((p) => (p.list === "pending" ? [] : gfPlat(p.name).split(" ")));
+  if (gfApproche(n).some((x) => !x.debut)) return n;
+  return tapes.map((m) => (louche(m) && !noms.some((w) => w.startsWith(m)) && GF_CLES.find((c) => c[0] === m[0] && !c.startsWith(m) && gfEcart(m, c).entier <= 1)) || m).join(" ");
+}
 // « paris 11 » veut dire le 11e.
 const gfParisArr = (n) => n.replace(/\bparis[ -](1\d|20|[1-9])\b(?! ?(e|eme|er|€|euros?|balles?)(?![a-z]))/g, (m, a) => (a === "1" ? "1er" : `${a}e`));
 // « a 10 balles », « moins de 15 € »
@@ -690,7 +701,7 @@ function gfHero() {
     <div class="acts"><button class="ibtn fr-btn amis" data-open-friends aria-label="Mes amis"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Amis</span>${window.Social && window.Social.badgeHtml ? window.Social.badgeHtml() : ""}</button><button class="ibtn" data-share-app aria-label="Envoyer l'appli"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
     <button class="ibtn" data-open-settings aria-label="Réglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     <a class="ibtn add" href="#ajouter" aria-label="Ajouter"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></a></div></div>
-    <div class="cities">${gfShown().map((x) => `<button class="city ${x.id === GF.city ? "on" : ""}" data-gf-city="${x.id}" aria-pressed="${x.id === GF.city}">${esc(x.name)}${gfPret() ? `<b>${n(x.id)}</b>` : ""}</button>`).join("")}<button class="city edit" data-gf-cities aria-label="Choisir les villes affichées">${gfHidden().size ? `+${gfHidden().size} masquée${gfHidden().size > 1 ? "s" : ""}` : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> Villes'}</button></div>
+    <div class="cities">${gfShown().map((x) => `<button class="city ${x.id === GF.city ? "on" : ""}" data-gf-city="${x.id}" aria-pressed="${x.id === GF.city}">${esc(x.name)}${gfPret() && (S.base?.length || n(x.id)) ? `<b>${n(x.id)}</b>` : ""}</button>`).join("")}<button class="city edit" data-gf-cities aria-label="Choisir les villes affichées">${gfHidden().size ? `+${gfHidden().size} masquée${gfHidden().size > 1 ? "s" : ""}` : '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg> Villes'}</button></div>
     <span class="credit">${esc(img ? GF_CREDIT[GF.prec && GF.city === "paris" ? "nuit" : GF.city] || "" : "")}</span>
     <label class="gsearch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="gfQ" type="search" enterkeyhint="search" autocapitalize="off" autocorrect="off" placeholder="Resto, envie…" value="${esc(GF.list?.q || "")}"></label>
   </header>`;
@@ -852,7 +863,7 @@ function gfVilleBtn(c) {
   const m = gfVilleMiennes(c.id).length;
   if (!gfVilleIds(c.id).length && !m) return "";
   return `<button class="btn wide" data-gf-ville-share>${icon("share")}Envoyer ${esc(c.name)} à un ami</button>`
-    + (m ? `<p class="ville-note">${m > GF_VILLE_X ? `Tes ${GF_VILLE_X} dernières adresses ajoutées partent` : m > 1 ? `Tes ${m} adresses ajoutées partent` : "Ton adresse ajoutée part"} avec : nom et adresse, sans tes notes.</p>` : "");
+    + (m ? `<p class="ville-note">${m > GF_VILLE_X ? `Tes ${GF_VILLE_X} dernières adresses ajoutées partent` : m > 1 ? `Tes ${m} adresses ajoutées partent` : "Ton adresse ajoutée part"} avec : nom, adresse, type, site et Instagram, sans tes notes.</p>` : "");
 }
 async function gfVilleShare() {
   const c = gfCity(), mine = gfVilleMiennes(c.id).slice(-GF_VILLE_X);
@@ -882,7 +893,7 @@ function gfVilleRecues(raw, id) {
 const GF_LIEN_COUPE = "Une partie du lien n'a pas pu être lue";
 // Les adresses reçues (ville ou collection) : une ligne par adresse, rien à toucher tant qu'elles ne sont pas gardées.
 const gfRecuesListe = (L) => `<ul class="ville-recue">${L.map((p) => `<li><b>${esc(p.name)}</b><small>${esc([p.cat, p.arr ? `Paris ${p.arr === 1 ? "1er" : p.arr + "e"}` : p.city].filter(Boolean).join(" · "))}</small>${p.address ? `<small>${esc(p.address)}</small>` : ""}</li>`).join("")}</ul>`;
-const gfRecuesBouton = (v, classe = "btn primary", texte = `Garder ${v.places.length > 1 ? `ces ${v.places.length} adresses` : "cette adresse"}`) => (v.fait ? `<p class="ville-note">✓ Gardées dans Mes listes</p>` : v.places.every((p) => dejaLa(p)) ? `<button class="${classe}" disabled>✓ Adresses gardées</button>` : `<button class="${classe}" data-gf-ville-garder>${texte}</button>`);
+const gfRecuesBouton = (v, classe = "btn primary", texte = `Garder ${v.places.length > 1 ? `ces ${v.places.length} adresses` : "cette adresse"}`) => (v.fait ? `<p class="ville-note">✓ ${v.places.length > 1 ? "Gardées" : "Gardée"} dans Mes listes</p>` : v.places.every((p) => dejaLa(p)) ? `<button class="${classe}" disabled>✓ ${v.places.length > 1 ? "Adresses gardées" : "Adresse gardée"}</button>` : `<button class="${classe}" data-gf-ville-garder>${texte}</button>`);
 // Ouverture d'un lien ?ville=… : appelé au démarrage (app.js). Renvoie true si le lien a été pris en charge.
 function gfVilleFromLink(qs) {
   const id = qs.get("ville");
@@ -911,7 +922,7 @@ function gfVilleRecueBody(L, head) {
   const v = L.villeRecue, n = v.places.length;
   return head(esc(v.nom), `<p class="coll-sub">Envoyé par un ami · ${gfCount(n)} de sa liste</p>
     <div class="coll-acts">${gfRecuesBouton(v)}
-    ${v.base || v.fait ? `<button class="btn" data-gf-ville-voir>Voir ${esc(v.nom)}${v.base ? ` · ${gfVilleNb(v.id)}` : ""}</button>` : ""}</div>`)
+    ${v.id && (v.base || v.fait) ? `<button class="btn" data-gf-ville-voir>Voir ${esc(v.nom)}${v.base ? ` · ${gfVilleNb(v.id)}` : ""}</button>` : ""}</div>`)
     + gfRecuesListe(v.places);
 }
 // Garder les adresses reçues : elles deviennent les miennes (dans Mes listes), sauf celles que j'ai déjà.
@@ -1140,7 +1151,9 @@ function gfVilleTapee(n) {
   const trouve = noms.find(([k]) => t.includes(` ${k} `));
   if (trouve) { c = c || trouve[1]; t = t.replace(` ${trouve[0]} `, " "); }
   if (!c) return null;
-  const reste = t.split(" ").filter((w) => w && !/^(a|au|aux|de|du|des|d|la|le|les|l|en|ou|pres|autour|vers|dans|sur|cote|proche|ville|banlieue|restau|restaus|resto|restos|restaurant|restaurants|manger|ouvert|ce|soir|sous|bois|calme|tranquille)$/.test(w) && !GF_CONCEPTS.some((k) => k.w.test(w)));
+  // « pas cher », « ouvert maintenant », « à 15 euros » : des critères, pas un nom (la ville était ignorée sans le dire).
+  const sansDit = GF_DIT.reduce((s, d) => s.replace(d.w, " "), t).replace(/ pas (trop )?cher(e|s|es)? /g, " ").replace(GF_SOMME, " ");
+  const reste = sansDit.split(" ").filter((w) => w && !/^(a|au|aux|de|du|des|d|la|le|les|l|en|ou|pres|autour|vers|dans|sur|cote|proche|ville|banlieue|restau|restaus|resto|restos|restaurant|restaurants|manger|ouvert|ce|soir|sous|bois|calme|tranquille)$/.test(w) && !GF_CONCEPTS.some((k) => k.w.test(w)));
   return reste.length ? null : { ...c, reste: t.trim(), rue: c.cp === "93200" && !cp };
 }
 function gfVilleRes(ville, v) {

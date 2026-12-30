@@ -133,7 +133,9 @@ navigator.permissions?.query({ name: "geolocation" }).then((st) => {
 // qui présente l'adresse et l'appli (rejoindre.html?lieu=…). On montre la carte d'abord : le partage part au toucher
 // (Safari n'accepte un partage que juste après un geste).
 const SITE_URL = "https://tulliodisegni-art.github.io/The-good-food-list/";
-const placeLink = (p) => `${SITE_URL}rejoindre.html?lieu=${enc(p.id)}`;
+// Une adresse ajoutée à la main n'existe pas chez l'ami : son nom, son adresse… partent dans le lien (paramètre x, comme
+// une ville ou une collection ; jamais les notes ni les avis).
+const placeLink = (p) => `${SITE_URL}rejoindre.html?lieu=${enc(p.id)}${(S.base || []).some((b) => b.id === p.id) ? "" : `&x=${b64e(JSON.stringify([gfVilleX(p)]))}`}`;
 const placeWhere = (p) => (p.list !== "villes" && p.arr ? `Paris ${p.arr === 1 ? "1er" : p.arr + "e"}` : p.city || (typeof gfCityOf === "function" && gfCityOf(p) === "ny" ? "New York" : "Paris"));
 function shareText(p) {
   return `${p.name} · ${[p.cuisine || p.cat, placeWhere(p)].filter(Boolean).join(" · ")}${p.address ? "\n" + p.address : ""}\nTrouvé sur Cozy Spots : ${placeLink(p)}`;
@@ -391,7 +393,7 @@ function openListPanel(title, sub, items, meta) {
 async function openNear() {
   try { await locateMe(); } catch { return; }
   renderAll();
-  const items = S.places.filter((p) => p.lat && p.list !== "pending").map((p) => [p, distM(S.me, p)]).sort((a, b) => a[1] - b[1]).slice(0, 40).map(([p]) => p);
+  const items = S.places.filter((p) => p.lat && p.list !== "pending" && !gfFerme(p)).map((p) => [p, distM(S.me, p)]).sort((a, b) => a[1] - b[1]).slice(0, 40).map(([p]) => p);
   openListPanel("Près de toi", "Les 40 adresses les plus proches, toutes listes confondues", items);
 }
 
@@ -400,7 +402,7 @@ const PICK = store.get("pick", { list: "paris", todo: true, near: false, want: f
 let lastPick = null;
 function pickPool() {
   return S.places.filter((p) => {
-    if (p.list === "pending") return false;
+    if (p.list === "pending" || gfFerme(p)) return false;
     if (PICK.list !== "all" && p.list !== PICK.list) return false;
     if (PICK.todo && p.tested) return false;
     if (PICK.want && !p.want) return false;
@@ -567,11 +569,17 @@ async function couperNotifs() {
   toast("Notifications coupées"); etatNotifs();
 }
 
-async function backup() {
+function gfCarnet() {
   const moi = window.Social && window.Social.state && window.Social.state.me;
-  const data = { app: "good-food-list", v: 2, date: new Date().toISOString(), custom: store.get("custom", []), edits: store.get("edits", {}),
+  return { app: "good-food-list", v: 2, date: new Date().toISOString(), custom: store.get("custom", []), edits: store.get("edits", {}),
     colls: store.get("colls", []), gfHide: store.get("gfHide", []), gfHideAt: store.get("gfHideAt", {}),
     name: store.get("name", ""), pseudo: (moi && moi.handle) || "", handles: store.get("handles", {}) };
+}
+// Carnet laissé par un compte dont la session est perdue (account.js) : à mettre de côté, puis à rendre.
+window.GF_CARNET = () => { const d = gfCarnet(); return d.custom.length || Object.keys(d.edits).length || d.colls.length ? JSON.stringify(d) : ""; };
+window.GF_RENDRE = (v) => { gfRestaurer(JSON.parse(v)); toast("Tes adresses mises de côté sur ce téléphone sont de retour"); return true; };
+async function backup() {
+  const data = gfCarnet();
   const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
   // Appli iPhone / Android : le téléchargement par lien n'y fait rien, on passe par la feuille de partage.
   if (window.GF_NATIVE) {
@@ -591,6 +599,10 @@ async function restore(file) {
     data = JSON.parse(await file.text());
     if (data.app !== "good-food-list") throw new Error("format");
   } catch { toast("Ce fichier n'est pas une sauvegarde de l'appli"); return; }
+  gfRestaurer(data);
+  openSettings(); toast("Sauvegarde restaurée");
+}
+function gfRestaurer(data) {
   // La sauvegarde s'ajoute à ce qu'il y a déjà (même règle qu'entre deux téléphones) : un vieux fichier n'efface rien.
   const bon = (p) => p && typeof p.id === "string" && typeof p.name === "string";
   const custom = (Array.isArray(data.custom) ? data.custom : []).filter(bon).map((p) => Object.fromEntries(Object.entries(p).filter(([k, v]) => !TEXT_KEYS.has(k) || typeof v === "string" || v === null)));
@@ -612,7 +624,7 @@ async function restore(file) {
   }
   if (typeof data.name === "string" && !store.get("name", "")) store.set("name", data.name.slice(0, 30));
   if (data.handles) store.set("handles", { ...obj(data.handles), ...store.get("handles", {}) });
-  rebuild(); renderAll(); openSettings(); toast("Sauvegarde restaurée");
+  rebuild(); renderAll();
 }
 
 // Ce qui appartient au compte sur ce téléphone, à effacer quand on le quitte.
@@ -638,13 +650,13 @@ addEventListener("load", () => setTimeout(() => {
 async function deleteAccount() {
   const A = window.Account;
   if (!A || !A.user) return;
-  if (!confirm(`Supprimer définitivement ton compte ${A.user.email} ?\n\nTes notes, envies, adresses ajoutées, abonnés et abonnements seront effacés. ${A.shared === false ? "" : "Ce compte sert aussi pour Repz, Mijonote et Jobello : leurs données seront effacées aussi.\n\n"}C'est irréversible.`)) return;
+  if (!confirm(`Supprimer définitivement ton compte ${A.user.email} ?\n\nTes notes, envies, adresses ajoutées, abonnés et abonnements seront effacés. ${A.shared === false ? "" : "Ce compte sert aussi pour Repz, Mijonote et Jobello : leurs données seront effacées aussi.\n\n"}${store.get("plus", false) === true ? "Ton abonnement Cozy+ ne s'arrête pas tout seul : résilie-le aussi dans les abonnements de ton téléphone (Apple ou Google).\n\n" : ""}C'est irréversible.`)) return;
   if ((prompt("Pour confirmer, écris SUPPRIMER") || "").trim().toUpperCase() !== "SUPPRIMER") { toast("Suppression annulée"); return; }
   toast("Suppression en cours…", "attente");
   try {
     await A.deleteAccount(async () => {
       // Les 7 jours de bienvenue et les lectures du mois restent au téléphone : supprimer son compte ne les remet pas à zéro.
-      const gardes = ["gfl.aiDebut", "gfl.aiLectures", "gfl.aiLuAccueil", "gfl.aiLuPlus"];
+      const gardes = ["gfl.sansMesure", "gfl.aiDebut", "gfl.aiLectures", "gfl.aiLuAccueil", "gfl.aiLuPlus"];
       for (const k of Object.keys(localStorage)) if ((k.startsWith("gfl.") || k.startsWith("acct.")) && !gardes.includes(k)) localStorage.removeItem(k);
       localStorage.removeItem("widget.pos");
     });

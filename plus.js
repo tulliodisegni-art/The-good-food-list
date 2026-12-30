@@ -253,7 +253,7 @@ function collBody(L, head) {
   const items = c.ids.map((id) => S.places.find((p) => p.id === id)).filter(Boolean);
   const m = collEnvoi(c).miennes.length;
   return head(esc(c.name), `<div class="coll-acts"><button class="btn" data-coll-share="${esc(c.id)}">${icon("share")}Envoyer</button>
-      <button class="btn ghost" data-coll-rename="${esc(c.id)}">Renommer</button><button class="btn ghost danger" data-coll-del="${esc(c.id)}">Supprimer</button></div>${m ? `<p class="ville-note">En l'envoyant, ${m > 1 ? `tes ${m} adresses ajoutées partent` : "ton adresse ajoutée part"} avec : nom et adresse, sans tes notes.</p>` : ""}`)
+      <button class="btn ghost" data-coll-rename="${esc(c.id)}">Renommer</button><button class="btn ghost danger" data-coll-del="${esc(c.id)}">Supprimer</button></div>${m ? `<p class="ville-note">En l'envoyant, ${m > 1 ? `tes ${m} adresses ajoutées partent` : "ton adresse ajoutée part"} avec : nom, adresse, type, site et Instagram, sans tes notes.</p>` : ""}`)
     + `<div class="cards" style="margin-top:14px">${items.map((p) => gfCard(p)).join("") || `<p class="none">Ajoute des adresses depuis leur fiche (bouton « Ajouter à une collection »).</p>`}</div>`;
 }
 // Lien de partage : le nom et la liste des adresses, lisibles par n'importe qui ayant l'appli.

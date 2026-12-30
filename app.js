@@ -1787,10 +1787,12 @@ function gfMapListe(p, v = gfMapVille()) {
   if (p.list === "pending" || gfCityOf(p) !== v) return false;
   return S.mapList === "paris" || (S.mapList === "precieuses" ? gfIsPrec(p) : p.list === S.mapList);
 }
+// Fermé définitivement : pas d'épingle non plus, sauf dans tes testés ou envies (comme les listes, voir filtered).
+const gfFerme = (p) => !!p.closed && !p.tested && !p.want;
 // Les adresses que la carte affiche (liste et ville choisies), sans attendre que les points soient posés.
 function gfPtsCarte() {
   const v = gfMapVille();
-  return S.places.filter((p) => p.lat && p.list !== "pending" && gfMapListe(p, v)).map((p) => L.latLng(p.lat, p.lng));
+  return S.places.filter((p) => p.lat && p.list !== "pending" && !gfFerme(p) && gfMapListe(p, v)).map((p) => L.latLng(p.lat, p.lng));
 }
 // Vue d'ouverture autour de moi (carte de w × h px). S'il y a une adresse près de moi : ma position au zoom 15.
 // Sinon (ex. à Vincennes, sans adresse autour) : ma position ET les 3 adresses les plus proches, plutôt qu'une
@@ -1865,7 +1867,7 @@ function refreshMarkers() {
   const ms = [];
   const fm = window.Social && window.Social.mapMatch, v = gfMapVille();
   for (const p of S.places) {
-    if (!p.lat || p.list === "pending") continue;
+    if (!p.lat || p.list === "pending" || gfFerme(p)) continue;
     const f = fm ? fm(p) : null;
     if (f === false) continue;
     if (f === null) {
@@ -3004,9 +3006,17 @@ function gfOuvrirCozy(q) {
     if (window.Social?.suivreLien) window.Social.suivreLien(q.get("suivre"));
     return;
   }
-  const id = q.get("lieu");
+  const id = q.get("lieu"), recues = q.get("x") ? gfVilleRecues(q.get("x"), null) : [];
   history.replaceState(null, "", location.pathname);
   show("accueil");
+  // Adresse ajoutée à la main par un ami : tout est dans le lien, on la montre avec « Garder » (ou la mienne si je l'ai).
+  if (recues.length) {
+    const mienne = S.places.find((p) => p.id === id) || dejaLa(recues[0]);
+    if (mienne && mienne.id) openSheet(mienne.id);
+    else gfOpen({ villeRecue: { id: "", nom: "Une adresse pour toi", places: recues.slice(0, 1), base: false } });
+    return;
+  }
+  if (recues.illisible) { toast(GF_LIEN_COUPE); return; }
   let essais = 0;
   const t = setInterval(() => { // la liste à jour peut arriver un peu après
     if (S.places.some((p) => p.id === id)) { clearInterval(t); openSheet(id); }
@@ -3031,7 +3041,8 @@ function start() {
   } catch { dehors = qs.has("dehors"); }
   if (shared) pendingShare(shared);
   else if (!qs.toString()) shared = pendingShare() || "";
-  if (collFromLink(qs)) { /* collection reçue par lien */ }
+  if (qs.get("lieu") && qs.get("x")) gfOuvrirCozy(qs); // adresse ajoutée à la main par un ami
+  else if (collFromLink(qs)) { /* collection reçue par lien */ }
   else if (typeof gfVilleFromLink === "function" && gfVilleFromLink(qs)) { /* ville reçue par lien */ }
   else if (shared && gfLienCozy(shared)) {
     if (window.GF_FENETRE) { location.hash = "ajouter"; show("ajouter"); }

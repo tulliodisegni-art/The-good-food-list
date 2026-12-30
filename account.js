@@ -166,6 +166,34 @@
 
   /* ---------- session devenue invalide (compte supprimé depuis un autre téléphone, mot de passe changé…) ---------- */
   const UIDK = "acct." + C.app + ".uid"; // le compte de ce téléphone, tant qu'on ne s'est pas déconnecté
+  /* Session perdue avec des changements pas encore envoyés : le carnet reste sur le téléphone. Si un AUTRE compte se connecte
+     ensuite, on ne le verse jamais dans ce compte sans demander : il est mis de côté, et rendu à son propriétaire. */
+  const RESTE = "acct." + C.app + ".reste";
+  const cote = (uid) => "cs.cote." + uid;
+  async function autreCompte() {
+    const avant = LS.get(RESTE, null);
+    if (avant && avant !== user.id) {
+      await pageLue;
+      const plein = window.GF_CARNET && window.GF_CARNET();
+      if (plein && !confirm("Ce téléphone contient encore les adresses et les notes d'un autre compte, pas encore enregistrées en ligne.\n\nElles sont à toi ? Touche OK pour les ajouter à ce compte.\n\nSinon, touche Annuler : elles sont mises de côté, et leur propriétaire les retrouvera en se reconnectant sur ce téléphone.")) {
+        // Mise de côté impossible (mémoire pleine) : on ne détruit rien et on ne mélange rien, on quitte ce compte.
+        try { localStorage.setItem(cote(avant), plein); } catch (e) { await sb.auth.signOut({ scope: "local" }).catch(() => {}); localStorage.removeItem(AUTH_KEY); alert("Mémoire du téléphone pleine : connexion annulée pour ne rien perdre."); location.reload(); return true; }
+        window.GF_NETTOYER();
+        LS.set(UIDK, user.id);
+        location.reload();
+        return true;
+      }
+    }
+    LS.set(RESTE, undefined);
+    return false;
+  }
+  // Son propre carnet mis de côté : on le rend (ajouté à ce qu'il y a déjà, comme une sauvegarde restaurée).
+  async function rendre() {
+    const v = localStorage.getItem(cote(user.id));
+    if (!v) return;
+    await pageLue;
+    try { if (window.GF_RENDRE && window.GF_RENDRE(v)) localStorage.removeItem(cote(user.id)); } catch (e) {}
+  }
   const trace = (uid) => "acct." + C.app + "." + uid + ".empreinte";
   // Ce que le téléphone contenait la dernière fois que tout était sur le compte : sert à ne jamais effacer du non envoyé.
   const contenu = () => JSON.stringify(["custom", "edits", "colls", "gfHide"].map((k) => localStorage.getItem("gfl." + k)));
@@ -182,6 +210,8 @@
     try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
     try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
     LS.set(UIDK, undefined);
+    LS.set(RESTE, vider ? undefined : uid); // ce qui reste ici est à ce compte-là
+    if (supprime) try { localStorage.removeItem(cote(uid)); } catch (e) {}
     if (vider) {
       try { if (window.gfViderPartages) await window.gfViderPartages(); } catch (e) {}
       await pageLue;
@@ -426,12 +456,14 @@
       LS.set(UIDK, user.id);
       await Promise.race([verifier(), new Promise((r) => setTimeout(r, 4000))]); // réseau lent : on n'attend pas plus
       if (partant) return;
+      if (await autreCompte()) return;
     }
     // sans compte (appli des stores) : on ne redemande pas à chaque ouverture, le bouton reste dans Réglages et Mes amis
     // Appli des stores (compte facultatif) : on ouvre directement sur l'accueil, sans écran de connexion (choix de Tullio du 22/12/2026,
     // « en 3 secondes on comprend l'appli ») ; le compte se propose quand il sert (Réglages, Mes amis, publier).
-    if (!user && !C.guest) { user = await login(); if (user) LS.set(UIDK, user.id); }
+    if (!user && !C.guest) { user = await login(); if (user) { LS.set(UIDK, user.id); if (await autreCompte()) return; } }
     readyRes(user);
+    if (user) rendre();
   }
   // Se connecter plus tard, depuis l'appli : on recharge pour tout reprendre avec le compte (coches et notes du téléphone comprises).
   async function signIn(why) {
@@ -466,19 +498,20 @@
   /* ---------- suppression du compte (exigée par Apple et Google) ----------
      Le compte est commun à toutes les applis : on efface d'abord les photos de toutes les applis,
      puis la fonction delete_my_account (supabase/app-stores.sql) supprime le compte et, en cascade, toutes ses données. */
+  const dit = (m) => Object.assign(new Error(m), { dit: true }); // message déjà clair : montré tel quel
   async function wipeDir(bucket, prefix) {
     const st = sb.storage.from(bucket);
     for (let guard = 0; guard < 50; guard++) {
       const { data, error } = await st.list(prefix, { limit: 1000 });
       // Liste impossible : on arrête tout (sauf dossier de stockage qui n'existe pas), pour ne pas laisser de photos en ligne.
-      if (error && !/bucket not found/i.test(error.message || "")) throw new Error("Tes photos n'ont pas pu être effacées. Vérifie ta connexion et réessaie : ton compte n'est pas supprimé.");
+      if (error && !/bucket not found/i.test(error.message || "")) throw dit("Tes photos n'ont pas pu être effacées. Vérifie ta connexion et réessaie : ton compte n'est pas supprimé.");
       if (error || !data || !data.length) return;
       const files = data.filter((f) => f.id).map((f) => prefix + "/" + f.name);
       for (const d of data.filter((f) => !f.id)) await wipeDir(bucket, prefix + "/" + d.name);
       if (!files.length) return;
       const { error: rmErr } = await st.remove(files);
       // Un fichier qui ne s'efface pas : on arrête tout, plutôt que de supprimer le compte en laissant des photos en ligne.
-      if (rmErr) throw new Error("Tes photos n'ont pas pu être effacées. Vérifie ta connexion et réessaie : ton compte n'est pas supprimé.");
+      if (rmErr) throw dit("Tes photos n'ont pas pu être effacées. Vérifie ta connexion et réessaie : ton compte n'est pas supprimé.");
     }
   }
   /* Compte créé avec « Continuer avec Apple » : avant de le supprimer, Apple demande de couper le lien (règle 5.1.1(v)).
@@ -496,7 +529,7 @@
   const GF_PUBLIER = "https://lgccirvrgrghlczdabch.supabase.co/functions/v1/publier";
   const GF_CLE = "sb_publishable_3Kki5YC0p_5aShv3ISVG3Q_EYlGiD-0";
   async function effacePublications() {
-    const rate = () => new Error("Tes adresses publiées n'ont pas pu être effacées. Vérifie ta connexion et réessaie : ton compte n'est pas supprimé.");
+    const rate = () => dit("Tes adresses publiées n'ont pas pu être effacées. Vérifie ta connexion et réessaie : ton compte n'est pas supprimé.");
     const ses = (await sb.auth.getSession()).data.session;
     if (!ses) throw rate();
     let r;
@@ -538,6 +571,7 @@
       partant = false;
       // Réponse perdue à la toute dernière étape, sans réseau pour vérifier : on ne peut pas savoir.
       if (dernier && panne(e)) throw new Error((fait.length ? "Déjà effacé : " + fait.join(" et ") + ". " : "") + "Connexion coupée : on ne sait pas encore si ton compte est supprimé. Rouvre l'appli avec du réseau pour le savoir.");
+      if (e && e.dit) throw new Error((fait.length ? "Déjà effacé : " + fait.join(" et ") + ". " : "") + e.message);
       const absent = /function|schema cache/i.test((e && e.message) || "") && !panne(e);
       throw new Error((fait.length ? "Déjà effacé : " + fait.join(" et ") + (photos ? ", et peut-être une partie de tes photos" : "") + ". " : "")
         + "Ton compte n'est pas encore supprimé" + (absent ? " (la suppression n'est pas installée sur le serveur)" : panne(e) ? " (pas de connexion)" : "")
