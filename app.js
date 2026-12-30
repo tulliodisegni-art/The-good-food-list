@@ -1684,6 +1684,12 @@ function initMap() {
   setMapTop(); requestAnimationFrame(setMapTop); setTimeout(setMapTop, 300);
   if (map) { map.invalidateSize(); gfCarteVille(); setTimeout(() => map.invalidateSize(), 50); if (typeof autoLocateOnMap === "function") autoLocateOnMap(); if (!geoDone) { geoDone = true; geocodeMissing(); } return; }
   if (!window.L) { $("#geoStatus").hidden = false; $("#geoStatus").textContent = "Carte indisponible hors connexion"; return; }
+  // Bulle ouverte pendant que la carte glisse encore : Leaflet arrête le glissement, ce qui redessine les points et peut
+  // fermer cette bulle ; il plantait ensuite en cherchant sa carte. On arrête le glissement d'abord, puis on vérifie.
+  if (!L.Popup.prototype.gfSure) {
+    const place = L.Popup.prototype._adjustPan;
+    L.Popup.include({ gfSure: true, _adjustPan() { if (this._map && this._map._panAnim) this._map._panAnim.stop(); if (this._map) place.call(this); } });
+  }
   map = L.map("map", { zoomControl: false, attributionControl: true });
   // Position déjà connue : la carte naît directement autour de moi (sans passer par le centre de Paris,
   // dont les tuiles auraient été téléchargées pour rien), avec la vue que gfPrechaufferCarte a préparée.
