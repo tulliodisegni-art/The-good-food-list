@@ -360,6 +360,14 @@ function setEdit(id, patch, forcer = []) {
     const prev = i >= 0 ? custom[i] : (store.get("edits", {})[id] || {});
     if (prev.shareComment === undefined && !prev.comment) patch = { ...patch, shareComment: true };
   }
+  // Date de l'avis (Code de la consommation, L. 111-7-2) : premier avis, puis dernière modification. Un avis d'avant le 30/12/2026 n'a pas de date connue.
+  if (["rating", "comment", "tested", "shareComment", "video"].some((k) => k in patch)) {
+    const a = i >= 0 ? custom[i] : (store.get("edits", {})[id] || {}), n = { ...a, ...patch };
+    const plein = (x) => !!(x.tested || x.rating || (x.shareComment && x.comment) || x.video);
+    const change = ["rating", "tested", "video"].some((k) => (a[k] || "") !== (n[k] || "")) || (a.shareComment ? a.comment || "" : "") !== (n.shareComment ? n.comment || "" : "");
+    if (!plein(n)) { if (a.avisLe || a.avisMaj) patch = { ...patch, avisLe: null, avisMaj: null }; }
+    else if (change) { const j = new Date().toISOString().slice(0, 10); patch = { ...patch, ...(plein(a) ? { avisMaj: j } : { avisLe: j, avisMaj: null }) }; }
+  }
   // Seuls les champs réellement changés sont datés (voir gfMergeFiche).
   if (i >= 0) { const n = { ...custom[i], ...patch }; if (gfDater(custom[i], n, Object.keys(patch), "updatedAt", forcer)) { custom[i] = n; store.set("custom", custom); } }
   else { const edits = store.get("edits", {}), prev = edits[id] || {}, n = { ...prev, ...patch }; if (gfDater(prev, n, Object.keys(patch), "at", forcer)) { edits[id] = n; store.set("edits", edits); } }

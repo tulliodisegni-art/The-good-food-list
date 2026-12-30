@@ -284,6 +284,7 @@
   function knownHandle() { let v = ""; try { v = localStorage.getItem(HKEY()) || ""; } catch (e) {} if (!v) try { v = (store.get("handles", {}) || {})[meId()] || ""; } catch (e) {} if (!v && SO.me && SO.me.user_id === meId()) v = SO.me.handle; return v; }
 
   /* ---------- ajout des adresses des gens suivis à la liste ---------- */
+  const jourOk = (d) => (typeof d === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : "");
   function decorate(places) {
     SO.baseIds = new Set(S.base.map((p) => p.id));
     const by = new Map(places.map((p) => [p.id, p]));
@@ -298,7 +299,7 @@
       if (!p && fp && typeof gfPaused === "function" && gfPaused(fp)) continue; // Tel-Aviv / Jérusalem : en pause sauf pour le propriétaire
       if (!p && fp) { delete fp.comment; delete fp.commentDraft; delete fp.commentAvant; delete fp.toOrder; p = { ...fp, id: r.id, fromFriend: r.owner, tested: false, rating: 0, want: false, mine: false, friends: [] }; places.push(p); by.set(r.id, p); }
       const fr = Math.round(Number(r.data.rating) || 0);
-      if (p) p.friends.push({ uid: r.owner, tested: !!r.data.tested, rating: fr >= 0 && fr <= 5 ? fr : 0, added: !!r.data.place, collab: r.data.collab === true, video: videoUrl(r.data.video),
+      if (p) p.friends.push({ uid: r.owner, tested: !!r.data.tested, rating: fr >= 0 && fr <= 5 ? fr : 0, added: !!r.data.place, collab: r.data.collab === true, video: videoUrl(r.data.video), avisLe: jourOk(r.data.avisLe), avisMaj: jourOk(r.data.avisMaj), vu: r.updated_at,
         comment: typeof r.data.comment === "string" ? gfCoupe(r.data.comment, 1000) : "", deal: r.data.deal && typeof r.data.deal.t === "string" ? { t: gfCoupe(r.data.deal.t, 200), until: /^\d{4}-\d{2}-\d{2}$/.test(r.data.deal.until || "") ? r.data.deal.until : null } : null,
         photos: Array.isArray(r.data.photos) ? r.data.photos.filter(okPath).slice(0, 6) : [] });
     }
@@ -336,7 +337,7 @@
   }
 
   /* ---------- ce que je partage ---------- */
-  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "deal", "shareComment", "toOrder", "collab", "video", "videoPhoto", "commentDraft", "commentAvant", "ft", "texteRecu", "lu"];
+  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "deal", "shareComment", "toOrder", "collab", "video", "videoPhoto", "commentDraft", "commentAvant", "ft", "texteRecu", "lu", "avisLe", "avisMaj"];
   let pubT = null;
   let chaine = Promise.resolve(), echec = false, panneReseau = false;
   const refuses = new Map(); // id → contenu que la base a refusé (message honnête, sans bloquer les autres avis)
@@ -362,6 +363,7 @@
       if (!isCustom && !e.tested && !e.rating && !ph.length && !deal && !com && !vid) continue;
       const d = { tested: !!e.tested, rating: e.rating || 0 };
       if (ph.length) d.photos = ph; if (deal) d.deal = deal; if (com) d.comment = com; if (e.collab) d.collab = true; if (vid) d.video = vid; if (vid && okPath(e.videoPhoto)) d.videoPhoto = e.videoPhoto;
+      if (d.tested || d.rating || com || vid) { if (e.avisLe) d.avisLe = e.avisLe; if (e.avisMaj) d.avisMaj = e.avisMaj; }
       if (isCustom) { const c = { ...custom.get(p.id) }; for (const k of STRIP) delete c[k]; d.place = c; }
       out[p.id] = d;
     }
@@ -532,7 +534,7 @@
   const avisMasque = (uid, pid) => !!(window.Moderation && window.Moderation.isHidden("avis", "ami:" + uid + ":" + pid));
   // Avis des amis : chaque ami qui a noté, testé, ajouté ou commenté l'adresse.
   function friendReviews(p) {
-    return (p.friends || []).filter((f) => f.tested || f.rating || f.added || f.comment || f.video).filter((f) => !avisMasque(f.uid, p.id)).map((f) => ({ uid: f.uid, author: nameOf(f.uid), rating: f.rating, tested: f.tested, added: f.added, comment: f.comment, collab: f.collab, video: f.video, influenceur: isPublic(f.uid) }));
+    return (p.friends || []).filter((f) => f.tested || f.rating || f.added || f.comment || f.video).filter((f) => !avisMasque(f.uid, p.id)).map((f) => ({ uid: f.uid, author: nameOf(f.uid), rating: f.rating, tested: f.tested, added: f.added, comment: f.comment, collab: f.collab, video: f.video, avisLe: f.avisLe, avisMaj: f.avisMaj, vu: f.vu, influenceur: isPublic(f.uid) }));
   }
   // Case sous « Mon avis » : mes amis voient mon commentaire (cochée d'office pour un nouveau commentaire).
   function shareBox(p) {
