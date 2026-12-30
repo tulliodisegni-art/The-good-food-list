@@ -78,6 +78,8 @@
         ${pw("cpt-cnew", "Nouveau mot de passe (" + min + " caractères minimum)", "new-password")}
         <div class="cpt-msg" id="cpt-codemsg" role="alert"></div>
         <button id="cpt-codeok">Valider</button>
+        <button class="link" id="cpt-encore">Renvoyer le code</button>
+        <button class="link" id="cpt-retour">Retour</button>
       </div>
       </div>
 
@@ -116,14 +118,21 @@
       $("#cpt-forgot").disabled = true;
       const r = await sb.auth.resetPasswordForEmail(email, { redirectTo: o.link || location.origin + location.pathname });
       $("#cpt-forgot").disabled = false;
-      say(pmsg, r.error ? "Envoi impossible, réessaie dans un moment." : "E-mail envoyé à " + email + " : ouvre le lien pour choisir un nouveau mot de passe.", !r.error);
-      if (!r.error && o.code) {
+      // Redemandé trop vite : un code vient de partir, il sert encore.
+      const tropTot = r.error && o.code && /security purposes|only request this after|rate limit|too many/i.test(r.error.message || "");
+      say(pmsg, r.error && !tropTot ? (net(r.error.message) ? "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie." : "Envoi impossible, réessaie dans un moment.") : "E-mail envoyé à " + email + " : ouvre le lien pour choisir un nouveau mot de passe.", !r.error);
+      if ((!r.error || tropTot) && o.code) {
         say(pmsg, ""); $("#cpt-avec").hidden = true; $("#cpt-parcode").hidden = false;
-        say($("#cpt-codemsg"), "Code envoyé à " + email + ". Regarde aussi dans les indésirables.", true); $("#cpt-code").focus();
+        say($("#cpt-codemsg"), tropTot ? "Un code vient déjà d'être envoyé à " + email + ". Attends une minute avant d'en demander un autre." : "Code envoyé à " + email + ". Regarde aussi dans les indésirables.", true); $("#cpt-code").focus();
       }
     };
     // Dans une appli, le lien de l'e-mail ouvrirait le site : on tape le code reçu ici, comme sur l'écran de connexion.
     let codeVu = false;
+    $("#cpt-encore").onclick = async () => {
+      const b = $("#cpt-encore"); b.disabled = true; say($("#cpt-codemsg"), "Envoi…", true); await $("#cpt-forgot").onclick(); b.disabled = false;
+      if ($("#cpt-pwmsg").textContent) { say($("#cpt-codemsg"), $("#cpt-pwmsg").textContent); say(pmsg, ""); }
+    };
+    $("#cpt-retour").onclick = () => { $("#cpt-parcode").hidden = true; $("#cpt-avec").hidden = false; say(pmsg, ""); };
     if (o.code) $("#cpt-codeok").onclick = async () => {
       const m = $("#cpt-codemsg"), token = $("#cpt-code").value.replace(/\D/g, ""), nw = $("#cpt-cnew").value, b = $("#cpt-codeok");
       if (!codeVu && token.length < 6) return say(m, "Entre le code à 6 chiffres reçu par e-mail.");
@@ -134,7 +143,7 @@
         if (v.error) return say(m, net(v.error.message) ? "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie." : "Code incorrect ou expiré. Vérifie-le, ou demande un nouveau code.");
         codeVu = true; // un code ne sert qu'une fois : si le mot de passe est refusé, on n'en redemande pas un autre
         const r = await sb.auth.updateUser({ password: nw });
-        if (r.error) return say(m, /same|different/i.test(r.error.message) ? "C'est déjà ton mot de passe actuel : tu peux le garder." : /weak|short|least/i.test(r.error.message) ? "Mot de passe trop simple, choisis-en un plus long." : net(r.error.message) ? "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie." : "Impossible de changer le mot de passe, réessaie.");
+        if (r.error) return say(m, /weak|short|least/i.test(r.error.code + r.error.message) ? "Mot de passe trop simple, choisis-en un autre." : /same|different/i.test(r.error.message) ? "C'est déjà ton mot de passe actuel : tu peux le garder." : net(r.error.message) ? "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie." : "Impossible de changer le mot de passe, réessaie.");
         $("#cpt-parcode").hidden = true; $("#cpt-avec").hidden = false; $("#cpt-code").value = $("#cpt-cnew").value = ""; codeVu = false;
         say(pmsg, "C'est fait : utilise ce nouveau mot de passe" + (o.shared ? " dans toutes les applis." : "."), true);
       } finally { o.code(false); b.disabled = false; }

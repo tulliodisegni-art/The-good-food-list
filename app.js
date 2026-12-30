@@ -990,14 +990,14 @@ function openSheet(id, keepScroll) {
       </div>
 
       <div class="quick">
-        ${p.phone ? `<a class="q" href="${esc(L.call)}">${icon("phone")}<span>Appeler</span></a>`
+        ${p.closed ? `<span class="q off">${icon("phone")}<span>Appeler</span></span>`
+          : p.phone ? `<a class="q" href="${esc(L.call)}">${icon("phone")}<span>Appeler</span></a>`
           : p.noPhone ? `<span class="q off">${icon("phone")}<span>Appeler</span><i>sans numéro</i></span>`
-          : p.closed ? `<span class="q off">${icon("phone")}<span>Appeler</span></span>`
           : `<button class="q missing" data-need="phone">${icon("phone")}<span>Appeler</span><i>+ numéro</i></button>`}
-        ${p.booking && !p.closed ? `<a class="q" href="${esc(bookUrl(p.booking))}" target="_blank" rel="noopener">${icon("book")}<span>Réserver</span></a>`
+        ${p.closed ? `<span class="q off">${icon("book")}<span>Réserver</span></span>`
+          : p.booking ? `<a class="q" href="${esc(bookUrl(p.booking))}" target="_blank" rel="noopener">${icon("book")}<span>Réserver</span></a>`
           : p.resa === "sans" ? `<span class="q off">${icon("book")}<span>Sans résa</span><i>premier arrivé</i></span>`
           : (p.resa === "telephone" || p.resa === "inconnu") && p.phone ? `<a class="q" href="${esc(L.call)}">${icon("book")}<span>Réserver</span><i>par tél.</i></a>`
-          : p.closed ? `<span class="q off">${icon("book")}<span>Réserver</span></span>`
           : `<button class="q missing" data-need="booking">${icon("book")}<span>Réserver</span><i>+ lien</i></button>`}
         ${menuQuick(p, L)}
         ${igHandle(p) ? `<button class="q" data-ig="${esc(igHandle(p))}">${icon("insta")}<span>Instagram</span></button>`

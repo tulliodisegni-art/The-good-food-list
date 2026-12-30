@@ -455,10 +455,25 @@
     }, 300);
   });
 
+  // Ouvert serveur en panne ou sans réseau, session à renouveler : l'appli démarrait « sans compte » et le restait après le
+  // retour du réseau. Dès que la session est renouvelée, on recharge, sauf si on est en train d'écrire (on attend).
+  let sansSession = false, attendReprise = null;
+  sb.auth.onAuthStateChange((ev, s) => {
+    if (!sansSession || user || partant || attendReprise || !s || !s.user || !/^(TOKEN_REFRESHED|SIGNED_IN)$/.test(ev)) return;
+    const libre = () => {
+      const a = document.activeElement;
+      return !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && location.hash !== "#ajouter"
+        && ![...document.querySelectorAll(".ac-ov input,.cpt-ov input,.sheet textarea,.sheet input[type=text]")].some((i) => i.value && i.offsetParent);
+    };
+    const reprendre = () => { if (libre()) { clearInterval(attendReprise); location.reload(); } };
+    attendReprise = setInterval(reprendre, 3000); setTimeout(reprendre, 200);
+  });
+
   async function start() {
     await retourAuLancement();
     const { data } = await sb.auth.getSession();
     user = data.session?.user || null;
+    sansSession = !user && !!localStorage.getItem(AUTH_KEY);
     // La session a disparu sans qu'on se déconnecte : le serveur l'a refusée au renouvellement.
     const connu = LS.get(UIDK, null);
     if (!user && connu && !localStorage.getItem(AUTH_KEY)) return partir(connu, false);
