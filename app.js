@@ -2216,7 +2216,7 @@ function aiError(e) {
 // Appli des stores (App Store, Google Play) : règles du lancement public.
 // - lecture des captures et des reels : pour tous, avec aiGratuit() lectures par mois et par téléphone (sans limite pour
 //   le propriétaire). L'appli marche entièrement sans IA (choix de Tullio du 22/12/2026) ; avec Cozy+ (cozyplus.js, achat
-//   intégré d'Apple / Google), les lectures sont illimitées. « Réécrire » un avis reste libre pour tous ;
+//   intégré d'Apple / Google), aiPlusMax() lectures par mois. « Réécrire » un avis reste libre pour tous ;
 // - « Publier pour tous » y est réservé au propriétaire, et seules les adresses validées par lui y apparaissent.
 // (Les photos suivent la même règle partout, site et appli : voir photoOk.)
 const storeMember = () => !!window.GF_NATIVE && !(typeof isOwner === "function" && isOwner());
@@ -2226,14 +2226,17 @@ const aiServer = () => !store.get("aiKey", "") && typeof AVIS !== "undefined" &&
 // choix de Tullio 25/12). Les plafonds du serveur restent en place.
 const AI_GRATUIT = 15; // choix de Tullio du 30/12/2026 (5 avant) ; sert tant que la base n'a pas répondu
 // Le vrai nombre est dans la base, à côté de l'interrupteur Cozy+ (supabase/cozy-plus.sql), gardé par cozyplus.js.
-const aiGratuit = () => { const n = (store.get("cozyCles", null) || {}).gratuites; return Number.isInteger(n) && n > 0 ? n : AI_GRATUIT; };
-const AI_PLUS = 200; // abonnés Cozy+ : « illimité », avec ce garde-fou contre les abus
+const aiNombre = (k, repli) => { const n = (store.get("cozyCles", null) || {})[k]; return Number.isInteger(n) && n > 0 ? n : repli; };
+const aiGratuit = () => aiNombre("gratuites", AI_GRATUIT);
+const aiPlusMax = () => aiNombre("abonnes", AI_ABONNE);
+const AI_ABONNE = 80; // abonnés Cozy+, par mois (30/12/2026) : un abonné ne doit pas coûter plus qu'il ne rapporte. Même règle : « abonnes » dans la base
+const AI_BIENVENUE = 200; // garde-fou contre les abus pendant les 7 premiers jours
 const aiPlus = () => !!(window.gfCozy && window.gfCozy.abonne());
 const aiFini = () => (aiPlus() || (window.GF_NATIVE && aiAccueil()) ? "Tu as atteint le maximum de lectures de ce mois-ci" : `Tes ${aiGratuit()} lectures gratuites du mois sont utilisées`);
 const aiPropose = () => (window.gfCozy ? window.gfCozy.propose() : "");
 const aiMois = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }; // mois de Paris, pas UTC
 // Bienvenue (choix de Tullio 25/12, comme Mijonote) : les 7 premiers jours, lectures sans compter pour remplir sa liste,
-// avec le même garde-fou que Cozy+ (AI_PLUS par mois). Le jour de départ est gardé une fois pour toutes sur le téléphone.
+// avec un garde-fou (AI_BIENVENUE par mois). Le jour de départ est gardé une fois pour toutes sur le téléphone.
 const AI_ACCUEIL_J = 7;
 const aiDebut = () => { let d = +store.get("aiDebut", 0); if ((!d && window.GF_NATIVE) || d > Date.now()) { d = Date.now(); store.set("aiDebut", d); } return d; }; // horloge reculée : pas de jours en plus
 const aiAccueil = () => { const d = aiDebut(); return d ? Math.max(0, Math.ceil((d + AI_ACCUEIL_J * 864e5 - Date.now()) / 864e5)) : 0; };
@@ -2258,15 +2261,21 @@ const aiMoi = () => typeof isOwner === "function" && isOwner();
 // Les lectures faites pendant les 7 jours de bienvenue ne mangent pas les gratuites du mois (« aiLuAccueil », par mois).
 const aiLus = () => ((store.get("aiLectures", {}) || {})[aiMois()] || 0);
 const aiLusAccueil = () => ((store.get("aiLuAccueil", {}) || {})[aiMois()] || 0);
-const aiReste = () => (!window.GF_NATIVE || aiMoi() ? Infinity : aiPlus() || aiAccueil() ? Math.max(0, AI_PLUS - aiLus()) : Math.max(0, aiGratuit() - Math.max(0, aiLus() - aiLusAccueil())));
-function aiCompteAccueil(m) { if (aiAccueil() || aiPlus()) store.set("aiLuAccueil", { [m]: (((store.get("aiLuAccueil", {}) || {})[m]) || 0) + 1 }); }
+// Celles faites avec Cozy+ sont comptées à part (« aiLuPlus ») : s'abonner donne tout de suite le compte entier.
+const aiLusPlus = () => ((store.get("aiLuPlus", {}) || {})[aiMois()] || 0);
+const aiReste = () => (!window.GF_NATIVE || aiMoi() ? Infinity : aiPlus() ? Math.max(0, aiPlusMax() - aiLusPlus()) : aiAccueil() ? Math.max(0, AI_BIENVENUE - aiLus()) : Math.max(0, aiGratuit() - Math.max(0, aiLus() - aiLusAccueil())));
+function aiCompteAccueil(m) {
+  const plusUn = (k) => store.set(k, { [m]: (((store.get(k, {}) || {})[m]) || 0) + 1 });
+  if (aiAccueil() || aiPlus()) plusUn("aiLuAccueil");
+  if (aiPlus()) plusUn("aiLuPlus");
+}
 window.gfAiCompteAccueil = aiCompteAccueil;
 function aiCompte() { if (!window.GF_NATIVE) return; const m = aiMois(); store.set("aiLectures", { [m]: aiLus() + 1 }); aiCompteAccueil(m); aiBouton(); if (window.GF_FENETRE) gfFenetre.poster({ type: "lecture", mois: m }); }
 function aiBouton() {
   const go = $("#aiGo"); if (!go) return;
   const n = aiReste();
   const accueil = window.GF_NATIVE && !aiMoi() && !aiPlus() ? aiAccueil() : 0;
-  go.textContent = n === Infinity || (n && (aiPlus() || accueil)) ? "Lire avec l'IA" : n ? `Lire avec l'IA · encore ${n} ce mois-ci` : aiPlus() || accueil ? "Maximum de lectures du mois atteint" : "Lectures gratuites du mois utilisées";
+  go.textContent = n === Infinity || (n && accueil) ? "Lire avec l'IA" : n ? `Lire avec l'IA · encore ${n} ce mois-ci` : aiPlus() || accueil ? "Maximum de lectures du mois atteint" : "Lectures gratuites du mois utilisées";
   go.disabled = n === 0;
   gfGarderLabel(); // les champs ont pu être remplis ou vidés par l'appli
   // Plus de lecture ce mois-ci : Cozy+ est proposé sous les boutons (seulement s'il est ouvert).
@@ -2278,7 +2287,7 @@ function aiBouton() {
   if (!bienvenue) { bienvenue = document.createElement("p"); bienvenue.id = "aiAccueil"; bienvenue.className = "muted small"; plus.after(bienvenue); }
   // Plus de lecture ce mois-ci : quand elles reviennent, et quoi faire en attendant.
   bienvenue.hidden = !(accueil && n) && n !== 0;
-  bienvenue.textContent = n === 0 ? `Tes lectures reviennent le 1er ${aiMoisSuivant()}. En attendant, remplis la fiche à la main.` : accueil && n ? `Profites-en : lectures illimitées ${accueil > 1 ? `pendant encore ${accueil} jours` : aiFinAccueil()} pour remplir ta liste. Ensuite, ${aiGratuit()} par mois${aiPropose() ? ", ou sans limite avec Cozy+" : ""}.` : "";
+  bienvenue.textContent = n === 0 ? `Tes lectures reviennent le 1er ${aiMoisSuivant()}. En attendant, remplis la fiche à la main.` : accueil && n ? `Profites-en : lectures illimitées ${accueil > 1 ? `pendant encore ${accueil} jours` : aiFinAccueil()} pour remplir ta liste. Ensuite, ${aiGratuit()} par mois${aiPropose() ? `, ou ${aiPlusMax()} avec Cozy+` : ""}.` : "";
 }
 window.gfAiReste = aiReste;
 const aiMoisSuivant = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 1).toLocaleDateString("fr-FR", { month: "long" }); };

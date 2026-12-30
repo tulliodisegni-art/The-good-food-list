@@ -1,11 +1,11 @@
 /* Cozy+ : abonnement par achat intégré Apple / Google (RevenueCat), dans l'appli des stores seulement.
    1,99 € par mois (cozyplus_mensuel) ou 19,99 € par an (cozyplus_annuel), 7 jours d'essai, droit RevenueCat « cozyplus ».
-   Il débloque UNE chose : les lectures par l'IA sans la limite de 15 par mois (app.js › aiReste). Tout le reste est gratuit,
+   Il débloque UNE chose : 80 lectures par l'IA par mois au lieu de 15 (app.js › aiReste). Tout le reste est gratuit,
    sans limite (choix de Tullio du 30/12/2026). Le propriétaire a tout sans payer.
 
    INTERRUPTEUR : dans la base (supabase/cozy-plus.sql), avec les clés PUBLIQUES RevenueCat (« appl_… », « goog_… »). L'appli
-   les demande à l'ouverture et garde la réponse (« gfl.cozyCles »), avec le nombre de lectures gratuites par mois (« gratuites »,
-   donné même quand Cozy+ est fermé : il se change dans la base, sans nouvelle version). Pas de clé pour la plateforme : Cozy+ est invisible et
+   les demande à l'ouverture et garde la réponse (« gfl.cozyCles »), avec les lectures par mois, sans Cozy+ (« gratuites ») et avec (« abonnes ») :
+   donnés même quand Cozy+ est fermé, ils se changent dans la base, sans nouvelle version. Pas de clé pour la plateforme : Cozy+ est invisible et
    les lectures gratuites du mois restent. */
 (function () {
   const cles = () => store.get("cozyCles", null) || {};
@@ -76,7 +76,7 @@
       const { data, error } = await acc.sb.rpc("gf_cozyplus_cles");
       if (error) return;
       const avant = JSON.stringify(cles()), neuf = data && (data.ios || data.android) ? { ios: String(data.ios || ""), android: String(data.android || "") } : {};
-      if (data && Number.isInteger(data.gratuites) && data.gratuites > 0) neuf.gratuites = data.gratuites;
+      for (const k of ["gratuites", "abonnes"]) if (data && Number.isInteger(data[k]) && data[k] > 0) neuf[k] = data[k];
       if (JSON.stringify(neuf) === avant) return;
       store.set("cozyCles", neuf);
       if (neuf[plateforme()]) store.set("cozyCle", neuf[plateforme()]);
@@ -112,7 +112,7 @@
     openPanel(`<h2 class="panel-title">Cozy+</h2>
       ${raison && !actif ? `<p class="panel-sub">${esc(raison)}</p>` : ""}
       <ul class="cozy-liste">
-        <li>Lectures des reels et des captures par l'IA illimitées</li>
+        <li>${aiPlusMax()} lectures de reels ou de captures par l'IA chaque mois, au lieu de ${aiGratuit()}</li>
       </ul>
       ${actif ? `<p class="cozy-actif">${proprio() && !abonne() ? "Tu es propriétaire : tout est débloqué, sans payer." : "Cozy+ est actif. Merci !"}</p>`
         : `<div class="cozy-offres">${PRODUITS.map(offre).join("")}</div>`}
@@ -188,10 +188,10 @@
   window.gfCozy = {
     ouvert, abonne, ouvrir, invite,
     // Fin de phrase ajoutée aux messages « lectures du mois utilisées ».
-    propose: () => (ouvert() && !window.gfPlusActif() ? " Avec Cozy+, les lectures sont illimitées." : ""),
+    propose: () => (ouvert() && !window.gfPlusActif() ? ` Avec Cozy+, tu as ${aiPlusMax()} lectures par mois.` : ""),
     // Ligne des Réglages.
     reglages: () => (ouvert() ? `<section class="block" data-cozy-ligne><h3>Cozy+</h3>
-      <p class="muted small">Lectures des reels et des captures par l'IA illimitées. Tout le reste est gratuit.</p>
+      <p class="muted small">${aiPlusMax()} lectures de reels ou de captures par l'IA chaque mois, au lieu de ${aiGratuit()}. Tout le reste est gratuit.</p>
       <div class="row-actions"><button type="button" class="btn${window.gfPlusActif() ? "" : " primary"}" data-cozy>${window.gfPlusActif() ? "Actif" : "Découvrir"}</button></div></section>` : ""),
   };
 

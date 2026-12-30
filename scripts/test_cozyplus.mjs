@@ -88,12 +88,18 @@ await cas("(b) ouvert + (c) achat + (d) refermé", async () => {
   await p.click("#sheet [data-cozy-ligne] [data-cozy]");
   await p.waitForFunction(() => [...document.querySelectorAll("#sheet [data-cozy-acheter] small")].filter((s) => /^7 jours gratuits, puis/.test(s.textContent)).length === 2, null, { timeout: 5000 });
   const t = await p.locator("#sheet .cozy").innerText();
+  verifie("(b) écran d'achat : 80 lectures au lieu de 15, pas « illimité »", t.includes("80 lectures") && t.includes("au lieu de 15") && !/illimit/i.test(t), t);
   verifie("(b) écran d'achat (1,99 / 19,99, restaurer)", t.includes("1,99") && t.includes("19,99") && t.includes("Restaurer mes achats"), t);
 
   await p.click('#sheet [data-cozy-acheter="cozyplus_mensuel"]');
   await p.waitForSelector("#sheet .cozy-actif", { timeout: 5000 });
   const a = await etat(p);
   verifie("(c) achat réussi : actif, plus rien à proposer", a.plus && a.propose === "", a);
+  const lit = (n, bienvenue) => p.evaluate(([n, b]) => { store.set("aiDebut", Date.now() - (b ? 0 : 30 * 864e5)); for (let i = 0; i < n; i++) aiCompte(); return aiReste(); }, [n, bienvenue]);
+  await p.evaluate(() => { store.set("aiLectures", { [aiMois()]: 100 }); store.set("aiLuAccueil", { [aiMois()]: 100 }); });
+  verifie("(c) 100 lectures avant de s'abonner : 80 entières, puis 77", (await lit(0)) === 80 && (await lit(3)) === 77 && (await lit(0, true)) === 77);
+  verifie("(c) plus rien après 80", (await lit(77)) === 0 && (await p.evaluate(() => aiFini())).includes("maximum"));
+  verifie("(c) les lectures Cozy+ ne mangent pas les gratuites", (await p.evaluate(() => { store.set("plus", false); const n = aiReste(); store.set("plus", true); return n; })) === 15);
   verifie("(c) Réglages : « Actif »", (await reglages(p)).includes("Actif"));
 
   await regler(p, { cles: null });
@@ -122,9 +128,10 @@ await cas("(d2) nombre de lectures gratuites changé dans la base, Cozy+ fermé"
   verifie(`${n} : 3 restantes après la bienvenue`, (await reste()) === 3, await reste());
   await p.evaluate(() => store.set("aiLectures", { [aiMois()]: 3 }));
   verifie(`${n} : plus rien après 3 lectures`, (await reste()) === 0 && (await p.evaluate(() => aiFini())).includes("Tes 3 lectures"));
-  await regler(p, { cles: { gratuites: 20 } });
+  await regler(p, { cles: { gratuites: 20, abonnes: 60 } });
   await retour(p);
   verifie(`${n} : relevé à 20, 17 restantes sans relancer`, (await reste()) === 17, await reste());
+  verifie(`${n} : maximum des abonnés lu aussi`, (await p.evaluate(() => aiPlusMax())) === 60);
   await regler(p, { cles: { gratuites: 0 } });
   await retour(p);
   verifie(`${n} : nombre absurde ignoré`, (await etat(p)).gratuites === 15);

@@ -270,7 +270,7 @@
     const contexte = () => {
       if (!Pont.contexte) return Promise.resolve();
       const o = {};
-      for (const k of ["gfl.aiOk", "gfl.aiLectures", "gfl.theme", "gfl.owner", "gfl.plus", "gfl.cozyCles", "gfl.aiDebut"]) { try { const v = localStorage.getItem(k); if (v != null) o[k] = v; } catch (e) {} }
+      for (const k of ["gfl.aiOk", "gfl.aiLectures", "gfl.aiLuAccueil", "gfl.aiLuPlus", "gfl.theme", "gfl.owner", "gfl.plus", "gfl.cozyCles", "gfl.aiDebut"]) { try { const v = localStorage.getItem(k); if (v != null) o[k] = v; } catch (e) {} }
       // Toujours dit, « non » par défaut : un accord retiré (ou un compte supprimé) ne reste pas dans la fenêtre.
       if (!("gfl.aiOk" in o) || oublie) o["gfl.aiOk"] = "false";
       // Propriétaire (lectures IA sans limite, choix de Tullio 25/12) : seulement s'il est reconnu dans l'appli.
