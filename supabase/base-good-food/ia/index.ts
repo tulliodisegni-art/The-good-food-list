@@ -20,6 +20,21 @@ const json = (body: unknown, status = 200) =>
 const ORIGINES = [/^https:\/\/tulliodisegni-art\.github\.io$/, /^capacitor:\/\/localhost$/, /^https?:\/\/localhost(:\d+)?$/, /^https?:\/\/127\.0\.0\.1(:\d+)?$/];
 const PLAFOND_JOUR = Number(Deno.env.get("IA_PLAFOND_JOUR")) || 200;
 const PLAFOND_TOTAL = Number(Deno.env.get("IA_PLAFOND_TOTAL")) || 1500;
+// 30/12/2026 (passe de sécurité) : la recherche Google (« web ») est payante au-delà des 5 000 offertes par mois. Au-delà de ce
+// nombre par jour, tout le monde confondu, on répond sans recherche web au lieu de refuser.
+const PLAFOND_WEB = Number(Deno.env.get("IA_PLAFOND_WEB")) || 300;
+async function webPermis(): Promise<boolean> {
+  const sr = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "", url = Deno.env.get("SUPABASE_URL") || "";
+  if (!sr || !url) return true;
+  try {
+    const r = await fetch(`${url}/rest/v1/rpc/fn_quota_hit`, {
+      method: "POST",
+      headers: { apikey: sr, ...(sr.startsWith("eyJ") ? { authorization: `Bearer ${sr}` } : {}), "content-type": "application/json" },
+      body: JSON.stringify({ p_ip: "*tout*", p_fn: "ia-web", p_max: PLAFOND_WEB }),
+    });
+    return !r.ok || (await r.json()) !== false;
+  } catch { return true; }
+}
 async function garde(req: Request): Promise<"origine" | "quota" | null> {
   const origine = req.headers.get("origin") || "";
   if (!ORIGINES.some((r) => r.test(origine))) {
@@ -193,7 +208,7 @@ Deno.serve(async (req) => {
       || typeof link !== "string" || link.length > 2000 || typeof job !== "string" || job.length > 64) {
       return json({ error: "requête invalide" }, 400);
     }
-    const work = run(prompt, images, web, /^https?:\/\//.test(link) ? link : "");
+    const work = run(prompt, images, !!web && (await webPermis()), /^https?:\/\//.test(link) ? link : "");
     if (job) {
       // Le travail continue même si le téléphone coupe la connexion (appli quittée).
       const keep = work.then((t) => save(job, t, null), (e) => save(job, null, String(e?.message || e)));

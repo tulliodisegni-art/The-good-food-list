@@ -124,7 +124,21 @@
   }
   // Adresse partagée depuis l'appli (?lieu=identifiant) : on la présente en haut de la page.
   const lieu = new URLSearchParams(location.search).get("lieu");
-  if (lieu) fetch("data/places.json").then((r) => r.json()).then((L) => {
+  // Ajoutée à la main par un ami : elle n'est pas dans la liste, tout est dans le lien (paramètre x).
+  const mienne = lieu && q0.get("x") ? lireX() : null;
+  if (mienne) {
+    const p = mienne.L[0], box = $("lieu"), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+    const tx = el("div", "tx");
+    if (p) {
+      const where = p.arr ? "Paris " + (p.arr === 1 ? "1er" : p.arr + "e") : p.city;
+      tx.append(el("div", "k", [p.cat, where].filter(Boolean).join(" · ")), el("h2", "", p.name), el("p", "muted", p.address));
+      ouvrir(tx, el, "lieu");
+      $("titre").textContent = "Une adresse pour toi";
+      document.title = p.name + " · Cozy Spots";
+    } else if (mienne.illisible) tx.append(el("p", "aide muted", ILLISIBLE));
+    if (tx.childNodes.length) { box.append(tx); box.hidden = false; }
+  }
+  if (lieu && !mienne) fetch("data/places.json").then((r) => r.json()).then((L) => {
     const p = L.find((x) => x.id === lieu);
     if (!p || enPause(p)) return;
     const box = $("lieu"), el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };

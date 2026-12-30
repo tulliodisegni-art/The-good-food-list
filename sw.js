@@ -1,9 +1,10 @@
 // Garde l'appli disponible hors connexion et l'ouvre tout de suite : les fichiers de l'appli viennent du téléphone
 // et se mettent à jour en arrière-plan (la nouvelle version sert à l'ouverture suivante ; une nouvelle version du
 // service worker recharge tout d'un coup). La liste des adresses, elle, est toujours redemandée au serveur.
-const CACHE = "gfl-v218";
-// La carte et l'IA ne sont pas copiées à l'installation : elles se gardent au premier usage (plus léger au 1er lancement).
-const SHELL = ["./", "index.html", "native.js", "style.css", "plus.js", "plus.css", "anim.css", "anim.js", "cozyplus.js", "appareil.js", "app.js", "fenetre.js", "confort.js", "avis-vocal.js", "extras.js", "offre-membre.js", "partenaires.js", "social.js", "vendor/qrcode/qrcode.js", "toucher.js", "moderation.js", "gate.js", "mesure.js", "account.js", "compte.js", "vendor/supabase.js", "vendor/fonts/fonts.css", "vendor/fonts/gloock-latin.woff2", "vendor/fonts/manrope-latin.woff2", "home.js", "home.css", "images/cities/paris.webp", "images/cities/nuit.webp", "manifest.webmanifest", "vendor/leaflet/leaflet.css", "vendor/markercluster/MarkerCluster.css", "vendor/markercluster/MarkerCluster.Default.css", "data/places.json", "icons/icon-192.png", "icons/favicon.svg"];
+const CACHE = "gfl-v219";
+// L'IA et les fonds de carte ne sont pas copiés à l'installation : ils se gardent au premier usage. Les outils de la carte, si :
+// préchauffés avant que ce fichier serve la page, ils manquaient hors connexion après une seule visite (30/12/2026).
+const SHELL = ["./", "index.html", "native.js", "style.css", "plus.js", "plus.css", "anim.css", "anim.js", "cozyplus.js", "appareil.js", "app.js", "fenetre.js", "confort.js", "avis-vocal.js", "extras.js", "offre-membre.js", "partenaires.js", "social.js", "vendor/qrcode/qrcode.js", "toucher.js", "moderation.js", "gate.js", "mesure.js", "account.js", "compte.js", "vendor/supabase.js", "vendor/fonts/fonts.css", "vendor/fonts/gloock-latin.woff2", "vendor/fonts/manrope-latin.woff2", "home.js", "home.css", "images/cities/paris.webp", "images/cities/nuit.webp", "manifest.webmanifest", "vendor/leaflet/leaflet.css", "vendor/leaflet/leaflet.js", "vendor/markercluster/leaflet.markercluster.js", "vendor/markercluster/MarkerCluster.css", "vendor/markercluster/MarkerCluster.Default.css", "data/places.json", "icons/icon-192.png", "icons/favicon.svg"];
 
 self.addEventListener("install", (e) => {
   // « no-cache » : on demande au serveur si chaque fichier a changé ; sinon celui déjà téléchargé est repris.

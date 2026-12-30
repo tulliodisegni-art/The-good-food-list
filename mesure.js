@@ -14,6 +14,8 @@
   // Fenêtre « Partager » de l'iPhone (fenetre.js) : rien n'est compté, sinon chaque partage passerait pour une nouvelle installation.
   if (window.GF_FENETRE) return;
   try { if (window.GATE_CFG && window.GATE_CFG.isOwner && window.GATE_CFG.isOwner()) return; } catch (e) {}
+  // Refus dans Réglages › Aide et confidentialité (moderation.js), valable aussi après une déconnexion.
+  try { if (localStorage.getItem("gfl.sansMesure") === "1") return; } catch (e) {}
   if (navigator.doNotTrack === "1" || window.doNotTrack === "1" || navigator.globalPrivacyControl) return;
   /* Le lien reçu par e-mail ou le retour « Continuer avec Google / Apple » porte un jeton dans l'adresse : PostHog
      ne démarre qu'une fois l'adresse nettoyée. En attendant, les événements sont gardés ici. */
@@ -58,7 +60,11 @@
     },
     person_profiles: "never",
     capture_exceptions: true,
-    loaded: function (ph) { ph.register({ app: APP }); }
+    loaded: function (ph) {
+      // Mesure coupée puis réactivée dans les Réglages : PostHog garde son refus, on le lève (on n'arrive ici que si elle est permise).
+      if (ph.has_opted_out_capturing && ph.has_opted_out_capturing()) ph.opt_in_capturing({ captureEventName: false });
+      ph.register({ app: APP });
+    }
   });
   posthog.register({ app: APP });
   pret = true;

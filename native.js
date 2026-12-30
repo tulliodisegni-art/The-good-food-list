@@ -208,6 +208,12 @@
       // cozyspots://lieu?collection=…, ?ville=… ou ?suivre=… (rejoindre.html) : rechargée avec ces paramètres, comme un lien du site.
       const recu = x.searchParams.has("collection") || x.searchParams.has("ville") || x.searchParams.has("suivre");
       const hote = x.host || x.pathname.replace(/^\/+/, "").split("/")[0]; // anciens Android : l'hôte reste dans le chemin
+      // cozyspots://lieu?lieu=…&x=… : adresse ajoutée à la main par un ami, tout est dans le lien.
+      if (!recu && hote === "lieu" && x.searchParams.get("x")) {
+        const q = new URLSearchParams({ lieu: x.searchParams.get("lieu") || x.searchParams.get("id") || "u", x: x.searchParams.get("x") });
+        try { if (auLancement && sessionStorage.getItem("partage.lu") === u) return; sessionStorage.setItem("partage.lu", u); } catch (e) {}
+        location.replace(location.pathname + "?" + q); return;
+      }
       if (!recu && (hote === "lieu" || hote === "ouvrir")) { if (hote === "lieu") ouvrirLieu(x.searchParams.get("id")); return; }
       if (!x.search) return;
       try { if (auLancement && sessionStorage.getItem("partage.lu") === u) return; sessionStorage.setItem("partage.lu", u); } catch (e) {}

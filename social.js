@@ -759,7 +759,7 @@
     const me = SO.me, req = requests(), ids = accepted();
     const pend = SO.follows.filter((f) => f.follower === meId() && f.status === "pending");
     const followers = SO.follows.filter((f) => f.followee === meId() && f.status === "accepted");
-    const block = (u) => (window.Moderation && u !== SO.ownerId ? window.Moderation.blockBtn(u, nameOf(u)) : "");
+    const block = (u) => (window.Moderation && u !== SO.ownerId ? `<span style="white-space:nowrap">${window.Moderation.reportBtn("membre", u, `Profil de ${nameOf(u)}`, u)}${window.Moderation.blockBtn(u, nameOf(u))}</span>` : "");
     if (!Acc.user) return `<section class="block" data-social><p class="muted small">${Acc.guest ? "Avec un compte gratuit, tu suis tes amis et tu vois leurs adresses préférées." : "Connecte-toi pour retrouver tes amis."}</p>${Acc.guest ? `<div class="row-actions"><button class="btn primary" data-signin>Me connecter ou créer mon compte</button></div>` : ""}</section>`;
     return `<div data-social>
       ${req.length ? `<section class="block fr-req"><h3>${req.length === 1 ? "1 personne veut te suivre" : req.length + " personnes veulent te suivre"}</h3><ul class="social-list">${req.map((f) => `<li>${avatar(f.follower)}<span class="fr-name">${h(nameOf(f.follower))}</span><span class="fr-act"><button class="btn primary small" data-social-ok="${f.follower}" data-also="1">Accepter</button><button class="btn ghost small" data-social-no="${f.follower}">Refuser</button>${block(f.follower)}</span></li>`).join("")}</ul>

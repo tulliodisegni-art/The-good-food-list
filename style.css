@@ -189,7 +189,7 @@ main { max-width: 760px; margin: 0 auto; padding-bottom: calc(var(--tabs-h) + en
   width: 46px; height: 46px; border-radius: 50%; border: 0; background: var(--surface); box-shadow: var(--shadow); cursor: pointer;
   display: grid; place-items: center;
 }
-.locate svg { width: 22px; height: 22px; fill: none; stroke: var(--plaque); stroke-width: 2; }
+.locate svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 2; }
 .geo-status {
   position: fixed; z-index: 5; left: 50%; transform: translateX(-50%);
   bottom: calc(var(--tabs-h) + env(safe-area-inset-bottom, 0px) + 22px);
@@ -1305,3 +1305,18 @@ body:has(#routeCard:not([hidden])) .map-vide { display: none; }
   @keyframes sq-attente { to { opacity: .5; } }
 }
 .none .btn { margin-top: 14px; }
+
+/* Précieuses : la fiche et les Réglages suivent l'or, comme le reste (avant : icônes et bouton bleus sur noir). */
+:root body.gf-prec .q, :root[data-theme] body.gf-prec .q { color: #e9c25a; }
+:root body.gf-prec .sheet .btn.primary { background: #e9c25a; border-color: #e9c25a; color: #1a1206; }
+
+/* Fenêtre « Mon compte » (compte.js) : mêmes couleurs que l'appli, y compris quand le mode est choisi dans les Réglages. */
+body .cpt-card { background: var(--surface); color: var(--ink); }
+body .cpt-card .cpt-who, body .cpt-card input { background: var(--surface-2); color: var(--ink); border-color: var(--line); }
+body .cpt-card .cpt-who b { color: var(--ink); }
+body .cpt-card p:not(.cpt-msg), body .cpt-card label, body .cpt-card button.link, body .cpt-card button.eye { color: var(--muted); }
+body .cpt-card button.ghost { border-color: var(--line); }
+body .cpt-card .cpt-sep { background: var(--line); }
+body .cpt-card button.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, transparent); }
+body .cpt-card .cpt-msg:not(.ok) { color: var(--danger); }
+body .cpt-card .cpt-msg.ok { color: var(--ok); }

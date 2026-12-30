@@ -9,7 +9,12 @@ const store = {
     try { const v = localStorage.getItem("gfl." + key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
   },
   set(key, value) {
-    try { localStorage.setItem("gfl." + key, JSON.stringify(value)); } catch { /* stockage indisponible */ }
+    const v = JSON.stringify(value);
+    try { localStorage.setItem("gfl." + key, v); } catch {
+      // Mémoire pleine : la copie de la liste commune (1,3 Mo, retéléchargée toute seule) laisse sa place au carnet.
+      try { localStorage.removeItem("gfl.baseCache"); localStorage.setItem("gfl." + key, v); }
+      catch { if (GSYNC.includes(key)) setTimeout(() => toast("Mémoire du téléphone pleine : ta dernière modification n'est pas enregistrée"), 700); }
+    }
     if (window.Account && GSYNC.includes(key)) window.Account.push("ls/" + key, value);
   },
 };
@@ -150,7 +155,13 @@ function mergeEdits(local, remote) {
 
 // ---------- Outils ----------
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+// Gardé en mémoire : la recherche relit les mêmes textes à chaque lettre tapée.
+const NORMS = new Map();
+const norm = (s) => {
+  s = String(s ?? ""); let r = NORMS.get(s);
+  if (r === undefined) { r = s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); if (NORMS.size > 20000) NORMS.clear(); NORMS.set(s, r); }
+  return r;
+};
 // Nom collé, sans espaces ni apostrophes : « La Pérouse » retrouve « Lapérouse ».
 const gfColle = (s) => norm(s).replace(/[^a-z0-9]+/g, "");
 // Toujours un nombre (une donnée piégée ne peut pas glisser de HTML ici).
@@ -1788,10 +1799,12 @@ function gfMapListe(p, v = gfMapVille()) {
   if (p.list === "pending" || gfCityOf(p) !== v) return false;
   return S.mapList === "paris" || (S.mapList === "precieuses" ? gfIsPrec(p) : p.list === S.mapList);
 }
+// Fermé définitivement : pas d'épingle non plus, sauf dans tes testés ou envies (comme les listes, voir filtered).
+const gfFerme = (p) => !!p.closed && !p.tested && !p.want;
 // Les adresses que la carte affiche (liste et ville choisies), sans attendre que les points soient posés.
 function gfPtsCarte() {
   const v = gfMapVille();
-  return S.places.filter((p) => p.lat && p.list !== "pending" && gfMapListe(p, v)).map((p) => L.latLng(p.lat, p.lng));
+  return S.places.filter((p) => p.lat && p.list !== "pending" && !gfFerme(p) && gfMapListe(p, v)).map((p) => L.latLng(p.lat, p.lng));
 }
 // Vue d'ouverture autour de moi (carte de w × h px). S'il y a une adresse près de moi : ma position au zoom 15.
 // Sinon (ex. à Vincennes, sans adresse autour) : ma position ET les 3 adresses les plus proches, plutôt qu'une
@@ -1866,7 +1879,7 @@ function refreshMarkers() {
   const ms = [];
   const fm = window.Social && window.Social.mapMatch, v = gfMapVille();
   for (const p of S.places) {
-    if (!p.lat || p.list === "pending") continue;
+    if (!p.lat || p.list === "pending" || gfFerme(p)) continue;
     const f = fm ? fm(p) : null;
     if (f === false) continue;
     if (f === null) {
@@ -2294,7 +2307,7 @@ function aiBouton() {
   if (!bienvenue) { bienvenue = document.createElement("p"); bienvenue.id = "aiAccueil"; bienvenue.className = "muted small"; plus.after(bienvenue); }
   // Plus de lecture ce mois-ci : quand elles reviennent, et quoi faire en attendant.
   bienvenue.hidden = !(accueil && n) && n !== 0;
-  bienvenue.textContent = n === 0 ? `Tes lectures reviennent le 1er ${aiMoisSuivant()}. En attendant, remplis la fiche à la main.` : accueil && n ? `Profites-en : lectures illimitées ${accueil > 1 ? `pendant encore ${accueil} jours` : aiFinAccueil()} pour remplir ta liste. Ensuite, ${aiGratuit()} par mois${aiPropose() ? `, ou ${aiPlusMax()} avec Cozy+` : ""}.` : "";
+  bienvenue.textContent = n === 0 ? `Tes lectures reviennent le 1er ${aiMoisSuivant()}. En attendant, remplis la fiche à la main.` : accueil && n ? `Profites-en : jusqu'à ${AI_BIENVENUE} lectures ${accueil > 1 ? `pendant encore ${accueil} jours` : aiFinAccueil()} pour remplir ta liste. Ensuite, ${aiGratuit()} par mois${aiPropose() ? `, ou ${aiPlusMax()} avec Cozy+` : ""}.` : "";
 }
 window.gfAiReste = aiReste;
 const aiMoisSuivant = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 1).toLocaleDateString("fr-FR", { month: "long" }); };
@@ -2308,7 +2321,7 @@ function aiConsent() {
   if (store.get("aiOk", false)) return true;
   const ok = confirm(`Aide de l'IA
 
-Pour lire une capture, réécrire ou dicter ton avis, ou compléter une fiche, Cozy Spots envoie ce que tu lui confies (captures d'écran, lien, texte de ton avis, sur le site l'enregistrement de ta voix quand tu dictes un avis, et le nom et l'adresse des lieux que tu ajoutes, pour compléter leur fiche) à un service d'intelligence artificielle (Google Gemini ou Anthropic Claude). Ce service ne s'en sert pas pour entraîner son IA, et Cozy Spots ne garde ni tes captures ni tes enregistrements.
+Pour lire une capture, réécrire ton avis ou compléter une fiche, Cozy Spots envoie ce que tu lui confies (captures d'écran, lien, texte de ton avis, et le nom et l'adresse des lieux que tu ajoutes, pour compléter leur fiche) à un service d'intelligence artificielle (Google Gemini ou Anthropic Claude). Ce service ne s'en sert pas pour entraîner son IA, et Cozy Spots ne garde pas tes captures.
 
 Tu acceptes ? Tu pourras retirer ton accord dans les Réglages.`);
   store.set("aiOk", ok);
@@ -3005,9 +3018,17 @@ function gfOuvrirCozy(q) {
     if (window.Social?.suivreLien) window.Social.suivreLien(q.get("suivre"));
     return;
   }
-  const id = q.get("lieu");
+  const id = q.get("lieu"), recues = q.get("x") ? gfVilleRecues(q.get("x"), null) : [];
   history.replaceState(null, "", location.pathname);
   show("accueil");
+  // Adresse ajoutée à la main par un ami : tout est dans le lien, on la montre avec « Garder » (ou la mienne si je l'ai).
+  if (recues.length) {
+    const mienne = S.places.find((p) => p.id === id) || dejaLa(recues[0]);
+    if (mienne && mienne.id) openSheet(mienne.id);
+    else gfOpen({ villeRecue: { id: "", nom: "Une adresse pour toi", places: recues.slice(0, 1), base: false } });
+    return;
+  }
+  if (recues.illisible) { toast(GF_LIEN_COUPE); return; }
   let essais = 0;
   const t = setInterval(() => { // la liste à jour peut arriver un peu après
     if (S.places.some((p) => p.id === id)) { clearInterval(t); openSheet(id); }
@@ -3032,7 +3053,8 @@ function start() {
   } catch { dehors = qs.has("dehors"); }
   if (shared) pendingShare(shared);
   else if (!qs.toString()) shared = pendingShare() || "";
-  if (collFromLink(qs)) { /* collection reçue par lien */ }
+  if (qs.get("lieu") && qs.get("x")) gfOuvrirCozy(qs); // adresse ajoutée à la main par un ami
+  else if (collFromLink(qs)) { /* collection reçue par lien */ }
   else if (typeof gfVilleFromLink === "function" && gfVilleFromLink(qs)) { /* ville reçue par lien */ }
   else if (shared && gfLienCozy(shared)) {
     if (window.GF_FENETRE) { location.hash = "ajouter"; show("ajouter"); }

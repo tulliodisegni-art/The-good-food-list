@@ -114,6 +114,7 @@
   }
 
   /* ---------- Réglages : aide, documents, IA, membres bloqués ---------- */
+  const sansMesure = () => { try { return localStorage.getItem("gfl.sansMesure") === "1"; } catch (e) { return false; } };
   function helpHtml() {
     const ai = get("gfl.aiOk", false);
     setTimeout(fillBlocked, 0);
@@ -125,6 +126,9 @@
       <h4>Lecture par l'IA</h4>
       <p class="muted small">${ai ? "Autorisée" : "Pas autorisée"} : pour lire une capture, réécrire ton avis ou compléter une fiche, Cozy Spots envoie ce que tu lui confies (captures d'écran, lien, texte de ton avis, et le nom et l'adresse des lieux que tu ajoutes, pour compléter leur fiche) à un service d'IA (Google Gemini ou Anthropic Claude). Rien ne part sans ton accord.</p>
       <div class="row-actions"><button class="btn small" data-mod-ai="${ai ? "0" : "1"}">${ai ? "Retirer mon accord" : "Autoriser"}</button></div>
+      <h4>Mesure d'audience</h4>
+      <p class="muted small">${sansMesure() ? "Coupée : rien n'est compté sur ce téléphone." : "Anonyme : elle sert à voir quelles parties de l'appli servent et à repérer les pannes. Ni nom, ni e-mail, ni publicité."}</p>
+      <div class="row-actions"><button class="btn small" data-mod-mesure="${sansMesure() ? "1" : "0"}">${sansMesure() ? "Réactiver" : "Couper la mesure d'audience"}</button></div>
       ${acc() ? `<h4>Membres bloqués</h4><ul class="social-list" data-blocked-list><li><span class="muted small">Chargement…</span></li></ul>` : ""}
     </section>`;
   }
@@ -148,6 +152,16 @@
     if (b) { e.preventDefault(); e.stopPropagation(); block(b.dataset.modBlock, b.dataset.name || "ce membre"); return; }
     const u = e.target.closest("[data-mod-unblock]");
     if (u && acc()) { acc().sb.from("gf_blocks").delete().eq("blocker", acc().user.id).eq("blocked", u.dataset.modUnblock).then(() => { bloques.delete(u.dataset.modUnblock); say("Membre débloqué"); fillBlocked(); }); return; }
+    const me = e.target.closest("[data-mod-mesure]");
+    if (me) {
+      const oui = me.dataset.modMesure === "1";
+      try { if (oui) localStorage.removeItem("gfl.sansMesure"); else localStorage.setItem("gfl.sansMesure", "1"); } catch (x) {}
+      // Coupée tout de suite ; réactivée, elle repart à la prochaine ouverture.
+      if (!oui) { window.mesure = function () {}; try { window.posthog && window.posthog.opt_out_capturing && window.posthog.opt_out_capturing(); } catch (x) {} }
+      say(oui ? "Mesure d'audience réactivée à la prochaine ouverture" : "Mesure d'audience coupée");
+      if (typeof openSettings === "function") openSettings();
+      return;
+    }
     const ai = e.target.closest("[data-mod-ai]");
     if (ai) { set("gfl.aiOk", ai.dataset.modAi === "1"); say(ai.dataset.modAi === "1" ? "Lecture par l'IA autorisée" : "Accord retiré : plus rien n'est envoyé à l'IA"); if (typeof openSettings === "function") openSettings(); }
   }, true);
