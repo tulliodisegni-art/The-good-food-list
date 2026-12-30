@@ -449,7 +449,7 @@ function rowHtml(p, meta) {
   return `<div class="row ${p.tested ? "is-done" : ""}">
     <button class="row-main" data-id="${esc(p.id)}">${thumbHtml(p)}
       <span class="rtext"><span class="row-name">${esc(p.name)}${p.want ? `<span class="row-want" title="Envie d'y aller">${HEART}</span>` : ""}${p.rating ? ` <span class="row-rating">${STAR}${p.rating}</span>` : ""}</span>
-      <span class="row-meta">${p.kasher ? `<span class="diet-tag">Kasher</span>` : ""}${p.halal ? `<span class="diet-tag">Halal</span>` : ""}${meta}${p.price ? ` <span class="row-price">· ${euros(p.price)}</span>` : ""}${d ? ` <span class="row-dist">· ${d}</span>` : ""}</span></span>
+      <span class="row-meta">${window.Partenaires && window.Partenaires.badge(p) ? `<span class="diet-tag">Partenaire</span>` : ""}${p.kasher ? `<span class="diet-tag">Kasher</span>` : ""}${p.halal ? `<span class="diet-tag">Halal</span>` : ""}${meta}${p.price ? ` <span class="row-price">· ${euros(p.price)}</span>` : ""}${d ? ` <span class="row-dist">· ${d}</span>` : ""}</span></span>
     </button>${checkBtn(p)}
   </div>`;
 }
@@ -959,6 +959,7 @@ function openSheet(id, keepScroll) {
         <div class="class-line">${p.list === "precieuses" || p.prec ? `<span class="prec-badge">${icon("gem")}Précieuse</span>` : ""}
           ${p.kasher ? `<span class="prec-badge diet">Kasher</span>` : ""}${p.halal ? `<span class="prec-badge diet">Halal</span>` : ""}
 </div>
+        ${p.kasher || p.halal ? `<p class="muted small">${p.kasher && p.halal ? "Kasher et halal" : p.kasher ? "Kasher" : "Halal"} : info trouvée en ligne, sans certificat vérifié. À confirmer auprès du lieu.</p>` : ""}
         ${S.me && p.lat ? `<div class="dist-line">${icon(tripByFoot(distM(S.me, p)) ? "walk" : "transit")}<span>À ${fmtDist(distM(S.me, p))} de toi · ${tripLabel(distM(S.me, p))}</span></div>` : ""}
       </div>
 
@@ -2307,7 +2308,7 @@ function aiConsent() {
   if (store.get("aiOk", false)) return true;
   const ok = confirm(`Aide de l'IA
 
-Pour lire une capture, réécrire ton avis ou compléter une fiche, Cozy Spots envoie ce que tu lui confies (captures d'écran, lien, texte de ton avis, et le nom et l'adresse des lieux que tu ajoutes, pour compléter leur fiche) à un service d'intelligence artificielle (Google Gemini ou Anthropic Claude). Ce service ne s'en sert pas pour entraîner son IA, et Cozy Spots ne garde pas tes captures.
+Pour lire une capture, réécrire ou dicter ton avis, ou compléter une fiche, Cozy Spots envoie ce que tu lui confies (captures d'écran, lien, texte de ton avis, sur le site l'enregistrement de ta voix quand tu dictes un avis, et le nom et l'adresse des lieux que tu ajoutes, pour compléter leur fiche) à un service d'intelligence artificielle (Google Gemini ou Anthropic Claude). Ce service ne s'en sert pas pour entraîner son IA, et Cozy Spots ne garde ni tes captures ni tes enregistrements.
 
 Tu acceptes ? Tu pourras retirer ton accord dans les Réglages.`);
   store.set("aiOk", ok);

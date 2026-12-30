@@ -935,6 +935,7 @@ function avisBlock(p) {
       ${a.comment ? `<p>${esc(a.comment)}</p>` : ""}</li>`;
   return `<section class="block avis">
     <div class="block-head"><h3>${fr.some((f) => f.me) ? "Avis (toi et tes amis)" : "Avis des amis"}</h3>${n ? `<span class="rating-label">${rated.length ? `<span class="avis-stars">★</span> ${avg.toFixed(1).replace(".", ",")} · ` : ""}${n} avis</span>` : ""}</div>
+    ${n ? `<p class="muted small">Avis personnels, non vérifiés par Cozy Spots. <a style="color:inherit" href="${esc((window.GATE_CFG && window.GATE_CFG.link) || "")}cgu.html#avis" target="_blank" rel="noopener">En savoir plus</a></p>` : ""}
     ${n ? `<ul class="avis-list">${fr.map(friendLi).join("")}${old.map(oldLi).join("")}</ul>` : `<p class="muted small">Aucun de tes amis n'a encore donné son avis ici.</p>`}
   </section>`;
 }

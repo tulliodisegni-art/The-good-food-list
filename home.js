@@ -651,7 +651,7 @@ function gfCard(p, why, m, quand) {
   const addr = p.address ? " · " + esc(String(p.address).replace(/,?\s*750\d\d Paris$/, "")) : "";
   return `<button class="pcard${p.closed ? " gone" : ""}" data-gf-id="${esc(p.id)}"><div class="ph" ${gfBg(gfGoodPhoto(p.photo) ? p.photo : gfStockUnique(p))}></div>
     <div style="min-width:0"><b>${esc(p.name)}</b><small>${esc(gfCuis(p) || p.cat || "")}${addr}</small>${gfTownTag(p)}
-    <div class="tags">${m != null ? `<span class="tag near">${fmtDist(m)} · ${tripLabel(m)}</span>` : ""}${quand ? (quand.ouvre(p) ? `<span class="tag open">${esc(quand.txt)}</span>` : "") : ohTag(p)}${p.price ? `<span class="tag">${"€".repeat(p.price)}</span>` : ""}${p.tested ? '<span class="tag ok">Testé</span>' : ""}${p.kasher ? '<span class="tag k">Kasher</span>' : ""}${p.halal ? '<span class="tag h">Halal</span>' : ""}</div>
+    <div class="tags">${window.Partenaires && window.Partenaires.badge(p) ? `<span class="tag">Partenaire</span>` : ""}${m != null ? `<span class="tag near">${fmtDist(m)} · ${tripLabel(m)}</span>` : ""}${quand ? (quand.ouvre(p) ? `<span class="tag open">${esc(quand.txt)}</span>` : "") : ohTag(p)}${p.price ? `<span class="tag">${"€".repeat(p.price)}</span>` : ""}${p.tested ? '<span class="tag ok">Testé</span>' : ""}${p.kasher ? '<span class="tag k">Kasher</span>' : ""}${p.halal ? '<span class="tag h">Halal</span>' : ""}</div>
     ${why && why.length ? `<div class="why"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg> ${esc(why.join(" · "))}</div>` : ""}</div>${p.want ? '<span class="heart" aria-label="Envie">' + HEART + '</span>' : ""}</button>`;
 }
 function gfGrouped(items) {
@@ -993,7 +993,7 @@ function gfDealCard(d) {
   return `<button class="deal-card ${d.kind}" data-gf-id="${esc(p.id)}"${d.kind === "partenaire" ? ` data-offre-vue="${esc(p.id)}"` : ""}>
     ${d.photo ? `<span class="dph" style="background-image:url('${esc(d.photo)}')"></span>` : ""}
     <span class="dtx"><span class="dbadge">${badge}</span><b>${esc(p.name)}</b><small>${esc([gfCuis(p) || p.cat, where].filter(Boolean).join(" · "))}</small>
-    <span class="dtext">${esc(d.text)}</span>${d.until ? `<small class="duntil">Jusqu'au ${esc(gfFrDate(d.until))}</small>` : ""}</span></button>`;
+    <span class="dtext">${esc(d.text)}</span>${(d.kind === "partenaire" || d.kind === "resto") && window.gfAlcool ? window.gfAlcool(d.text) : ""}${d.until ? `<small class="duntil">Jusqu'au ${esc(gfFrDate(d.until))}</small>` : ""}</span></button>`;
 }
 function gfDealsSec() {
   const n = gfDeals().filter((d) => gfCityOf(d.p) === GF.city).length;
