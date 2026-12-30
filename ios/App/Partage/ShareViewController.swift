@@ -167,7 +167,7 @@ class ShareViewController: UIViewController, WKScriptMessageHandler, WKUIDelegat
         window.GF_FENETRE = { v: 1 };
         (function (c) { try {
           for (var k in c) {
-            if (k === "gfl.aiLectures") {
+            if (/^gfl\\.(aiLectures|aiLuAccueil|aiLuPlus)$/.test(k)) {
               var a = {}, b = {}; try { a = JSON.parse(localStorage.getItem(k) || "{}") || {}; } catch (e) {} try { b = JSON.parse(c[k]) || {}; } catch (e) {}
               var t = new Date(), m = t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2), n = Math.max(+a[m] || 0, +b[m] || 0), o = {}; o[m] = n;
               localStorage.setItem(k, JSON.stringify(o));

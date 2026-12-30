@@ -644,7 +644,7 @@ async function deleteAccount() {
   try {
     await A.deleteAccount(async () => {
       // Les 7 jours de bienvenue et les lectures du mois restent au téléphone : supprimer son compte ne les remet pas à zéro.
-      const gardes = ["gfl.aiDebut", "gfl.aiLectures", "gfl.aiLuAccueil"];
+      const gardes = ["gfl.aiDebut", "gfl.aiLectures", "gfl.aiLuAccueil", "gfl.aiLuPlus"];
       for (const k of Object.keys(localStorage)) if ((k.startsWith("gfl.") || k.startsWith("acct.")) && !gardes.includes(k)) localStorage.removeItem(k);
       localStorage.removeItem("widget.pos");
     });

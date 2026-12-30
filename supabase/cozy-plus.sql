@@ -14,6 +14,8 @@ create table if not exists public.gf_cozyplus (
 -- Lectures par l'IA offertes chaque mois, sur chaque téléphone (choix de Tullio du 30/12/2026). Lu par l'appli à l'ouverture,
 -- que Cozy+ soit ouvert ou fermé. LE CHANGER : update public.gf_cozyplus set gratuites = 15 where id = 1;
 alter table public.gf_cozyplus add column if not exists gratuites int not null default 15 check (gratuites between 1 and 200);
+-- Lectures par mois d'un abonné Cozy+ (au-delà de 80 environ, il coûte plus qu'il ne rapporte). Même façon de le changer (« abonnes »).
+alter table public.gf_cozyplus add column if not exists abonnes int not null default 80 check (abonnes between 1 and 1000);
 insert into public.gf_cozyplus (id) values (1) on conflict (id) do nothing;
 alter table public.gf_cozyplus enable row level security;
 revoke all on public.gf_cozyplus from public, anon, authenticated;
@@ -21,7 +23,7 @@ revoke all on public.gf_cozyplus from public, anon, authenticated;
 -- Appelée par l'appli à l'ouverture (cozyplus.js), avec ou sans compte. Sans « ios » ni « android » : Cozy+ est fermé pour cette personne.
 create or replace function public.gf_cozyplus_cles()
 returns jsonb language sql stable security definer set search_path = '' as $$
-  select jsonb_build_object('gratuites', c.gratuites)
+  select jsonb_build_object('gratuites', c.gratuites, 'abonnes', c.abonnes)
     || case when c.ouvert or coalesce((select auth.uid()) = any (c.essai), false)
        then jsonb_build_object('ios', c.rc_ios, 'android', c.rc_android) else '{}'::jsonb end
   from public.gf_cozyplus c where c.id = 1
