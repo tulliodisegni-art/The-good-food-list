@@ -8,6 +8,9 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 
+console.error("Arrêt : ne plus relever de photos sur Google Maps (droits des photographes, conditions de Google).");
+process.exit(1);
+
 const places = JSON.parse(await readFile(new URL("../data/places.json", import.meta.url), "utf8"));
 const GAL = JSON.parse(await readFile(new URL("../data/photos.json", import.meta.url), "utf8"));
 const LIMIT = +process.env.LIMIT || 0;
