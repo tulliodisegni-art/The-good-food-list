@@ -1,11 +1,8 @@
 name: Photos manquantes et cassées (à vérifier)
 # Vérifie toutes les photos en place, puis cherche sur la fiche Google Maps publique celles des lieux sans photo.
-# Lancé en modifiant .github/galerie/manquantes.json (ou à la main). Résultat : branche « photos-manquantes ».
+# Arrêté le 30/12/2026 : ne plus relever de photos sur Google Maps (droits des photographes). Le script s'arrête tout de suite.
 on:
   workflow_dispatch:
-  push:
-    branches-ignore: [main]
-    paths: [".github/galerie/manquantes.json", "scripts/photos_manquantes.mjs"]
 permissions:
   contents: write
 jobs:
