@@ -270,13 +270,14 @@
     const contexte = () => {
       if (!Pont.contexte) return Promise.resolve();
       const o = {};
-      for (const k of ["gfl.aiOk", "gfl.aiLectures", "gfl.theme", "gfl.owner", "gfl.plus", "gfl.aiDebut"]) { try { const v = localStorage.getItem(k); if (v != null) o[k] = v; } catch (e) {} }
+      for (const k of ["gfl.aiOk", "gfl.aiLectures", "gfl.theme", "gfl.owner", "gfl.plus", "gfl.cozyCles", "gfl.aiDebut"]) { try { const v = localStorage.getItem(k); if (v != null) o[k] = v; } catch (e) {} }
       // Toujours dit, « non » par défaut : un accord retiré (ou un compte supprimé) ne reste pas dans la fenêtre.
       if (!("gfl.aiOk" in o) || oublie) o["gfl.aiOk"] = "false";
       // Propriétaire (lectures IA sans limite, choix de Tullio 25/12) : seulement s'il est reconnu dans l'appli.
       if (o["gfl.owner"] !== "true" || oublie) o["gfl.owner"] = "false";
       // Cozy+ (cozyplus.js) : pareil, « oui » seulement quand l'appli le sait.
       if (o["gfl.plus"] !== "true" || oublie) o["gfl.plus"] = "false";
+      if (!o["gfl.cozyCles"]) o["gfl.cozyCles"] = "{}"; // Cozy+ refermé : la fenêtre ne garde pas l'ancienne réponse
       return Pont.contexte({ texte: JSON.stringify(o) }).catch(() => {});
     };
     // Déconnexion ou suppression du compte (account.js) : ce qui attend dans le trousseau ne doit pas aller au compte suivant.
