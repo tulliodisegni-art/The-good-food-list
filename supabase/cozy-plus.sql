@@ -1,0 +1,31 @@
+-- Cozy+ : l'interrupteur et les clés PUBLIQUES RevenueCat (30/12/2026). Projet Supabase « Good Food » (lgccirvrgrghlczdabch).
+-- Rejouable sans risque. ÉTEINT au départ : gf_cozyplus_cles() ne répond rien, Cozy+ reste invisible et rien n'est limité en plus.
+-- Ouvrir (ou refermer) ne demande pas de nouvelle version de l'appli.
+create table if not exists public.gf_cozyplus (
+  id int primary key default 1 check (id = 1),
+  ouvert boolean not null default false,          -- Cozy+ proposé à tous
+  essai uuid[] not null default '{}',             -- comptes qui le voient avant l'ouverture (compte de revue, essais TestFlight)
+  rc_ios text not null default '',
+  rc_android text not null default '',
+  -- jamais une clé secrète ici (sk_…) : ces deux colonnes partent vers les téléphones
+  constraint gf_cozyplus_ios check (rc_ios = '' or rc_ios ~ '^appl_'),
+  constraint gf_cozyplus_android check (rc_android = '' or rc_android ~ '^goog_')
+);
+insert into public.gf_cozyplus (id) values (1) on conflict (id) do nothing;
+alter table public.gf_cozyplus enable row level security;
+revoke all on public.gf_cozyplus from public, anon, authenticated;
+
+-- Appelée par l'appli à l'ouverture (cozyplus.js), avec ou sans compte. null : Cozy+ est fermé pour cette personne.
+create or replace function public.gf_cozyplus_cles()
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('ios', c.rc_ios, 'android', c.rc_android) from public.gf_cozyplus c
+  where c.id = 1 and (c.ouvert or coalesce((select auth.uid()) = any (c.essai), false))
+$$;
+revoke execute on function public.gf_cozyplus_cles() from public;
+grant execute on function public.gf_cozyplus_cles() to anon, authenticated;
+
+-- LE JOUR OÙ TULLIO DIT OUI (pas avant) : abonnements acceptés par Apple et formules activées chez Google, clés posées, essai réussi.
+-- update public.gf_cozyplus set ouvert = true where id = 1 and rc_ios <> '' and rc_android <> '';
+-- REFERMER : update public.gf_cozyplus set ouvert = false where id = 1;   (les abonnés gardent leurs avantages)
+-- ESSAYER AVANT, avec un seul compte :
+-- update public.gf_cozyplus set essai = array(select id from auth.users where email = '…') where id = 1;

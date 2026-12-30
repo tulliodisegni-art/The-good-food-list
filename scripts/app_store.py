@@ -333,6 +333,16 @@ def compte_demo(asc, typ, ident, actuel, demo, ou):
             print(f"   compte de démonstration ({ou}) : Apple veut le nom et le mot de passe ensemble, à saisir dans App Store Connect")
 
 
+def envoyer_morceaux(operations, octets, nom):
+    """Envoie un fichier aux adresses données par Apple (uploadOperations)."""
+    for op in operations or []:
+        morceau = octets[op["offset"]: op["offset"] + op["length"]]
+        ent = {h["name"]: h["value"] for h in op.get("requestHeaders") or []}
+        r = requests.request(op["method"], op["url"], headers=ent, data=morceau, timeout=180)
+        if r.status_code >= 300:
+            raise SystemExit(f"Envoi de {nom} refusé ({r.status_code}) : {r.text[:300]}")
+
+
 # ---------------------------------------------------------------- Fiche App Store
 def captures(asc, loc_id, dossier, type_ecran):
     fichiers = sorted(p for p in dossier.iterdir() if p.suffix.lower() in (".png", ".jpg", ".jpeg"))
@@ -354,12 +364,7 @@ def captures(asc, loc_id, dossier, type_ecran):
     for p, somme in zip(fichiers, sommes):
         octets = p.read_bytes()
         c = asc.post("appScreenshots", {"fileName": p.name, "fileSize": len(octets)}, {"appScreenshotSet": lien("appScreenshotSets", s["id"])})
-        for op in c["attributes"].get("uploadOperations") or []:
-            morceau = octets[op["offset"]: op["offset"] + op["length"]]
-            ent = {h["name"]: h["value"] for h in op.get("requestHeaders") or []}
-            r = requests.request(op["method"], op["url"], headers=ent, data=morceau, timeout=180)
-            if r.status_code >= 300:
-                raise SystemExit(f"Envoi de {p.name} refusé ({r.status_code}) : {r.text[:300]}")
+        envoyer_morceaux(c["attributes"].get("uploadOperations"), octets, p.name)
         asc.patch("appScreenshots", c["id"], {"uploaded": True, "sourceFileChecksum": somme})
         print(f"   capture {type_ecran} envoyée : {p.name}")
     # Apple vérifie chaque image : on attend la fin (2 minutes au plus)
@@ -614,6 +619,53 @@ def essai_gratuit(asc, sid, pays, essai):
     return refus
 
 
+# Capture de relecture : l'écran d'achat montré à Apple, la même pour les deux abonnements.
+# Elle se refait avec : node stores/app-store/capture_abonnement.mjs
+def capture_relecture(asc, sid, marge="   "):
+    """La dépose si elle manque (ou si le dépôt précédent a échoué). Renvoie False en cas d'échec."""
+    p = DOSSIER / "captures" / "relecture-abonnement.png"
+    r = asc.req("GET", f"/subscriptions/{sid}/appStoreReviewScreenshot", ok=(200, 404), fatal=False)
+    if r is None:  # lecture impossible : on ne dépose rien, pour ne pas faire de doublon
+        return False
+    ancienne = r.get("data")
+    if ancienne:
+        etat = ((ancienne.get("attributes") or {}).get("assetDeliveryState") or {}).get("state")
+        # AWAITING_UPLOAD : place réservée mais fichier jamais arrivé (lancement interrompu)
+        if etat not in ("FAILED", "AWAITING_UPLOAD"):
+            print(f"{marge}capture de relecture : déjà là ({etat})")
+            return True
+        if asc.req("DELETE", f"/subscriptionAppStoreReviewScreenshots/{ancienne['id']}", fatal=False) is None:
+            return False
+        print(f"{marge}capture de relecture : ancienne retirée ({etat})")
+    if not p.exists():
+        print(f"  ! fichier manquant : {p.relative_to(ROOT)}")
+        return False
+    octets = p.read_bytes()
+    c = asc.post("subscriptionAppStoreReviewScreenshots", {"fileName": p.name, "fileSize": len(octets)},
+                 {"subscription": lien("subscriptions", sid)}, fatal=False)
+    if c is None:
+        return False
+    try:
+        envoyer_morceaux(c["attributes"].get("uploadOperations"), octets, p.name)
+    except (SystemExit, requests.RequestException) as e:
+        print(f"  ! {e}")
+        return False
+    if asc.patch("subscriptionAppStoreReviewScreenshots", c["id"],
+                 {"uploaded": True, "sourceFileChecksum": hashlib.md5(octets).hexdigest()}, fatal=False) is None:
+        return False
+    print(f"{marge}capture de relecture envoyée : {p.name}")
+    return True
+
+
+def etat_abonnement(asc, sid, essais=6, delai=5):
+    """L'état chez Apple, relu quelques fois : il met un moment à quitter MISSING_METADATA."""
+    for essai in range(essais):
+        etat = asc.get(f"/subscriptions/{sid}")["data"]["attributes"].get("state")
+        if etat != "MISSING_METADATA" or essai == essais - 1:
+            return etat
+        time.sleep(delai)
+
+
 def abonnements(asc, f):
     c = abonnements_voulus()  # avant tout appel : un mauvais productId ne se rattrape pas
     app = appli(asc, f["bundleId"])
@@ -670,7 +722,8 @@ def abonnements(asc, f):
         dispo = disponibilite(asc, x["id"], pays)
         rates += prix_abonnement(asc, x["id"], dispo, a["prixFRA"])
         rates += essai_gratuit(asc, x["id"], dispo, c["essai"])
-    print("   TODO : capture de relecture à déposer : action future")
+        rates += not capture_relecture(asc, x["id"], "     ")
+        print(f"     état chez Apple : {etat_abonnement(asc, x['id'])}")
     if rates:
         raise SystemExit(f"Incomplet : {rates} élément(s) en échec (voir plus haut). Relance pour compléter.")
     print("   ✅ Cozy+ en brouillon (rien envoyé à la relecture, rien mis en vente)")

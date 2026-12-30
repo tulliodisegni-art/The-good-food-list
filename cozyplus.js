@@ -3,21 +3,23 @@
    Il débloque : les lectures par l'IA sans la limite de 5 par mois (app.js › aiReste), tous les lieux d'un reel d'un coup
    (app.js › montrerAutres) et les collections sans la limite de 3 (plus.js). Le propriétaire a tout sans payer.
 
-   INTERRUPTEUR : les clés PUBLIQUES RevenueCat (« appl_… », « goog_… »). Clé vide pour la plateforme : Cozy+ est
-   invisible et rien n'est limité en plus (seules les 5 lectures du mois restent, comme avant). */
-const COZYPLUS = { ios: "", android: "" };
-
+   INTERRUPTEUR : dans la base (supabase/cozy-plus.sql), avec les clés PUBLIQUES RevenueCat (« appl_… », « goog_… »). L'appli
+   les demande à l'ouverture et garde la réponse (« gfl.cozyCles »). Pas de clé pour la plateforme : Cozy+ est invisible et
+   rien n'est limité en plus (seules les 5 lectures du mois restent, comme avant). */
 (function () {
+  const cles = () => store.get("cozyCles", null) || {};
+  // Refermé à la vente : la dernière clé reçue sert encore à relire l'abonnement de ceux qui en ont un (« gfl.cozyCle »).
+  const cle = () => cles()[plateforme()] || store.get("cozyCle", "");
   const PRODUITS = [
     { id: "cozyplus_mensuel", repli: "1,99 €", par: "par mois" },
     { id: "cozyplus_annuel", repli: "14,99 €", par: "par an" },
   ];
   // La fenêtre « Partager » (fenetre.js) n'existe que sur iPhone : on n'y achète pas, on lit seulement l'état.
   const plateforme = () => (window.GF_FENETRE ? "ios" : window.GF_NATIVE && window.Capacitor ? window.Capacitor.getPlatform() : "");
-  const ouvert = () => !!(window.GF_NATIVE && COZYPLUS[plateforme()]);
+  const ouvert = () => !!(window.GF_NATIVE && cles()[plateforme()]);
   const proprio = () => typeof isOwner === "function" && isOwner();
-  // Dernier état connu, gardé sur le téléphone (« gfl.plus ») pour le hors-ligne.
-  const abonne = () => ouvert() && store.get("plus", false) === true;
+  // Dernier état connu, gardé sur le téléphone (« gfl.plus ») pour le hors-ligne. Vaut même si Cozy+ est refermé à la vente.
+  const abonne = () => !!window.GF_NATIVE && store.get("plus", false) === true;
 
   window.gfPlusActif = () => proprio() || abonne();
   // Une limite gratuite s'applique-t-elle ? nom : « lieux » (autres lieux d'un reel) ou « collections » (3 au plus).
@@ -58,16 +60,33 @@ const COZYPLUS = { ios: "", android: "" };
 
   // Compte connecté : l'abonnement suit son identifiant ; sinon un identifiant anonyme de RevenueCat.
   function preparer() {
-    if (!window.gfAchats || !ouvert()) return Promise.reject(new Error("indisponible"));
+    if (!window.gfAchats || !cle()) return Promise.reject(new Error("indisponible"));
     if (!pret) pret = (async () => {
       const acc = window.Account;
       const u = acc && acc.ready ? await Promise.race([acc.ready, new Promise((r) => setTimeout(() => r(acc.user), 5000))]) : null;
-      await window.gfAchats.preparer(COZYPLUS[plateforme()], u && u.id);
+      await window.gfAchats.preparer(cle(), u && u.id);
       window.gfAchats.ecouter(appliquer);
     })().catch((e) => { pret = null; throw e; });
     return pret;
   }
   const relire = () => preparer().then(() => window.gfAchats.info()).then(appliquer).catch(() => {}); // hors ligne : dernier état
+
+  // Cozy+ est-il ouvert ? Hors ligne ou serveur muet : on garde la dernière réponse.
+  async function lireCles() {
+    const acc = window.Account;
+    if (!acc || !acc.sb) return;
+    try {
+      if (acc.ready) await Promise.race([acc.ready, new Promise((r) => setTimeout(r, 5000))]); // le compte d'essai doit être reconnu
+      const { data, error } = await acc.sb.rpc("gf_cozyplus_cles");
+      if (error) return;
+      const avant = JSON.stringify(cles()), neuf = data ? { ios: String(data.ios || ""), android: String(data.android || "") } : {};
+      if (JSON.stringify(neuf) === avant) return;
+      store.set("cozyCles", neuf);
+      if (neuf[plateforme()]) store.set("cozyCle", neuf[plateforme()]);
+      if (window.gfContexte) window.gfContexte(); // la fenêtre Partager doit le savoir aussi
+      redessiner();
+    } catch (e) {}
+  }
 
   async function lirePrix() {
     await preparer();
@@ -190,10 +209,11 @@ const COZYPLUS = { ios: "", android: "" };
     else ouvrir();
   });
 
-  // Au démarrage et à chaque retour dans l'appli : on relit le droit (renouvellement, résiliation…).
+  // Au démarrage et à chaque retour dans l'appli : on relit l'interrupteur, puis le droit (renouvellement, résiliation…).
   if (!window.GF_FENETRE) document.addEventListener("DOMContentLoaded", () => {
-    if (!ouvert() || !window.gfAchats) return;
-    relire();
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") relire(); });
+    if (!window.GF_NATIVE || !window.gfAchats) return;
+    const tout = () => lireCles().then(() => { if (ouvert() || abonne()) return relire(); });
+    tout();
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") tout(); });
   });
 })();
