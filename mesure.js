@@ -60,7 +60,11 @@
     },
     person_profiles: "never",
     capture_exceptions: true,
-    loaded: function (ph) { ph.register({ app: APP }); }
+    loaded: function (ph) {
+      // Mesure coupée puis réactivée dans les Réglages : PostHog garde son refus, on le lève (on n'arrive ici que si elle est permise).
+      if (ph.has_opted_out_capturing && ph.has_opted_out_capturing()) ph.opt_in_capturing({ captureEventName: false });
+      ph.register({ app: APP });
+    }
   });
   posthog.register({ app: APP });
   pret = true;
