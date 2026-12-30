@@ -36,6 +36,7 @@
   function appliquer(info) {
     const actifs = info && info.entitlements && info.entitlements.active;
     if (!actifs) return false; // réponse illisible : on garde le dernier état connu
+    if (window.Retractation) window.Retractation.noter(info); // date d'achat, pour « Renoncer au contrat ici »
     const actif = !!actifs.cozyplus;
     if (actif !== (store.get("plus", false) === true)) {
       store.set("plus", actif);
@@ -91,6 +92,9 @@
   }
 
   /* ---------- écran Cozy+ ---------- */
+  // Droit de rétractation (retractation.js) : vide sans achat récent.
+  const renoncer = () => (window.Retractation && !window.GF_FENETRE ? window.Retractation.html("btn ghost small") : "");
+  document.addEventListener("retractation", () => redessiner());
   let raison = "", message = "", erreur = false, occupe = false;
   const PAGE = (n) => (window.Moderation && window.Moderation.PAGES[n]) || `https://tulliodisegni-art.github.io/The-good-food-list/${n}.html`;
 
@@ -118,7 +122,7 @@
         : `<div class="cozy-offres">${PRODUITS.map(offre).join("")}</div>`}
       <p class="ai-status${erreur ? " err" : ""}" data-cozy-etat role="status"${message ? "" : " hidden"}>${esc(message)}</p>
       <div class="row-actions cozy-actions"><button type="button" class="btn ghost small" data-cozy-restaurer${occupe ? " disabled" : ""}>Restaurer mes achats</button>
-        ${abonne() ? `<a class="btn ghost small" href="${gerer}" target="_blank" rel="noopener">Gérer mon abonnement</a>` : ""}</div>
+        ${abonne() ? `<a class="btn ghost small" href="${gerer}" target="_blank" rel="noopener">Résilier ou gérer mon abonnement</a>` : ""}${renoncer()}</div>
       <p class="muted small">Si tu arrêtes Cozy+, tu gardes toutes tes adresses, et tu retrouves ${aiGratuit()} lectures gratuites par mois. Le reste de Cozy Spots est gratuit : ajouter à la main, collections, partage.</p>
       <p class="muted small">Cozy+ est un abonnement d'un mois ou d'un an, à renouvellement automatique. Le paiement est pris sur ton compte ${ios ? "Apple" : "Google"} à la fin de l'essai gratuit, ou tout de suite s'il n'y a pas d'essai. L'abonnement se renouvelle au même prix tant que tu ne l'as pas annulé au moins 24 heures avant la fin de la période en cours. Tu peux l'annuler à tout moment dans les réglages de ${boutique}.</p>
       <p class="small"><a href="${PAGE("cgu")}" target="_blank" rel="noopener">Conditions d'utilisation</a> · <a href="${PAGE("confidentialite")}" target="_blank" rel="noopener">Confidentialité</a></p>`, "cozy");
@@ -192,7 +196,9 @@
     // Ligne des Réglages.
     reglages: () => (ouvert() ? `<section class="block" data-cozy-ligne><h3>Cozy+</h3>
       <p class="muted small">${aiPlusMax()} lectures de reels ou de captures par l'IA chaque mois, au lieu de ${aiGratuit()}. Tout le reste est gratuit.</p>
-      <div class="row-actions"><button type="button" class="btn${window.gfPlusActif() ? "" : " primary"}" data-cozy>${window.gfPlusActif() ? "Actif" : "Découvrir"}</button></div></section>` : ""),
+      <div class="row-actions"><button type="button" class="btn${window.gfPlusActif() ? "" : " primary"}" data-cozy>${window.gfPlusActif() ? "Actif" : "Découvrir"}</button>${renoncer()}</div></section>`
+      // vente refermée : le bouton de rétractation reste à portée pendant tout le délai
+      : renoncer() ? `<section class="block" data-cozy-ligne><h3>Cozy+</h3><div class="row-actions">${renoncer()}</div></section>` : ""),
   };
 
   document.addEventListener("click", (e) => {

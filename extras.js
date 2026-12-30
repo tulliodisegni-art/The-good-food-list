@@ -942,6 +942,12 @@ const ago = (d) => {
   const j = Math.floor((Date.now() - new Date(d)) / 864e5);
   return j < 1 ? "aujourd'hui" : j < 2 ? "hier" : j < 30 ? `il y a ${j} jours` : new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" });
 };
+// « 30 déc. 2026, modifié hier ». Avis d'avant le 30/12/2026 : seule la dernière mise à jour chez les amis est connue.
+const avisDate = (f) => {
+  const ok = (d) => d && !isNaN(new Date(d)), maj = ok(f.avisMaj) ? `modifié ${ago(f.avisMaj)}` : "";
+  if (ok(f.avisLe)) return ago(f.avisLe) + (maj && f.avisMaj !== f.avisLe ? `, ${maj}` : "");
+  return maj || ((f.rating || f.comment || f.tested) && ok(f.vu) ? `mis à jour ${ago(f.vu)}` : "");
+};
 // Un seul endroit pour les avis des autres : mes amis (leurs étoiles, « a testé » et leur commentaire,
 // partagés depuis « Mon avis ») et les anciens avis publiés dans la table « avis ».
 // On ne donne plus son avis ici : c'est « Mon avis », plus haut, avec la case « Mes amis voient mon commentaire ».
@@ -953,7 +959,7 @@ function avisBlock(p) {
   // « Toi » dès que quelque chose est partagé avec les amis (un commentaire seul aussi) : sinon leurs réponses
   // et leurs cœurs restaient invisibles pour l'auteur (jugement du 23/12/2026).
   if (acc && !p.fromFriend && !p.hidden && (p.tested || p.rating || (e.shareComment && p.comment))) {
-    fr = [{ author: "Toi", me: true, rating: p.rating, tested: p.tested, comment: e.shareComment ? p.comment : "", collab: e.collab, video: window.Social && window.Social.videoUrl ? window.Social.videoUrl(e.video) : "" }, ...fr];
+    fr = [{ author: "Toi", me: true, rating: p.rating, tested: p.tested, comment: e.shareComment ? p.comment : "", collab: e.collab, avisLe: e.avisLe, avisMaj: e.avisMaj, video: window.Social && window.Social.videoUrl ? window.Social.videoUrl(e.video) : "" }, ...fr];
   }
   const old = AVIS.url ? avisFor(p.id) : [];
   if (!fr.length && !old.length && !(window.Social && window.Account && window.Account.user)) return "";
@@ -961,7 +967,7 @@ function avisBlock(p) {
   const avg = rated.reduce((s, a) => s + a.rating / rated.length, 0);
   const n = fr.length + old.length;
   const stars = (r) => `<span class="avis-stars">${"★".repeat(r || 0)}<i>${"★".repeat(5 - (r || 0))}</i></span>`;
-  const friendLi = (f) => `<li${f.me ? ' class="avis-me"' : ""}><div class="avis-top"><b>${esc(f.author)}</b>${f.rating ? stars(f.rating) : ""}<span class="muted small">${[f.added ? "l'a ajoutée" : "", f.tested ? "a testé" : "", f.influenceur ? "influenceur" : ""].filter(Boolean).join(" · ")}</span>${window.Moderation && !f.me && f.uid ? window.Moderation.reportBtn("avis", `ami:${f.uid}:${p.id}`, `Avis de ${f.author} sur ${p.name}`, f.uid, true) : ""}${f.collab ? `<span class="collab">Collaboration commerciale</span>` : ""}</div>
+  const friendLi = (f) => `<li${f.me ? ' class="avis-me"' : ""}><div class="avis-top"><b>${esc(f.author)}</b>${f.rating ? stars(f.rating) : ""}<span class="muted small">${[f.added ? "l'a ajoutée" : "", f.tested ? "a testé" : "", f.influenceur ? "influenceur" : "", avisDate(f)].filter(Boolean).join(" · ")}</span>${window.Moderation && !f.me && f.uid ? window.Moderation.reportBtn("avis", `ami:${f.uid}:${p.id}`, `Avis de ${f.author} sur ${p.name}`, f.uid, true) : ""}${f.collab ? `<span class="collab">Collaboration commerciale</span>` : ""}</div>
       ${f.comment ? (window.AvisVocal ? window.AvisVocal.friendHtml(f.comment) : `<p>${esc(f.comment)}</p>`) : ""}${f.video ? `<a class="avis-video" href="${esc(f.video)}" target="_blank" rel="noopener">Voir ${f.me ? "ma" : "sa"} vidéo</a>` : ""}${window.Social && window.Social.echangesHtml ? window.Social.echangesHtml(p, f.uid) : ""}</li>`;
   const oldLi = (a) => `<li><div class="avis-top"><b>${esc(a.author)}</b>${stars(a.rating)}<span class="muted small">${ago(a.created_at)}</span>${window.Moderation && a.id ? window.Moderation.reportBtn("avis", a.id, `Avis de ${a.author} sur ${p.name}`, "", true) : ""}</div>
       ${a.comment ? `<p>${esc(a.comment)}</p>` : ""}</li>`;

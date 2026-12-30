@@ -31,7 +31,7 @@ $$;
 revoke execute on function public.gf_cozyplus_cles() from public;
 grant execute on function public.gf_cozyplus_cles() to anon, authenticated;
 
--- LE JOUR OÙ TULLIO DIT OUI (pas avant) : abonnements acceptés par Apple et formules activées chez Google, clés posées, essai réussi.
+-- LE JOUR OÙ TULLIO DIT OUI (pas avant) : lancer supabase/retractation.sql (obligatoire, droit de rétractation), poser « brevo_cle » dans le coffre, écrire le nom du médiateur dans cgu.html, puis abonnements acceptés par Apple et formules activées chez Google, clés posées, essai réussi.
 -- update public.gf_cozyplus set ouvert = true where id = 1 and rc_ios <> '' and rc_android <> '';
 -- REFERMER : update public.gf_cozyplus set ouvert = false where id = 1;   (les abonnés gardent leurs avantages)
 -- ESSAYER AVANT, avec un seul compte :
