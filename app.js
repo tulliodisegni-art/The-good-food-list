@@ -9,7 +9,12 @@ const store = {
     try { const v = localStorage.getItem("gfl." + key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
   },
   set(key, value) {
-    try { localStorage.setItem("gfl." + key, JSON.stringify(value)); } catch { /* stockage indisponible */ }
+    const v = JSON.stringify(value);
+    try { localStorage.setItem("gfl." + key, v); } catch {
+      // Mémoire pleine : la copie de la liste commune (1,3 Mo, retéléchargée toute seule) laisse sa place au carnet.
+      try { localStorage.removeItem("gfl.baseCache"); localStorage.setItem("gfl." + key, v); }
+      catch { if (GSYNC.includes(key)) setTimeout(() => toast("Mémoire du téléphone pleine : ta dernière modification n'est pas enregistrée"), 700); }
+    }
     if (window.Account && GSYNC.includes(key)) window.Account.push("ls/" + key, value);
   },
 };
@@ -150,7 +155,13 @@ function mergeEdits(local, remote) {
 
 // ---------- Outils ----------
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const norm = (s) => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+// Gardé en mémoire : la recherche relit les mêmes textes à chaque lettre tapée.
+const NORMS = new Map();
+const norm = (s) => {
+  s = String(s ?? ""); let r = NORMS.get(s);
+  if (r === undefined) { r = s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); if (NORMS.size > 20000) NORMS.clear(); NORMS.set(s, r); }
+  return r;
+};
 // Nom collé, sans espaces ni apostrophes : « La Pérouse » retrouve « Lapérouse ».
 const gfColle = (s) => norm(s).replace(/[^a-z0-9]+/g, "");
 // Toujours un nombre (une donnée piégée ne peut pas glisser de HTML ici).
@@ -449,7 +460,7 @@ function rowHtml(p, meta) {
   return `<div class="row ${p.tested ? "is-done" : ""}">
     <button class="row-main" data-id="${esc(p.id)}">${thumbHtml(p)}
       <span class="rtext"><span class="row-name">${esc(p.name)}${p.want ? `<span class="row-want" title="Envie d'y aller">${HEART}</span>` : ""}${p.rating ? ` <span class="row-rating">${STAR}${p.rating}</span>` : ""}</span>
-      <span class="row-meta">${p.kasher ? `<span class="diet-tag">Kasher</span>` : ""}${p.halal ? `<span class="diet-tag">Halal</span>` : ""}${meta}${p.price ? ` <span class="row-price">· ${euros(p.price)}</span>` : ""}${d ? ` <span class="row-dist">· ${d}</span>` : ""}</span></span>
+      <span class="row-meta">${window.Partenaires && window.Partenaires.badge(p) ? `<span class="diet-tag">Partenaire</span>` : ""}${p.kasher ? `<span class="diet-tag">Kasher</span>` : ""}${p.halal ? `<span class="diet-tag">Halal</span>` : ""}${meta}${p.price ? ` <span class="row-price">· ${euros(p.price)}</span>` : ""}${d ? ` <span class="row-dist">· ${d}</span>` : ""}</span></span>
     </button>${checkBtn(p)}
   </div>`;
 }
@@ -959,6 +970,7 @@ function openSheet(id, keepScroll) {
         <div class="class-line">${p.list === "precieuses" || p.prec ? `<span class="prec-badge">${icon("gem")}Précieuse</span>` : ""}
           ${p.kasher ? `<span class="prec-badge diet">Kasher</span>` : ""}${p.halal ? `<span class="prec-badge diet">Halal</span>` : ""}
 </div>
+        ${p.kasher || p.halal ? `<p class="muted small">${p.kasher && p.halal ? "Kasher et halal" : p.kasher ? "Kasher" : "Halal"} : info trouvée en ligne, sans certificat vérifié. À confirmer auprès du lieu.</p>` : ""}
         ${S.me && p.lat ? `<div class="dist-line">${icon(tripByFoot(distM(S.me, p)) ? "walk" : "transit")}<span>À ${fmtDist(distM(S.me, p))} de toi · ${tripLabel(distM(S.me, p))}</span></div>` : ""}
       </div>
 
@@ -2309,7 +2321,7 @@ function aiConsent() {
   if (store.get("aiOk", false)) return true;
   const ok = confirm(`Aide de l'IA
 
-Pour lire une capture, réécrire ton avis ou compléter une fiche, Cozy Spots envoie ce que tu lui confies (captures d'écran, lien, texte de ton avis, et le nom et l'adresse des lieux que tu ajoutes, pour compléter leur fiche) à un service d'intelligence artificielle (Google Gemini ou Anthropic Claude). Ce service ne s'en sert pas pour entraîner son IA, et Cozy Spots ne garde pas tes captures.
+Pour lire une capture, réécrire ou dicter ton avis, ou compléter une fiche, Cozy Spots envoie ce que tu lui confies (captures d'écran, lien, texte de ton avis, sur le site l'enregistrement de ta voix quand tu dictes un avis, et le nom et l'adresse des lieux que tu ajoutes, pour compléter leur fiche) à un service d'intelligence artificielle (Google Gemini ou Anthropic Claude). Ce service ne s'en sert pas pour entraîner son IA, et Cozy Spots ne garde ni tes captures ni tes enregistrements.
 
 Tu acceptes ? Tu pourras retirer ton accord dans les Réglages.`);
   store.set("aiOk", ok);

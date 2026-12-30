@@ -127,6 +127,8 @@
   const panne = (e) => !navigator.onLine || /network|fetch|load failed/i.test((e && (e.message || e)) + "");
   function push(key, val) {
     if (!user) { ready.then((u) => u && push(key, val)); return; }
+    // Carnet d'un autre compte encore là, question pas encore posée (autreCompte) : rien ne part sur celui-ci.
+    const reste = LS.get(RESTE, null); if (reste && reste !== user.id) return;
     const ob = LS.get(okey(), {}); ob[key] = val === undefined ? { del: 1 } : { v: val }; LS.set(okey(), ob);
     clearTimeout(push.t); push.t = setTimeout(flush, 400);
   }
@@ -462,8 +464,8 @@
     // Appli des stores (compte facultatif) : on ouvre directement sur l'accueil, sans écran de connexion (choix de Tullio du 22/12/2026,
     // « en 3 secondes on comprend l'appli ») ; le compte se propose quand il sert (Réglages, Mes amis, publier).
     if (!user && !C.guest) { user = await login(); if (user) { LS.set(UIDK, user.id); if (await autreCompte()) return; } }
+    if (user) await rendre(); // avant la première synchro
     readyRes(user);
-    if (user) rendre();
   }
   // Se connecter plus tard, depuis l'appli : on recharge pour tout reprendre avec le compte (coches et notes du téléphone comprises).
   async function signIn(why) {

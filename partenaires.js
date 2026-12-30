@@ -3,6 +3,12 @@
    des stores : une seule liste, gérée par Tullio dans QG. Chaque lieu change son offre dans partenaire.html.
    Un partenaire est toujours signalé « Partenaire » (la loi le demande pour une mise en avant payée), et ça ne change
    ni les avis ni l'ordre des autres listes. */
+// Une offre qui parle d'alcool porte la mention obligatoire (Code de la santé publique, L3323-4). Mots entiers seulement.
+window.gfAlcool = function (texte) {
+  const t = String(texte || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/(cocktails?|bieres?|vins?|aperos?|aperitifs?) sans alcool|sans alcool/g, "");
+  return /(^|[^a-z])(alcools?|bieres?|pintes?|vins?|cocktails?|champagnes?|prosecco|cidres?|aperos?|aperitifs?|digestifs?|liqueurs?|happy[\s-]*hours?|spritz|whisk(y|ys|ey|eys|ies)|rhums?|vodkas?|gins?|tequilas?|mojitos?|sangrias?|pastis|sake)(?![a-z])/.test(t)
+    ? `<small class="muted small" style="display:block">L'abus d'alcool est dangereux pour la santé, à consommer avec modération.</small>` : "";
+};
 (function () {
   const C = window.GATE_CFG;
   if (!C) return;
@@ -39,7 +45,7 @@
     if (!o) return "";
     guetter();
     return `<section class="part-offre" data-offre-vue="${esc(p.id)}"><div class="po-h"><span>Offre Cozy Spots</span>${o.until ? `<small>jusqu'au ${esc(gfFrDate(o.until))}</small>` : ""}</div>
-      <p>${esc(o.text)}</p>${window.OffreMembre ? window.OffreMembre.boutons(p, o) : `<small>Montre cet écran sur place.</small>`}</section>`;
+      <p>${esc(o.text)}</p>${window.gfAlcool(o.text)}${window.OffreMembre ? window.OffreMembre.boutons(p, o) : `<small>Montre cet écran sur place.</small>`}</section>`;
   }
   // Pour la page « Bons plans » et la rangée de l'accueil.
   const offres = () => liste.map((x) => S.places.find((p) => p.id === x.place_id)).filter((p) => p && offre(p))

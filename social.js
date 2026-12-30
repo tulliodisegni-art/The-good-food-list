@@ -612,7 +612,7 @@
     const mine = (e.myPhotos || []).filter(okPath), theirs = fr.flatMap((f) => (f.photos || []).filter(okPath).map((path) => ({ path, uid: f.uid }))).filter((x) => !(window.Moderation && window.Moderation.isHidden("photo", x.path)));
     const claim = myClaim(p.id), myDeal = e.deal && live(e.deal.until) ? e.deal : null;
     const rep = (kind, id, label, uid) => (window.Moderation ? window.Moderation.reportBtn(kind, id, label, uid, true) : "");
-    const offerHtml = (o) => `<li class="offer"><span class="offer-badge">Offre du resto</span>${okPath(o.photo) ? `<img src="${h(photoUrl(o.photo))}" alt="" loading="lazy">` : ""}<p>${h(o.text)}</p>
+    const offerHtml = (o) => `<li class="offer"><span class="offer-badge">Offre du resto</span>${okPath(o.photo) ? `<img src="${h(photoUrl(o.photo))}" alt="" loading="lazy">` : ""}<p>${h(o.text)}</p>${window.gfAlcool ? window.gfAlcool(o.text) : ""}
       <small class="muted">${o.until ? "Jusqu'au " + h(frDate(o.until)) : "Sans date de fin"}</small>${o.author === meId() || isOwner() ? ` <button class="linkish small" data-offer-del="${h(o.id)}">Retirer</button>` : rep("offre", o.id, `Offre de ${p.name}`, o.author)}${window.OffreMembre ? window.OffreMembre.boutons(p, o) : ""}</li>`;
     return `<section class="block social-more" data-social-more="${h(p.id)}">
       ${off.length ? `<div class="block-head"><h3>Offres du resto</h3></div><ul class="offers">${off.map(offerHtml).join("")}</ul>` : ""}

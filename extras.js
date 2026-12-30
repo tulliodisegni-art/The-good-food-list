@@ -575,9 +575,29 @@ function gfCarnet() {
     colls: store.get("colls", []), gfHide: store.get("gfHide", []), gfHideAt: store.get("gfHideAt", {}),
     name: store.get("name", ""), pseudo: (moi && moi.handle) || "", handles: store.get("handles", {}) };
 }
-// Carnet laissé par un compte dont la session est perdue (account.js) : à mettre de côté, puis à rendre.
-window.GF_CARNET = () => { const d = gfCarnet(); return d.custom.length || Object.keys(d.edits).length || d.colls.length ? JSON.stringify(d) : ""; };
-window.GF_RENDRE = (v) => { gfRestaurer(JSON.parse(v)); toast("Tes adresses mises de côté sur ce téléphone sont de retour"); return true; };
+// Carnet laissé par un compte dont la session est perdue (account.js) : mis de côté tel quel, suppressions comprises, puis
+// rendu avec les règles de la synchro (rien de ce qui a été supprimé, ici ou sur un autre téléphone, ne revient).
+const GF_COTE = ["custom", "customDel", "customDelAt", "edits", "colls", "collsDel", "collsDelAt", "gfHide", "gfHideAt", "name", "handles"];
+window.GF_CARNET = () => {
+  const d = {}; for (const k of GF_COTE) { const v = store.get(k, null); if (v != null) d[k] = v; }
+  const plein = (v) => (Array.isArray(v) ? v.length : v && typeof v === "object" ? Object.keys(v).length : 0);
+  return ["custom", "customDel", "edits", "colls", "collsDel"].some((k) => plein(d[k])) ? JSON.stringify(d) : "";
+};
+window.GF_RENDRE = (v) => {
+  const d = JSON.parse(v), g = (k, x) => store.get(k, x);
+  for (const k of ["customDel", "collsDel", "gfHide"]) {
+    const at = g(k + "At", {}), dat = d[k + "At"] || {}, L = gfMergeHide(g(k, []), at, d[k] || [], dat).slice(-500);
+    if (L.length || d[k]) store.set(k, L);
+    if (Object.keys(dat).length) store.set(k + "At", gfRecent(at, dat));
+  }
+  if (d.custom) store.set("custom", mergeCustom(g("custom", []), d.custom, new Set(g("customDel", []))));
+  if (d.edits) store.set("edits", mergeEdits(g("edits", {}), d.edits));
+  if (d.colls) store.set("colls", gfMergeColls(g("colls", []), d.colls, new Set(g("collsDel", []))));
+  if (d.name && !g("name", "")) store.set("name", d.name);
+  if (d.handles) store.set("handles", { ...d.handles, ...g("handles", {}) });
+  rebuild(); renderAll(); toast("Tes adresses mises de côté sur ce téléphone sont de retour");
+  return true;
+};
 async function backup() {
   const data = gfCarnet();
   const blob = new Blob([JSON.stringify(data, null, 1)], { type: "application/json" });
@@ -947,6 +967,7 @@ function avisBlock(p) {
       ${a.comment ? `<p>${esc(a.comment)}</p>` : ""}</li>`;
   return `<section class="block avis">
     <div class="block-head"><h3>${fr.some((f) => f.me) ? "Avis (toi et tes amis)" : "Avis des amis"}</h3>${n ? `<span class="rating-label">${rated.length ? `<span class="avis-stars">★</span> ${avg.toFixed(1).replace(".", ",")} · ` : ""}${n} avis</span>` : ""}</div>
+    ${n ? `<p class="muted small">Avis personnels, non vérifiés par Cozy Spots. <a style="color:inherit" href="${esc((window.GATE_CFG && window.GATE_CFG.link) || "")}cgu.html#avis" target="_blank" rel="noopener">En savoir plus</a></p>` : ""}
     ${n ? `<ul class="avis-list">${fr.map(friendLi).join("")}${old.map(oldLi).join("")}</ul>` : `<p class="muted small">Aucun de tes amis n'a encore donné son avis ici.</p>`}
   </section>`;
 }
