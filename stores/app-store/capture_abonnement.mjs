@@ -31,7 +31,7 @@ await page.addInitScript(() => {
   const Purchases = {
     isConfigured: async () => ({ isConfigured: false }), configure: async () => {}, addCustomerInfoUpdateListener: async () => {},
     getCustomerInfo: async () => ({ customerInfo: { entitlements: { active: {} } } }),
-    getProducts: async () => ({ products: [produit("cozyplus_mensuel", "1,99 €"), produit("cozyplus_annuel", "14,99 €")] }),
+    getProducts: async () => ({ products: [produit("cozyplus_mensuel", "1,99 €"), produit("cozyplus_annuel", "19,99 €")] }),
     checkTrialOrIntroductoryPriceEligibility: async ({ productIdentifiers }) => Object.fromEntries(productIdentifiers.map((i) => [i, { status: 2 }])),
   };
   const muet = new Proxy({}, { get: (_, n) => (n === "then" ? undefined : async () => ({})) });

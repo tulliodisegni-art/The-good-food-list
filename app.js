@@ -2214,7 +2214,7 @@ function aiError(e) {
 
 // Sans clé sur le téléphone, la lecture passe par la fonction « ia » de Supabase, qui garde la clé côté serveur.
 // Appli des stores (App Store, Google Play) : règles du lancement public.
-// - lecture des captures et des reels : pour tous, avec AI_GRATUIT lectures par mois et par téléphone (sans limite pour
+// - lecture des captures et des reels : pour tous, avec aiGratuit() lectures par mois et par téléphone (sans limite pour
 //   le propriétaire). L'appli marche entièrement sans IA (choix de Tullio du 22/12/2026) ; avec Cozy+ (cozyplus.js, achat
 //   intégré d'Apple / Google), les lectures sont illimitées. « Réécrire » un avis reste libre pour tous ;
 // - « Publier pour tous » y est réservé au propriétaire, et seules les adresses validées par lui y apparaissent.
@@ -2224,10 +2224,12 @@ window.gfStoreMember = storeMember;
 const aiServer = () => !store.get("aiKey", "") && typeof AVIS !== "undefined" && AVIS.url;
 // Lectures gratuites du mois dans l'appli des stores (le site, lui, n'est pas compté, et le propriétaire n'est pas compté,
 // choix de Tullio 25/12). Les plafonds du serveur restent en place.
-const AI_GRATUIT = 5;
+const AI_GRATUIT = 15; // choix de Tullio du 30/12/2026 (5 avant) ; sert tant que la base n'a pas répondu
+// Le vrai nombre est dans la base, à côté de l'interrupteur Cozy+ (supabase/cozy-plus.sql), gardé par cozyplus.js.
+const aiGratuit = () => { const n = (store.get("cozyCles", null) || {}).gratuites; return Number.isInteger(n) && n > 0 ? n : AI_GRATUIT; };
 const AI_PLUS = 200; // abonnés Cozy+ : « illimité », avec ce garde-fou contre les abus
 const aiPlus = () => !!(window.gfCozy && window.gfCozy.abonne());
-const aiFini = () => (aiPlus() || (window.GF_NATIVE && aiAccueil()) ? "Tu as atteint le maximum de lectures de ce mois-ci" : `Tes ${AI_GRATUIT} lectures gratuites du mois sont utilisées`);
+const aiFini = () => (aiPlus() || (window.GF_NATIVE && aiAccueil()) ? "Tu as atteint le maximum de lectures de ce mois-ci" : `Tes ${aiGratuit()} lectures gratuites du mois sont utilisées`);
 const aiPropose = () => (window.gfCozy ? window.gfCozy.propose() : "");
 const aiMois = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; }; // mois de Paris, pas UTC
 // Bienvenue (choix de Tullio 25/12, comme Mijonote) : les 7 premiers jours, lectures sans compter pour remplir sa liste,
@@ -2253,10 +2255,10 @@ async function aiDebutServeur() {
   } catch (e) {}
 }
 const aiMoi = () => typeof isOwner === "function" && isOwner();
-// Les lectures faites pendant les 7 jours de bienvenue ne mangent pas les 5 du mois (« aiLuAccueil », par mois).
+// Les lectures faites pendant les 7 jours de bienvenue ne mangent pas les gratuites du mois (« aiLuAccueil », par mois).
 const aiLus = () => ((store.get("aiLectures", {}) || {})[aiMois()] || 0);
 const aiLusAccueil = () => ((store.get("aiLuAccueil", {}) || {})[aiMois()] || 0);
-const aiReste = () => (!window.GF_NATIVE || aiMoi() ? Infinity : aiPlus() || aiAccueil() ? Math.max(0, AI_PLUS - aiLus()) : Math.max(0, AI_GRATUIT - Math.max(0, aiLus() - aiLusAccueil())));
+const aiReste = () => (!window.GF_NATIVE || aiMoi() ? Infinity : aiPlus() || aiAccueil() ? Math.max(0, AI_PLUS - aiLus()) : Math.max(0, aiGratuit() - Math.max(0, aiLus() - aiLusAccueil())));
 function aiCompteAccueil(m) { if (aiAccueil() || aiPlus()) store.set("aiLuAccueil", { [m]: (((store.get("aiLuAccueil", {}) || {})[m]) || 0) + 1 }); }
 window.gfAiCompteAccueil = aiCompteAccueil;
 function aiCompte() { if (!window.GF_NATIVE) return; const m = aiMois(); store.set("aiLectures", { [m]: aiLus() + 1 }); aiCompteAccueil(m); aiBouton(); if (window.GF_FENETRE) gfFenetre.poster({ type: "lecture", mois: m }); }
@@ -2276,7 +2278,7 @@ function aiBouton() {
   if (!bienvenue) { bienvenue = document.createElement("p"); bienvenue.id = "aiAccueil"; bienvenue.className = "muted small"; plus.after(bienvenue); }
   // Plus de lecture ce mois-ci : quand elles reviennent, et quoi faire en attendant.
   bienvenue.hidden = !(accueil && n) && n !== 0;
-  bienvenue.textContent = n === 0 ? `Tes lectures reviennent le 1er ${aiMoisSuivant()}. En attendant, remplis la fiche à la main.` : accueil && n ? `Profites-en : lectures illimitées ${accueil > 1 ? `pendant encore ${accueil} jours` : aiFinAccueil()} pour remplir ta liste. Ensuite, ${AI_GRATUIT} par mois${aiPropose() ? ", ou sans limite avec Cozy+" : ""}.` : "";
+  bienvenue.textContent = n === 0 ? `Tes lectures reviennent le 1er ${aiMoisSuivant()}. En attendant, remplis la fiche à la main.` : accueil && n ? `Profites-en : lectures illimitées ${accueil > 1 ? `pendant encore ${accueil} jours` : aiFinAccueil()} pour remplir ta liste. Ensuite, ${aiGratuit()} par mois${aiPropose() ? ", ou sans limite avec Cozy+" : ""}.` : "";
 }
 window.gfAiReste = aiReste;
 const aiMoisSuivant = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 1).toLocaleDateString("fr-FR", { month: "long" }); };
@@ -2475,20 +2477,12 @@ function autresLieux(r) {
     branches: (Array.isArray(a.branches) ? a.branches : []).filter((b) => b && t(b.address, 200)).slice(0, 30).map((b) => ({ address: t(b.address, 200), arr: arrNum(b.arr) })),
   })).filter((a) => { const k = gfNk(a.name) + "|" + gfNk(a.address); if (vus.has(k)) return false; vus.add(k); return true; }).slice(0, 10);
 }
-// La liste à cocher sous le doute, en haut de la fiche (tout est coché). Si Cozy+ est ouvert et pas pris : les autres
-// lieux restent visibles mais ne peuvent pas être cochés, seul le lieu principal est ajouté.
+// La liste à cocher sous le doute, en haut de la fiche (tout est coché) : gratuit pour tous.
 function montrerAutres(lieux) {
   let bloc = $("#formAutres");
   if (!bloc) { bloc = document.createElement("div"); bloc.id = "formAutres"; $("#formDoubt").after(bloc); }
   bloc.hidden = !lieux.length;
-  const bloque = !!(window.gfLimite && window.gfLimite("lieux"));
-  bloc.dataset.bloque = bloque ? "1" : "";
-  bloc.innerHTML = lieux.length ? `<p>Ce reel montre aussi :</p>` + lieux.map((a, i) => `<label><input type="checkbox" data-autre="${i}" ${bloque ? "disabled" : "checked"}><span><b>${esc(a.name)}</b><small>${esc(a.address || "adresse à vérifier")}${a.branches.length > 1 ? ` (${a.branches.length} adresses)` : ""}</small></span></label>`).join("") + (bloque ? window.gfCozy.invite("Avec Cozy+, tous les lieux du reel sont ajoutés d'un coup.") : "") : "";
-}
-// Cozy+ acheté (ou terminé) pendant que la fiche est ouverte : la liste suit.
-function rafraichirAutres() {
-  const bloc = $("#formAutres");
-  if (bloc && aiExtra && !!bloc.dataset.bloque !== !!(window.gfLimite && window.gfLimite("lieux"))) montrerAutres(aiExtra.autres);
+  bloc.innerHTML = lieux.length ? `<p>Ce reel montre aussi :</p>` + lieux.map((a, i) => `<label><input type="checkbox" data-autre="${i}" checked><span><b>${esc(a.name)}</b><small>${esc(a.address || "adresse à vérifier")}${a.branches.length > 1 ? ` (${a.branches.length} adresses)` : ""}</small></span></label>`).join("") : "";
 }
 // Les fiches des lieux cochés : une par lieu, et une par adresse pour une chaîne. « envies » : déjà dans Cozy Spots
 // (gardées dans Mes listes) ; « attente » : à Paris sans arrondissement, gardées dans « À compléter ».
@@ -2745,7 +2739,7 @@ $("#placeForm").addEventListener("submit", (e) => {
   const custom = store.get("custom", []).filter((x) => x.id !== id);
   const prev = store.get("custom", []).find((x) => x.id === id);
   // Les autres lieux du reel restés cochés (nouvelle adresse seulement, jamais en modifiant une fiche).
-  const autres = (!prev || prev.list === "pending") && !(window.gfLimite && window.gfLimite("lieux")) ? $$("#formAutres input:checked").map((c) => aiExtra.autres[+c.dataset.autre]) : [];
+  const autres = !prev || prev.list === "pending" ? $$("#formAutres input:checked").map((c) => aiExtra.autres[+c.dataset.autre]) : [];
   let connu = null; // lieu principal déjà dans Cozy Spots, à garder dans Mes listes pendant qu'on ajoute les autres
   // Adresse déjà dans Cozy Spots : on propose d'ouvrir sa fiche plutôt que d'en créer une 2e (jugement du 23/12/2026).
   if (!prev || prev.list === "pending") {

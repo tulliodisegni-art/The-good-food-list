@@ -538,18 +538,29 @@ def en_serie(asc, typ, envois):
 
 
 def localisations(asc, parent, ident, voulues, attributs):
-    """Ajoute les langues manquantes dans le brouillon (la « version ») du groupe ou de l'abonnement."""
+    """Ajoute les langues manquantes et corrige les textes changés, dans le brouillon (la « version ») du groupe ou de l'abonnement."""
     groupe = parent == "subscriptionGroups"
     typ_version = "subscriptionGroupVersions" if groupe else "subscriptionVersions"
     typ_loc = "subscriptionGroupLocalizations" if groupe else "subscriptionLocalizations"
     versions = asc.tout(f"/{parent}/{ident}/versions")
-    deja = {x["attributes"].get("locale") for v in versions for x in asc.tout(f"/{typ_version}/{v['id']}/localizations")}
+    modifiable = ("PREPARE_FOR_SUBMISSION", "REJECTED", "DEVELOPER_REJECTED")
+    deja, change = set(), 0
+    for v in versions:
+        for x in asc.tout(f"/{typ_version}/{v['id']}/localizations"):
+            l = x["attributes"].get("locale")
+            deja.add(l)
+            neuf = {k: t for k, t in attributs(voulues[l]).items() if x["attributes"].get(k) != t} if l in voulues else {}
+            if neuf and v["attributes"].get("state") in modifiable:
+                asc.req("PATCH", f"{API2}/{typ_loc}/{x['id']}", {"data": {"type": typ_loc, "id": x["id"], "attributes": neuf}})
+                change += 1
+                print(f"     texte corrigé : {l} ({', '.join(neuf)})")
     manque = [l for l in voulues if l not in deja]
+    if not manque and change:
+        return
     if not manque:
         print(f"     langues : déjà là ({', '.join(voulues)})")
         return
-    v = next((x for x in versions if x["attributes"].get("state") in
-              ("PREPARE_FOR_SUBMISSION", "REJECTED", "DEVELOPER_REJECTED")), None)
+    v = next((x for x in versions if x["attributes"].get("state") in modifiable), None)
     if not v:
         v = asc.post(typ_version, rels={"subscriptionGroup" if groupe else "subscription": lien(parent, ident)})
         print("     brouillon de textes créé")
@@ -580,29 +591,54 @@ def disponibilite(asc, sid, pays):
     return la + manque
 
 
+def prix_poses(asc, sid):
+    """Les prix chez Apple : pays -> [(prix, point de prix)]."""
+    out = {}
+    for x in asc.tout(f"/subscriptions/{sid}/prices", include="territory,subscriptionPricePoint"):
+        point = (((x.get("relationships") or {}).get("subscriptionPricePoint") or {}).get("data") or {}).get("id")
+        out.setdefault(territoire(x), []).append((x["id"], point))
+    return out
+
+
 def prix_abonnement(asc, sid, pays, prix_fra):
-    """Un prix par pays, à partir du point de prix français et des équivalents d'Apple."""
-    deja = {territoire(x) for x in asc.tout(f"/subscriptions/{sid}/prices", include="territory")}
-    manque = [t for t in pays if t not in deja]
-    if not manque:
-        print(f"     prix : déjà posés ({len(pays)} pays)")
-        return 0
+    """Un prix par pays, à partir du point de prix français et des équivalents d'Apple. Pose les manquants et remplace ceux
+    qui ne sont plus au bon point. Seulement sur un BROUILLON (vérifié par abonnements()) : personne n'est abonné."""
     points = asc.tout(f"/subscriptions/{sid}/pricePoints", include="territory", **{"filter[territory]": "FRA"})
     base = next((x for x in points if float(x["attributes"].get("customerPrice") or -1) == float(prix_fra)), None)
     if not base:
         raise SystemExit(f"Aucun point de prix à {prix_fra} € en France chez Apple : vérifie abonnements.json.")
-    par_pays = {territoire(x): x["id"] for x in
-                asc.tout(f"/subscriptionPricePoints/{base['id']}/equalizations", include="territory")}
-    par_pays["FRA"] = base["id"]
-    sans = [t for t in manque if t not in par_pays]
-    faits, refus = en_serie(asc, "subscriptionPrices", [
-        ({}, {"subscription": lien("subscriptions", sid),
-                                   "subscriptionPricePoint": lien("subscriptionPricePoints", par_pays[t])})
-        for t in sorted(manque, key=lambda t: t != "FRA") if t in par_pays])
-    print(f"     prix : {faits} posés ({prix_fra} € en France), {len(deja & set(pays))} déjà là")
+    voulu = {territoire(x): x["id"] for x in
+             asc.tout(f"/subscriptionPricePoints/{base['id']}/equalizations", include="territory")}
+    voulu["FRA"] = base["id"]
+    sans = [t for t in pays if t not in voulu]
+    la = prix_poses(asc, sid)
+    bon = lambda etat, t: [p for _, p in etat.get(t, [])] == [voulu[t]]
+    afaire = sorted((t for t in pays if t in voulu and not bon(la, t)), key=lambda t: t != "FRA")
+    if not afaire:
+        print(f"     prix : déjà posés ({len(pays) - len(sans)} pays, {prix_fra} € en France)")
+    suite = 0
+    for t in afaire:
+        # l'ancien prix part d'abord : un seul prix par pays dans un brouillon
+        for ident, point in la.get(t, []):
+            if point != voulu[t]:
+                asc.req("DELETE", f"/subscriptionPrices/{ident}", fatal=False)
+        pose = any(p == voulu[t] for _, p in la.get(t, [])) or asc.post(
+            "subscriptionPrices", {}, {"subscription": lien("subscriptions", sid),
+                                       "subscriptionPricePoint": lien("subscriptionPricePoints", voulu[t])}, fatal=False)
+        suite = 0 if pose else suite + 1
+        if suite >= 5:
+            raise SystemExit("Cinq refus d'affilée sur les prix : arrêt. Corrige puis relance.")
     if sans:
         print(f"  ! pas d'équivalent chez Apple pour : {', '.join(sans)}")
-    return refus + len(sans)
+    if not afaire:
+        return len(sans)
+    # On relit ce qu'Apple a vraiment gardé.
+    la = prix_poses(asc, sid)
+    faux = [t for t in afaire if not bon(la, t)]
+    print(f"     prix : {len(afaire) - len(faux)} posés ou corrigés ({prix_fra} € en France), {len(pays) - len(sans) - len(afaire)} déjà bons")
+    if faux:
+        print(f"  ! prix pas au bon point chez Apple : {', '.join(faux)}")
+    return len(faux) + len(sans)
 
 
 def essai_gratuit(asc, sid, pays, essai):
@@ -622,21 +658,24 @@ def essai_gratuit(asc, sid, pays, essai):
 # Capture de relecture : l'écran d'achat montré à Apple, la même pour les deux abonnements.
 # Elle se refait avec : node stores/app-store/capture_abonnement.mjs
 def capture_relecture(asc, sid, marge="   "):
-    """La dépose si elle manque (ou si le dépôt précédent a échoué). Renvoie False en cas d'échec."""
+    """La dépose si elle manque, si elle a changé ou si le dépôt précédent a échoué. Renvoie False en cas d'échec."""
     p = DOSSIER / "captures" / "relecture-abonnement.png"
     r = asc.req("GET", f"/subscriptions/{sid}/appStoreReviewScreenshot", ok=(200, 404), fatal=False)
     if r is None:  # lecture impossible : on ne dépose rien, pour ne pas faire de doublon
         return False
     ancienne = r.get("data")
     if ancienne:
-        etat = ((ancienne.get("attributes") or {}).get("assetDeliveryState") or {}).get("state")
+        aa = ancienne.get("attributes") or {}
+        etat = (aa.get("assetDeliveryState") or {}).get("state")
+        # Remplacée seulement si l'empreinte donnée par Apple n'est pas celle du fichier d'ici.
+        neuve = p.exists() and aa.get("sourceFileChecksum") not in (None, hashlib.md5(p.read_bytes()).hexdigest())
         # AWAITING_UPLOAD : place réservée mais fichier jamais arrivé (lancement interrompu)
-        if etat not in ("FAILED", "AWAITING_UPLOAD"):
+        if etat not in ("FAILED", "AWAITING_UPLOAD") and not neuve:
             print(f"{marge}capture de relecture : déjà là ({etat})")
             return True
         if asc.req("DELETE", f"/subscriptionAppStoreReviewScreenshots/{ancienne['id']}", fatal=False) is None:
             return False
-        print(f"{marge}capture de relecture : ancienne retirée ({etat})")
+        print(f"{marge}capture de relecture : ancienne retirée ({'changée' if neuve else etat})")
     if not p.exists():
         print(f"  ! fichier manquant : {p.relative_to(ROOT)}")
         return False
@@ -713,7 +752,7 @@ def abonnements(asc, f):
                 rates += 1
                 continue
             complement = {k: v for k, v in (("subscriptionPeriod", a["periode"]), ("reviewNote", c["noteRelecture"]))
-                          if not xa.get(k)}
+                          if not xa.get(k) or (k == "reviewNote" and xa.get(k) != v)}
             if complement:
                 asc.patch("subscriptions", x["id"], complement)
                 print("     complété :", ", ".join(complement))
