@@ -261,7 +261,7 @@ begin
   )
   select coalesce(jsonb_agg(jsonb_build_object('key', d.key, 'kind', d.kind, 'title', d.title, 'body', d.body, 'url', d.url,
     'subs', (select coalesce(jsonb_agg(jsonb_build_object('endpoint', s.endpoint, 'sub', s.sub)), '[]'::jsonb) from push_subs s
-             where s.user_id = d.user_id and s.app = d.app and (d.kind = 'test' or coalesce((s.prefs->>d.kind)::boolean, true))))), '[]'::jsonb)
+             where s.user_id = d.user_id and s.app = d.app and (d.kind = 'test' or coalesce(s.prefs->>d.kind, '') <> 'false')))), '[]'::jsonb)
   into out from due d where d.send_at > now() - interval '12 hours';
   return out;
 end $$;

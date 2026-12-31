@@ -371,6 +371,9 @@ const GF_SMS = [
   // Un peu d'anglais (New York) et des heures dites en intervalle.
   [/\b(\d{1,2})(?::(\d\d))? ?(am|pm)\b/g, (m, h, min, x) => `${x === "pm" ? (+h % 12) + 12 : +h % 12}h${min || ""}`], [/\bmidnight\b/g, "minuit"], [/\bafter (?=\d|minuit)/g, "apres "],
   [/\bbefore (?=\d)/g, "avant "], [/\buntil (?=\d|minuit)/g, "jusqu'a "], [/\bat (?=\d+h|minuit)/g, "a "], [/\bcheap eats?\b/g, "manger pas cher"], [/\bcheap\b/g, "pas cher"], [/\bdrinks\b/g, "un verre"],
+  [/\brestaurants? (?=near\b)/g, "resto "], [/\bdinner\b/g, "diner"], [/\blunch\b/g, "dejeuner"], [/\bbreakfast\b/g, "petit dejeuner"], [/\b(?:food|(?<!to )eat) (?=near\b)/g, "manger "],
+  [/\bnear (?:by|me)\b|\bnearby\b/g, "pres de moi"], [/\bnear (?:to )?(?:the )?/g, "pres de "], [/\beiffel tower\b/g, "tour eiffel"],
+  [/\b(?:evjf|evg|enterrement de vie de (?:jeune fille|garcons?|celibataire))\b/g, "soiree en groupe"],
   [/\bcof+e+ shops?\b/g, "coffee shop"], [/\bafter[ -]works?\b/g, "afterwork"],
   [/\b(?:entre|de) (\d{1,2} ?(?:h(?:eures?)?)(?: ?[0-5]\d)?) (?:et|a) \d{1,2} ?(?:h(?:eures?)?)(?: ?[0-5]\d)?(?![a-z0-9])/g, "a $1"],
   [/\brepas (?:de |en )famille\b(?: \d{1,2}$)?/g, "restaurant en famille"], [/\b(?:pas (?:trop |tres )?|peu |non )bruyante?s?\b/g, "calme"],
@@ -1287,6 +1290,7 @@ const GF_REPERES = [
   ["Beaubourg", /beaubourg|(centre )?pompidou/, 48.8607, 2.3522], ["musée d'Orsay", /(musee d )?orsay/, 48.8600, 2.3266], ["République", /(place de la )?republique/, 48.8675, 2.3638],
   ["Nation", /(place de la )?nation/, 48.8484, 2.3959], ["Concorde", /(place de la )?concorde/, 48.8656, 2.3212], ["Hôtel de Ville", /hotel de ville/, 48.8566, 2.3522],
   ["Moulin Rouge", /moulin rouge/, 48.8841, 2.3323], ["Grand Palais", /grand palais/, 48.8661, 2.3125], ["Parc des Princes", /parc des princes/, 48.8414, 2.2530],
+  ["Île Saint-Louis", /(l ?)?ile (saint|st) louis/, 48.8517, 2.3566], ["Île de la Cité", /(l ?)?ile de la cite/, 48.8549, 2.3472], ["Temple", /(?<=(?:metro|station) )temple|(?<=quartier du )temple|carreau du temple/, 48.8662, 2.3615],
   ["Bon Marché", /(?<=(?:le|du) )bon marche/, 48.8511, 2.3247],
   // Après les gares et l'opéra Garnier, qui passent en premier.
   ["Opéra", /opera/, 48.8719, 2.3316], ["Châtelet", /chatelet/, 48.8586, 2.3470], ["Montparnasse", /montparnasse/, 48.8430, 2.3240],
@@ -1303,7 +1307,7 @@ function gfRepere(n) {
   return { ...r, reste };
 }
 // « autour du Louvre », « autour de la gare de Lyon », « autour d'Odéon ».
-const gfAutour = (nom) => `autour ${/^(Louvre|Panthéon|Sacré|Moulin|Grand Palais|Palais|Bon Marché|Bataclan|Pont|Stade|jardin|parc|Parc|bois|musée)/.test(nom) ? "du " : /^(gare|tour|place|porte|Sorbonne|Porte|Concorde|Madeleine|République|Bibliothèque|Place)/.test(nom) ? "de la " : /^(Invalides|Tuileries|Gobelins|Ternes|Galeries|Buttes|Folies)/.test(nom) ? "des " : /^Hôtel de/.test(nom) ? "de l'" : /^[AEIOUYÉÈ]/.test(nom) ? "d'" : "de "}${nom}`;
+const gfAutour = (nom) => `autour ${/^(Louvre|Panthéon|Sacré|Moulin|Grand Palais|Palais|Bon Marché|Bataclan|Pont|Stade|jardin|parc|Parc|bois|musée)/.test(nom) ? "du " : /^(gare|tour|place|porte|Sorbonne|Porte|Concorde|Madeleine|République|Bibliothèque|Place)/.test(nom) ? "de la " : /^(Invalides|Tuileries|Gobelins|Ternes|Galeries|Buttes|Folies)/.test(nom) ? "des " : /^Hôtel de/.test(nom) ? "de l'" : /^Île/.test(nom) ? "de l'" : /^[AEIOUYÉÈ]/.test(nom) ? "d'" : "de "}${nom}`;
 function gfRepereRes(r) {
   const ici = GF.city; GF.city = "paris";
   try {
