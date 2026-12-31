@@ -8,6 +8,8 @@
      shared        : true si le compte sert aussi aux autres applis (Jobello, Cozy Spots, Mijonote, Repz)
      link          : adresse où renvoient les liens reçus par e-mail
      signOut       : fonction de l'appli qui déconnecte, nettoie l'appareil et recharge (l'écran de connexion revient)
+     code          : facultatif, fonction(enCours) : mot de passe oublié par code tapé ici (l'écran « recovery » ne s'ouvre pas)
+     reseaux       : facultatif, moyens de connexion du compte ("email", "apple", "google")
      deleteAccount : facultatif, fonction de l'appli qui supprime le compte (elle pose ses propres questions)
    Compte.recovery(sb, { minLen }) : écran « Nouveau mot de passe » (à appeler sur l'événement PASSWORD_RECOVERY). */
 (function () {
@@ -32,7 +34,7 @@
 .cpt-card button:disabled{opacity:.6}
 .cpt-msg{min-height:1.2em;font-size:.8125rem;color:#c0392b}.cpt-msg.ok{color:#1e8c6e}
 .cpt-sep{height:1px;background:rgba(20,24,36,.1);margin:6px 0}
-.cpt-row{display:grid;gap:8px}
+.cpt-row{display:grid;gap:8px}.cpt-card [hidden]{display:none}
 @media (prefers-color-scheme:dark){.cpt-card{background:#181c26;color:#eef0f5}.cpt-who{background:#222735}.cpt-who b{color:#eef0f5}.cpt-card p,.cpt-card label,.cpt-card button.link,.cpt-card button.eye{color:#a8afc0}.cpt-card input{background:#222735;border-color:#323a4d;color:#eef0f5}.cpt-card button.ghost{border-color:#3a4256}.cpt-sep{background:#2c3242}}`;
   const st = document.createElement("style"); st.textContent = css; (document.head || document.documentElement).appendChild(st);
 
@@ -55,16 +57,31 @@
     const min = o.minLen || 6, sb = o.sb, email = o.email || "";
     if (o.accent) document.documentElement.style.setProperty("--cpt-acc", o.accent);
     if (o.onAccent) document.documentElement.style.setProperty("--cpt-on", o.onAccent);
+    // Compte Apple ou Google sans mot de passe : rien à changer ici.
+    const res = o.reseaux || [], reseau = res.length && !res.includes("email") ? res.map((r) => ({ apple: "Apple", google: "Google" })[r] || r).join(" et ") : "";
     const others = ["Jobello", "Cozy Spots", "Mijonote", "Repz"].filter((n) => n !== o.app).join(", ");
     const { $, close } = sheet(`<h1>Mon compte</h1>
       <div class="cpt-who"><p>Connecté avec</p><b>${esc(email)}</b>${o.shared ? `<p style="margin-top:6px">Le même compte sert aussi pour ${esc(others)}.</p>` : ""}</div>
 
+      ${reseau ? `<p>Tu te connectes avec ${esc(reseau)} : il n'y a pas de mot de passe à changer ici.</p>
+      <div hidden>` : '<div class="cpt-row">'}
       <h2>Changer mon mot de passe</h2>
+      <div class="cpt-row" id="cpt-avec">
       ${pw("cpt-cur", "Mot de passe actuel", "current-password")}
       ${pw("cpt-new", "Nouveau mot de passe (" + min + " caractères minimum)", "new-password")}
       <div class="cpt-msg" id="cpt-pwmsg" role="alert"></div>
       <button id="cpt-pwok">Changer le mot de passe</button>
       <button class="link" id="cpt-forgot">Je ne connais plus mon mot de passe actuel</button>
+      </div>
+      <div id="cpt-parcode" class="cpt-row" hidden>
+        <label>Code reçu par e-mail<input id="cpt-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" autocapitalize="off"></label>
+        ${pw("cpt-cnew", "Nouveau mot de passe (" + min + " caractères minimum)", "new-password")}
+        <div class="cpt-msg" id="cpt-codemsg" role="alert"></div>
+        <button id="cpt-codeok">Valider</button>
+        <button class="link" id="cpt-encore">Renvoyer le code</button>
+        <button class="link" id="cpt-retour">Retour</button>
+      </div>
+      </div>
 
       <div class="cpt-sep"></div>
       <h2>Changer d'adresse e-mail</h2>
@@ -101,7 +118,35 @@
       $("#cpt-forgot").disabled = true;
       const r = await sb.auth.resetPasswordForEmail(email, { redirectTo: o.link || location.origin + location.pathname });
       $("#cpt-forgot").disabled = false;
-      say(pmsg, r.error ? "Envoi impossible, réessaie dans un moment." : "E-mail envoyé à " + email + " : ouvre le lien pour choisir un nouveau mot de passe.", !r.error);
+      // Redemandé trop vite : un code vient de partir, il sert encore.
+      const tropTot = r.error && o.code && /security purposes|only request this after|rate limit|too many/i.test(r.error.message || "");
+      say(pmsg, r.error && !tropTot ? (net(r.error.message) ? "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie." : "Envoi impossible, réessaie dans un moment.") : "E-mail envoyé à " + email + " : ouvre le lien pour choisir un nouveau mot de passe.", !r.error);
+      if ((!r.error || tropTot) && o.code) {
+        say(pmsg, ""); $("#cpt-avec").hidden = true; $("#cpt-parcode").hidden = false;
+        say($("#cpt-codemsg"), tropTot ? "Un code vient déjà d'être envoyé à " + email + ". Attends une minute avant d'en demander un autre." : "Code envoyé à " + email + ". Regarde aussi dans les indésirables.", true); $("#cpt-code").focus();
+      }
+    };
+    // Dans une appli, le lien de l'e-mail ouvrirait le site : on tape le code reçu ici, comme sur l'écran de connexion.
+    let codeVu = false;
+    $("#cpt-encore").onclick = async () => {
+      const b = $("#cpt-encore"); b.disabled = true; say($("#cpt-codemsg"), "Envoi…", true); await $("#cpt-forgot").onclick(); b.disabled = false;
+      if ($("#cpt-pwmsg").textContent) { say($("#cpt-codemsg"), $("#cpt-pwmsg").textContent); say(pmsg, ""); }
+    };
+    $("#cpt-retour").onclick = () => { $("#cpt-parcode").hidden = true; $("#cpt-avec").hidden = false; say(pmsg, ""); };
+    if (o.code) $("#cpt-codeok").onclick = async () => {
+      const m = $("#cpt-codemsg"), token = $("#cpt-code").value.replace(/\D/g, ""), nw = $("#cpt-cnew").value, b = $("#cpt-codeok");
+      if (!codeVu && token.length < 6) return say(m, "Entre le code à 6 chiffres reçu par e-mail.");
+      if (nw.length < min) return say(m, "Nouveau mot de passe : " + min + " caractères minimum.");
+      b.disabled = true; say(m, "Un instant…", true); o.code(true);
+      try {
+        const v = codeVu ? {} : await sb.auth.verifyOtp({ email, token, type: "recovery" });
+        if (v.error) return say(m, net(v.error.message) ? "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie." : "Code incorrect ou expiré. Vérifie-le, ou demande un nouveau code.");
+        codeVu = true; // un code ne sert qu'une fois : si le mot de passe est refusé, on n'en redemande pas un autre
+        const r = await sb.auth.updateUser({ password: nw });
+        if (r.error) return say(m, /weak|short|least/i.test(r.error.code + r.error.message) ? "Mot de passe trop simple, choisis-en un autre." : /same|different/i.test(r.error.message) ? "C'est déjà ton mot de passe actuel : tu peux le garder." : net(r.error.message) ? "Pas de connexion. Vérifie ton Wi-Fi ou tes données, puis réessaie." : "Impossible de changer le mot de passe, réessaie.");
+        $("#cpt-parcode").hidden = true; $("#cpt-avec").hidden = false; $("#cpt-code").value = $("#cpt-cnew").value = ""; codeVu = false;
+        say(pmsg, "C'est fait : utilise ce nouveau mot de passe" + (o.shared ? " dans toutes les applis." : "."), true);
+      } finally { o.code(false); b.disabled = false; }
     };
 
     const mmsg = $("#cpt-mailmsg");

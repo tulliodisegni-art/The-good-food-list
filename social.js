@@ -337,7 +337,7 @@
   }
 
   /* ---------- ce que je partage ---------- */
-  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "deal", "shareComment", "toOrder", "collab", "video", "videoPhoto", "commentDraft", "commentAvant", "ft", "texteRecu", "lu", "avisLe", "avisMaj"];
+  const STRIP = ["comment", "want", "hidden", "friends", "fromFriend", "mine", "tested", "rating", "myPhotos", "photosOtees", "deal", "shareComment", "toOrder", "collab", "video", "videoPhoto", "commentDraft", "commentAvant", "ft", "texteRecu", "lu", "avisLe", "avisMaj"];
   let pubT = null;
   let chaine = Promise.resolve(), echec = false, panneReseau = false;
   const refuses = new Map(); // id → contenu que la base a refusé (message honnête, sans bloquer les autres avis)
@@ -359,7 +359,7 @@
       if (p.fromFriend || p.hidden || p.list === "pending") continue;
       const isCustom = custom.has(p.id), e = isCustom ? custom.get(p.id) : (ed[p.id] || {});
       const ok = (t) => !window.Moderation || window.Moderation.propre(t);
-      const ph = (e.myPhotos || []).filter(okPath), deal = e.deal && e.deal.t && ok(e.deal.t) ? { t: gfCoupe(e.deal.t, 200), until: e.deal.until || null } : null, com = e.shareComment && e.comment && ok(e.comment) ? gfCoupe(e.comment, 1000) : "", vid = SO.me.public_status === "oui" ? videoUrl(e.video) : "";
+      const ph = (e.myPhotos || []).filter(okPath).slice(-12), deal = e.deal && e.deal.t && ok(e.deal.t) ? { t: gfCoupe(e.deal.t, 200), until: e.deal.until || null } : null, com = e.shareComment && e.comment && ok(e.comment) ? gfCoupe(e.comment, 1000) : "", vid = SO.me.public_status === "oui" ? videoUrl(e.video) : "";
       if (!isCustom && !e.tested && !e.rating && !ph.length && !deal && !com && !vid) continue;
       const d = { tested: !!e.tested, rating: e.rating || 0 };
       if (ph.length) d.photos = ph; if (deal) d.deal = deal; if (com) d.comment = com; if (e.collab) d.collab = true; if (vid) d.video = vid; if (vid && okPath(e.videoPhoto)) d.videoPhoto = e.videoPhoto;
@@ -726,8 +726,8 @@
         await loadExtras(); refresh(); toast(t.dataset.claimOk ? "Resto validé : il peut publier ses offres" : "Demande refusée"); return;
       }
       if (!p) return;
-      if (t.hasAttribute("data-photo-add")) { pickPhoto(async (path) => { const ph = [...(edit(p.id).myPhotos || []), path].slice(-6); setEdit(p.id, { myPhotos: ph }); publish(); openSheet(p.id, true); toast("Photo ajoutée : tes amis la voient"); }); return; }
-      if (t.dataset.photoDel) { const path = t.dataset.photoDel; setEdit(p.id, { myPhotos: (edit(p.id).myPhotos || []).filter((x) => x !== path) }); publish(); sb.storage.from(BUCKET).remove([path]).catch(() => {}); openSheet(p.id, true); return; }
+      if (t.hasAttribute("data-photo-add")) { if ((edit(p.id).myPhotos || []).length >= 6) { toast("6 photos au maximum : retires-en une d'abord"); return; } pickPhoto(async (path) => { const ph = [...(edit(p.id).myPhotos || []), path]; setEdit(p.id, { myPhotos: ph }); publish(); openSheet(p.id, true); toast("Photo ajoutée : tes amis la voient"); }); return; }
+      if (t.dataset.photoDel) { const path = t.dataset.photoDel; setEdit(p.id, { myPhotos: (edit(p.id).myPhotos || []).filter((x) => x !== path), photosOtees: [...(edit(p.id).photosOtees || []), path].slice(-60) }); publish(); sb.storage.from(BUCKET).remove([path]).catch(() => {}); openSheet(p.id, true); return; }
       if (t.hasAttribute("data-deal-add")) {
         const txt = prompt("Ton bon plan (ex. menu midi 19 €, happy hour 18h-20h, -30 % sur TheFork)", ""); if (!txt || txt.trim().length < 3) return;
         let until = prompt("Valable jusqu'à quand ? (ex. 31/12) Laisse vide si pas de date", "");
