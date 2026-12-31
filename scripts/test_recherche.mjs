@@ -165,6 +165,17 @@ const CAS = [
   ...["brooklyn brunch", "brunch à brooklyn", "pizza brooklyn"].map((q) => [P, q, { min: 1, ville: "ny", label: /Brooklyn/ }]),
   [P, "brooklyn", { min: 20, ville: "ny" }], [P, "cocktails manhattan", { min: 3, ville: "ny", label: /Manhattan/ }],
   [P, "rooftop manhattan ouvert dimanche", { min: 1, ville: "ny", label: /Manhattan/ }], [NY, "brooklyn pizza", { min: 1, ville: "ny", label: /Brooklyn/ }],
+  // Tour 4 (31/12) : « où sortir », le week-end, le réveillon, et ce que les fiches n'indiquent pas.
+  ...["on va où ce soir", "où sortir ce soir", "que faire ce soir", "sortir ce soir"].map((q) => [P, q, { min: 5, label: /Ce soir/, pasTete: /Le Son des Guitares/ }]),
+  ...["où sortir", "où sortir ce week-end", "sortir ce weekend"].map((q) => [P, q, { min: 20, label: /soirée/ }]),
+  [P, "où aller dimanche", { min: 10, label: /dimanche/ }], [P, "ce week-end", { min: 100, label: /week-end/ }], [P, "où manger ce soir", { min: 20, label: /Ce soir/ }],
+  ...["réveillon", "réveillon du 31", "nouvel an", "soirée nouvel an", "réveillon de la saint-sylvestre"].map((q) => [P, q, { min: 20, label: /soirée/, texte: /Le 31 décembre tombe un jeudi. Jour de fête/ }]),
+  [P, "réveillon de noël", { min: 20, texte: /Le 24 décembre tombe/ }], [P, "nouvel an chinois", { min: 5, label: /chinois/ }],
+  ...["bar sans alcool", "cocktail sans alcool"].map((q) => [P, q, { min: 20, texte: /n'indiquent pas les boissons sans alcool/ }]),
+  ...["bar pour voir le match", "regarder le match", "bar foot"].map((q) => [P, q, { min: 20, texte: /n'indiquent pas où voir un match/ }]),
+  [P, "bar avec billard", { min: 20, label: /verre/, texte: /le billard : demande/ }], [P, "babyfoot", { min: 20, texte: /le babyfoot : demande/ }], [P, "expo gratuite", { min: 5, label: /expo/, texte: /ce qui est gratuit/ }],
+  ...["repas de famille", "repas de famille 10"].map((q) => [P, q, { min: 5, label: /famille/ }]), [P, "on est 12 dimanche midi", { min: 50, label: /dimanche midi/ }],
+  [P, "blanquette", { min: 20, texte: /ce plat : demande/ }], [P, "accessible sans marches", { max: 0, texte: /fauteuil roulant/ }],
   // Tour 3 : une date n'est pas un arrondissement, un plat ou un quartier n'est plus oublié, et ce que les fiches ignorent est dit.
   [P, "brunch le 1er janvier", { min: 20, label: /vendredi/, sansLabel: /1er/, texte: /1er janvier tombe un vendredi. Jour de fête/ }],
   [P, "resto paris 1er", { min: 5, arr: 1 }], [P, "resto ouvert demain", { min: 50, label: /dimanche/ }],

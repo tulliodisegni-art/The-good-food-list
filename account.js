@@ -134,7 +134,14 @@
   let flushing = null, dernierRefus = null;
   const panne = (e) => !navigator.onLine || /network|fetch|load failed/i.test((e && (e.message || e)) + "");
   function push(key, val) {
-    if (!user) { ready.then((u) => u && push(key, val)); return; }
+    if (!user) {
+      // Panne au démarrage : la session de ce compte existe toujours, elle n'a pas pu être renouvelée. Ce qu'on fait en
+      // attendant va dans SA file d'attente, et part dès que la session revient (avant, c'était perdu à la déconnexion).
+      const connu = sansSession && LS.get(UIDK, null);
+      if (!connu) { ready.then((u) => (u || (sansSession && LS.get(UIDK, null))) && push(key, val)); return; }
+      const cle = "acct." + C.app + "." + connu + ".outbox", ob = LS.get(cle, {});
+      ob[key] = val === undefined ? { del: 1 } : { v: val }; LS.set(cle, ob); return;
+    }
     // Carnet d'un autre compte encore là, question pas encore posée (autreCompte) : rien ne part sur celui-ci.
     const reste = LS.get(RESTE, null); if (reste && reste !== user.id) return;
     const ob = LS.get(okey(), {}); ob[key] = val === undefined ? { del: 1 } : { v: val }; LS.set(okey(), ob);
@@ -184,6 +191,15 @@
     const avant = LS.get(RESTE, null);
     if (avant && avant !== user.id) {
       await pageLue;
+      // Tout était déjà sur le compte d'avant : rien à demander, on repart d'un téléphone propre.
+      const sauve = !Object.keys(LS.get("acct." + C.app + "." + avant + ".outbox", {})).length && LS.get(trace(avant), null) === contenu();
+      if (sauve && window.GF_NETTOYER) {
+        try { if (window.gfViderPartages) await window.gfViderPartages(); } catch (e) {}
+        window.GF_NETTOYER();
+        LS.set(RESTE, undefined); LS.set(UIDK, user.id);
+        location.reload();
+        return true;
+      }
       const plein = window.GF_CARNET && window.GF_CARNET();
       if (plein && !confirm("Ce téléphone contient encore les adresses et les notes d'un autre compte, pas encore enregistrées en ligne.\n\nElles sont à toi ? Touche OK pour les ajouter à ce compte.\n\nSinon, touche Annuler : elles sont mises de côté, et leur propriétaire les retrouvera en se reconnectant sur ce téléphone.")) {
         // Mise de côté impossible (mémoire pleine) : on ne détruit rien et on ne mélange rien, on quitte ce compte.
@@ -460,15 +476,24 @@
   let sansSession = false, attendReprise = null;
   sb.auth.onAuthStateChange((ev, s) => {
     if (!sansSession || user || partant || attendReprise || !s || !s.user || !/^(TOKEN_REFRESHED|SIGNED_IN)$/.test(ev)) return;
+    // Jamais en plein geste : pas de fiche ni de fenêtre ouverte, rien d'écrit, et l'écran laissé tranquille quelques
+    // secondes. Appli passée en arrière-plan : tout de suite, sauf si un texte est en cours.
+    let touche = Date.now();
+    for (const t of ["pointerdown", "keydown", "scroll", "touchmove"]) addEventListener(t, () => { touche = Date.now(); }, { capture: true, passive: true });
     const libre = () => {
-      const a = document.activeElement;
-      return !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && location.hash !== "#ajouter"
-        && ![...document.querySelectorAll(".ac-ov input,.cpt-ov input,.sheet textarea,.sheet input[type=text]")].some((i) => i.value && i.offsetParent);
+      const a = document.activeElement, vu = (el) => el.getClientRects().length > 0;
+      if ((a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value) || location.hash === "#ajouter") return false;
+      if ([...document.querySelectorAll("textarea,input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden])")].some((i) => i.value && vu(i))) return false;
+      if (document.hidden) return true;
+      return Date.now() - touche > 5000 && !(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) && ![...document.querySelectorAll("#sheet,[role=dialog],dialog[open]")].some(vu);
     };
     const reprendre = () => { if (libre()) { clearInterval(attendReprise); location.reload(); } };
     attendReprise = setInterval(reprendre, 3000); setTimeout(reprendre, 200);
   });
 
+  // Le compte de ce téléphone. Si un autre y était encore (session refusée sans avoir fermé l'appli), son carnet est toujours
+  // là : on le note, et autreCompte() demande avant de mélanger quoi que ce soit.
+  const noterCompte = () => { const avant = LS.get(UIDK, null); if (avant && avant !== user.id) LS.set(RESTE, avant); LS.set(UIDK, user.id); };
   async function start() {
     await retourAuLancement();
     const { data } = await sb.auth.getSession();
@@ -478,7 +503,7 @@
     const connu = LS.get(UIDK, null);
     if (!user && connu && !localStorage.getItem(AUTH_KEY)) return partir(connu, false);
     if (user) {
-      LS.set(UIDK, user.id);
+      noterCompte();
       await Promise.race([verifier(), new Promise((r) => setTimeout(r, 4000))]); // réseau lent : on n'attend pas plus
       if (partant) return;
       if (await autreCompte()) return;
@@ -486,7 +511,7 @@
     // sans compte (appli des stores) : on ne redemande pas à chaque ouverture, le bouton reste dans Réglages et Mes amis
     // Appli des stores (compte facultatif) : on ouvre directement sur l'accueil, sans écran de connexion (choix de Tullio du 22/12/2026,
     // « en 3 secondes on comprend l'appli ») ; le compte se propose quand il sert (Réglages, Mes amis, publier).
-    if (!user && !C.guest) { user = await login(); if (user) { LS.set(UIDK, user.id); if (await autreCompte()) return; } }
+    if (!user && !C.guest) { user = await login(); if (user) { noterCompte(); if (await autreCompte()) return; } }
     if (user) await rendre(); // avant la première synchro
     readyRes(user);
   }

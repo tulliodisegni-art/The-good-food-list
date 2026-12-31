@@ -373,8 +373,31 @@ const GF_SMS = [
   [/\bbefore (?=\d)/g, "avant "], [/\buntil (?=\d|minuit)/g, "jusqu'a "], [/\bat (?=\d+h|minuit)/g, "a "], [/\bcheap eats?\b/g, "manger pas cher"], [/\bcheap\b/g, "pas cher"], [/\bdrinks\b/g, "un verre"],
   [/\bcof+e+ shops?\b/g, "coffee shop"], [/\bafter[ -]works?\b/g, "afterwork"],
   [/\b(?:entre|de) (\d{1,2} ?(?:h(?:eures?)?)(?: ?[0-5]\d)?) (?:et|a) \d{1,2} ?(?:h(?:eures?)?)(?: ?[0-5]\d)?(?![a-z0-9])/g, "a $1"],
+  [/\brepas (?:de |en )famille\b(?: \d{1,2}$)?/g, "restaurant en famille"], [/\b(?:pas (?:trop |tres )?|peu |non )bruyante?s?\b/g, "calme"],
+  // « on est 12 dimanche midi » : le nombre de convives n'est pas dans les fiches (« on est 6 » n'est pas le 6e).
+  [/\b(?:on (?:est|sera|serait|serai)|nous (?:sommes|serons)) (?:a )?\d{1,3}(?! ?(?:h|e|er|eme|€|euros?|balles?)(?![a-z]))(?![\d])(?: a (?=manger|diner|dejeuner|table))?/g, " "],
   [/\bvg\b/g, "vegetarien"], [/\bspeak[ -]easy\b/g, "speakeasy"], [/\bun ver\b/g, "un verre"], [/\bouver\b/g, "ouvert"], [/\bmaintenan\b|\bmtn\b/g, "maintenant"], [/\b(1\d|20|[1-9]) ?(?:eme|ieme|em)\b/g, "$1eme"],
 ];
+// « on va où ce soir », « où sortir samedi », « sortir ce week-end » : la tournure n'est pas une envie, le reste de la phrase si.
+const GF_OU_RE = /^(?:(?:on (?:va|sort|peut aller|peut sortir|pourrait aller)|(?:j[' ’]?(?:irais|vais)|je (?:vais|sors))) ou|ou (?:est[- ]ce qu[' ’]?(?:e )?(?:on |je )?|on |je )?(?:(?:peut|pourrait|peux)[- ](?:on )?)?(?:sortir|aller|va|vais|sort|sors)(?:[- ]t[- ]on|[- ]on)?|(?:que|quoi|qu[' ’]?est[- ]ce qu[' ’]?on peut|on peut) faire|(?:envie de |(?:on|je) (?:veut|veux|voudrait|voudrais) )?sortir)(?![a-z])/;
+const GF_QUAND_RE = /^(?:(?:pour|ce|cet|cette|le|les|du|un|demain|apres|soir|midi|matin|apres-midi|aujourd[' ’]?hui|nuit|week[- ]?end|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|prochain|\d+|janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)(?: |$))*$/;
+function gfOu(n) {
+  const m = n.match(GF_OU_RE);
+  if (!m || S.places.some((p) => norm(p.name).startsWith(n))) return n;
+  const reste = n.slice(m[0].length).replace(/^[ ,?!]+|[ ?!]+$/g, "").replace(/^on (?:va|sort) /, "");
+  if (/faire$/.test(m[0]) && !reste.startsWith("ce soir")) return n;
+  if (reste && !GF_QUAND_RE.test(reste)) return reste;
+  if (/soir\b/.test(reste)) return reste.replace(/^pour /, "");
+  return `${/sort/.test(m[0]) ? "soiree" : "idee de sortie"} ${reste}`.trim();
+}
+// « réveillon », « nouvel an », « jour de l'an » : le 31 décembre (Noël : le 24), avec la note des jours de fête.
+function gfReveillon(n) {
+  if (/nouvel an (?:chinois|lunaire|juif|berbere)/.test(n)) return n;
+  const m = n.match(/(?:\b(?:pour|du|de|le|au|a) (?:le |la )?)?(?:reveillons?|(?:la )?saint[- ]sylvestre|nouvel an|jour de l[' ’]?an|new year(?:[' ’]?s)?(?: eve)?)(?: (?:du|de la|de|le|la|au)(?: (?:31|24|nouvel an|saint[- ]sylvestre|jour de l[' ’]?an|noel))?)*(?: noel)?(?: decembre)?(?![a-z0-9])/);
+  if (!m || S.places.some((p) => norm(p.name).startsWith(n))) return n;
+  const noel = /noel|24/.test(m[0]), jour = /jour de l/.test(m[0]) && !/soir/.test(n), reste = n.replace(m[0], " ").replace(/\s+/g, " ").trim();
+  return `${reste || (noel ? "restaurant" : jour ? "" : "soiree")} ${noel ? "24 decembre" : jour ? "1er janvier" : "31 decembre"}`.trim();
+}
 const gfSms = (n) => gfFautes(GF_SMS.reduce((s, [re, par]) => s.replace(re, par), n));
 // Une lettre de travers dans un mot clé (« sushy », « cokctail », « italein », « maintenan ») : on lit le mot voulu.
 // Jamais un mot que l'appli connaît, ni un nom d'adresse (même en cours de frappe ou mal tapé).
@@ -1473,19 +1496,35 @@ const GF_MIDI_RE = /(?<![a-z])(?<!apres[ -])(?:(?:ouverte?s? )?(?:(?:pour )?(?:c
 const GF_CRENEAUX = { midi: [720, 840], soir: [1140, 1320] };
 function gfJourRes(n) {
   const m = n.match(GF_JOUR_RE) || n.match(GF_MIDI_RE);
-  if (!m || S.places.some((p) => norm(p.name).includes(n))) return null; // un nom qui contient le jour reste un nom
+  // Un nom qui contient le jour reste un nom ; mais « vendredi soir » tout seul est aussi un moment : ce lieu, puis les autres.
+  const nomme = m ? S.places.filter((p) => norm(p.name).includes(n)) : [];
+  if (!m || (nomme.length && m[0] !== n)) return null;
   const auj = ohWall(new Date(), OH_TZ[GF.city] || null).day, j = m[1] ? GF_JOURS.indexOf(m[1]) : auj;
   const moment = (m[0].match(/(?<!apres[ -])(?<![a-z])(midi|soir)$/) || [])[1], c = GF_CRENEAUX[moment];
   const reste = n.replace(m[0], " ").replace(/\s+/g, " ").trim();
   const w = reste ? gfSearchRes(reste) : { res: GF.prec ? gfPool() : gfQuickPool(), labels: [] };
   const sait = (p) => (hasOh(p) ? 1 : 0);
   const ouvre = (p) => hasOh(p) && ohSpans(p.oh[j]).some(([d, f]) => !c || (d < c[1] && f > c[0]));
-  const garde = (p) => !sait(p) || ouvre(p);
-  const res = w.res.filter(garde).sort((a, b) => (w.act ? gfLoinAct(a) - gfLoinAct(b) : 0) || sait(b) - sait(a));
+  const garde = (p) => !sait(p) || ouvre(p), un = (p) => (nomme.includes(p) ? 1 : 0);
+  const res = w.res.filter(garde).sort((a, b) => un(b) - un(a) || (w.act ? gfLoinAct(a) - gfLoinAct(b) : 0) || sait(b) - sait(a));
   const dit = m[1] ? `${m[1]}${moment ? ` ${moment}` : ""}` : "ce midi";
   // Un autre jour ou un moment précis : la pastille parle de ce moment-là, pas de maintenant.
   const quand = moment || j !== auj ? { txt: `Ouvert ${dit}`, ouvre } : null;
   return { ...w, res, quand, large: w.large && (() => w.large().filter(garde)), labels: [...w.labels, dit], jourNote: res.some((p) => !sait(p)) ? `Horaires du ${m[1] || "midi"} pas toujours connus.` : "" };
+}
+// « ce week-end » : ouvert samedi ou dimanche (dimanche seulement si on y est déjà).
+const GF_WE_RE = /(?<![a-z])(?:ouverte?s? )?(?:pour )?(?:ce |le |les |un )?week[- ]?ends?(?: prochain)?(?![a-z])/;
+function gfWeekendRes(n) {
+  const m = n.match(GF_WE_RE);
+  if (!m || S.places.some((p) => norm(p.name).includes(n))) return null;
+  const reste = n.replace(m[0], " ").replace(/\s+/g, " ").trim();
+  if (GF_JOUR_RE.test(reste)) return gfSearchRes(reste); // « samedi ce week-end » : le jour suffit
+  const jours = !/prochain/.test(m[0]) && ohWall(new Date(), OH_TZ[GF.city] || null).day === 6 ? [6] : [5, 6];
+  const w = reste ? gfSearchRes(reste) : { res: GF.prec ? gfPool() : gfQuickPool(), labels: [] };
+  const sait = (p) => (hasOh(p) ? 1 : 0), ouvre = (p) => hasOh(p) && jours.some((j) => ohSpans(p.oh[j]).length), garde = (p) => !sait(p) || ouvre(p);
+  const res = w.res.filter(garde);
+  return { ...w, res, quand: w.quand || { txt: "Ouvert ce week-end", ouvre }, large: w.large && (() => w.large().filter(garde)), labels: [...w.labels, "ce week-end"],
+    jourNote: [w.jourNote, res.some((p) => !sait(p)) ? "Horaires du week-end pas toujours connus." : ""].filter(Boolean).join(" ") };
 }
 // « resto ouvert à 15h » : seulement les adresses qu'on sait ouvertes à cette heure-là ; sans horaires, on le dit.
 const GF_HEURE_RE = /(?<![a-z])(?:(?:qui (?:est|sont) )?ouverte?s? )?(?:a|vers) ([01]?\d|2[0-3]) ?(?:heures?|h)(?: ?([0-5]\d))?(?![a-z0-9])/;
@@ -1566,15 +1605,20 @@ function gfDateRes(n) {
   return { ...r, jourNote: `${dit}${fete ? "Jour de fête : les horaires changent souvent, vérifie auprès du lieu. " : ""}${r.jourNote || ""}`.trim() };
 }
 // Ce que les fiches ne disent pas (« wifi », « sans fromage », « accessible en fauteuil ») : on le dit au lieu de l'ignorer.
-const GF_PAS_INDIQUE = [[/wi-?fi/, "le wifi"], [/\bchiens?\b|dog.?friendly/, "l'accueil des chiens"], [/(?:accessibles? )?(?:en |aux? )?(?:fauteuils?(?: roulants?)?|handicapes?)\b|\bpmr\b|accessibles?\b/, "l'accès en fauteuil roulant"],
-  [/\bparkings?\b/, "le parking"], [/\bfumeurs?\b|\bfumer\b/, "le coin fumeurs"], [/climatis\w+|\bclim\b/, "la climatisation"], [/\bpoussettes?\b/, "l'accès en poussette"]];
-const GF_SANS_CONNU = /^(gluten|lactose|viande|poisson|alcool|sucre|reserv|rendez|prise|chichi|souci|probleme|prevoir|ruiner|casser|bruit|attendre|idee|faire|que$|trop|envie)/;
+const GF_PAS_INDIQUE = [[/wi-?fi/, "le wifi"], [/\bchiens?\b|dog.?friendly/, "l'accueil des chiens"], [/(?:accessibles? )?sans (?:marches?|escaliers?)\b|(?:accessibles? )?(?:en |aux? )?(?:fauteuils?(?: roulants?)?|handicapes?)\b|\bpmr\b|accessibles?\b/, "l'accès en fauteuil roulant"],
+  [/\bparkings?\b/, "le parking"], [/\bfumeurs?\b|\bfumer\b/, "le coin fumeurs"], [/climatis\w+|\bclim\b/, "la climatisation"], [/\bpoussettes?\b/, "l'accès en poussette"],
+  [/\bsans alcool\b|\bmocktails?\b/, "les boissons sans alcool", "bar"], [/(?:entree )?gratuite?s?\b|\bfree\b/, "ce qui est gratuit"],
+  // Ceux-là seulement tant qu'aucune fiche n'en parle ; sans autre mot, on montre le type de lieu le plus proche.
+  [/(?<![a-z])(?<!baby[- ]?)(?:(?:voir|regarder|suivre|diffus\w*|retransm\w*) )?(?:(?:le|un|les|du|des|de) )*(?:match(?:s|es)?|foot(?:ball)?|rugby|ligue des champions)(?: (?:de |du )?(?:foot(?:ball)?|rugby|psg|basket))?\b|\bsports? bar\b|(?<=\b(?:bars?|pubs?) )(?:de |a )?sports?\b|(?<=\b(?:bars?|pubs?) )sportifs?\b/, "où voir un match", "bar", 1],
+  [/\bbaby[- ]?foot\b/, "le babyfoot", "bar", 1], [/\bflechettes?\b/, "les fléchettes", "bar", 1], [/\bbillards?\b/, "le billard", "bar", 1], [/\bflippers?\b/, "le flipper", "bar", 1],
+  ...["blanquette(?: de veau)?", "pot[- ]au[- ]feu", "(?:boeuf )?bourguignon", "cassoulet", "confit de canard", "andouillette", "tete de veau"].map((x) => [new RegExp(`\\b${x}\\b`), "ce plat", "bistrot francais", 1])];
+const GF_SANS_CONNU = /^(gluten|lactose|viande|poisson|sucre|reserv|rendez|prise|chichi|souci|probleme|prevoir|ruiner|casser|bruit|attendre|idee|faire|que$|trop|envie)/;
 function gfPasIndique(n) {
   if (gfEstNom(` ${gfPlat(n)} `)) return null;
-  const x = GF_PAS_INDIQUE.find(([w]) => w.test(n));
+  const x = GF_PAS_INDIQUE.find(([w, , , absent]) => w.test(n) && !(absent && S.places.some((p) => w.test(gfDit(p)))));
   if (x) {
     const reste = n.replace(x[0], "\u0001").replace(/(?:\b(?:avec|qui|accept\w*|autoris\w*|ou|on|je|peut|peux|venir|pour|mon|mes|les|le|la|du|un|de|en|et|bon|pas|sans)\b ?|\b[ld][' ’])*\u0001/, " ").replace(/\u0001/g, " ").replace(/\s+/g, " ").trim();
-    return { reste, note: `Les fiches n'indiquent pas ${x[1]} : demande au lieu.` };
+    return { reste: reste || x[2] || "", rien: !reste && !x[2], note: `Les fiches n'indiquent pas ${x[1]} : demande au lieu.` };
   }
   const libre = gfSans(n).n, m = libre.match(/(?<![a-z])(?:sans|pas d(?:e |[' ’]))(?:de |du |des |d[' ’])?([a-z]{3,})(?![a-z])/);
   if (/(?<![a-z])(?:sans|pas de) (?:porc|cochon|charcuterie|jambon|fromages?)/.test(n)) return { reste: "", note: "Les fiches ne disent pas tout ce qu'il y a dans les plats : demande au lieu." };
@@ -1582,7 +1626,7 @@ function gfPasIndique(n) {
   return { reste: n.replace(m[0], " ").replace(/\s+/g, " ").trim(), note: `« ${m[0]} » n'est pas indiqué dans les fiches : demande au lieu.` };
 }
 function gfSearchRes(v) {
-  let n = gfAnglais(gfParisArr(gfAlias(gfSms(norm(gfThe(v)).trim())))); if (!n) return { res: [], labels: [] };
+  let n = gfReveillon(gfOu(gfAnglais(gfParisArr(gfAlias(gfSms(norm(gfThe(v)).trim()))).replace(/\s+/g, " ").trim()))); if (!n) return { res: [], labels: [] };
   n = n.replace(GF_PERSONNES, " ").replace(/\s+/g, " ").trim();
   if (!n) return { res: [], labels: [] };
   // « mes envies » : ses envies (puis le reste de la phrase) ; « mon », « ma », « mes » ne changent rien.
@@ -1606,9 +1650,10 @@ function gfSearchRes(v) {
     const pas = !gfSearchRes.note && gfPasIndique(n);
     if (pas) {
       gfSearchRes.note = 1;
-      try { const r = pas.reste || n ? gfSearchRes(pas.reste || n) : null; return { ...r, jourNote: [pas.note, r.jourNote].filter(Boolean).join(" ") }; } finally { gfSearchRes.note = 0; }
+      try { const r = pas.rien ? { res: [], labels: [] } : gfSearchRes(pas.reste || n); return { ...r, jourNote: [pas.note, r.jourNote].filter(Boolean).join(" ") }; } finally { gfSearchRes.note = 0; }
     }
     const aHeure = gfHeureRes(n); if (aHeure) return aHeure;
+    const parWe = gfWeekendRes(n); if (parWe) return parWe;
     const parJour = gfJourRes(n); if (parJour) return parJour;
     const repere = gfRepere(n); if (repere) return gfRepereRes(repere);
     const rue = gfRue(n); if (rue) return gfRueRes(rue);

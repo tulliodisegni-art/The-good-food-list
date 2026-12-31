@@ -1422,7 +1422,15 @@ function gfSync() {
     if (!(await Acc.ready)) return; // sans compte : rien à récupérer
     await Acc.flush();
     const remote = await Acc.pullAll(), rmap = new Map(remote.map((r) => [r.key, r.data])), pend = new Set(Acc.pending());
-    if (Acc.isFirstSync()) { for (const k of GSYNC) { const v = localStorage.getItem("gfl." + k); if (v != null && !rmap.has("ls/" + k)) try { Acc.push("ls/" + k, JSON.parse(v)); } catch (e) {} } await Acc.flush(); }
+    // Ce que le téléphone a et que le compte n'a pas du tout : envoyé à chaque fois (pas seulement à la première), pour rattraper
+    // ce qui a été fait pendant une panne. Une valeur vide n'apprend rien au compte : elle ne part qu'à la première synchro.
+    let envoi = false;
+    for (const k of GSYNC) {
+      const v = localStorage.getItem("gfl." + k);
+      if (v == null || rmap.has("ls/" + k) || (!Acc.isFirstSync() && /^(null|""|\[\]|\{\})$/.test(v))) continue;
+      try { Acc.push("ls/" + k, JSON.parse(v)); envoi = true; } catch (e) {}
+    }
+    if (envoi) await Acc.flush();
     let lists = false;
     // Adresses ajoutées : fusion adresse par adresse. Avant, la liste du compte remplaçait celle du téléphone,
     // et un ajout fait juste avant (ou dans l'autre appli : Safari / écran d'accueil) pouvait disparaître.
