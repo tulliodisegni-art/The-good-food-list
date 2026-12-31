@@ -182,6 +182,7 @@ const CAS = [
     ["parc des buttes chaumont", "Buttes"], ["madeleine", "Madeleine"], ["saint paul", "Saint-Paul"], ["bar gambetta", "Gambetta"], ["métro rome", "Rome"], ["porte de versailles", "Versailles"]].map(([q, l]) => [P, q, { min: 3, label: new RegExp(`autour .*${l}`) }]),
   ...["restaurants near notre dame", "restaurant near the louvre", "where to eat near notre dame", "dinner near opera", "lunch near eiffel tower", "food near louvre"].map((q) => [P, q, { min: 5, label: /autour/ }]),
   ...["resto île saint louis", "resto île de la cité", "bar île saint-louis", "resto métro temple"].map((q) => [P, q, { min: 1, max: 300, label: /autour/ }]), [P, "evjf", { min: 5, label: /soirée/ }],
+  [P, "wine bar", { comme: "bar à vin" }], [P, "ice cream", { comme: "glace" }], [P, "where can i eat", { min: 50 }], [P, "dinner with a view", { min: 5, max: 200, label: /vue/ }], [NY, "wine bar", { min: 1, ville: "ny" }],
   [P, "italien place d'italie", { min: 1, tousCat: /italien/, label: /Italie/ }], [P, "drinks near louvre", { min: 10, label: /Louvre/ }], [P, "where to drink near louvre", { min: 10, label: /verre/ }],
   ...["que faire avec des enfants", "activité enfant"].map((q) => [P, q, { min: 10, premier: /fables/, tousCat: /activit/, aucun: /cocktail|alcool/ }]),
   // Tour 3 : une date n'est pas un arrondissement, un plat ou un quartier n'est plus oublié, et ce que les fiches ignorent est dit.

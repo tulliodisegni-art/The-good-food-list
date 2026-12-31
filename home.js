@@ -371,6 +371,7 @@ const GF_SMS = [
   // Un peu d'anglais (New York) et des heures dites en intervalle.
   [/\b(\d{1,2})(?::(\d\d))? ?(am|pm)\b/g, (m, h, min, x) => `${x === "pm" ? (+h % 12) + 12 : +h % 12}h${min || ""}`], [/\bmidnight\b/g, "minuit"], [/\bafter (?=\d|minuit)/g, "apres "],
   [/\bbefore (?=\d)/g, "avant "], [/\buntil (?=\d|minuit)/g, "jusqu'a "], [/\bat (?=\d+h|minuit)/g, "a "], [/\bcheap eats?\b/g, "manger pas cher"], [/\bcheap\b/g, "pas cher"], [/\bdrinks\b/g, "un verre"],
+  [/\bwine bars?\b/g, "bar a vin"], [/\bice creams?\b/g, "glace"], [/\bwhere (?:can|should|do) (?:i|we) (?=eat\b|drink\b)/g, "where to "], [/\b(?:with a|great|nice) view\b/g, "avec vue"], [/^(?:i[' ’]?m |we[' ’]?re )?hungry$/g, "manger"],
   [/\brestaurants? (?=near\b)/g, "resto "], [/\bdinner\b/g, "diner"], [/\blunch\b/g, "dejeuner"], [/\bbreakfast\b/g, "petit dejeuner"], [/\b(?:food|(?<!to )eat) (?=near\b)/g, "manger "],
   [/\bnear (?:by|me)\b|\bnearby\b/g, "pres de moi"], [/\bnear (?:to )?(?:the )?/g, "pres de "], [/\beiffel tower\b/g, "tour eiffel"],
   [/\b(?:evjf|evg|enterrement de vie de (?:jeune fille|garcons?|celibataire))\b/g, "soiree en groupe"],
