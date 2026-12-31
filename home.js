@@ -95,7 +95,7 @@ const GF_CONCEPTS = [
   { w: /\bdanser\b|\bboites?\b|(?<!comed(?:ie|y)[ -]?)club(?!.?sandwich)/, label: "boîtes & clubs", must: 1, test: (p) => /Soirée/.test(gfKind(p)) },
   { w: /stand.?up|comedy|comedie[ -]?club|humoriste|\bhumour\b|one.?man|(?<!\b(diner|resto|restaurant)[ -])\bspectacles?\b/, label: "stand-up", must: 1, test: (p) => /Stand-up/.test(gfKind(p)) },
   // Styles de musique : seulement si des fiches les mentionnent (sinon gfWish le dit).
-  ...[[/\btechno\b/, "techno", /\btechno\b/], [/\bhouse music\b|\b(boite|club|soiree|danser|musique)\b.*\bhouse\b/, "house", /\bhouse\b/], [/\blatino?s?\b|\blatine\b/, "latino", /\blatino?s?\b|\blatine\b/], [/\bsalsa\b/, "salsa", /\bsalsa\b/]]
+  ...[[/\btechno\b/, "techno", /\btechno\b/], [/\bhouse music\b|\b(boite|club|soiree|danser|musique)\b.*\bhouse\b/, "house", /\bhouse\b/], [/\blatinos?\b|\blatine\b|\b(?:musiques?|soirees?|ambiances?|danses?|bars?) latins?\b/, "latino", /\blatino?s?\b|\blatine\b/], [/\bsalsa\b/, "salsa", /\bsalsa\b/]]
     .map(([w, label, dit]) => ({ w, label, must: 1, style: 1, test: (p) => dit.test(gfDit(p)) && (/latino|salsa/.test(label) || /Soirée|festif|Bar|verre|Rooftop/.test(gfKind(p))) })),
   // Plats précis que peu de fiches citent : jamais toutes les adresses à la place.
   { w: /\bmoules?\b/, label: "moules", must: 1, test: (p) => /\bmoules\b/.test(gfDit(p)) },
@@ -421,7 +421,7 @@ const gfThe = (q) => {
     ? t.replace(/(?<!salons? de )(?<![\p{L}])(thés?|the)(?![\p{L}])/u, "salon de thé") : q;
 };
 // « where to eat french food » : le peu d'anglais qu'on comprend.
-const gfAnglais = (n) => (/where to eat|\bfrench (food|cuisine|restaurant)/.test(n) ? n.replace(/where to eat/g, "manger").replace(/\bfrench\b/g, "francais").replace(/\bfood\b/g, " ").replace(/\s+/g, " ").trim() : n);
+const gfAnglais = (n) => (/where to (?:eat|drink)|\bfrench (food|cuisine|restaurant)/.test(n) ? n.replace(/where to eat/g, "manger").replace(/where to drink/g, "un verre").replace(/\bfrench\b/g, "francais").replace(/\bfood\b/g, " ").replace(/\s+/g, " ").trim() : n);
 // Un filtre d'ouverture est demandé : les adresses sans horaires passent à la suite, sous « Horaires à vérifier ».
 const gfAVerif = (labels) => (labels || []).some((l) => /^(Ouvert maintenant|Ce soir|ouvert (à|jusqu|avant|après|dès))/.test(l));
 function gfCartes(res, labels, max, carte) {
@@ -452,6 +452,9 @@ function gfWish(q, P) {
   if (hit.some((c) => c.env)) hit = hit.filter((c) => !c.pluie);
   const a = (l) => hit.some((c) => c.label === l);
   // « quoi faire avec des ados » : l'activité compte, « ados » ne réduit pas aux fiches qui parlent de famille.
+  // « que faire avec des enfants » : les fiches qui en parlent d'abord, puis les autres activités, sauf celles pour adultes.
+  if (hit.some((c) => c.label === "enfants / famille") && hit.some((c) => c.label === "activité") && !/\bados?\b|\badolescente?s?\b/.test(n)) hit = hit.map((c) => (c.label === "enfants / famille" ? { ...c, bonus: 1 }
+    : c.label === "activité" ? { w: c.w, label: c.label, must: 1, sortie: 1, test: (p) => /Activité/.test(`${p.cat || ""} ${p.cuisine || ""}`) && !/cocktail|alcool|verre|stress|enigme|mort\b|instructeur|fluorescent/.test(gfDit(p)) } : c));
   if (/\bados?\b|\badolescente?s?\b/.test(n) && hit.some((c) => c.sortie || c.label === "activité")) hit = hit.map((c) => (c.label === "enfants / famille" ? { ...c, bonus: 1 } : c));
   // « goûter », « un gâteau » : des pâtisseries, salons de thé, glaciers et cafés, pas une brasserie qui a un dessert.
   const gout = /\bgouter\b|\bgateaux?\b/.test(n) && a("sucré");
@@ -1245,6 +1248,36 @@ function gfReste(reste, liste) {
 }
 // Repères de Paris : « resto près de la gare de Lyon » = à moins de 1,5 km, les plus proches d'abord.
 const GF_REPERES = [
+  // Métros et lieux connus (positions vérifiées sur OpenStreetMap). Ceux qui sont aussi un mot ou un nom courant (« Rome »,
+  // « Commerce ») ne comptent qu'après « métro », « station » ou « place ». Les noms longs d'abord.
+  ["Bibliothèque François-Mitterrand", /bibliotheque (francois )?mitterrand|(?<=metro )bibliotheque/, 48.8299, 2.3766], ["Strasbourg-Saint-Denis", /strasbourg (saint|st) denis/, 48.8693, 2.3543],
+  ["Notre-Dame-de-Lorette", /notre dame de lorette/, 48.8760, 2.3380], ["jardin du Luxembourg", /(jardins? du )?luxembourg/, 48.8462, 2.3372], ["Lamarck-Caulaincourt", /lamarck( caulaincourt)?/, 48.8897, 2.3387],
+  ["Porte de Versailles", /porte de versailles/, 48.8325, 2.2877], ["Galeries Lafayette", /galeries lafayette/, 48.8735, 2.3320], ["Faidherbe-Chaligny", /faidherbe( chaligny)?/, 48.8501, 2.3840],
+  ["Palais des Congrès", /palais des congres/, 48.8787, 2.2830], ["Franklin Roosevelt", /franklin( d)? roosevelt/, 48.8690, 2.3090], ["Denfert-Rochereau", /denfert( rochereau)?/, 48.8339, 2.3324],
+  ["Censier-Daubenton", /censier( daubenton)?/, 48.8407, 2.3517], ["bois de Vincennes", /bois de vincennes/, 48.8390, 2.4350], ["place des Vosges", /place des vosges/, 48.8555, 2.3655],
+  ["La Motte-Picquet", /(la )?motte picquet( grenelle)?/, 48.8491, 2.2985], ["bois de Boulogne", /bois de boulogne/, 48.8640, 2.2520], ["Buttes-Chaumont", /(parc des )?buttes chaumont/, 48.8786, 2.3817],
+  ["Place de Clichy", /place de clichy/, 48.8836, 2.3274], ["Arts et Métiers", /arts et metiers/, 48.8654, 2.3560], ["Sèvres-Babylone", /sevres babylone/, 48.8515, 2.3268], ["École Militaire", /ecole militaire/, 48.8549, 2.3063],
+  ["place des Fêtes", /place des fetes/, 48.8768, 2.3931], ["Stade de France", /stade de france/, 48.9245, 2.3602], ["Reuilly-Diderot", /reuilly( diderot)?/, 48.8472, 2.3862], ["place d'Italie", /place d ?italie/, 48.8313, 2.3556],
+  ["Bonne Nouvelle", /bonne nouvelle/, 48.8705, 2.3487], ["Saint-Augustin", /saint augustin/, 48.8755, 2.3210], ["Folies Bergère", /folies bergere/, 48.8743, 2.3450], ["place Dauphine", /place dauphine/, 48.8565, 2.3424],
+  ["Père-Lachaise", /(cimetiere du )?pere lachaise/, 48.8629, 2.3870], ["Château Rouge", /chateau rouge/, 48.8873, 2.3495], ["Jules Joffrin", /jules joffrin/, 48.8925, 2.3444],
+  ["Saint-Georges", /(?:saint|st) georges/, 48.8784, 2.3376], ["place Vendôme", /place vendome/, 48.8675, 2.3295], ["porte Maillot", /(porte )?maillot/, 48.8779, 2.2822],
+  ["Saint-Michel", /(place |pont |fontaine )?(saint|st) michel/, 48.8535, 2.3440], ["Ménilmontant", /menilmontant/, 48.8666, 2.3835], ["Ledru-Rollin", /ledru rollin/, 48.8513, 2.3762],
+  ["parc Monceau", /(parc )?monceau/, 48.8793, 2.3090], ["Palais-Royal", /palais royal/, 48.8635, 2.3370], ["place Monge", /(place )?monge/, 48.8427, 2.3521],
+  ["La Villette", /(parc de )?la villette|porte de la villette/, 48.8900, 2.3870], ["Victor Hugo", /(?<=(?:metro|station|place) )victor hugo/, 48.8698, 2.2855], ["Stalingrad", /stalingrad/, 48.8842, 2.3658],
+  ["Saint-Paul", /(saint|st) paul/, 48.8552, 2.3610], ["Parmentier", /parmentier/, 48.8653, 2.3745], ["Convention", /(?<=(?:metro|station|place) )convention/, 48.8372, 2.2964],
+  ["La Fourche", /(?<=(?:metro|station|place) )la fourche/, 48.8874, 2.3257], ["Miromesnil", /miromesnil/, 48.8735, 2.3150], ["Madeleine", /(place |eglise )?(de )?la madeleine|(?<=metro )madeleine|madeleine/, 48.8700, 2.3245],
+  ["Rambuteau", /rambuteau/, 48.8612, 2.3533], ["Daumesnil", /daumesnil/, 48.8394, 2.3957], ["Vaugirard", /vaugirard/, 48.8394, 2.3010], ["Tuileries", /(jardin des )?tuileries/, 48.8637, 2.3275],
+  ["Pont-Neuf", /pont neuf/, 48.8573, 2.3416], ["Pyramides", /(?<=(?:metro|station|place) )pyramides/, 48.8658, 2.3345], ["La Muette", /la muette/, 48.8580, 2.2740],
+  ["Gambetta", /gambetta/, 48.8650, 2.3985], ["Charonne", /charonne/, 48.8549, 2.3848], ["Voltaire", /voltaire/, 48.8577, 2.3800],
+  ["Gobelins", /(les )?gobelins/, 48.8375, 2.3524], ["Mabillon", /mabillon/, 48.8528, 2.3352], ["Commerce", /(?<=(?:metro|station|place) )commerce/, 48.8447, 2.2938], ["Pyrénées", /(?<=metro )pyrenees/, 48.8738, 2.3852],
+  ["Jourdain", /(?<=(?:metro|station|place) )jourdain/, 48.8752, 2.3893], ["Goncourt", /goncourt/, 48.8700, 2.3707], ["Marcadet", /marcadet/, 48.8913, 2.3497],
+  ["Villiers", /villiers/, 48.8812, 2.3155], ["George V", /(?<=(?:metro|station|place) )george v/, 48.8720, 2.3007], ["Bataclan", /bataclan/, 48.8630, 2.3706],
+  ["Blanche", /(?<=(?:metro|station|place) )blanche/, 48.8838, 2.3323], ["Sentier", /sentier/, 48.8674, 2.3473], ["Jussieu", /jussieu/, 48.8461, 2.3549], ["Maubert", /maubert( mutualite)?/, 48.8502, 2.3484],
+  ["Pernety", /pernety/, 48.8341, 2.3184], ["Pereire", /pereire/, 48.8848, 2.2975], ["Auteuil", /(?<=(?:metro|station|place) )auteuil/, 48.8472, 2.2690],
+  ["Olympia", /(?<=(?:metro|station|place) )olympia/, 48.8703, 2.3282], ["Jaurès", /jaures/, 48.8815, 2.3703], ["Alésia", /alesia/, 48.8282, 2.3270], ["Barbès", /barbes( rochechouart)?/, 48.8839, 2.3494],
+  ["Anvers", /(?<=(?:metro|station|place) )anvers/, 48.8829, 2.3441], ["Ternes", /(les |place des )?ternes/, 48.8782, 2.2985], ["Wagram", /wagram/, 48.8839, 2.3044], ["Odéon", /odeon/, 48.8522, 2.3392],
+  ["Cadet", /cadet/, 48.8760, 2.3440], ["Vavin", /vavin/, 48.8421, 2.3290], ["Alma", /(pont de l )?alma( marceau)?/, 48.8646, 2.3010], ["Rome", /(?<=(?:metro|station|place) )rome/, 48.8823, 2.3215],
+  ["Cité", /(?<=(?:metro|station|place) )cite/, 48.8549, 2.3472],
   ["gare de Lyon", /gare de lyon/, 48.8443, 2.3744], ["gare du Nord", /gare du nord/, 48.8809, 2.3553], ["gare de l'Est", /gare de l ?est/, 48.8768, 2.3592],
   ["gare Saint-Lazare", /(gare )?(saint|st) lazare/, 48.8763, 2.3254], ["gare Montparnasse", /(gare|tour) (de )?montparnasse/, 48.8414, 2.3200],
   ["gare d'Austerlitz", /(gare d ?)?austerlitz/, 48.8422, 2.3656], ["Bercy", /(gare de )?bercy|accor arena/, 48.8390, 2.3806],
@@ -1254,6 +1287,7 @@ const GF_REPERES = [
   ["Beaubourg", /beaubourg|(centre )?pompidou/, 48.8607, 2.3522], ["musée d'Orsay", /(musee d )?orsay/, 48.8600, 2.3266], ["République", /(place de la )?republique/, 48.8675, 2.3638],
   ["Nation", /(place de la )?nation/, 48.8484, 2.3959], ["Concorde", /(place de la )?concorde/, 48.8656, 2.3212], ["Hôtel de Ville", /hotel de ville/, 48.8566, 2.3522],
   ["Moulin Rouge", /moulin rouge/, 48.8841, 2.3323], ["Grand Palais", /grand palais/, 48.8661, 2.3125], ["Parc des Princes", /parc des princes/, 48.8414, 2.2530],
+  ["Bon Marché", /(?<=(?:le|du) )bon marche/, 48.8511, 2.3247],
   // Après les gares et l'opéra Garnier, qui passent en premier.
   ["Opéra", /opera/, 48.8719, 2.3316], ["Châtelet", /chatelet/, 48.8586, 2.3470], ["Montparnasse", /montparnasse/, 48.8430, 2.3240],
 ].map(([nom, w, lat, lng]) => ({ nom, w: new RegExp(`(?<= )(${w.source})(?= )`), lat, lng }));
@@ -1264,16 +1298,18 @@ function gfRepere(n) {
   if (!r) return null;
   const m = t.match(r.w), avant = t.slice(0, m.index).trimEnd(), apres = t.slice(m.index + m[0].length);
   // « rue du Louvre », « avenue de la République » sont des adresses.
-  if (/(^| )(rue|avenue|av|boulevard|bd|quai|passage|cours)( (de|du|des|d|la|le|l))*$/.test(avant) || gfEstNom(t)) return null;
-  const reste = `${avant.replace(/( (a|au|de|d|du|la|le|l|pres|autour|cote|proche|proximite|vers|devant|derriere|quartier))+$/, "")} ${apres}`.trim();
+  if (/(^| )(rue|avenue|av|boulevard|bd|quai|passage|cours|faubourg|fbg)( (de|du|des|d|la|le|l|saint|st))*$/.test(avant) || gfEstNom(t)) return null;
+  const reste = `${avant.replace(/( (a|au|de|d|du|la|le|l|pres|autour|cote|proche|proximite|vers|devant|derriere|quartier|metro|station|arret|place))+$/, "")} ${apres}`.trim();
   return { ...r, reste };
 }
+// « autour du Louvre », « autour de la gare de Lyon », « autour d'Odéon ».
+const gfAutour = (nom) => `autour ${/^(Louvre|Panthéon|Sacré|Moulin|Grand Palais|Palais|Bon Marché|Bataclan|Pont|Stade|jardin|parc|Parc|bois|musée)/.test(nom) ? "du " : /^(gare|tour|place|porte|Sorbonne|Porte|Concorde|Madeleine|République|Bibliothèque|Place)/.test(nom) ? "de la " : /^(Invalides|Tuileries|Gobelins|Ternes|Galeries|Buttes|Folies)/.test(nom) ? "des " : /^Hôtel de/.test(nom) ? "de l'" : /^[AEIOUYÉÈ]/.test(nom) ? "d'" : "de "}${nom}`;
 function gfRepereRes(r) {
   const ici = GF.city; GF.city = "paris";
   try {
     const d = (p) => distM(r, p), autour = (GF.prec ? gfPool() : gfQuickPool()).filter((p) => p.lat && !p.closed && d(p) <= 1500);
     const w = gfReste(r.reste, autour), res = [...w.res].sort((a, b) => d(a) - d(b));
-    return { ...w, needPos: false, pres: false, res, dist: new Map(res.map((p) => [p, d(p)])), labels: [...(ici === "paris" ? [] : ["À Paris"]), `autour de ${r.nom}`, ...w.labels] };
+    return { ...w, needPos: false, pres: false, res, dist: new Map(res.map((p) => [p, d(p)])), labels: [...(ici === "paris" ? [] : ["À Paris"]), gfAutour(r.nom), ...w.labels] };
   } finally { GF.city = ici; }
 }
 // « resto pas cher rue de Vaugirard » : la rue (avenue, boulevard, place, quai) filtre sur l'adresse.

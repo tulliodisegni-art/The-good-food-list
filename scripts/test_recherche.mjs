@@ -176,6 +176,12 @@ const CAS = [
   [P, "bar avec billard", { min: 20, label: /verre/, texte: /le billard : demande/ }], [P, "babyfoot", { min: 20, texte: /le babyfoot : demande/ }], [P, "expo gratuite", { min: 5, label: /expo/, texte: /ce qui est gratuit/ }],
   ...["repas de famille", "repas de famille 10"].map((q) => [P, q, { min: 5, label: /famille/ }]), [P, "on est 12 dimanche midi", { min: 50, label: /dimanche midi/ }],
   [P, "blanquette", { min: 20, texte: /ce plat : demande/ }], [P, "accessible sans marches", { max: 0, texte: /fauteuil roulant/ }],
+  // Tour 5 (31/12) : quartiers, métros et lieux connus ; activités avec des enfants.
+  ...["quartier latin", "resto pas cher quartier latin", "latin quarter"].map((q) => [P, q, { min: 10, label: /Quartier latin/, sansLabel: /latino/ }]), [P, "soirée latine", { min: 1, label: /latino/ }],
+  ...[["métro odéon", "Odéon"], ["strasbourg saint denis", "Strasbourg"], ["près des galeries lafayette", "Lafayette"], ["place d'italie", "Italie"], ["métro jaurès", "Jaurès"], ["denfert", "Denfert"], ["jardin du luxembourg", "Luxembourg"],
+    ["parc des buttes chaumont", "Buttes"], ["madeleine", "Madeleine"], ["saint paul", "Saint-Paul"], ["bar gambetta", "Gambetta"], ["métro rome", "Rome"], ["porte de versailles", "Versailles"]].map(([q, l]) => [P, q, { min: 3, label: new RegExp(`autour .*${l}`) }]),
+  [P, "italien place d'italie", { min: 1, tousCat: /italien/, label: /Italie/ }], [P, "drinks near louvre", { min: 10, label: /Louvre/ }], [P, "where to drink near louvre", { min: 10, label: /verre/ }],
+  ...["que faire avec des enfants", "activité enfant"].map((q) => [P, q, { min: 10, premier: /fables/, tousCat: /activit/, aucun: /cocktail|alcool/ }]),
   // Tour 3 : une date n'est pas un arrondissement, un plat ou un quartier n'est plus oublié, et ce que les fiches ignorent est dit.
   [P, "brunch le 1er janvier", { min: 20, label: /vendredi/, sansLabel: /1er/, texte: /1er janvier tombe un vendredi. Jour de fête/ }],
   [P, "resto paris 1er", { min: 5, arr: 1 }], [P, "resto ouvert demain", { min: 50, label: /dimanche/ }],
