@@ -3,6 +3,7 @@
 /* État d'ouverture en haut de la fiche */
 .oh-line { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 15px; color: var(--muted); }
 .oh-line b { font-weight: 600; }
+.oh-fete { margin: 2px 0 0 15px; font-size: 14px; color: var(--muted); }
 .oh-line i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex: none; }
 .oh-line.open b, .oh-line.open i { color: var(--ok); }
 .oh-line.soon b, .oh-line.soon i { color: #c9821b; }

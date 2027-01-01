@@ -74,7 +74,19 @@ def main():
     if shared.exists():
         places += [{**c, "shared": True} for c in map(clean_place, json.loads(shared.read_text(encoding="utf-8"))) if c]
     # Adresses publiées depuis l'appli sans clé (base Supabase, table « ajouts »).
-    places += [{**p, "shared": True} for p in supabase_ajouts() if p.get("id") not in {x["id"] for x in places}]
+    # Seulement celles validées par le propriétaire (modifs.json) : les autres restent dans la base, où il les voit pour les
+    # valider, sans alourdir la liste de tout le monde ni passer par les recherches payantes.
+    # Une fois validée, l'adresse garde la version validée : son auteur ne peut pas changer ses liens après coup.
+    fixes0 = DATA / "modifs.json"
+    valides = {k for k, v in (json.loads(fixes0.read_text(encoding="utf-8")) if fixes0.exists() else {}).items() if isinstance(v, dict) and v.get("valide")}
+    connus = {x["id"] for x in places}
+    for p in supabase_ajouts():
+        if p["id"] in connus or p["id"] not in valides:
+            continue
+        deja = old.get(p["id"])
+        if deja and deja.get("valide"):
+            p = {k: v for k, v in deja.items() if not (k in ("photo", "photoSrc") and deja.get("photoSrc") == "galerie")}
+        places.append({**p, "shared": True})
     seen = set()
     for p in places:
         while p["id"] in seen:
@@ -138,6 +150,11 @@ def main():
 
 URL_KEYS = ("menu", "booking", "website", "source", "photo", "closedSrc", "gmaps")
 NUM_KEYS = {"arr": (1, 20, True), "price": (1, 4, True), "gRating": (0, 5, False), "lat": (-90, 90, False), "lng": (-180, 180, False), "rating": (0, 5, True)}
+# Champs de texte (TEXT_KEYS dans app.js) : un nombre ou un vrai/faux à leur place est retiré. Sinon un compte pouvait
+# publier « address: 5 » et arrêter toutes les mises en ligne (01/01/2027).
+TEXT_KEYS = {"id", "name", "cat", "cuisine", "address", "city", "country", "zone", "chain", "summary", "note",
+             "comment", "commentDraft", "commentAvant", "instagram", "toOrder", "list", "mark", "prec", "hours", "resa", "menuSrc", "priceSrc",
+             "photoSrc", "ohSrc", "ohAt", "addedAt", "author"}
 URL_OK = re.compile(r"^https?://[^\s\"'<>]+$", re.I)
 
 
@@ -164,6 +181,10 @@ def clean_place(p):
                 continue
             out[k] = int(round(n)) if whole else n
             continue
+        if k in TEXT_KEYS:
+            if isinstance(v, str):
+                out[k] = re.sub(r"[<>]", "", v)[:2000]
+            continue
         if k == "phone":
             if isinstance(v, str):
                 t = re.sub(r"[^\d+ ().-]", "", v)[:30]
@@ -180,7 +201,7 @@ def clean_place(p):
             out[k] = v
         elif isinstance(v, str):
             out[k] = re.sub(r"[<>]", "", v)[:2000]
-    return out if out.get("id") and out.get("name") else None
+    return out if out.get("id") and str(out.get("name") or "").strip() else None
 
 
 def supabase_ajouts():
@@ -188,17 +209,18 @@ def supabase_ajouts():
         cfg = json.loads((DATA / "config.json").read_text(encoding="utf-8")).get("avis", {})
         if not cfg.get("url"):
             return []
-        req = urllib.request.Request(f"{cfg['url']}/rest/v1/ajouts?select=place&order=created_at.asc&limit=5000", headers={"apikey": cfg["key"]})
+        req = urllib.request.Request(f"{cfg['url']}/rest/v1/ajouts?select=place,author_id&order=created_at.asc&limit=5000", headers={"apikey": cfg["key"]})
         rows = json.load(urllib.request.urlopen(req, timeout=20))
-        out = {}
+        out, auteurs = {}, {}
         for r in rows:
             p = clean_place(r.get("place"))
-            if p:
+            # Une adresse appartient au premier compte qui l'a publiée : un autre ne peut pas la réécrire.
+            if p and auteurs.setdefault(p["id"], r.get("author_id")) == r.get("author_id"):
                 # N'importe qui peut écrire dans cette table : les marques réservées au propriétaire
                 # (validation pour l'appli des stores, « institution ») ne viennent que de modifs.json.
                 for k in ("valide", "institution", "removed"):
                     p.pop(k, None)
-                out[p["id"]] = p  # la dernière version publiée l'emporte
+                out[p["id"]] = p  # la dernière version de son auteur l'emporte
         print(f"{len(out)} ajouts depuis Supabase", file=sys.stderr)
         return list(out.values())
     except Exception as e:

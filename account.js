@@ -357,7 +357,8 @@
         const go = async (up) => {
           if (enCours) return;
           const { email, password } = creds(); lastMail = email;
-          if (!isMail(email)) return say("Entre ton adresse e-mail.");
+          if (!isMail(email)) return say(email ? "Cette adresse e-mail n'est pas complète (ex. prenom@gmail.com)." : "Entre ton adresse e-mail.");
+          if (!password) return say(up ? "Choisis un mot de passe (6 caractères minimum)." : "Entre ton mot de passe.");
           if (password.length < 6) return say("Mot de passe : 6 caractères minimum.");
           say("Un instant…", true);
           const boutons = ["#ac-in", "#ac-up", "#ac-otp", "#ac-fg"].map($).filter(Boolean), bouton = $(up ? "#ac-up" : "#ac-in");
