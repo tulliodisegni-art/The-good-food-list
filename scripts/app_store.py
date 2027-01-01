@@ -751,13 +751,18 @@ def abonnements(asc, f):
                 print(f"  ! durée chez Apple {xa.get('subscriptionPeriod')}, attendue {a['periode']} : à corriger à la main")
                 rates += 1
                 continue
-            # une seule personne par achat : l'appli ne gère pas les achats groupés (écoles, entreprises), qu'Apple active d'office
-            complement = {k: v for k, v in (("subscriptionPeriod", a["periode"]), ("reviewNote", c["noteRelecture"]),
-                                            ("multiSeatStatus", "DISABLED"))
-                          if not xa.get(k) or (k != "subscriptionPeriod" and xa.get(k) != v)}
+            complement = {k: v for k, v in (("subscriptionPeriod", a["periode"]), ("reviewNote", c["noteRelecture"]))
+                          if not xa.get(k) or (k == "reviewNote" and xa.get(k) != v)}
             if complement:
                 asc.patch("subscriptions", x["id"], complement)
                 print("     complété :", ", ".join(complement))
+            # une seule personne par achat : l'appli ne gère pas les achats groupés (écoles, entreprises), qu'Apple active
+            # d'office. Envoyé à part : un refus d'Apple est compté mais ne bloque pas les textes, prix et capture.
+            if xa.get("multiSeatStatus") == "ENABLED":
+                if asc.patch("subscriptions", x["id"], {"multiSeatStatus": "DISABLED"}, fatal=False) is None:
+                    rates += 1
+                else:
+                    print("     achats groupés : coupés")
         localisations(asc, "subscriptions", x["id"], a["localisations"],
                       lambda l: {"name": l["nom"], "description": l["description"]})
         dispo = disponibilite(asc, x["id"], pays)
