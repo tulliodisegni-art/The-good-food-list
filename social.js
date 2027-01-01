@@ -573,11 +573,12 @@
   const offersFor = (pid) => SO.offers.filter((o) => o.place_id === pid);
 
   /* Photos : réduites sur le téléphone (1280 px, JPEG) avant l'envoi. */
+  const illisible = () => Object.assign(new Error("Cette image ne s'ouvre pas. Choisis une autre photo (JPEG ou PNG)."), { definitif: true });
   function shrink(file) {
     return new Promise((res, rej) => {
       const img = new Image(), url = URL.createObjectURL(file);
-      img.onload = () => { const k = Math.min(1, 1280 / Math.max(img.width, img.height)); const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); c.toBlob((b) => (b ? res(b) : rej(new Error("Photo illisible"))), "image/jpeg", 0.82); };
-      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("Photo illisible")); };
+      img.onload = () => { const k = Math.min(1, 1280 / Math.max(img.width, img.height)); const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); /* PNG transparent : blanc, pas noir */ x.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); c.toBlob((b) => (b ? res(b) : rej(illisible())), "image/jpeg", 0.82); };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(illisible()); };
       img.src = url;
     });
   }
@@ -589,11 +590,26 @@
     if (error) throw new Error(/bucket|not found/i.test(error.message) ? "Les photos s'activeront dès que la base sera mise à jour." : sansReseau(error) ? PAS_DE_RESEAU : "Photo non envoyée. Réessaie dans un moment.");
     return path;
   }
+  // Photo retirée sans réseau : son fichier est effacé dès que possible (avant, il restait lisible par son adresse).
+  const RESTES = "gfl.social.photosAEffacer";
+  const restes = () => { try { return JSON.parse(localStorage.getItem(RESTES) || "[]"); } catch (e) { return []; } };
+  const noterRestes = (L) => { try { if (L.length) localStorage.setItem(RESTES, JSON.stringify(L.slice(-200))); else localStorage.removeItem(RESTES); } catch (e) {} };
+  let effaceEnCours = false;
+  async function effacerRestes(ajout) {
+    if (ajout) noterRestes([...new Set([...restes(), ajout])]);
+    const moi = meId(), L = moi ? restes().filter((x) => x.startsWith(moi + "/")) : [];
+    if (!L.length || effaceEnCours) return;
+    effaceEnCours = true;
+    try { const { error } = await sb.storage.from(BUCKET).remove(L); if (!error) noterRestes(restes().filter((x) => !L.includes(x))); } catch (e) {}
+    effaceEnCours = false;
+  }
+  window.addEventListener("online", () => setTimeout(() => effacerRestes(), 1500));
+  Acc.ready.then((u) => u && setTimeout(() => effacerRestes(), 5000)).catch(() => {});
   function pickPhoto(cb, who) {
     const ok = confirm(who === "resto" ? "Tu confirmes que cette photo appartient à ton restaurant et autorises Cozy Spots à l'afficher sur ta fiche ?" : "Tu confirmes avoir pris cette photo toi-même ? Elle sera visible par tes amis sur la fiche, et tu pourras la retirer quand tu veux.");
     if (!ok) return;
     const i = document.createElement("input"); i.type = "file"; i.accept = "image/*";
-    const envoyer = async (f) => { toast("Envoi de la photo…", "attente"); try { await cb(await upload(f)); } catch (x) { toast(dire(x, "Photo non envoyée"), { retry: () => envoyer(f) }); } };
+    const envoyer = async (f) => { toast("Envoi de la photo…", "attente"); try { await cb(await upload(f)); effacerRestes(); } catch (x) { toast(dire(x, "Photo non envoyée"), x && x.definitif ? undefined : { retry: () => envoyer(f) }); } };
     i.onchange = () => { const f = i.files && i.files[0]; if (f) envoyer(f); };
     i.click();
   }
@@ -726,8 +742,11 @@
         await loadExtras(); refresh(); toast(t.dataset.claimOk ? "Resto validé : il peut publier ses offres" : "Demande refusée"); return;
       }
       if (!p) return;
-      if (t.hasAttribute("data-photo-add")) { if ((edit(p.id).myPhotos || []).length >= 6) { toast("6 photos au maximum : retires-en une d'abord"); return; } pickPhoto(async (path) => { const ph = [...(edit(p.id).myPhotos || []), path]; setEdit(p.id, { myPhotos: ph }); publish(); openSheet(p.id, true); toast("Photo ajoutée : tes amis la voient"); }); return; }
-      if (t.dataset.photoDel) { const path = t.dataset.photoDel; setEdit(p.id, { myPhotos: (edit(p.id).myPhotos || []).filter((x) => x !== path), photosOtees: [...(edit(p.id).photosOtees || []), path].slice(-60) }); publish(); sb.storage.from(BUCKET).remove([path]).catch(() => {}); openSheet(p.id, true); return; }
+      if (t.hasAttribute("data-photo-add")) { if ((edit(p.id).myPhotos || []).length >= 6) { toast("6 photos au maximum : retires-en une d'abord"); return; } pickPhoto(async (path) => { const avant = edit(p.id).myPhotos || [];
+        // Deux envois en même temps : pas plus de 6. Et la fiche ne se rouvre que si on y est encore.
+        if (avant.length >= 6) { effacerRestes(path); toast("6 photos au maximum : celle-ci n'est pas ajoutée"); return; }
+        setEdit(p.id, { myPhotos: [...avant, path] }); publish(); if (current && current.id === p.id && !$("#sheet").hidden) openSheet(p.id, true); toast(`Photo ajoutée à « ${p.name} » : tes amis la voient`); }); return; }
+      if (t.dataset.photoDel) { const path = t.dataset.photoDel; setEdit(p.id, { myPhotos: (edit(p.id).myPhotos || []).filter((x) => x !== path), photosOtees: [...(edit(p.id).photosOtees || []), path].slice(-60) }); publish(); effacerRestes(path); openSheet(p.id, true); return; }
       if (t.hasAttribute("data-deal-add")) {
         const txt = prompt("Ton bon plan (ex. menu midi 19 €, happy hour 18h-20h, -30 % sur TheFork)", ""); if (!txt || txt.trim().length < 3) return;
         let until = prompt("Valable jusqu'à quand ? (ex. 31/12) Laisse vide si pas de date", "");

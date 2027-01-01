@@ -26,6 +26,7 @@ window.gfAlcool = function (texte) {
   const proprio = () => { try { return !!(C.isOwner && C.isOwner()) || !!(window.Gate && window.Gate.isOwner()) || !!(window.Social && window.Social.state && window.Social.state.me && window.Social.state.me.is_owner); } catch (e) { return false; } };
   async function compter(p, type) {
     if (!p || !de(p) || proprio()) return;
+    try { if (localStorage.getItem("gfl.sansMesure") === "1") return; } catch (e) {} // « Couper la mesure d'audience » vaut aussi ici
     const k = `${type}|${p.id}`, faits = store.get("partenairesComptes", {});
     if (faits[k] === jour()) return;
     store.set("partenairesComptes", { ...Object.fromEntries(Object.entries(faits).filter(([, j]) => j === jour())), [k]: jour() });

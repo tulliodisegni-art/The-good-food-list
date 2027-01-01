@@ -2766,6 +2766,7 @@ $("#placeForm").addEventListener("submit", (e) => {
     // Une fiche « à compléter » peut avoir été gardée avec un lien bizarre : on ne bloque que ce qui est tapé ici.
     if (u === null) { toast("Ce lien n'est pas valable : il doit ressembler à https://www.exemple.fr"); $(f).focus(); return; }
   }
+  if (!$("#fName").value.trim()) { toast("Écris le nom de l'adresse"); $("#fName").focus(); return; }
   const p = {
     id, list, name: $("#fName").value.trim(), address, arr: list === "villes" ? null : arr,
     cat: $("#fCat").value.trim() || "Restaurant", city: list === "villes" ? $("#fCity").value.trim() : undefined,
@@ -2781,7 +2782,7 @@ $("#placeForm").addEventListener("submit", (e) => {
     else {
       const sel = $("#fArr");
       sel.classList.add("need"); sel.focus(); sel.scrollIntoView({ behavior: "smooth", block: "center" });
-      toast("Choisis l'arrondissement, puis touche encore « " + $("#fSubmit").textContent + " »");
+      toast("Choisis l'arrondissement, puis touche encore « " + $("#fSubmit").textContent + " ». Hors de Paris : choisis « Autre ville »");
       sel.addEventListener("change", () => sel.classList.remove("need"), { once: true });
       return;
     }

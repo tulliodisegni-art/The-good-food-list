@@ -91,11 +91,23 @@ function openState(p, d = new Date()) {
   return { open: false, txt: "" };
 }
 // Ligne d'état en haut de la fiche.
+// Jours de fête où beaucoup de lieux changent d'horaires, à la date de la ville du lieu : on le dit sous « Ouvert » / « Fermé ».
+function gfFete(p, quand = new Date()) {
+  let j; try { j = new Intl.DateTimeFormat("en-CA", { timeZone: ohTzOf(p) || undefined, year: "numeric", month: "2-digit", day: "2-digit" }).format(quand); } catch { return false; }
+  const [a, m, d] = j.split("-").map(Number), ny = ohTzOf(p) === OH_TZ.ny;
+  if ((ny ? ["1/1", "4/7", "24/12", "25/12", "31/12"] : ["1/1", "1/5", "8/5", "14/7", "15/8", "1/11", "11/11", "24/12", "25/12", "31/12"]).includes(`${d}/${m}`)) return true;
+  if (ny) return false;
+  // Pâques (calcul grégorien) : lundi de Pâques, Ascension, lundi de Pentecôte.
+  const g = a % 19, c = Math.floor(a / 100), h = (c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 19 * g + 15) % 30, i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - g) / 11));
+  const l = i - ((a + Math.floor(a / 4) + i + 2 - c + Math.floor(c / 4)) % 7), mp = 3 + Math.floor((l + 40) / 44), jp = l + 28 - 31 * Math.floor(mp / 4);
+  const ecart = Math.round((Date.UTC(a, m - 1, d) - Date.UTC(a, mp - 1, jp)) / 864e5);
+  return [1, 39, 50].includes(ecart);
+}
 function ohLine(p) {
   if (p.closed) return `<div class="oh-line gone"><i></i><b>Fermé définitivement</b></div>`;
   const st = openState(p);
   if (!st) return p.hours || p.list === "pending" ? "" : `<div class="oh-line averif"><i></i><b>Horaires à vérifier</b></div>`;
-  return `<div class="oh-line ${st.open ? (st.soon ? "soon" : "open") : "shut"}"><i></i><b>${st.open ? "Ouvert" : "Fermé"}</b>${st.txt ? ` · ${esc(st.txt)}` : ""}</div>`;
+  return `<div class="oh-line ${st.open ? (st.soon ? "soon" : "open") : "shut"}"><i></i><b>${st.open ? "Ouvert" : "Fermé"}</b>${st.txt ? ` · ${esc(st.txt)}` : ""}</div>${gfFete(p) ? '<p class="oh-fete">Jour de fête : les horaires changent souvent, vérifie avant d\'y aller.</p>' : ""}`;
 }
 // Ligne « Horaires » des infos : aujourd'hui, et la semaine en touchant.
 function ohRow(p) {
@@ -218,7 +230,8 @@ const LISTS_TABS = [["envies", "Envies"], ["colls", "Collections"], ["top", "Cla
 // Mon classement, dans l'ordre affiché (et envoyé) : la note, puis le nom.
 const topTri = () => S.places.filter((p) => p.tested && p.rating).sort((a, b) => b.rating - a.rating || a.name.localeCompare(b.name));
 function listsBody(L, head) {
-  const tab = L.tab || "envies";
+  // Rien en envies mais une collection remplie : on ouvre celle-ci, sinon l'adresse gardée paraît perdue.
+  const tab = L.tab || (!S.places.some((p) => p.want) && colls().some((c) => (c.ids || []).length) ? "colls" : "envies");
   const seg = `<div class="lists-seg" role="tablist">${LISTS_TABS.map(([k, t]) => `<button role="tab" class="${k === tab ? "on" : ""}" aria-selected="${k === tab}" data-lists-tab="${k}">${t}</button>`).join("")}</div>`;
   let body = "";
   if (tab === "envies") {
