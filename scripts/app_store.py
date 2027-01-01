@@ -751,8 +751,10 @@ def abonnements(asc, f):
                 print(f"  ! durée chez Apple {xa.get('subscriptionPeriod')}, attendue {a['periode']} : à corriger à la main")
                 rates += 1
                 continue
-            complement = {k: v for k, v in (("subscriptionPeriod", a["periode"]), ("reviewNote", c["noteRelecture"]))
-                          if not xa.get(k) or (k == "reviewNote" and xa.get(k) != v)}
+            # une seule personne par achat : l'appli ne gère pas les achats groupés (écoles, entreprises), qu'Apple active d'office
+            complement = {k: v for k, v in (("subscriptionPeriod", a["periode"]), ("reviewNote", c["noteRelecture"]),
+                                            ("multiSeatStatus", "DISABLED"))
+                          if not xa.get(k) or (k != "subscriptionPeriod" and xa.get(k) != v)}
             if complement:
                 asc.patch("subscriptions", x["id"], complement)
                 print("     complété :", ", ".join(complement))
