@@ -75,15 +75,15 @@ jobs:
         run: echo "m=$(date -u +%Y-%m)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4
         with:
-          path: tiles/paris.pmtiles
-          key: paris-pmtiles-v1-${{ steps.month.outputs.m }}
-      - name: Fond de carte de Paris (hébergé avec l'appli)
+          path: tiles
+          key: plans-pmtiles-v2-${{ steps.month.outputs.m }}
+      - name: Plans de Paris et de New York (hébergés avec l'appli ; zones : GF_PLANS dans app.js)
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p tiles
-          if [ ! -s tiles/paris.pmtiles ]; then
+          if [ ! -s tiles/paris.pmtiles ] || [ ! -s tiles/newyork.pmtiles ]; then
             gh release download -R protomaps/go-pmtiles -p '*Linux_x86_64.tar.gz' -O pmtiles.tgz
             tar xzf pmtiles.tgz pmtiles
             for i in $(seq 0 10); do
@@ -92,6 +92,7 @@ jobs:
             done
             echo "Carte du $D"
             ./pmtiles extract "https://build.protomaps.com/$D.pmtiles" tiles/paris.pmtiles --bbox=2.15,48.76,2.55,48.95 --maxzoom=15
+            ./pmtiles extract "https://build.protomaps.com/$D.pmtiles" tiles/newyork.pmtiles --bbox=-74.05,40.56,-73.8,40.85 --maxzoom=15
             rm -f pmtiles pmtiles.tgz
           fi
           ls -la tiles

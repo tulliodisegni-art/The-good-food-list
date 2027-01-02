@@ -508,7 +508,7 @@ function openSettings() {
     ${window.Moderation ? window.Moderation.helpHtml() : ""}
 
     ${isOwner() || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) ? "" : `<button class="btn ghost small" data-owner-code style="opacity:.6;border:0">Propriétaire ?</button>`}
-    <p class="muted small credits">Cartes © OpenStreetMap, Protomaps, CARTO. Infos complétées depuis les sites des restaurants, OpenStreetMap et Google.</p>`, "settings");
+    <p class="muted small credits">Cartes © OpenStreetMap, Protomaps, Esri. Infos complétées depuis les sites des restaurants, OpenStreetMap et Google.</p>`, "settings");
   etatNotifs();
 }
 // Les adresses qu'on a masquées soi-même (marque « removed » de ses modifications), une par adresse : les jumelles
