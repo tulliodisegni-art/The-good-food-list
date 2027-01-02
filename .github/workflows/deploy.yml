@@ -77,7 +77,8 @@ jobs:
         with:
           path: tiles
           key: plans-pmtiles-v2-${{ steps.month.outputs.m }}
-      - name: Plans de Paris et de New York (hébergés avec l'appli ; zones : GF_PLANS dans app.js)
+      # Mêmes zones que GF_PLANS dans app.js
+      - name: Plans de Paris et de New York (hébergés avec l'appli)
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
