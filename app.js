@@ -1704,6 +1704,34 @@ function loadMapLibs() {
   }
   return mapLibs;
 }
+// Plans de ville faits maison (données OpenStreetMap), sans clé ni service extérieur :
+// - tiles/<ville>.pmtiles : plan vectoriel hébergé sur le site (voir deploy.yml), dessiné par le téléphone ;
+// - « images » : le même plan déjà dessiné (scripts/plan_images.cjs) et livré DANS l'appli, affiché tout de suite même
+//   hors connexion. { zoom: [x0, y0, x1, y1] } = les cases fournies. De plus près (zoom 16+), le plan vectoriel prend la suite.
+// Avant, le fond venait de CARTO : depuis le 25/09/2026 ses images sans clé n'affichent plus que « API KEY REQUIRED »,
+// et la carte restait vide le temps que le plan vectoriel arrive par-dessus (signalé le 02/01/2027).
+const GF_PLANS = {
+  paris: { zone: [2.15, 48.76, 2.55, 48.95], images: { 11: [1036, 704, 1038, 705], 12: [2073, 1408, 2076, 1410], 13: [4146, 2816, 4152, 2820], 14: [8292, 5632, 8304, 5640], 15: [16584, 11264, 16609, 11280] } },
+  newyork: { zone: [-74.05, 40.56, -73.8, 40.85] },
+};
+const GF_PLAN_MIN = 11, GF_IMG_MAX = 15;
+const gfImgUrl = (ville, z, x, y) => `images/plan/${ville}/${z}/${x}/${y}.webp`;
+// La case c (x, y, z) est-elle couverte par les images de ce plan ? Au-delà du zoom 15, on regarde la case du zoom 15 agrandie.
+function gfDansImages(plan, c) {
+  const z = Math.min(c.z, GF_IMG_MAX), r = plan.images && plan.images[z], k = 2 ** (c.z - z);
+  if (!r) return false;
+  const x = Math.floor(c.x / k), y = Math.floor(c.y / k);
+  return x >= r[0] && y >= r[1] && x <= r[2] && y <= r[3];
+}
+// La case touche-t-elle la zone du plan vectoriel ?
+function gfDansZone(plan, c) {
+  const n = 2 ** c.z, [o, s, e, no] = plan.zone;
+  const X = (lng) => (lng + 180) / 360 * n, Y = (lat) => (1 - Math.asinh(Math.tan(lat * Math.PI / 180)) / Math.PI) / 2 * n;
+  return c.z >= GF_PLAN_MIN && c.x + 1 > X(o) && c.x < X(e) && c.y + 1 > Y(no) && c.y < Y(s);
+}
+// Ne demander à un calque que les cases utiles.
+function gfLimiter(calque, garde) { const base = calque._isValidTile; calque._isValidTile = function (c) { return base.call(this, c) && garde(c); }; return calque; }
+
 function initMap() {
   if (!map && !(window.L && window.L.markerClusterGroup)) {
     return loadMapLibs().then(() => { if (!map) initMap(); }, () => { $("#geoStatus").hidden = false; $("#geoStatus").textContent = "Carte indisponible hors connexion"; });
@@ -1724,43 +1752,51 @@ function initMap() {
   const taille = map.getSize(), vue = me && gfVueMoi(me, gfPtsCarte(), taille.x, taille.y);
   if (vue) mapCentered = true;
   map.setView(vue ? vue.c : [48.8606, 2.3425], vue ? vue.z : 13);
-  // Fond de carte clair et lisible, même en mode sombre. S'il ne charge pas
-  // (réseau, bloqueur de contenu), on passe à OpenStreetMap, puis à Esri.
+  // Fond de carte clair et lisible, même en mode sombre. Trois étages :
+  // 1. le reste du monde (Esri, puis OpenStreetMap si Esri ne répond pas), jamais demandé là où l'appli a ses images ;
+  // 2. les images du plan livrées avec l'appli ; 3. le plan vectoriel, de près et autour des images.
+  const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>', plans = Object.entries(GF_PLANS);
   const BASEMAPS = [
-    ["https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { subdomains: "abcd", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>' }],
-    ["https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }],
     ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", { attribution: "Tiles &copy; Esri" }],
+    ["https://tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: OSM, referrerPolicy: "strict-origin-when-cross-origin" }],
   ];
-  let base = 0, layer = null, loaded = false, plan = null;
+  // OpenStreetMap refuse les applis installées (aucun « Referer ») : ses images diraient « Access blocked ».
+  if (window.GF_NATIVE) BASEMAPS.pop();
+  const sansImages = (c) => !plans.some(([, p]) => gfDansImages(p, c));
+  let base = 0, layer = null, loaded = false;
+  const vecteurs = {};
   const useBase = (i) => {
     if (layer) map.removeLayer(layer);
     base = i; loaded = false;
     const [url, opts] = BASEMAPS[i];
-    let errors = 0;
-    layer = L.tileLayer(url, { maxZoom: 19, ...opts }).addTo(map);
+    let errors = 0, timer = 0;
+    layer = gfLimiter(L.tileLayer(url, { maxZoom: 19, zIndex: 1, ...opts }), sansImages);
     layer.on("tileload", () => { loaded = true; if (sansFond) { sansFond = false; $("#geoStatus").hidden = true; } });
     layer.on("tileerror", () => {
       if (loaded || ++errors !== 3) return;
       if (base + 1 < BASEMAPS.length) useBase(base + 1);
-      // Aucun fond ne vient (mode avion) et pas de plan de Paris : on le dit au lieu de laisser une carte vide.
-      else if (!plan) { sansFond = true; direSansFond(); }
+      // Aucun fond ne vient (mode avion) et aucun plan : on le dit au lieu de laisser une carte vide.
+      else if (!Object.keys(vecteurs).length) { sansFond = true; direSansFond(); }
     });
-    setTimeout(() => { if (!loaded && base === i && base + 1 < BASEMAPS.length) useBase(base + 1); }, 5000);
+    // Le délai part à la première image demandée : au milieu de Paris, il n'y en a aucune.
+    layer.on("tileloadstart", () => { timer = timer || setTimeout(() => { if (!loaded && base === i && base + 1 < BASEMAPS.length) useBase(base + 1); }, 5000); });
+    layer.addTo(map);
   };
   useBase(0);
-  // Plan de Paris hébergé avec l'appli (même adresse que l'appli) : il s'affiche
-  // même quand les serveurs de cartes extérieurs sont bloqués sur le téléphone.
-  const chargerPlan = () => fetch("tiles/paris.pmtiles", { method: "HEAD" }).then((r) => {
-    if (!r.ok || !window.protomapsL || plan) return;
-    map.createPane("plan").style.zIndex = 250;
-    plan = protomapsL.leafletLayer({ url: "tiles/paris.pmtiles", flavor: "light", lang: "fr", maxDataZoom: 15, pane: "plan",
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://protomaps.com">Protomaps</a>' }).addTo(map);
-  }).catch(() => {});
-  chargerPlan();
+  const credit = `${OSM} · <a href="https://protomaps.com">Protomaps</a>`;
+  for (const [ville, p] of plans) if (p.images) gfLimiter(L.tileLayer(gfImgUrl(ville, "{z}", "{x}", "{y}"), { minZoom: GF_PLAN_MIN, maxNativeZoom: GF_IMG_MAX, maxZoom: 19, zIndex: 2, className: "gf-plan", attribution: credit }), (c) => gfDansImages(p, c)).addTo(map);
+  map.createPane("plan").style.zIndex = 250;
+  const chargerPlan = (ville) => { const p = GF_PLANS[ville], url = `tiles/${ville}.pmtiles`; return fetch(url, { method: "HEAD" }).then((r) => {
+    if (!r.ok || !window.protomapsL || vecteurs[ville]) return;
+    // Là où une image existe (zoom 15 et moins), le redessiner ferait ramer le téléphone 1 à 2 s pour rien.
+    vecteurs[ville] = gfLimiter(protomapsL.leafletLayer({ url, flavor: "light", lang: "fr", maxDataZoom: 15, pane: "plan", attribution: credit }),
+      (c) => gfDansZone(p, c) && !(c.z <= GF_IMG_MAX && gfDansImages(p, c))).addTo(map);
+  }).catch(() => {}); };
+  for (const [ville] of plans) chargerPlan(ville);
   // Réseau revenu : le fond, le plan de Paris et les repères manquants sont redemandés tout de suite.
   addEventListener("online", () => {
     if (!loaded) useBase(0); else layer.redraw();
-    if (plan) plan.redraw(); else chargerPlan();
+    for (const [ville] of plans) if (vecteurs[ville]) vecteurs[ville].redraw(); else chargerPlan(ville);
     sansFond = false; $("#geoStatus").hidden = true;
     geocodeMissing();
   });
@@ -3116,26 +3152,26 @@ function start() {
 // Tous les fichiers de l'appli sont lus avant le premier affichage.
 document.addEventListener("DOMContentLoaded", boot);
 // La carte (marqueurs) n'est créée qu'à la première ouverture de l'onglet Carte : voir initMap().
-// Mais pour qu'elle s'ouvre presque tout de suite, une fois l'accueil affiché et le téléphone au repos,
-// on charge ses outils et on télécharge déjà le fond de Paris tel qu'il apparaîtra (mêmes adresses d'images,
-// donc la carte les reprend sans attendre le réseau). Rien si le téléphone est hors ligne ou en économie de données.
+// Mais pour qu'elle s'ouvre tout de suite, une fois l'accueil affiché et le téléphone au repos, on charge ses outils
+// et on prépare les images du plan telles qu'elles apparaîtront. Rien si le téléphone est hors ligne ou en économie de
+// données, sauf dans l'appli installée, où tout est déjà sur le téléphone.
 function gfPrechaufferCarte(essai = 0) {
-  if (map || navigator.onLine === false || (navigator.connection && navigator.connection.saveData)) return;
+  if (map || (!window.GF_NATIVE && (navigator.onLine === false || (navigator.connection && navigator.connection.saveData)))) return;
+  const outils = loadMapLibs(); // sans attendre la position
   // Position autorisée mais pas encore reçue : on l'attend un peu (jusqu'à 3 s), la carte s'ouvrira autour d'elle.
   const geo = typeof geoOk === "function" && geoOk() && !geoOff();
-  if (geo && !(S.me && isFresh(S.me)) && essai < 6) { setTimeout(() => gfPrechaufferCarte(essai + 1), 500); return; }
-  loadMapLibs().then(() => {
+  if (geo && !(S.me && isFresh(S.me)) && essai < 6) { outils.catch(() => {}); setTimeout(() => gfPrechaufferCarte(essai + 1), 500); return; }
+  outils.then(() => {
     if (map || !window.L || gfMapVille() !== "paris") return;
     const me = geo && S.me && isFresh(S.me) ? S.me : null;
     const w = innerWidth, h = innerHeight - 150; // la carte commence sous le bandeau du haut
     const vue = (me && gfVueMoi(me, gfPtsCarte(), w, h)) || { c: L.latLng(48.8606, 2.3425), z: 13 };
-    const z = vue.z, r = L.Browser.retina ? "@2x" : "", c = L.CRS.EPSG3857.latLngToPoint(L.latLng(vue.c), z);
-    // Même calcul que Leaflet (GridLayer) : les tuiles qui couvrent l'écran (plus une demi-tuile de marge,
-    // la hauteur du bandeau n'étant qu'estimée ici), et le même sous-domaine pour chacune.
+    const z = vue.z, c = L.CRS.EPSG3857.latLngToPoint(L.latLng(vue.c), z);
+    // Les cases qui couvrent l'écran, plus une demi-case de marge (la hauteur du bandeau n'est qu'estimée ici).
     const mx = w / 2 + 128, my = h / 2 + 128;
     for (let x = Math.floor((c.x - mx) / 256); x <= Math.ceil((c.x + mx) / 256) - 1; x++)
       for (let y = Math.floor((c.y - my) / 256); y <= Math.ceil((c.y + my) / 256) - 1; y++)
-        new Image().src = `https://${"abcd"[Math.abs(x + y) % 4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}${r}.png`;
+        if (gfDansImages(GF_PLANS.paris, { x, y, z })) new Image().src = gfImgUrl("paris", z, x, y);
   }).catch(() => {});
 }
 addEventListener("load", () => setTimeout(() => (window.requestIdleCallback || ((f) => f()))(gfPrechaufferCarte, { timeout: 4000 }), 1500));
